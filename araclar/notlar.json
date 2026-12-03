@@ -1,5 +1,7 @@
 [
-  {"tip":"yeni","metin":"Hızlı not penceresine resim yapıştırabilirsin: ekran görüntüsü al, Ctrl+V ile ekle, istersen yanına not yaz"},
-  {"tip":"iyilesti","metin":"Hızlı nottaki resme tıklayınca resim panoya kopyalanır, WhatsApp'a doğrudan yapıştırılabilir"},
-  {"tip":"duzeltme","metin":"Hızlı kopyala penceresinde liste yarıda kesiliyordu; artık pencerenin tamamını kullanıyor"}
+  {"tip":"yeni","metin":"Ana Sayfa: bugünün işleri, devam eden ve bekleyenler, önümüzdeki 7 gün, notlar ve beklenen havaleler tek ekranda; program her açıldığında ilk bu ekran gelir"},
+  {"tip":"yeni","metin":"Notlara 🔔 'Her sabah hatırlat' işareti: işaretli notlar sabah bildiriminde ve Ana Sayfa'da görünür (hızlı not penceresinde de var)"},
+  {"tip":"iyilesti","metin":"Bilgisayar açılınca program artık pencereyle birlikte açılır (Ayarlar → Program'dan kapatılabilir)"},
+  {"tip":"iyilesti","metin":"Ana Sayfa'da bir işi 'Bugün' sütununa sürükleyince bugüne planlanır, 'Sürmekte'ye sürükleyince devam ediyor olur"},
+  {"tip":"iyilesti","metin":"Durumlar ekranındaki sütunlar artık ekranın boyunu dolduruyor"}
 ]

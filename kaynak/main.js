@@ -16,7 +16,7 @@ if (!TEST && !app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 /* ---------------- ayarlar ---------------- */
 const AYAR_YOL = () => path.join(app.getPath('userData'), 'ayar.json');
-let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K', notTus: 'Control+Shift+Y' };
+let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, acilistaGoster: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K', notTus: 'Control+Shift+Y' };
 function ayarYukle() {
   try { Object.assign(ayar, JSON.parse(fs.readFileSync(AYAR_YOL(), 'utf8'))); } catch (e) {}
   if (!ayar.klasor) ayar.klasor = TEST ? path.join(app.getPath('temp'), 'ensar-test') : path.join(app.getPath('documents'), 'Ensar Is Takip');
@@ -196,7 +196,8 @@ function tepsiMenu() {
     { label: 'Hızlı not' + (ayar.notTus ? '  (' + tusAd(ayar.notTus) + ')' : ''), click: () => notGoster() },
     { type: 'separator' },
     { label: 'Kopyaladıklarımı kaydet (pano)', type: 'checkbox', checked: ayar.panoIzle, click: m => { ayar.panoIzle = m.checked; ayarKaydet(); if (pencere) pencere.webContents.send('pano-izle-degisti', ayar.panoIzle); } },
-    { label: 'Windows açılışında başlat', type: 'checkbox', checked: ayar.acilistaBaslat, click: m => { ayar.acilistaBaslat = m.checked; ayarKaydet(); baslangicAyarla(); } },
+    { label: 'Windows açılışında başlat', type: 'checkbox', checked: ayar.acilistaBaslat, click: m => { ayar.acilistaBaslat = m.checked; ayarKaydet(); baslangicAyarla(); tepsiMenu(); } },
+    { label: 'Açılışta pencereyi aç', type: 'checkbox', enabled: !!ayar.acilistaBaslat, checked: ayar.acilistaGoster !== false, click: m => { ayar.acilistaGoster = m.checked; ayarKaydet(); baslangicAyarla(); } },
     { label: 'Kayıt klasörünü aç', click: () => shell.openPath(klasor()) },
     { label: 'Güncellemeleri denetle', click: () => { pencereGoster(); guncellemeKontrol(true); } },
     { type: 'separator' },
@@ -274,7 +275,7 @@ function notKonumla() {
 }
 function baslangicAyarla() {
   if (!app.isPackaged || process.platform !== 'win32') return;
-  app.setLoginItemSettings({ openAtLogin: !!ayar.acilistaBaslat, path: process.execPath, args: ['--gizli'], name: AUMID });
+  app.setLoginItemSettings({ openAtLogin: !!ayar.acilistaBaslat, path: process.execPath, args: ayar.acilistaGoster === false ? ['--gizli'] : [], name: AUMID });
 }
 function kisayolKontrol() {
   if (!app.isPackaged || process.platform !== 'win32') return;
@@ -351,7 +352,8 @@ function ipcKur() {
   ipcMain.handle('pano-yaz-gorsel', (e, veri) => { const img = nativeImage.createFromBuffer(Buffer.from(veri)); clipboard.writeImage(img); sonGorsel = gorselIzi(img); return true; });
   ipcMain.handle('pano-izle', (e, b) => { ayar.panoIzle = !!b; ayarKaydet(); tepsiMenu(); if (b) panoIlkDurum(); return true; });
   ipcMain.handle('baslangic', (e, b) => { ayar.acilistaBaslat = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
-  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus }; });
+  ipcMain.handle('acilis-goster', (e, b) => { ayar.acilistaGoster = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
+  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, acilistaGoster: ayar.acilistaGoster !== false, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus }; });
   ipcMain.handle('guncelleme-yukle', async () => {
     const r = await dialog.showOpenDialog(pencere, { title: 'Güncelleme dosyasını seç', filters: [{ name: 'Ensar Asistan güncellemesi', extensions: ['ensar', 'html'] }], properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return { ok: false };
@@ -371,7 +373,12 @@ function ipcKur() {
   ipcMain.handle('hizli-ana', () => { if (hizliPencere && !hizliPencere.isDestroyed()) hizliPencere.hide(); pencereGoster(); if (pencere) pencere.webContents.send('sekme', 'kisayol'); return true; });
   ipcMain.handle('notlar', (e, l) => { notListesi = Array.isArray(l) ? l : []; if (notPencere && !notPencere.isDestroyed() && notPencere.isVisible()) notPencere.webContents.send('not-yenile'); return true; });
   ipcMain.handle('not-liste', () => notListesi);
-  ipcMain.handle('not-ekle', (e, metin) => { if (pencere) pencere.webContents.send('not-ekle', String(metin || '')); return true; });
+  ipcMain.handle('not-ekle', (e, m) => {
+    let v = String(m || '');
+    if (m && typeof m === 'object') v = { metin: String(m.metin || ''), gorseller: Array.isArray(m.gorseller) ? m.gorseller.map(String).slice(0, 20) : [], sabah: !!m.sabah };
+    if (pencere) pencere.webContents.send('not-ekle', v); return true;
+  });
+  ipcMain.handle('not-sabah', (e, id) => { if (pencere) pencere.webContents.send('not-sabah', id); return true; });
   ipcMain.handle('not-guncelle', (e, id, metin) => { if (pencere) pencere.webContents.send('not-guncelle', { id, metin: String(metin || '') }); return true; });
   ipcMain.handle('not-sabit', (e, id) => { if (pencere) pencere.webContents.send('not-sabit', id); return true; });
   ipcMain.handle('not-kapat', () => { if (notPencere && !notPencere.isDestroyed()) notPencere.hide(); return true; });

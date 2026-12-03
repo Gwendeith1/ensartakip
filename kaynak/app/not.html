@@ -52,6 +52,9 @@
   .resimler .rk{position:relative}
   .resimler .rk span{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.7);color:#fff;font-size:10.5px;border-radius:5px;padding:1px 5px;opacity:0;transition:.15s}
   .resimler .rk:hover span{opacity:1}
+  .zil-sec{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--siyah);cursor:pointer;user-select:none;border:1px solid var(--cizgi);border-radius:8px;padding:5px 9px}
+  .zil-sec.acik{background:var(--siyah);color:var(--sari);border-color:var(--siyah)}
+  .zil{background:var(--siyah);color:var(--sari);border-radius:7px;padding:0 6px;font-size:10.5px;font-weight:700;margin-left:4px}
   mark{background:var(--sari);border-radius:3px;padding:0 1px}
   .bos{color:var(--gri);text-align:center;padding:30px 16px;line-height:1.6}
   .alt-cubuk{border-top:1px solid var(--cizgi);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--gri)}
@@ -65,7 +68,7 @@
   <div class="yaz">
     <textarea id="yeni" placeholder="Notunu yaz… Ekran görüntüsünü Ctrl+V ile yapıştırabilirsin"></textarea>
     <div class="ekler" id="ekler" hidden></div>
-    <div class="alt"><span>Ctrl+Enter kaydeder · resim: Ctrl+V</span><button class="kaydet" id="kaydet">Kaydet</button></div>
+    <div class="alt"><span>Ctrl+Enter kaydeder · resim: Ctrl+V</span><span style="display:flex;gap:6px;align-items:center"><button class="zil-sec" id="zilSec" hidden title="Bu not her sabah bildirimle hatırlatılsın">🔔 Her sabah</button><button class="kaydet" id="kaydet">Kaydet</button></span></div>
   </div>
   <div class="ara"><input id="ara" placeholder="Notlarda ara…" autocomplete="off"><span id="sayi"></span></div>
   <div id="liste"></div>
@@ -79,7 +82,8 @@
   const AY = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
   const zaman = ts => { const d = new Date(ts); return d.getDate()+' '+AY[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes()); };
   const yeni = document.getElementById('yeni'), ara = document.getElementById('ara'), liste = document.getElementById('liste');
-  let N = [], acikId = null, duzenId = null, tz, ekler = [];
+  let N = [], acikId = null, duzenId = null, tz, ekler = [], zilYeni = false;
+  const zilVar = !!(E && E.notSabah);
   const ISARET = '\u0001ensar-not:';
   const yeniId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const uzanti = b => b.type==='image/jpeg'?'.jpg':b.type==='image/gif'?'.gif':b.type==='image/webp'?'.webp':'.png';
@@ -128,8 +132,8 @@
     liste.innerHTML = f.map(n=>{
       const d = duzenId===n.id;
       return `<div class="not r-${esc(n.renk||'sari')} ${n.sabit?'sabit':''} ${acikId===n.id?'acik':''}" data-id="${esc(n.id)}">
-        <div class="ust"><span>${n.sabit?'📌 ':''}${zaman(n.guncelleme||n.olusturma)}</span>
-          <div class="aks"><button data-a="kopyala" title="Kopyala">⧉</button><button data-a="duzen" title="Düzenle">✎</button><button data-a="sabit" title="${n.sabit?'Sabitlemeyi kaldır':'Sabitle'}">📌</button></div></div>
+        <div class="ust"><span>${n.sabit?'📌 ':''}${zaman(n.guncelleme||n.olusturma)}${n.sabah?'<span class="zil">🔔 Her sabah</span>':''}</span>
+          <div class="aks"><button data-a="kopyala" title="Kopyala">⧉</button><button data-a="duzen" title="Düzenle">✎</button>${zilVar?`<button data-a="zil" title="${n.sabah?'Sabah hatırlatmasını kaldır':'Her sabah hatırlat'}">${n.sabah?'🔕':'🔔'}</button>`:''}<button data-a="sabit" title="${n.sabit?'Sabitlemeyi kaldır':'Sabitle'}">📌</button></div></div>
         ${d ? `<textarea data-duz>${esc(n.metin)}</textarea><div class="duz-alt"><button data-a="vazgec">Vazgeç</button><button class="k" data-a="kaydet">Kaydet</button></div>`
             : (n.metin ? `<div class="metin">${vurgu(n.metin, ara.value.trim())}</div>` : '')}
         ${(n.gorseller||[]).length ? `<div class="resimler">${n.gorseller.map(g=>`<div class="rk"><img data-gid="${esc(g)}" alt="" title="Tıkla, resmi kopyala"><span>⧉ Kopyala</span></div>`).join('')}</div>` : ''}
@@ -148,6 +152,7 @@
         else if(a==='vazgec'){ duzenId = null; ciz(); }
         else if(a==='kaydet'){ duzKaydet(n); }
         else if(a==='sabit'){ n.sabit = !n.sabit; E.notSabit(n.id); ciz(); }
+        else if(a==='zil'){ n.sabah = !n.sabah; E.notSabah(n.id); ciz(); toast(n.sabah ? 'Her sabah hatırlatılacak' : 'Hatırlatma kaldırıldı'); }
       };
       const t = el.querySelector('[data-duz]');
       if(t) t.onkeydown = e=>{ if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); duzKaydet(n); } if(e.key==='Escape'){ e.stopPropagation(); duzenId = null; ciz(); } };
@@ -176,14 +181,19 @@
         await E.gorselYaz(gid, new Uint8Array(await x.blob.arrayBuffer()));
         urlOn[gid] = x.url; gorseller.push(gid);
       }
-      await E.notEkle(gorseller.length ? ISARET+JSON.stringify({metin:m, gorseller}) : m);
-      N.unshift({id:'gecici'+Date.now(), metin:m, gorseller, sabit:false, renk:'sari', olusturma:Date.now(), guncelleme:Date.now()});
-      ekler = []; eklerCiz();
+      if(zilVar) await E.notEkle({metin:m, gorseller, sabah:zilYeni});
+      else await E.notEkle(gorseller.length ? ISARET+JSON.stringify({metin:m, gorseller}) : m);
+      N.unshift({id:'gecici'+Date.now(), metin:m, gorseller, sabah:zilVar && zilYeni, sabit:false, renk:'sari', olusturma:Date.now(), guncelleme:Date.now()});
+      ekler = []; eklerCiz(); zilYeni = false; zilCiz();
       yeni.value = ''; ara.value = ''; ciz(); toast(gorseller.length ? 'Resimli not kaydedildi' : 'Not kaydedildi'); yeni.focus();
     }catch(e){ toast('Kaydedilemedi'); }
     finally{ btn.disabled = false; }
   }
   document.getElementById('kaydet').onclick = kaydet;
+  const zilB = document.getElementById('zilSec');
+  function zilCiz(){ zilB.hidden = !zilVar; zilB.classList.toggle('acik', zilYeni); }
+  zilB.onclick = ()=>{ zilYeni = !zilYeni; zilCiz(); yeni.focus(); };
+  zilCiz();
   yeni.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); kaydet(); } });
   document.addEventListener('paste',e=>{
     if(e.target && e.target.matches && e.target.matches('[data-duz], #ara')) return;

@@ -1,5 +1,31 @@
 [
   {
+    "surum": "1.5.0",
+    "tarih": "2026-12-03",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Ana Sayfa: bugünün işleri, devam eden ve bekleyenler, önümüzdeki 7 gün, notlar ve beklenen havaleler tek ekranda; program her açıldığında ilk bu ekran gelir"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Notlara 🔔 'Her sabah hatırlat' işareti: işaretli notlar sabah bildiriminde ve Ana Sayfa'da görünür (hızlı not penceresinde de var)"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Bilgisayar açılınca program artık pencereyle birlikte açılır (Ayarlar → Program'dan kapatılabilir)"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Ana Sayfa'da bir işi 'Bugün' sütununa sürükleyince bugüne planlanır, 'Sürmekte'ye sürükleyince devam ediyor olur"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Durumlar ekranındaki sütunlar artık ekranın boyunu dolduruyor"
+      }
+    ]
+  },
+  {
     "surum": "1.4.1",
     "tarih": "2026-12-03",
     "notlar": [

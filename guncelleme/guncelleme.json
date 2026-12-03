@@ -1,30 +1,38 @@
 {
-  "surum": "1.4.1",
-  "programSurum": "1.4.0",
+  "surum": "1.5.0",
+  "programSurum": "1.5.0",
   "tarih": "2026-12-03",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Hızlı not penceresine resim yapıştırabilirsin: ekran görüntüsü al, Ctrl+V ile ekle, istersen yanına not yaz"
+      "metin": "Ana Sayfa: bugünün işleri, devam eden ve bekleyenler, önümüzdeki 7 gün, notlar ve beklenen havaleler tek ekranda; program her açıldığında ilk bu ekran gelir"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Notlara 🔔 'Her sabah hatırlat' işareti: işaretli notlar sabah bildiriminde ve Ana Sayfa'da görünür (hızlı not penceresinde de var)"
     },
     {
       "tip": "iyilesti",
-      "metin": "Hızlı nottaki resme tıklayınca resim panoya kopyalanır, WhatsApp'a doğrudan yapıştırılabilir"
+      "metin": "Bilgisayar açılınca program artık pencereyle birlikte açılır (Ayarlar → Program'dan kapatılabilir)"
     },
     {
-      "tip": "duzeltme",
-      "metin": "Hızlı kopyala penceresinde liste yarıda kesiliyordu; artık pencerenin tamamını kullanıyor"
+      "tip": "iyilesti",
+      "metin": "Ana Sayfa'da bir işi 'Bugün' sütununa sürükleyince bugüne planlanır, 'Sürmekte'ye sürükleyince devam ediyor olur"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Durumlar ekranındaki sütunlar artık ekranın boyunu dolduruyor"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.4.1.ensar",
-    "sha256": "1a7d160221b0bf45960ed51ca095bcf4063b1517cc0af80a060199db8a65e3dc",
-    "boyut": 250712
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.5.0.ensar",
+    "sha256": "45ec72603b640ded84fe04b99a7fac8ef5ddd0aa015ab83d22de2e76d7eb11a0",
+    "boyut": 264842
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.4.0.exe",
-    "sha256": "8668c2fb2b399eb3622cb17f6c289d92572b4ce7ac6a79b68e2a240e66e83cfc",
-    "boyut": 74443969,
-    "programSurum": "1.4.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.5.0.exe",
+    "sha256": "3f298c245d6d7a07d266238715c6dc5a83d58dcfd44ce57ca636ba9980677e34",
+    "boyut": 74477251,
+    "programSurum": "1.5.0"
   }
 }
