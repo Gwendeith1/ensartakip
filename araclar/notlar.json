@@ -1,6 +1,5 @@
 [
-  {"tip":"yeni","metin":"Programın yeni adı: Ensar Asistan"},
-  {"tip":"yeni","metin":"Hızlı not: Ctrl+Shift+Y ile her yerden not yaz; kayıtlı notlarını ara, kopyala, düzenle, sabitle"},
-  {"tip":"iyilesti","metin":"Silme ve onay soruları artık Windows kutusu yerine programın kendi penceresinde"},
-  {"tip":"duzeltme","metin":"Simge menüsündeki değişkenli hazır mesajlar doldurma formuyla açılıyor"}
+  {"tip":"yeni","metin":"Hızlı not penceresine resim yapıştırabilirsin: ekran görüntüsü al, Ctrl+V ile ekle, istersen yanına not yaz"},
+  {"tip":"iyilesti","metin":"Hızlı nottaki resme tıklayınca resim panoya kopyalanır, WhatsApp'a doğrudan yapıştırılabilir"},
+  {"tip":"duzeltme","metin":"Hızlı kopyala penceresinde liste yarıda kesiliyordu; artık pencerenin tamamını kullanıyor"}
 ]

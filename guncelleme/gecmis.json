@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.4.1",
+    "tarih": "2026-12-03",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Hızlı not penceresine resim yapıştırabilirsin: ekran görüntüsü al, Ctrl+V ile ekle, istersen yanına not yaz"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Hızlı nottaki resme tıklayınca resim panoya kopyalanır, WhatsApp'a doğrudan yapıştırılabilir"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Hızlı kopyala penceresinde liste yarıda kesiliyordu; artık pencerenin tamamını kullanıyor"
+      }
+    ]
+  },
+  {
     "surum": "1.4.0",
     "tarih": "2026-12-03",
     "notlar": [

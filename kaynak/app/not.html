@@ -6,6 +6,7 @@
 <style>
   :root{--sari:#FFC20E;--sari-acik:#FFF4CC;--sari-koyu:#E5A800;--siyah:#1E1E1E;--gri:#6B6B6B;--gri-acik:#F2F2F0;--cizgi:#E2E2DE;--yesil:#2E9E5B}
   *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
   html,body{height:100%;overflow:hidden}
   body{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:14px;color:var(--siyah);background:#fff;display:flex;flex-direction:column;border:1px solid #cfcfcf}
   button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
@@ -40,6 +41,17 @@
   .not .duz-alt{display:flex;justify-content:flex-end;gap:6px;margin-top:5px}
   .not .duz-alt button{padding:5px 10px;border-radius:7px;font-weight:700;font-size:12.5px;border:1px solid var(--cizgi);background:#fff}
   .not .duz-alt button.k{background:var(--sari);border-color:var(--sari)}
+  .yaz.uzerinde textarea{border-color:var(--sari-koyu);background:var(--sari-acik)}
+  .ekler{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .ekler .ek{position:relative;width:74px;height:56px;border-radius:7px;overflow:hidden;border:1px solid var(--cizgi);background:var(--gri-acik)}
+  .ekler .ek img{width:100%;height:100%;object-fit:cover;display:block}
+  .ekler .ek button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:18px;text-align:center}
+  .resimler{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:5px;margin-top:6px}
+  .resimler img{width:100%;height:64px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,0,0,.1);background:#fff;display:block}
+  .not.acik .resimler img{height:auto;max-height:260px;object-fit:contain}
+  .resimler .rk{position:relative}
+  .resimler .rk span{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.7);color:#fff;font-size:10.5px;border-radius:5px;padding:1px 5px;opacity:0;transition:.15s}
+  .resimler .rk:hover span{opacity:1}
   mark{background:var(--sari);border-radius:3px;padding:0 1px}
   .bos{color:var(--gri);text-align:center;padding:30px 16px;line-height:1.6}
   .alt-cubuk{border-top:1px solid var(--cizgi);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--gri)}
@@ -51,8 +63,9 @@
 <body>
   <div class="bas"><div class="kutu">E</div><b>Hızlı not</b><button id="kapat" title="Kapat (Esc)">×</button></div>
   <div class="yaz">
-    <textarea id="yeni" placeholder="Notunu yaz…"></textarea>
-    <div class="alt"><span>Ctrl+Enter kaydeder</span><button class="kaydet" id="kaydet">Kaydet</button></div>
+    <textarea id="yeni" placeholder="Notunu yaz… Ekran görüntüsünü Ctrl+V ile yapıştırabilirsin"></textarea>
+    <div class="ekler" id="ekler" hidden></div>
+    <div class="alt"><span>Ctrl+Enter kaydeder · resim: Ctrl+V</span><button class="kaydet" id="kaydet">Kaydet</button></div>
   </div>
   <div class="ara"><input id="ara" placeholder="Notlarda ara…" autocomplete="off"><span id="sayi"></span></div>
   <div id="liste"></div>
@@ -66,7 +79,34 @@
   const AY = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
   const zaman = ts => { const d = new Date(ts); return d.getDate()+' '+AY[d.getMonth()]+' '+pad(d.getHours())+':'+pad(d.getMinutes()); };
   const yeni = document.getElementById('yeni'), ara = document.getElementById('ara'), liste = document.getElementById('liste');
-  let N = [], acikId = null, duzenId = null, tz;
+  let N = [], acikId = null, duzenId = null, tz, ekler = [];
+  const ISARET = '\u0001ensar-not:';
+  const yeniId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const uzanti = b => b.type==='image/jpeg'?'.jpg':b.type==='image/gif'?'.gif':b.type==='image/webp'?'.webp':'.png';
+  const urlOn = {};
+  async function gorselURL(gid){
+    if(urlOn[gid]) return urlOn[gid];
+    try{ const v = await E.gorselOku(gid); if(!v) return ''; const u = gid.split('.').pop();
+      return urlOn[gid] = URL.createObjectURL(new Blob([v],{type:u==='jpg'?'image/jpeg':'image/'+u})); }catch(e){ return ''; }
+  }
+  function eklerCiz(){
+    const k = document.getElementById('ekler');
+    k.hidden = !ekler.length;
+    k.innerHTML = ekler.map((x,i)=>`<div class="ek"><img src="${x.url}" alt=""><button data-sil="${i}" title="Çıkar">×</button></div>`).join('');
+    k.querySelectorAll('[data-sil]').forEach(b=>b.onclick=()=>{ const x = ekler.splice(+b.dataset.sil,1)[0]; if(x) URL.revokeObjectURL(x.url); eklerCiz(); yeni.focus(); });
+  }
+  function resimEkle(dosyalar){
+    const l = [...dosyalar].filter(f=>f && f.type && f.type.startsWith('image/'));
+    if(!l.length) return false;
+    l.forEach(b=>ekler.push({blob:b, url:URL.createObjectURL(b)}));
+    eklerCiz(); toast(l.length>1 ? l.length+' resim eklendi' : 'Resim eklendi'); return true;
+  }
+  async function resmiKopyala(gid){
+    try{ const v = await E.gorselOku(gid); if(!v) throw 0;
+      let b = new Blob([v]); if(!gid.endsWith('.png')){ const bmp = await createImageBitmap(b); const c = document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; c.getContext('2d').drawImage(bmp,0,0); b = await new Promise(r=>c.toBlob(r,'image/png')); }
+      await E.panoYazGorsel(new Uint8Array(await b.arrayBuffer())); toast('Resim kopyalandı'); }
+    catch(e){ toast('Resim kopyalanamadı'); }
+  }
   function toast(m){ const t = document.getElementById('toast'); t.textContent = m; t.classList.add('goster'); clearTimeout(tz); tz = setTimeout(()=>t.classList.remove('goster'),1600); }
   async function yukle(odak){
     N = (await E.notListe()) || [];
@@ -91,16 +131,19 @@
         <div class="ust"><span>${n.sabit?'📌 ':''}${zaman(n.guncelleme||n.olusturma)}</span>
           <div class="aks"><button data-a="kopyala" title="Kopyala">⧉</button><button data-a="duzen" title="Düzenle">✎</button><button data-a="sabit" title="${n.sabit?'Sabitlemeyi kaldır':'Sabitle'}">📌</button></div></div>
         ${d ? `<textarea data-duz>${esc(n.metin)}</textarea><div class="duz-alt"><button data-a="vazgec">Vazgeç</button><button class="k" data-a="kaydet">Kaydet</button></div>`
-            : `<div class="metin">${vurgu(n.metin||'', ara.value.trim())}</div>`}
+            : (n.metin ? `<div class="metin">${vurgu(n.metin, ara.value.trim())}</div>` : '')}
+        ${(n.gorseller||[]).length ? `<div class="resimler">${n.gorseller.map(g=>`<div class="rk"><img data-gid="${esc(g)}" alt="" title="Tıkla, resmi kopyala"><span>⧉ Kopyala</span></div>`).join('')}</div>` : ''}
       </div>`;
     }).join('');
     liste.querySelectorAll('.not').forEach(el=>{
       const n = N.find(x=>x.id===el.dataset.id);
       el.onclick = e=>{
         const b = e.target.closest('[data-a]');
+        const im = e.target.closest('img[data-gid]');
+        if(im){ resmiKopyala(im.dataset.gid); return; }
         if(!b){ if(duzenId===n.id) return; acikId = acikId===n.id ? null : n.id; ciz(); return; }
         const a = b.dataset.a;
-        if(a==='kopyala'){ kopyala(n.metin); }
+        if(a==='kopyala'){ if(n.metin) kopyala(n.metin); else if((n.gorseller||[]).length) resmiKopyala(n.gorseller[0]); }
         else if(a==='duzen'){ duzenId = n.id; acikId = n.id; ciz(); const t = liste.querySelector('[data-duz]'); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } }
         else if(a==='vazgec'){ duzenId = null; ciz(); }
         else if(a==='kaydet'){ duzKaydet(n); }
@@ -109,10 +152,11 @@
       const t = el.querySelector('[data-duz]');
       if(t) t.onkeydown = e=>{ if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); duzKaydet(n); } if(e.key==='Escape'){ e.stopPropagation(); duzenId = null; ciz(); } };
     });
+    liste.querySelectorAll('img[data-gid]').forEach(async img=>{ const u = await gorselURL(img.dataset.gid); if(u) img.src = u; else img.alt = 'Resim bulunamadı'; });
   }
   function duzKaydet(n){
     const t = liste.querySelector('[data-duz]'); if(!t) return;
-    const m = t.value.trim(); if(!m){ t.focus(); return; }
+    const m = t.value.trim(); if(!m && !(n.gorseller||[]).length){ t.focus(); return; }
     n.metin = m; n.guncelleme = Date.now(); duzenId = null;
     E.notGuncelle(n.id, m); ciz(); toast('Not güncellendi');
   }
@@ -123,13 +167,33 @@
   }
   async function kaydet(){
     const m = yeni.value.trim();
-    if(!m){ yeni.focus(); return; }
-    await E.notEkle(m);
-    N.unshift({id:'gecici'+Date.now(), metin:m, sabit:false, renk:'sari', olusturma:Date.now(), guncelleme:Date.now()});
-    yeni.value = ''; ara.value = ''; ciz(); toast('Not kaydedildi'); yeni.focus();
+    if(!m && !ekler.length){ yeni.focus(); return; }
+    const btn = document.getElementById('kaydet'); if(btn.disabled) return; btn.disabled = true;
+    try{
+      const gorseller = [];
+      for(const x of ekler){
+        const gid = 'g'+yeniId()+uzanti(x.blob);
+        await E.gorselYaz(gid, new Uint8Array(await x.blob.arrayBuffer()));
+        urlOn[gid] = x.url; gorseller.push(gid);
+      }
+      await E.notEkle(gorseller.length ? ISARET+JSON.stringify({metin:m, gorseller}) : m);
+      N.unshift({id:'gecici'+Date.now(), metin:m, gorseller, sabit:false, renk:'sari', olusturma:Date.now(), guncelleme:Date.now()});
+      ekler = []; eklerCiz();
+      yeni.value = ''; ara.value = ''; ciz(); toast(gorseller.length ? 'Resimli not kaydedildi' : 'Not kaydedildi'); yeni.focus();
+    }catch(e){ toast('Kaydedilemedi'); }
+    finally{ btn.disabled = false; }
   }
   document.getElementById('kaydet').onclick = kaydet;
   yeni.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); kaydet(); } });
+  document.addEventListener('paste',e=>{
+    if(e.target && e.target.matches && e.target.matches('[data-duz], #ara')) return;
+    const f = [...(e.clipboardData?.items||[])].filter(i=>i.kind==='file' && i.type.startsWith('image/')).map(i=>i.getAsFile());
+    if(f.length){ e.preventDefault(); resimEkle(f); yeni.focus(); }
+  });
+  const yazAlan = document.querySelector('.yaz');
+  document.addEventListener('dragover',e=>{ if([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); yazAlan.classList.add('uzerinde'); } });
+  document.addEventListener('dragleave',e=>{ if(!e.relatedTarget) yazAlan.classList.remove('uzerinde'); });
+  document.addEventListener('drop',e=>{ yazAlan.classList.remove('uzerinde'); if(!e.dataTransfer.files.length) return; e.preventDefault(); resimEkle(e.dataTransfer.files); yeni.focus(); });
   ara.addEventListener('input',()=>{ acikId = null; ciz(); });
   ara.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const n = liste.querySelector('.not'); if(n){ acikId = n.dataset.id; ciz(); } } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(duzenId){ duzenId = null; ciz(); return; } E.notKapat(); } });

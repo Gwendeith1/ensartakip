@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.4.0">
+<meta name="ensar-surum" content="1.4.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1592,7 +1592,7 @@ let notSenkZ = null, notSenkSon = '';
 function notSenkronPlanla(){
   if(!M || !M.notlar) return;
   clearTimeout(notSenkZ);
-  notSenkZ = setTimeout(()=>{ const l = veri.notlar.map(n=>({id:n.id, metin:n.metin, sabit:!!n.sabit, renk:n.renk||'sari', olusturma:n.olusturma, guncelleme:n.guncelleme})); const j = JSON.stringify(l); if(j!==notSenkSon){ notSenkSon = j; M.notlar(l); } }, 250);
+  notSenkZ = setTimeout(()=>{ const l = veri.notlar.map(n=>({id:n.id, metin:n.metin, sabit:!!n.sabit, renk:n.renk||'sari', gorseller:(n.gorseller||[]).slice(), olusturma:n.olusturma, guncelleme:n.guncelleme})); const j = JSON.stringify(l); if(j!==notSenkSon){ notSenkSon = j; M.notlar(l); } }, 250);
 }
 let onayCoz = null;
 function onayla(mesaj, o={}){
@@ -2918,8 +2918,11 @@ if(M){
   M.on('pano-izle-degisti', b=>{ veri.ayar.panoOto = b; kaydet(true); panoCiz(); });
   M.on('uyandi', ()=>{ render(); bildirimKontrol(); });
   M.panoIzle(!!veri.ayar.panoOto);
-  M.on('not-ekle', metin=>{ metin = String(metin||'').trim(); if(!metin) return; veri.notlar.unshift({id:yeniId(),metin,gorseller:[],renk:'sari',sabit:false,olusturma:Date.now(),guncelleme:Date.now()}); kaydet(); if(gorunum==='notlar'){ notListeCiz(); altSekmeSay(); } });
-  M.on('not-guncelle', ({id,metin})=>{ const n = veri.notlar.find(x=>x.id===id); if(!n || !metin) return; n.metin = metin; n.guncelleme = Date.now(); kaydet(); if(gorunum==='notlar') notListeCiz(); });
+  M.on('not-ekle', gelen=>{ gelen = String(gelen||''); let metin = gelen.trim(), gorseller = [];
+    if(gelen.startsWith('\u0001ensar-not:')){ try{ const o = JSON.parse(gelen.slice(11)); metin = String(o.metin||'').trim(); gorseller = (Array.isArray(o.gorseller)?o.gorseller:[]).filter(g=>typeof g==='string' && /^g[\w]+\.(png|jpg|gif|webp)$/.test(g)); }catch(e){ return; } }
+    if(!metin && !gorseller.length) return;
+    veri.notlar.unshift({id:yeniId(),metin,gorseller,renk:'sari',sabit:false,olusturma:Date.now(),guncelleme:Date.now()}); kaydet(); if(gorunum==='notlar'){ notListeCiz(); altSekmeSay(); } });
+  M.on('not-guncelle', ({id,metin})=>{ const n = veri.notlar.find(x=>x.id===id); if(!n || (!metin && !(n.gorseller||[]).length)) return; n.metin = metin; n.guncelleme = Date.now(); kaydet(); if(gorunum==='notlar') notListeCiz(); });
   M.on('not-sabit', id=>{ const n = veri.notlar.find(x=>x.id===id); if(!n) return; n.sabit = !n.sabit; kaydet(); if(gorunum==='notlar') notListeCiz(); });
   notSenkronPlanla();
   M.on('kisayol-kullanildi', id=>{ const k = veri.kisayollar.find(x=>x.id===id); if(k){ k.kullanim=(k.kullanim||0)+1; k.sonKullanim=Date.now(); kaydet(); } });

@@ -1,29 +1,25 @@
 {
-  "surum": "1.4.0",
+  "surum": "1.4.1",
   "programSurum": "1.4.0",
   "tarih": "2026-12-03",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Programın yeni adı: Ensar Asistan"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Hızlı not: Ctrl+Shift+Y ile her yerden not yaz; kayıtlı notlarını ara, kopyala, düzenle, sabitle"
+      "metin": "Hızlı not penceresine resim yapıştırabilirsin: ekran görüntüsü al, Ctrl+V ile ekle, istersen yanına not yaz"
     },
     {
       "tip": "iyilesti",
-      "metin": "Silme ve onay soruları artık Windows kutusu yerine programın kendi penceresinde"
+      "metin": "Hızlı nottaki resme tıklayınca resim panoya kopyalanır, WhatsApp'a doğrudan yapıştırılabilir"
     },
     {
       "tip": "duzeltme",
-      "metin": "Simge menüsündeki değişkenli hazır mesajlar doldurma formuyla açılıyor"
+      "metin": "Hızlı kopyala penceresinde liste yarıda kesiliyordu; artık pencerenin tamamını kullanıyor"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.4.0.ensar",
-    "sha256": "a33dce36d71b9735e29997c0c2518d385ddde1aa23ee53fd23ef330f325b414a",
-    "boyut": 245039
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.4.1.ensar",
+    "sha256": "1a7d160221b0bf45960ed51ca095bcf4063b1517cc0af80a060199db8a65e3dc",
+    "boyut": 250712
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.4.0.exe",
