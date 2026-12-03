@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.2.0">
+<meta name="ensar-surum" content="1.2.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar İş Takip</title>
 <style>
@@ -31,6 +31,8 @@
   .kayit:hover{background:#3a3a3a}
   .kayit i{width:9px;height:9px;border-radius:50%;background:var(--sari);display:inline-block}
   .kayit.aktif i{background:#3ccf7a}
+  .kayit.yaziyor i{animation:yazNokta .7s ease-in-out infinite}
+  @keyframes yazNokta{50%{transform:scale(.55);opacity:.5}}
   .kayit.izin i{background:var(--turuncu);animation:nabiz 1.2s infinite}
   .kayit.izin{color:#fff;background:#5a3a14}
   @keyframes nabiz{50%{opacity:.3}}
@@ -795,11 +797,12 @@ async function yukle(){
   const aday = [ls,idb,dsy].filter(x=>x && Array.isArray(x.gorevler)).sort((a,b)=>(b.kz||0)-(a.kz||0))[0];
   return normalize(aday ? kopya(aday) : null);
 }
-function kaydet(){
+function kaydet(sessiz){
   veri.kz = Date.now();
   const json = JSON.stringify(veri);
   try{ localStorage.setItem(ANAHTAR,json); }catch(e){}
-  bekleyenJson = json; kayitDurum = 'yaziyor'; gostergeCiz();
+  bekleyenJson = json;
+  if(!sessiz){ kayitDurum = 'yaziyor'; gostergeCiz(); }
   clearTimeout(derinZaman); derinZaman = setTimeout(derinKaydet,700);
 }
 async function derinKaydet(){
@@ -881,7 +884,8 @@ function gostergeCiz(){
   if(dosyaDurum==='izin'){ g.classList.add('izin'); t.textContent='Kayıt klasörüne bağlan'; g.title='Tıkla: bilgisayardaki klasöre yazma izni ver'; return; }
   const aktifMi = dosyaDurum==='aktif' || dosyaDurum==='masaustu';
   if(aktifMi) g.classList.add('aktif');
-  t.textContent = kayitDurum==='yaziyor' ? 'Kaydediliyor…' : (aktifMi ? 'Bilgisayara kaydedildi' : 'Kaydedildi');
+  g.classList.toggle('yaziyor', kayitDurum==='yaziyor');
+  t.textContent = aktifMi ? 'Bilgisayara kaydedildi' : 'Kaydedildi';
   g.title = dosyaDurum==='masaustu' ? 'Kayıtlar bilgisayardaki kayıt klasöründe' : dosyaDurum==='aktif' ? 'Kayıt klasörü: '+(klasor?.name||'') : 'Veriler tarayıcıya kaydediliyor';
 }
 let bantGizli = false;
@@ -1983,7 +1987,7 @@ function bildirimKontrol(){
     if(a.ozet && simdiDk>=bas && simdiDk<bit && !bk['sabah|'+bugun]){ bk['sabah|'+bugun]=simdi; degisti=true; sabahOzeti(); }
     if(a.aksam && simdiDk>=bit-(+m.uyari||30) && simdiDk<bit+120 && !bk['aksam|'+bugun]){ bk['aksam|'+bugun]=simdi; degisti=true; aksamUyarisi(); }
   }
-  if(degisti) kaydet();
+  if(degisti) kaydet(true);
 }
 
 /* ================= NOTLAR & PANO ================= */
@@ -2136,7 +2140,7 @@ function notlarCiz(){
       <button data-a="pano">📋 Son kopyalananlar <span class="say" id="sayPano"></span></button>
     </div><div id="notIcerik"></div>`;
   altSekmeSay();
-  kap.querySelectorAll('#notAltSekme button').forEach(b=>{ b.classList.toggle('aktif',b.dataset.a===alt); b.onclick=()=>{ veri.ayar.notAlt=b.dataset.a; kaydet(); notlarCiz(); }; });
+  kap.querySelectorAll('#notAltSekme button').forEach(b=>{ b.classList.toggle('aktif',b.dataset.a===alt); b.onclick=()=>{ veri.ayar.notAlt=b.dataset.a; kaydet(true); notlarCiz(); }; });
   const ic = el('notIcerik');
   if(alt==='metin'){
     ic.innerHTML = `<div class="not-yeni" id="notYeniKutu"><textarea id="notYeni" placeholder="Not yaz · Ctrl+Enter kaydeder"></textarea>
@@ -2245,7 +2249,7 @@ function panoCiz(){
     </div>`).join('')}</div>` : `<div class="bos" style="padding:26px 12px">Kopyaladığın metin ve ekran görüntüleri burada görünür (son 10).</div>`}`;
   k.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{ panoFiltre=b.dataset.pf; panoCiz(); });
   el('panoAl').onclick = ()=>panoyuOku(true);
-  el('panoOto').onchange = e=>{ veri.ayar.panoOto = e.target.checked; kaydet(); if(M) M.panoIzle(e.target.checked); else if(e.target.checked) panoyuOku(true); };
+  el('panoOto').onchange = e=>{ veri.ayar.panoOto = e.target.checked; kaydet(true); if(M) M.panoIzle(e.target.checked); else if(e.target.checked) panoyuOku(true); };
   const tm = el('panoTemizle'); if(tm) tm.onclick = ()=>{ if(!confirm('Son kopyalananlar listesi temizlensin mi? (Notlar ve resimler etkilenmez)')) return; const g=veri.pano.map(p=>p.gid).filter(Boolean); veri.pano=[]; kaydet(); g.forEach(gorselSil); panoCiz(); };
   k.querySelectorAll('.pano-oge').forEach(o=>{
     const p = veri.pano.find(x=>x.id===o.dataset.id);
@@ -2656,8 +2660,8 @@ function menuKapat(){ el('yeniMenu').classList.remove('acik'); }
 el('yeniBtn').onclick = ()=>modalAc(null);
 el('yeniMenuBtn').onclick = e=>{ e.stopPropagation(); el('yeniMenu').classList.toggle('acik'); };
 document.addEventListener('click',e=>{ if(!e.target.closest('.bolunmus')) menuKapat(); });
-document.querySelectorAll('.sekme').forEach(b=>b.onclick=()=>{ gorunum=b.dataset.g; veri.ayar.gorunum=gorunum; kaydet(); render(); });
-['fKat','fOnc','fDurum','fZaman','sirala','grupla'].forEach(i=>el(i).addEventListener('change',()=>{ veri.ayar.sirala=el('sirala').value; veri.ayar.grupla=el('grupla').value; kaydet(); render(); }));
+document.querySelectorAll('.sekme').forEach(b=>b.onclick=()=>{ gorunum=b.dataset.g; veri.ayar.gorunum=gorunum; kaydet(true); render(); });
+['fKat','fOnc','fDurum','fZaman','sirala','grupla'].forEach(i=>el(i).addEventListener('change',()=>{ veri.ayar.sirala=el('sirala').value; veri.ayar.grupla=el('grupla').value; kaydet(true); render(); }));
 let araZ; el('ara').addEventListener('input',()=>{ clearTimeout(araZ); araZ=setTimeout(()=>{ if(gorunum==='notlar'){ notListeCiz(); resimListeCiz(); panoCiz(); } else if(gorunum==='havale') havaleListeCiz(); else if(gorunum==='kisayol') kisayolCiz(); else render(); },120); });
 el('filtreTemizle').onclick = ()=>{ filtreSifirla(); render(); };
 document.addEventListener('keydown',e=>{
@@ -2691,7 +2695,7 @@ if(M){
   M.on('bildirim-tik', gid=>{ if(gid==='guncelleme') guncellemePenceresiAc(); else if(gid==='bugun') bugunuGoster(); else if(gid){ const g = bul(gid); if(g) modalAc(g); } });
   M.on('yeni-gorev', ()=>modalAc(null));
   M.on('sekme', sk=>{ gorunum = sk; veri.ayar.gorunum = sk; render(); });
-  M.on('pano-izle-degisti', b=>{ veri.ayar.panoOto = b; kaydet(); panoCiz(); });
+  M.on('pano-izle-degisti', b=>{ veri.ayar.panoOto = b; kaydet(true); panoCiz(); });
   M.on('uyandi', ()=>{ render(); bildirimKontrol(); });
   M.panoIzle(!!veri.ayar.panoOto);
   M.on('kisayol-kullanildi', id=>{ const k = veri.kisayollar.find(x=>x.id===id); if(k){ k.kullanim=(k.kullanim||0)+1; k.sonKullanim=Date.now(); kaydet(); } });

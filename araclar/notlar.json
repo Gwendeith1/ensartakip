@@ -1,5 +1,4 @@
 [
-  {"tip":"yeni","metin":"Otomatik güncelleme: program yeni sürümleri kendisi bulur, indirir ve tek tıkla kurar"},
-  {"tip":"yeni","metin":"Güncellemeden sonra Yenilikler ekranı"},
-  {"tip":"iyilesti","metin":"Ayarlar > Program bölümünde güncelleme durumu ve denetle düğmesi"}
+  {"tip":"duzeltme","metin":"Sekme değiştirirken üstteki kayıt göstergesi artık \"Kaydediliyor…\" diye yanıp sönmüyor"},
+  {"tip":"iyilesti","metin":"Gerçek bir değişiklik kaydedilirken yalnızca yeşil nokta kısa bir an yanıp söner"}
 ]

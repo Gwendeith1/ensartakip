@@ -1,25 +1,21 @@
 {
-  "surum": "1.2.0",
+  "surum": "1.2.1",
   "programSurum": "1.2.0",
   "tarih": "2026-12-03",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Otomatik güncelleme: program yeni sürümleri kendisi bulur, indirir ve tek tıkla kurar"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Güncellemeden sonra Yenilikler ekranı"
+      "tip": "duzeltme",
+      "metin": "Sekme değiştirirken üstteki kayıt göstergesi artık \"Kaydediliyor…\" diye yanıp sönmüyor"
     },
     {
       "tip": "iyilesti",
-      "metin": "Ayarlar > Program bölümünde güncelleme durumu ve denetle düğmesi"
+      "metin": "Gerçek bir değişiklik kaydedilirken yalnızca yeşil nokta kısa bir an yanıp söner"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.2.0.ensar",
-    "sha256": "d64e683c316edd9cfbfa982115747b1a988b77e35048b54ff599c4931c8e04fb",
-    "boyut": 210936
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.2.1.ensar",
+    "sha256": "4db161d1c990c9fd8b5301cf7de93eb19d0d70217755512c976d62e5e8aca145",
+    "boyut": 211121
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Is-Takip-Kurulum-1.2.0.exe",

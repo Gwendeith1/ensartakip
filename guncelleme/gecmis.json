@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.2.1",
+    "tarih": "2026-12-03",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Sekme değiştirirken üstteki kayıt göstergesi artık \"Kaydediliyor…\" diye yanıp sönmüyor"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Gerçek bir değişiklik kaydedilirken yalnızca yeşil nokta kısa bir an yanıp söner"
+      }
+    ]
+  },
+  {
     "surum": "1.2.0",
     "tarih": "2026-12-03",
     "notlar": [
