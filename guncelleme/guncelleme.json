@@ -1,33 +1,41 @@
 {
-  "surum": "1.5.0",
+  "surum": "1.6.0",
   "programSurum": "1.5.0",
   "tarih": "2026-12-03",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Ana Sayfa: bugünün işleri, devam eden ve bekleyenler, önümüzdeki 7 gün, notlar ve beklenen havaleler tek ekranda; program her açıldığında ilk bu ekran gelir"
+      "metin": "Akıllı ekleme: 'yarın 14:00 Aras'ı ara', 'cuma faturalar acil', '15 aralığa kadar teklif' gibi yaz; tarih, saat ve öncelik kendiliğinden ayarlanır. Altta ne anlaşıldığı görünür, × ile yok sayılır"
     },
     {
       "tip": "yeni",
-      "metin": "Notlara 🔔 'Her sabah hatırlat' işareti: işaretli notlar sabah bildiriminde ve Ana Sayfa'da görünür (hızlı not penceresinde de var)"
+      "metin": "Sağ tık menüsü: bir işe sağ tıklayınca bugüne/yarına/gelecek haftaya taşı, durum, öncelik, kopyala, sil"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Toplu işlem: Ctrl ile tıklayarak birkaç iş seç, alttaki çubuktan hepsini birden tamamla, taşı ya da sil (Geri al var)"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Başlığa çift tıklayınca yerinde değiştirilir"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Odak modu: işin ▶ düğmesi sayacı başlatır, büyük odak ekranı açılır; küçültünce sağ altta sayaç kalır. Harcanan süre işe ve rapora yazılır"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Gün sonu: Ana Sayfa'daki 'Günü kapat' ya da akşam bildirimi; kalan işleri tek tıkla yarına, pazartesiye taşı ya da bitir"
     },
     {
       "tip": "iyilesti",
-      "metin": "Bilgisayar açılınca program artık pencereyle birlikte açılır (Ayarlar → Program'dan kapatılabilir)"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Ana Sayfa'da bir işi 'Bugün' sütununa sürükleyince bugüne planlanır, 'Sürmekte'ye sürükleyince devam ediyor olur"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Durumlar ekranındaki sütunlar artık ekranın boyunu dolduruyor"
+      "metin": "Ana Sayfa ve Durumlar'da kart düğmeleri artık yer kaplamıyor, başlıklar daha geniş görünüyor"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.5.0.ensar",
-    "sha256": "45ec72603b640ded84fe04b99a7fac8ef5ddd0aa015ab83d22de2e76d7eb11a0",
-    "boyut": 264842
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.6.0.ensar",
+    "sha256": "eef29079ea800893f3239ec4128a964437f17f34f4ef6a4e5f077135492057bc",
+    "boyut": 300455
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.5.0.exe",
