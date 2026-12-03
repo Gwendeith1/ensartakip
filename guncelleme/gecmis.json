@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.3.0",
+    "tarih": "2026-12-03",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Genel arama: Ctrl+F ya da üstteki 🔍 Ara ile görev, arşiv, not, resim, havale, kısayol ve son kopyalananlarda tek kutudan ara"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Değişkenli hazır mesajlar: kısayola {müşteri}, {tutar}, {takip no} gibi alanlar koy, kopyalarken doldur"
+      },
+      {
+        "tip": "yeni",
+        "metin": "{tarih}, {yarın} ve {saat} alanları kendiliğinden dolar; daha önce yazdığın değerler öneri olarak gelir"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Hızlı kopyala penceresi (Ctrl+Shift+K) değişkenli mesajları da doldurup kopyalıyor"
+      }
+    ]
+  },
+  {
     "surum": "1.2.1",
     "tarih": "2026-12-03",
     "notlar": [

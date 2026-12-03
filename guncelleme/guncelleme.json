@@ -1,21 +1,29 @@
 {
-  "surum": "1.2.1",
+  "surum": "1.3.0",
   "programSurum": "1.2.0",
   "tarih": "2026-12-03",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Sekme değiştirirken üstteki kayıt göstergesi artık \"Kaydediliyor…\" diye yanıp sönmüyor"
+      "tip": "yeni",
+      "metin": "Genel arama: Ctrl+F ya da üstteki 🔍 Ara ile görev, arşiv, not, resim, havale, kısayol ve son kopyalananlarda tek kutudan ara"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Değişkenli hazır mesajlar: kısayola {müşteri}, {tutar}, {takip no} gibi alanlar koy, kopyalarken doldur"
+    },
+    {
+      "tip": "yeni",
+      "metin": "{tarih}, {yarın} ve {saat} alanları kendiliğinden dolar; daha önce yazdığın değerler öneri olarak gelir"
     },
     {
       "tip": "iyilesti",
-      "metin": "Gerçek bir değişiklik kaydedilirken yalnızca yeşil nokta kısa bir an yanıp söner"
+      "metin": "Hızlı kopyala penceresi (Ctrl+Shift+K) değişkenli mesajları da doldurup kopyalıyor"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.2.1.ensar",
-    "sha256": "4db161d1c990c9fd8b5301cf7de93eb19d0d70217755512c976d62e5e8aca145",
-    "boyut": 211121
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.3.0.ensar",
+    "sha256": "9cb2c05fccf00e1450275ed6a732732717f1f8c35933876ee4202e4887535401",
+    "boyut": 230172
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Is-Takip-Kurulum-1.2.0.exe",

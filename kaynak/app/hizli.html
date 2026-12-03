@@ -32,6 +32,17 @@
   .alt button{color:#6B3FA0;font-weight:700;font-size:12.5px}
   .tamam{position:fixed;inset:0;background:rgba(255,255,255,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:18px;font-weight:800;color:var(--yesil)}
   .tamam.goster{display:flex}
+  .form{padding:6px 12px 10px;display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto}
+  .form h3{font-size:14px;display:flex;align-items:center;gap:8px}
+  .form h3 button{color:var(--gri);font-size:13px;font-weight:600}
+  .form label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#444;display:block;margin-bottom:3px}
+  .form input{width:100%;border:1px solid var(--cizgi);border-radius:8px;padding:8px 10px;font-size:14px;outline:none}
+  .form input:focus{border-color:var(--sari-koyu);box-shadow:0 0 0 3px var(--sari-acik)}
+  .onizleme{white-space:pre-wrap;word-break:break-word;background:var(--gri-acik);border-left:4px solid var(--sari);border-radius:8px;padding:9px 10px;font-size:13px;line-height:1.5}
+  .onizleme mark{background:var(--sari);border-radius:3px;padding:0 2px}
+  .form .kop{background:var(--sari);color:var(--siyah);font-weight:800;border-radius:8px;padding:10px;font-size:14px}
+  .uyari{color:#b45309;font-size:12px;font-weight:600;min-height:14px}
+  .rozet{font-size:10.5px;font-weight:700;background:var(--sari-acik);color:#8a5d00;border-radius:10px;padding:1px 6px;margin-left:5px}
   .tamam span{font-size:13px;color:var(--gri);font-weight:600;max-width:90%;text-align:center}
 </style>
 </head>
@@ -39,6 +50,7 @@
   <div class="bas"><div class="kutu">E</div><b>Hızlı kopyala</b><button id="kapat" title="Kapat (Esc)">×</button></div>
   <div class="ara"><input id="ara" placeholder="Ara… ↑↓ seç, Enter kopyala" autocomplete="off"></div>
   <div id="liste"></div>
+  <div class="form" id="form" hidden></div>
   <div class="alt"><span>Esc kapatır</span><button id="ana">Kısayolları düzenle</button></div>
   <div class="tamam" id="tamam">✓ Kopyalandı<span id="tamamAd"></span></div>
 <script>
@@ -46,11 +58,19 @@
   const E = window.ensar;
   const SIRA = ['IBAN','Adres','Mesaj'];
   const IBAN = /TR\s?\d{2}(?:\s?\d{4}){5}\s?\d{2}/i;
+  const DG = /\{([^{}\n]{1,30})\}/g;
+  const pad = n => String(n).padStart(2,'0');
+  const degiskenler = m => [...new Set([...String(m||'').matchAll(DG)].map(x=>x[1].trim()))];
+  function oto(ad){ const a = ad.toLocaleLowerCase('tr'), d = new Date(), tr = x=>pad(x.getDate())+'.'+pad(x.getMonth()+1)+'.'+x.getFullYear();
+    if(a==='tarih'||a==='bugün'||a==='bugun') return tr(d); if(a==='yarın'||a==='yarin'){ const y=new Date(d); y.setDate(d.getDate()+1); return tr(y); } if(a==='saat') return pad(d.getHours())+':'+pad(d.getMinutes()); return ''; }
+  const doldur = (m,v) => String(m).replace(DG,(x,ad)=>v[ad.trim()]||x);
+  let formK = null, formUyarildi = false;
   const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ara = document.getElementById('ara'), liste = document.getElementById('liste');
   let L = [], gor = [], sec = 0;
   async function yukle(){
     L = (await E.hizliListe()) || [];
+    formKapat();
     document.getElementById('tamam').classList.remove('goster');
     ara.value = ''; sec = 0; ciz(); ara.focus();
   }
@@ -65,20 +85,46 @@
     if(!gor.length){ liste.innerHTML = '<div class="bos">Bulunamadı.</div>'; return; }
     let i = 0;
     liste.innerHTML = gruplar.map(g=>`<div class="grup">${esc(g)}</div>`+gr[g].map(k=>{ const n = i++; const son = String(k.metin||'').split('\n').map(x=>x.trim()).filter(Boolean);
-      return `<div class="oge ${n===sec?'sec':''}" data-i="${n}"><div class="ic"><b>${esc(k.baslik)}</b><small>${esc(son[son.length-1]||'')}</small></div>${IBAN.test(k.metin)?`<button class="iban" data-iban="${n}" title="Sadece IBAN numarasını kopyala">IBAN</button>`:''}</div>`; }).join('')).join('');
+      return `<div class="oge ${n===sec?'sec':''}" data-i="${n}"><div class="ic"><b>${esc(k.baslik)}${degiskenler(k.metin).length?'<span class="rozet">✎ doldurulur</span>':''}</b><small>${esc(son[son.length-1]||'')}</small></div>${IBAN.test(k.metin)?`<button class="iban" data-iban="${n}" title="Sadece IBAN numarasını kopyala">IBAN</button>`:''}</div>`; }).join('')).join('');
     liste.querySelectorAll('.oge').forEach(o=>o.onclick=e=>{ if(e.target.closest('[data-iban]')) return; kopyala(+o.dataset.i,false); });
     liste.querySelectorAll('[data-iban]').forEach(b=>b.onclick=()=>kopyala(+b.dataset.iban,true));
     const s = liste.querySelector('.oge.sec'); if(s) s.scrollIntoView({block:'nearest'});
   }
+  function formAc(k){
+    formK = k; formUyarildi = false;
+    const f = document.getElementById('form'), adlar = degiskenler(k.metin);
+    liste.hidden = true; document.querySelector('.ara').hidden = true; f.hidden = false;
+    f.innerHTML = `<h3><button id="geri">← Geri</button>${esc(k.baslik)}</h3>`+adlar.map(a=>`<div><label>${esc(a)}</label><input data-dg="${esc(a)}" value="${esc(oto(a))}" autocomplete="off"></div>`).join('')+
+      `<div><label>Kopyalanacak metin</label><div class="onizleme" id="oniz"></div></div><div class="uyari" id="uyari"></div><button class="kop" id="kop">⧉ Kopyala</button>`;
+    const gir = [...f.querySelectorAll('[data-dg]')];
+    const oniz = ()=>{ const v = {}; gir.forEach(g=>v[g.dataset.dg]=g.value.trim()); document.getElementById('oniz').innerHTML = esc(doldur(k.metin,v)).replace(/\{([^{}\n]{1,30})\}/g,'<mark>{$1}</mark>'); return v; };
+    gir.forEach((g,i)=>{ g.oninput = ()=>{ formUyarildi=false; document.getElementById('uyari').textContent=''; oniz(); }; g.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); if(e.ctrlKey || i===gir.length-1) formKopyala(); else gir[i+1].focus(); } }; });
+    document.getElementById('geri').onclick = ()=>{ formKapat(); ara.focus(); };
+    document.getElementById('kop').onclick = formKopyala;
+    oniz(); const ilk = gir.find(g=>!g.value)||gir[0]; if(ilk) ilk.focus();
+    async function formKopyala(){
+      const v = oniz(), bos = Object.keys(v).filter(a=>!v[a]);
+      if(bos.length && !formUyarildi){ formUyarildi = true; document.getElementById('uyari').textContent = 'Boş alan: '+bos.join(', ')+'. Yine de kopyalamak için tekrar bas.'; return; }
+      const t = doldur(k.metin, v).trim();
+      try{ await navigator.clipboard.writeText(t); }
+      catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      document.getElementById('tamamAd').textContent = k.baslik;
+      document.getElementById('tamam').classList.add('goster');
+      setTimeout(()=>E.hizliKapat(), 450);
+    }
+  }
+  function formKapat(){ formK = null; const f = document.getElementById('form'); f.hidden = true; f.innerHTML = ''; liste.hidden = false; document.querySelector('.ara').hidden = false; }
   async function kopyala(i, sadeceIban){
     const k = gor[i]; if(!k) return;
+    if(!sadeceIban && degiskenler(k.metin).length){ formAc(k); return; }
     document.getElementById('tamamAd').textContent = k.baslik + (sadeceIban ? ' · IBAN' : '');
     document.getElementById('tamam').classList.add('goster');
     await E.hizliKopyala(k.id, sadeceIban);
   }
   ara.addEventListener('input',()=>{ sec = 0; ciz(); });
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){ E.hizliKapat(); return; }
+    if(e.key==='Escape'){ if(formK){ formKapat(); ara.focus(); } else E.hizliKapat(); return; }
+    if(formK) return;
     if(e.key==='ArrowDown'){ e.preventDefault(); if(sec < gor.length-1){ sec++; ciz(); } }
     if(e.key==='ArrowUp'){ e.preventDefault(); if(sec > 0){ sec--; ciz(); } }
     if(e.key==='Enter'){ e.preventDefault(); kopyala(sec, e.shiftKey); }
