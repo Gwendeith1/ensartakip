@@ -1,0 +1,13 @@
+{
+  "name": "ensar-is-takip",
+  "productName": "Ensar Is Takip",
+  "version": "1.2.0",
+  "description": "Ensar Makina iş takip programı",
+  "main": "main.js",
+  "author": "Ensar Makina",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  }
+}

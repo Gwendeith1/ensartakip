@@ -1,0 +1,35 @@
+'use strict';
+const { contextBridge, ipcRenderer } = require('electron');
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum'];
+contextBridge.exposeInMainWorld('ensar', {
+  masaustu: true,
+  veriOku: () => ipcRenderer.invoke('veri-oku'),
+  veriYaz: json => ipcRenderer.invoke('veri-yaz', json),
+  gorselYaz: (ad, veri) => ipcRenderer.invoke('gorsel-yaz', ad, veri),
+  gorselOku: ad => ipcRenderer.invoke('gorsel-oku', ad),
+  gorselSil: ad => ipcRenderer.invoke('gorsel-sil', ad),
+  klasorAc: () => ipcRenderer.invoke('klasor-ac'),
+  klasorDegistir: () => ipcRenderer.invoke('klasor-degistir'),
+  bildirim: o => ipcRenderer.invoke('bildirim', o),
+  panoOku: () => ipcRenderer.invoke('pano-oku'),
+  panoYazMetin: t => ipcRenderer.invoke('pano-yaz-metin', t),
+  panoYazGorsel: v => ipcRenderer.invoke('pano-yaz-gorsel', v),
+  panoIzle: b => ipcRenderer.invoke('pano-izle', b),
+  baslangic: b => ipcRenderer.invoke('baslangic', b),
+  bilgi: () => ipcRenderer.invoke('bilgi'),
+  guncellemeYukle: () => ipcRenderer.invoke('guncelleme-yukle'),
+  guncellemeGeriAl: () => ipcRenderer.invoke('guncelleme-geri-al'),
+  cikis: () => ipcRenderer.invoke('cikis'),
+  kisayollar: l => ipcRenderer.invoke('kisayollar', l),
+  guncellemeDurum: () => ipcRenderer.invoke('guncelleme-durum'),
+  guncellemeKontrol: () => ipcRenderer.invoke('guncelleme-kontrol'),
+  guncellemeUygula: () => ipcRenderer.invoke('guncelleme-uygula'),
+  guncellemeErtele: () => ipcRenderer.invoke('guncelleme-ertele'),
+  yenilikAl: () => ipcRenderer.invoke('yenilik-al'),
+  kisayolTus: acc => ipcRenderer.invoke('kisayol-tus', acc),
+  hizliListe: () => ipcRenderer.invoke('hizli-liste'),
+  hizliKopyala: (id, sadeceIban) => ipcRenderer.invoke('hizli-kopyala', id, sadeceIban),
+  hizliKapat: () => ipcRenderer.invoke('hizli-kapat'),
+  hizliAna: () => ipcRenderer.invoke('hizli-ana'),
+  on: (kanal, fn) => { if (KANALLAR.includes(kanal)) ipcRenderer.on(kanal, (e, ...a) => fn(...a)); }
+});

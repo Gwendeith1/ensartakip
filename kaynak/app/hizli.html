@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Hızlı kopyala · Ensar İş Takip</title>
+<style>
+  :root{--sari:#FFC20E;--sari-acik:#FFF4CC;--sari-koyu:#E5A800;--siyah:#1E1E1E;--gri:#6B6B6B;--gri-acik:#F2F2F0;--cizgi:#E2E2DE;--yesil:#2E9E5B}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:14px;color:var(--siyah);background:#fff;display:flex;flex-direction:column;border:1px solid #cfcfcf}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  .bas{background:var(--siyah);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;border-bottom:4px solid var(--sari);-webkit-app-region:drag}
+  .bas .kutu{background:var(--sari);color:var(--siyah);width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:14px}
+  .bas b{flex:1;font-size:14px}
+  .bas button{-webkit-app-region:no-drag;color:#ccc;font-size:20px;line-height:1;padding:0 4px}
+  .bas button:hover{color:#fff}
+  .ara{padding:10px 12px 6px}
+  .ara input{width:100%;border:2px solid var(--siyah);border-radius:8px;padding:9px 11px;font-size:14.5px;outline:none}
+  .ara input:focus{border-color:var(--sari-koyu);box-shadow:0 0 0 3px var(--sari-acik)}
+  #liste{flex:1;overflow-y:auto;padding:4px 8px 8px}
+  .grup{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--gri);margin:10px 6px 4px}
+  .oge{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer;border:2px solid transparent}
+  .oge:hover{background:var(--gri-acik)}
+  .oge.sec{background:var(--sari-acik);border-color:var(--sari)}
+  .oge .ic{flex:1;min-width:0}
+  .oge b{display:block;font-size:14px}
+  .oge small{display:block;color:var(--gri);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Consolas,monospace}
+  .oge .iban{border:1px solid var(--cizgi);background:#fff;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:700}
+  .oge .iban:hover{border-color:var(--sari-koyu);background:var(--sari-acik)}
+  .bos{color:var(--gri);text-align:center;padding:40px 16px;line-height:1.6}
+  .alt{border-top:1px solid var(--cizgi);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--gri)}
+  .alt button{color:#6B3FA0;font-weight:700;font-size:12.5px}
+  .tamam{position:fixed;inset:0;background:rgba(255,255,255,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:18px;font-weight:800;color:var(--yesil)}
+  .tamam.goster{display:flex}
+  .tamam span{font-size:13px;color:var(--gri);font-weight:600;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+  <div class="bas"><div class="kutu">E</div><b>Hızlı kopyala</b><button id="kapat" title="Kapat (Esc)">×</button></div>
+  <div class="ara"><input id="ara" placeholder="Ara… ↑↓ seç, Enter kopyala" autocomplete="off"></div>
+  <div id="liste"></div>
+  <div class="alt"><span>Esc kapatır</span><button id="ana">Kısayolları düzenle</button></div>
+  <div class="tamam" id="tamam">✓ Kopyalandı<span id="tamamAd"></span></div>
+<script>
+(function(){
+  const E = window.ensar;
+  const SIRA = ['IBAN','Adres','Mesaj'];
+  const IBAN = /TR\s?\d{2}(?:\s?\d{4}){5}\s?\d{2}/i;
+  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ara = document.getElementById('ara'), liste = document.getElementById('liste');
+  let L = [], gor = [], sec = 0;
+  async function yukle(){
+    L = (await E.hizliListe()) || [];
+    document.getElementById('tamam').classList.remove('goster');
+    ara.value = ''; sec = 0; ciz(); ara.focus();
+  }
+  function ciz(){
+    const q = ara.value.trim().toLocaleLowerCase('tr');
+    const f = L.filter(k=>!q || [k.baslik,k.metin,k.grup].join(' ').toLocaleLowerCase('tr').includes(q));
+    const gr = {}; f.forEach(k=>{ (gr[k.grup||'Diğer'] ||= []).push(k); });
+    const gruplar = Object.keys(gr).sort((a,b)=>{ const x=SIRA.indexOf(a), y=SIRA.indexOf(b); return (x<0?50:x)-(y<0?50:y) || a.localeCompare(b,'tr'); });
+    gor = gruplar.flatMap(g=>gr[g]);
+    if(sec >= gor.length) sec = Math.max(0, gor.length-1);
+    if(!L.length){ liste.innerHTML = '<div class="bos">Henüz kısayol yok.<br>IBAN, adres ve hazır mesajlarını programdaki <b>Kısayollar</b> sekmesinden ekle.</div>'; return; }
+    if(!gor.length){ liste.innerHTML = '<div class="bos">Bulunamadı.</div>'; return; }
+    let i = 0;
+    liste.innerHTML = gruplar.map(g=>`<div class="grup">${esc(g)}</div>`+gr[g].map(k=>{ const n = i++; const son = String(k.metin||'').split('\n').map(x=>x.trim()).filter(Boolean);
+      return `<div class="oge ${n===sec?'sec':''}" data-i="${n}"><div class="ic"><b>${esc(k.baslik)}</b><small>${esc(son[son.length-1]||'')}</small></div>${IBAN.test(k.metin)?`<button class="iban" data-iban="${n}" title="Sadece IBAN numarasını kopyala">IBAN</button>`:''}</div>`; }).join('')).join('');
+    liste.querySelectorAll('.oge').forEach(o=>o.onclick=e=>{ if(e.target.closest('[data-iban]')) return; kopyala(+o.dataset.i,false); });
+    liste.querySelectorAll('[data-iban]').forEach(b=>b.onclick=()=>kopyala(+b.dataset.iban,true));
+    const s = liste.querySelector('.oge.sec'); if(s) s.scrollIntoView({block:'nearest'});
+  }
+  async function kopyala(i, sadeceIban){
+    const k = gor[i]; if(!k) return;
+    document.getElementById('tamamAd').textContent = k.baslik + (sadeceIban ? ' · IBAN' : '');
+    document.getElementById('tamam').classList.add('goster');
+    await E.hizliKopyala(k.id, sadeceIban);
+  }
+  ara.addEventListener('input',()=>{ sec = 0; ciz(); });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ E.hizliKapat(); return; }
+    if(e.key==='ArrowDown'){ e.preventDefault(); if(sec < gor.length-1){ sec++; ciz(); } }
+    if(e.key==='ArrowUp'){ e.preventDefault(); if(sec > 0){ sec--; ciz(); } }
+    if(e.key==='Enter'){ e.preventDefault(); kopyala(sec, e.shiftKey); }
+  });
+  document.getElementById('kapat').onclick = ()=>E.hizliKapat();
+  document.getElementById('ana').onclick = ()=>E.hizliAna();
+  E.on('hizli-yenile', yukle);
+  window.addEventListener('focus',()=>ara.focus());
+  yukle();
+})();
+</script>
+</body>
+</html>

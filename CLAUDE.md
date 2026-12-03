@@ -1,0 +1,56 @@
+# Ensar İş Takip — çalışma notları
+
+Kullanıcıyla Türkçe konuş. Program tek bir kişinin (Ensar Makina) bilgisayarında kurulu; her değişiklik doğrudan onun günlük işini etkiler.
+
+## Yapı
+
+- `kaynak/app/index.html` — tüm arayüz (tek dosya, vanilla JS). `window.ensar` varsa masaüstü modunda çalışır; yoksa tarayıcıda da açılır.
+- `kaynak/app/hizli.html` — Ctrl+Shift+K ile açılan Hızlı kopyala penceresi.
+- `kaynak/main.js` — Electron ana süreç: tepsi simgesi, bildirimler, pano izleme, kayıt klasörü (Belgeler\Ensar Is Takip), global kısayol, otomatik güncelleme.
+- `kaynak/preload.js` — `window.ensar` köprüsü.
+- `kaynak/kurulum/kurulum.nsi` — NSIS kurulum betiği (kullanıcı düzeyi, `/S` sessiz kurulumda programı yeniden başlatır).
+- `guncelleme/guncelleme.json` — kurulu programların okuduğu sürüm bilgisi (raw.githubusercontent.com üzerinden).
+
+## Sürüm kuralları
+
+- Arayüz sürümü: `kaynak/app/index.html` içindeki `<meta name="ensar-surum" content="X.Y.Z">`.
+- Program sürümü: `kaynak/package.json` → `version`. Yalnızca `main.js`, `preload.js` veya kurulum değişince yükselt.
+- Arayüz sürümü her zaman ≥ program sürümü.
+
+## Güncelleme yayınlama
+
+Bu oturum türünde GitHub Releases oluşturulamıyor; güncellemeler depodaki `guncelleme/` klasöründen sunuluyor.
+
+**Yalnızca arayüz değiştiyse (index.html / hizli.html):**
+1. `ensar-surum` değerini yükselt (ör. 1.2.0 → 1.2.1).
+2. `araclar/notlar.json` dosyasına bu sürümün notlarını yaz (`tip`: `yeni` | `iyilesti` | `duzeltme`, kısa Türkçe cümleler).
+3. `node araclar/guncelleme-hazirla.mjs --notlar araclar/notlar.json`
+4. Commit + push (main). Programlar 3 saat içinde (ya da açılışta) güncellemeyi alır.
+
+**main.js / preload.js / kurulum değiştiyse:**
+1. `package.json` version ve `ensar-surum` aynı yeni sürüme yükseltilir, `kurulum.nsi` içindeki `VERSION` de.
+2. Kurulumu derle (aşağıda), sonra `node araclar/guncelleme-hazirla.mjs --notlar araclar/notlar.json --kurulum kaynak/dist/Ensar-Is-Takip-Kurulum-X.Y.Z.exe`
+3. README'deki indirme bağlantısını yeni dosya adına güncelle. Commit + push.
+
+## Derleme (Linux üzerinde, wine gerekmez)
+
+```
+cd kaynak && npm ci
+npx electron-builder --win --x64 --config build-ayar.json     # dist/win-unpacked
+node ikon-yaz.mjs X.Y.Z                                         # exe simgesi + sürüm bilgisi (resedit; npm i --no-save resedit@2 pe-library@0)
+cd kurulum && NSISDIR=~/.cache/electron-builder/nsis/nsis-3.0.4.1 $NSISDIR/linux/makensis -INPUTCHARSET UTF8 kurulum.nsi
+```
+
+NSIS ikili dosyaları electron-builder ilk çalıştığında `~/.cache/electron-builder/nsis` altına iner; `kurulum.nsi` içindeki `!addplugindir` yolu da oraya bakar (WinShell, nsProcess eklentileri).
+
+## Test
+
+- Tarayıcı: `kaynak/app/index.html` dosyasını puppeteer-core + google-chrome ile aç.
+- Masaüstü: `ENSAR_TEST=1 [ENSAR_TEST_DOSYA=./test-xxx.js] xvfb-run -a ./node_modules/electron/dist/electron . --no-sandbox --disable-gpu` (TEST modunda veriler geçici klasöre yazılır, bildirimler konsola düşer).
+- Güncelleme: `ENSAR_GUNCELLEME_URL=http://127.0.0.1:8765/guncelleme.json` ile yerel sunucudan dene (`test-guncelleme.js`).
+
+## Dikkat
+
+- Kullanıcı verisi (görevler, havaleler, IBAN'lar) asla depoya girmez.
+- `prompt()` Electron'da çalışmaz; arayüzde `soruSor()` kullan.
+- Kurulum dosyası 95 MB'ı geçmemeli (GitHub sınırı 100 MB).

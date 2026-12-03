@@ -1,0 +1,20 @@
+[
+  {
+    "surum": "1.2.0",
+    "tarih": "2026-12-03",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Otomatik güncelleme: program yeni sürümleri kendisi bulur, indirir ve tek tıkla kurar"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Güncellemeden sonra Yenilikler ekranı"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Ayarlar > Program bölümünde güncelleme durumu ve denetle düğmesi"
+      }
+    ]
+  }
+]
