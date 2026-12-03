@@ -25,6 +25,12 @@ VIAddVersionKey /LANG=1055 "LegalCopyright" "Ensar Makina"
 !include "MUI2.nsh"
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "karsilama.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "karsilama.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "baslik.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "baslik.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "${APPNAME} kuruluyor"
 !define MUI_WELCOMEPAGE_TEXT "Ensar Makina iş takip programı bilgisayarına kurulacak.$\r$\n$\r$\nProgram açıksa kurulum sırasında kapatılır. Mevcut görevlerin, notların ve kayıtların silinmez.$\r$\n$\r$\nDevam etmek için İleri'ye tıkla."
