@@ -1,4 +1,4 @@
-# Ensar İş Takip — çalışma notları
+# Ensar Asistan (eski adı Ensar İş Takip) — çalışma notları
 
 Kullanıcıyla Türkçe konuş. Program tek bir kişinin (Ensar Makina) bilgisayarında kurulu; her değişiklik doğrudan onun günlük işini etkiler.
 
@@ -6,10 +6,15 @@ Kullanıcıyla Türkçe konuş. Program tek bir kişinin (Ensar Makina) bilgisay
 
 - `kaynak/app/index.html` — tüm arayüz (tek dosya, vanilla JS). `window.ensar` varsa masaüstü modunda çalışır; yoksa tarayıcıda da açılır.
 - `kaynak/app/hizli.html` — Ctrl+Shift+K ile açılan Hızlı kopyala penceresi.
+- `kaynak/app/not.html` — Ctrl+Shift+Y ile açılan Hızlı not penceresi (kayıtlı notlar; veri ana penceredeki `veri.notlar`, main.js üzerinden aktarılır).
 - `kaynak/main.js` — Electron ana süreç: tepsi simgesi, bildirimler, pano izleme, kayıt klasörü (Belgeler\Ensar Is Takip), global kısayol, otomatik güncelleme.
 - `kaynak/preload.js` — `window.ensar` köprüsü.
 - `kaynak/kurulum/kurulum.nsi` — NSIS kurulum betiği (kullanıcı düzeyi, `/S` sessiz kurulumda programı yeniden başlatır).
 - `guncelleme/guncelleme.json` — kurulu programların okuduğu sürüm bilgisi (raw.githubusercontent.com üzerinden).
+
+## İç adlar — değiştirme
+
+Görünen ad "Ensar Asistan". Şunlar bilerek eski adla kalıyor, değiştirilirse kullanıcının ayarları, kayıtları veya bildirim izni kopar: exe adı `Ensar Is Takip.exe`, `app.setName('Ensar Is Takip')` (userData), kayıt klasörü `Belgeler\Ensar Is Takip`, AUMID `com.ensarmakina.istakip`, kurulum klasörü `EnsarIsTakip`, kaldırma kayıt anahtarı `EnsarIsTakip`, `ensar_isler_v2` veri anahtarı.
 
 ## Sürüm kuralları
 
@@ -21,7 +26,7 @@ Kullanıcıyla Türkçe konuş. Program tek bir kişinin (Ensar Makina) bilgisay
 
 Bu oturum türünde GitHub Releases oluşturulamıyor; güncellemeler depodaki `guncelleme/` klasöründen sunuluyor.
 
-**Yalnızca arayüz değiştiyse (index.html / hizli.html):**
+**Yalnızca arayüz değiştiyse (index.html / hizli.html / not.html):**
 1. `ensar-surum` değerini yükselt (ör. 1.2.0 → 1.2.1).
 2. `araclar/notlar.json` dosyasına bu sürümün notlarını yaz (`tip`: `yeni` | `iyilesti` | `duzeltme`, kısa Türkçe cümleler).
 3. `node araclar/guncelleme-hazirla.mjs --notlar araclar/notlar.json`
@@ -52,5 +57,7 @@ NSIS ikili dosyaları electron-builder ilk çalıştığında `~/.cache/electron
 ## Dikkat
 
 - Kullanıcı verisi (görevler, havaleler, IBAN'lar) asla depoya girmez.
-- `prompt()` Electron'da çalışmaz; arayüzde `soruSor()` kullan.
+- `prompt()` Electron'da çalışmaz; arayüzde `soruSor()` kullan. `confirm()` yerine `await onayla(mesaj, {evet, tehlikeli})`.
+- Global tuşlar Windows genelinde başka programların kısayolunu ezer; Ctrl+Shift+N (Chrome gizli pencere, Gezgin yeni klasör) gibi yaygın tuşları varsayılan yapma.
+- Kurulum görselleri: `python3 araclar/kurulum-gorselleri.py`
 - Kurulum dosyası 95 MB'ı geçmemeli (GitHub sınırı 100 MB).

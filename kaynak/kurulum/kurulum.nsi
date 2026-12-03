@@ -1,15 +1,16 @@
 ﻿Unicode true
 ManifestDPIAware true
-!define APPNAME "Ensar İş Takip"
+!define APPNAME "Ensar Asistan"
+!define ESKIAD "Ensar İş Takip"
 !define EXE "Ensar Is Takip.exe"
-!define VERSION "1.2.0"
+!define VERSION "1.4.0"
 !define AUMID "com.ensarmakina.istakip"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnsarIsTakip"
 !addplugindir /x86-unicode "/root/.cache/electron-builder/nsis/nsis-resources-3.4.1/plugins/x86-unicode"
 
 Name "${APPNAME}"
 Caption "${APPNAME} ${VERSION} Kurulumu"
-OutFile "../dist/Ensar-Is-Takip-Kurulum-${VERSION}.exe"
+OutFile "../dist/Ensar-Asistan-Kurulum-${VERSION}.exe"
 InstallDir "$LOCALAPPDATA\Programs\EnsarIsTakip"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -33,7 +34,7 @@ VIAddVersionKey /LANG=1055 "LegalCopyright" "Ensar Makina"
 !define MUI_HEADERIMAGE_UNBITMAP "baslik.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "${APPNAME} kuruluyor"
-!define MUI_WELCOMEPAGE_TEXT "Ensar Makina iş takip programı bilgisayarına kurulacak.$\r$\n$\r$\nProgram açıksa kurulum sırasında kapatılır. Mevcut görevlerin, notların ve kayıtların silinmez.$\r$\n$\r$\nDevam etmek için İleri'ye tıkla."
+!define MUI_WELCOMEPAGE_TEXT "Ensar Makina iş takip ve asistan programı bilgisayarına kurulacak.$\r$\n$\r$\nProgram açıksa kurulum sırasında kapatılır. Mevcut görevlerin, notların ve kayıtların silinmez.$\r$\n$\r$\nDevam etmek için İleri'ye tıkla."
 !define MUI_FINISHPAGE_TITLE "Kurulum tamamlandı"
 !define MUI_FINISHPAGE_TEXT "${APPNAME} kuruldu. Masaüstünde ve Başlat menüsünde kısayolu var.$\r$\n$\r$\nPencereyi kapatınca program saatin yanındaki sarı E simgesinde çalışmaya ve bildirim göndermeye devam eder."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
@@ -66,13 +67,15 @@ Section "Kur"
   File "icon.ico"
   WriteUninstaller "$INSTDIR\Kaldir.exe"
 
+  Delete "$SMPROGRAMS\${ESKIAD}.lnk"
+  Delete "$DESKTOP\${ESKIAD}.lnk"
   CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico" 0
   WinShell::SetLnkAUMI "$SMPROGRAMS\${APPNAME}.lnk" "${AUMID}"
   CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico" 0
   WinShell::SetLnkAUMI "$DESKTOP\${APPNAME}.lnk" "${AUMID}"
 
   WriteRegStr HKCU "Software\Classes\.ensar" "" "EnsarIsTakip.Guncelleme"
-  WriteRegStr HKCU "Software\Classes\EnsarIsTakip.Guncelleme" "" "Ensar İş Takip güncellemesi"
+  WriteRegStr HKCU "Software\Classes\EnsarIsTakip.Guncelleme" "" "Ensar Asistan güncellemesi"
   WriteRegStr HKCU "Software\Classes\EnsarIsTakip.Guncelleme\DefaultIcon" "" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "Software\Classes\EnsarIsTakip.Guncelleme\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
 
@@ -96,6 +99,8 @@ Section "Uninstall"
   Sleep 1500
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   Delete "$DESKTOP\${APPNAME}.lnk"
+  Delete "$SMPROGRAMS\${ESKIAD}.lnk"
+  Delete "$DESKTOP\${ESKIAD}.lnk"
   DeleteRegKey HKCU "Software\Classes\.ensar"
   DeleteRegKey HKCU "Software\Classes\EnsarIsTakip.Guncelleme"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${AUMID}"

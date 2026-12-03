@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum'];
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-yenile', 'not-ac'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -21,6 +21,14 @@ contextBridge.exposeInMainWorld('ensar', {
   guncellemeGeriAl: () => ipcRenderer.invoke('guncelleme-geri-al'),
   cikis: () => ipcRenderer.invoke('cikis'),
   kisayollar: l => ipcRenderer.invoke('kisayollar', l),
+  notlar: l => ipcRenderer.invoke('notlar', l),
+  notListe: () => ipcRenderer.invoke('not-liste'),
+  notEkle: m => ipcRenderer.invoke('not-ekle', m),
+  notGuncelle: (id, m) => ipcRenderer.invoke('not-guncelle', id, m),
+  notSabit: id => ipcRenderer.invoke('not-sabit', id),
+  notKapat: () => ipcRenderer.invoke('not-kapat'),
+  notAna: () => ipcRenderer.invoke('not-ana'),
+  notTus: acc => ipcRenderer.invoke('not-tus', acc),
   guncellemeDurum: () => ipcRenderer.invoke('guncelleme-durum'),
   guncellemeKontrol: () => ipcRenderer.invoke('guncelleme-kontrol'),
   guncellemeUygula: () => ipcRenderer.invoke('guncelleme-uygula'),

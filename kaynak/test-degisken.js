@@ -26,7 +26,12 @@ module.exports = (win, app) => {
       fs.writeFileSync('/tmp/tst/104-hizli-form.png', (await hp.webContents.capturePage()).toPNG());
       await hp.webContents.executeJavaScript(`document.getElementById('kop').click()`); await bekle(900);
       const hizliPano = clipboard.readText();
-      console.log('SONUC ' + JSON.stringify({ anaPano, hizliPano, hatalar }));
+      hp.hide(); await bekle(300);
+      const id = global.ensarTest.liste()[0].id;
+      global.ensarTest.hizliGoster(id); await bekle(1200);
+      const tepsiForm = await hp.webContents.executeJavaScript(`({form: !document.getElementById('form').hidden, alan: document.querySelectorAll('#form [data-dg]').length, baslik: document.querySelector('#form h3') ? document.querySelector('#form h3').textContent : ''})`);
+      const pencereBaslik = win.getTitle();
+      console.log('SONUC ' + JSON.stringify({ anaPano, hizliPano, tepsiForm, pencereBaslik, hatalar }));
     } catch (e) { console.log('TEST HATASI', e && e.stack || e); }
     app.cikiliyor = true; app.exit(0);
   });

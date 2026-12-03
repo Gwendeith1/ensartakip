@@ -12,7 +12,7 @@ ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries, gid, lang, 
 const vi = ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
 const v = process.argv[2] || '1.0.0'; const [a,b,c] = v.split('.').map(Number);
 vi.setFileVersion(a,b,c,0,1033); vi.setProductVersion(a,b,c,0,1033);
-vi.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Ensar İş Takip', ProductName: 'Ensar İş Takip', CompanyName: 'Ensar Makina', LegalCopyright: 'Ensar Makina', OriginalFilename: 'Ensar Is Takip.exe', InternalName: 'Ensar Is Takip', FileVersion: v, ProductVersion: v });
+vi.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Ensar Asistan', ProductName: 'Ensar Asistan', CompanyName: 'Ensar Makina', LegalCopyright: 'Ensar Makina', OriginalFilename: 'Ensar Is Takip.exe', InternalName: 'Ensar Is Takip', FileVersion: v, ProductVersion: v });
 vi.outputToResourceEntries(res.entries);
 res.outputResource(ex);
 fs.writeFileSync(exe, Buffer.from(ex.generate()));

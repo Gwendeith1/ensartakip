@@ -1,4 +1,5 @@
-// Ensar İş Takip - masaüstü programı (Electron ana süreç)
+// Ensar Asistan - masaüstü programı (Electron ana süreç)
+// Not: iç adlar (exe adı, userData klasörü 'Ensar Is Takip', kayıt klasörü, AUMID) bilerek eski hâlinde; değiştirilirse kullanıcının ayarları ve kayıtları kopar.
 'use strict';
 const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, clipboard, nativeImage, shell, dialog, powerMonitor, globalShortcut, screen, net } = require('electron');
 const path = require('path');
@@ -6,7 +7,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const AUMID = 'com.ensarmakina.istakip';
-const UYGULAMA_ADI = 'Ensar İş Takip';
+const UYGULAMA_ADI = 'Ensar Asistan';
 app.setName('Ensar Is Takip');
 if (process.platform === 'win32') app.setAppUserModelId(AUMID);
 
@@ -15,7 +16,7 @@ if (!TEST && !app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 /* ---------------- ayarlar ---------------- */
 const AYAR_YOL = () => path.join(app.getPath('userData'), 'ayar.json');
-let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K' };
+let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K', notTus: 'Control+Shift+Y' };
 function ayarYukle() {
   try { Object.assign(ayar, JSON.parse(fs.readFileSync(AYAR_YOL(), 'utf8'))); } catch (e) {}
   if (!ayar.klasor) ayar.klasor = TEST ? path.join(app.getPath('temp'), 'ensar-test') : path.join(app.getPath('documents'), 'Ensar Is Takip');
@@ -59,10 +60,10 @@ function paketOku(dosya) {
 async function yamaUygula(dosya, sessiz, otomatik) {
   if (TEST) console.log('YAMA-BASLA', dosya);
   let dosyalar;
-  try { dosyalar = paketOku(dosya); } catch (e) { hataGoster('Güncelleme dosyası okunamadı ya da geçerli bir Ensar İş Takip güncellemesi değil.'); return { ok: false }; }
+  try { dosyalar = paketOku(dosya); } catch (e) { hataGoster('Güncelleme dosyası okunamadı ya da geçerli bir Ensar Asistan güncellemesi değil.'); return { ok: false }; }
   const html = dosyalar['index.html'];
   const yeni = surumOku(html);
-  if (yeni === '0' || !html.includes('ensar_isler_v2') || !html.includes('<html')) { hataGoster('Bu dosya geçerli bir Ensar İş Takip güncellemesi değil.'); return { ok: false }; }
+  if (yeni === '0' || !html.includes('ensar_isler_v2') || !html.includes('<html')) { hataGoster('Bu dosya geçerli bir Ensar Asistan güncellemesi değil.'); return { ok: false }; }
   const mevcut = arayuz().surum;
   if (surumKarsilastir(yeni, mevcut) <= 0) {
     if (TEST) console.log('ZATEN-GUNCEL', mevcut, yeni);
@@ -74,6 +75,7 @@ async function yamaUygula(dosya, sessiz, otomatik) {
   for (const [ad, icerik] of Object.entries(dosyalar)) atomikYaz(path.join(YAMA_KLASOR(), guvenliAd(ad)), icerik);
   if (!otomatik) { ayar.yenilik = { surum: yeni, notlar: [] }; ayarKaydet(); }
   if (hizliPencere && !hizliPencere.isDestroyed()) { hizliPencere.destroy(); hizliPencere = null; }
+  if (notPencere && !notPencere.isDestroyed()) { notPencere.destroy(); notPencere = null; }
   if (pencere) { pencere.loadFile(YAMA_YOL()); pencereGoster(); }
   return { ok: true, surum: yeni };
 }
@@ -156,7 +158,7 @@ function pencereOlustur(gizli) {
   pencere.on('close', e => {
     if (app.cikiliyor) return;
     e.preventDefault(); pencere.hide();
-    if (!ayar.gizlemeBildirildi) { ayar.gizlemeBildirildi = true; ayarKaydet(); bildir({ baslik: 'Ensar İş Takip arka planda çalışıyor', metin: 'Bildirimler gelmeye devam edecek. Açmak için saatin yanındaki sarı E simgesine tıkla.' }); }
+    if (!ayar.gizlemeBildirildi) { ayar.gizlemeBildirildi = true; ayarKaydet(); bildir({ baslik: 'Ensar Asistan arka planda çalışıyor', metin: 'Bildirimler gelmeye devam edecek. Açmak için saatin yanındaki sarı E simgesine tıkla.' }); }
   });
   pencere.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   pencere.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
@@ -184,13 +186,14 @@ function tepsiMenu() {
   tepsi.setToolTip(gDurum.durum === 'hazir' ? UYGULAMA_ADI + ' · yeni sürüm hazır (' + gDurum.surum + ')' : UYGULAMA_ADI);
   tepsi.setContextMenu(Menu.buildFromTemplate([
     ...(gDurum.durum === 'hazir' ? [{ label: '★ Güncellemeyi yükle (' + gDurum.surum + ')', click: () => { pencereGoster(); gYay({ goster: Date.now() }); } }, { type: 'separator' }] : []),
-    { label: 'Ensar İş Takip\'i aç', click: pencereGoster },
+    { label: 'Ensar Asistan\'ı aç', click: pencereGoster },
     { label: 'Yeni görev', click: () => { pencereGoster(); pencere.webContents.send('yeni-gorev'); } },
     { label: 'Notlar', click: () => { pencereGoster(); pencere.webContents.send('sekme', 'notlar'); } },
     { label: 'Havaleler', click: () => { pencereGoster(); pencere.webContents.send('sekme', 'havale'); } },
     { type: 'separator' },
     { label: 'Kopyala', submenu: kisayolMenusu() },
-    { label: 'Hızlı kopyala penceresi' + (ayar.kisayolTus ? '  (' + tusAd(ayar.kisayolTus) + ')' : ''), click: hizliGoster },
+    { label: 'Hızlı kopyala penceresi' + (ayar.kisayolTus ? '  (' + tusAd(ayar.kisayolTus) + ')' : ''), click: () => hizliGoster() },
+    { label: 'Hızlı not' + (ayar.notTus ? '  (' + tusAd(ayar.notTus) + ')' : ''), click: () => notGoster() },
     { type: 'separator' },
     { label: 'Kopyaladıklarımı kaydet (pano)', type: 'checkbox', checked: ayar.panoIzle, click: m => { ayar.panoIzle = m.checked; ayarKaydet(); if (pencere) pencere.webContents.send('pano-izle-degisti', ayar.panoIzle); } },
     { label: 'Windows açılışında başlat', type: 'checkbox', checked: ayar.acilistaBaslat, click: m => { ayar.acilistaBaslat = m.checked; ayarKaydet(); baslangicAyarla(); } },
@@ -216,32 +219,58 @@ function kisayolMenusu() {
   let grup = null;
   for (const k of kisayolListesi) {
     if (k.grup !== grup) { if (m.length) m.push({ type: 'separator' }); grup = k.grup; m.push({ label: (k.grup || 'Diğer').toLocaleUpperCase('tr'), enabled: false }); }
+    if (/\{[^{}\n]{1,30}\}/.test(k.metin)) { m.push({ label: k.baslik + '  ✎', click: () => hizliGoster(k.id) }); continue; }
     m.push({ label: k.baslik, click: () => { kisayolKopyala(k); bildir({ baslik: 'Kopyalandı', metin: k.baslik }); } });
     if (IBAN_RE.test(k.metin)) m.push({ label: '    ' + k.baslik + ' · sadece IBAN', click: () => { kisayolKopyala(k, true); bildir({ baslik: 'IBAN kopyalandı', metin: k.baslik }); } });
   }
   return m;
 }
-function hizliGoster() {
+function hizliGoster(secId) {
+  if (typeof secId !== 'string') secId = '';
   if (!hizliPencere || hizliPencere.isDestroyed()) {
     hizliPencere = new BrowserWindow({ width: 440, height: 560, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, show: false, backgroundColor: '#FFFFFF', icon: IKON,
       webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
     hizliPencere.loadFile(arayuzDosya('hizli.html'));
     hizliPencere.on('blur', () => { if (!TEST && hizliPencere && !hizliPencere.isDestroyed()) hizliPencere.hide(); });
-    hizliPencere.webContents.once('did-finish-load', () => hizliKonumla(true));
+    hizliPencere.webContents.once('did-finish-load', () => hizliKonumla(true, secId));
     return;
   }
-  hizliKonumla(true);
+  hizliKonumla(true, secId);
 }
-function hizliKonumla(goster) {
+function hizliKonumla(goster, secId) {
   const p = screen.getCursorScreenPoint(), d = screen.getDisplayNearestPoint(p).workArea;
   const x = Math.max(d.x, Math.min(p.x - 40, d.x + d.width - 440)), y = Math.max(d.y, Math.min(p.y - 20, d.y + d.height - 560));
   hizliPencere.setPosition(Math.round(x), Math.round(y));
-  if (goster) { hizliPencere.show(); hizliPencere.focus(); hizliPencere.webContents.send('hizli-yenile'); }
+  if (goster) { hizliPencere.show(); hizliPencere.focus(); if (secId) hizliPencere.webContents.send('hizli-sec', secId); else hizliPencere.webContents.send('hizli-yenile'); }
 }
 function tusKaydet() {
   globalShortcut.unregisterAll();
-  if (!ayar.kisayolTus) return { ok: true };
-  try { return { ok: globalShortcut.register(ayar.kisayolTus, hizliGoster) }; } catch (e) { return { ok: false }; }
+  const sonuc = { ok: true, kisayol: true, not: true };
+  try { if (ayar.kisayolTus) sonuc.kisayol = globalShortcut.register(ayar.kisayolTus, () => hizliGoster()); } catch (e) { sonuc.kisayol = false; }
+  try { if (ayar.notTus && ayar.notTus !== ayar.kisayolTus) sonuc.not = globalShortcut.register(ayar.notTus, () => notGoster()); else if (ayar.notTus) sonuc.not = false; } catch (e) { sonuc.not = false; }
+  sonuc.ok = sonuc.kisayol && sonuc.not;
+  return sonuc;
+}
+
+/* ---------------- hızlı not penceresi ---------------- */
+let notListesi = [], notPencere = null;
+function notGoster() {
+  if (!notPencere || notPencere.isDestroyed()) {
+    notPencere = new BrowserWindow({ width: 430, height: 620, frame: false, resizable: true, minWidth: 340, minHeight: 420, alwaysOnTop: true, skipTaskbar: true, show: false, backgroundColor: '#FFFFFF', icon: IKON,
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+    notPencere.loadFile(arayuzDosya('not.html'));
+    notPencere.on('blur', () => { if (!TEST && notPencere && !notPencere.isDestroyed()) notPencere.hide(); });
+    notPencere.webContents.once('did-finish-load', () => notKonumla());
+    return;
+  }
+  notKonumla();
+}
+function notKonumla() {
+  const p = screen.getCursorScreenPoint(), d = screen.getDisplayNearestPoint(p).workArea;
+  const [w, h] = notPencere.getSize();
+  const x = Math.max(d.x, Math.min(p.x - 40, d.x + d.width - w)), y = Math.max(d.y, Math.min(p.y - 20, d.y + d.height - h));
+  notPencere.setPosition(Math.round(x), Math.round(y));
+  notPencere.show(); notPencere.focus(); notPencere.webContents.send('not-ac');
 }
 function baslangicAyarla() {
   if (!app.isPackaged || process.platform !== 'win32') return;
@@ -322,9 +351,9 @@ function ipcKur() {
   ipcMain.handle('pano-yaz-gorsel', (e, veri) => { const img = nativeImage.createFromBuffer(Buffer.from(veri)); clipboard.writeImage(img); sonGorsel = gorselIzi(img); return true; });
   ipcMain.handle('pano-izle', (e, b) => { ayar.panoIzle = !!b; ayarKaydet(); tepsiMenu(); if (b) panoIlkDurum(); return true; });
   ipcMain.handle('baslangic', (e, b) => { ayar.acilistaBaslat = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
-  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, kisayolTus: ayar.kisayolTus }; });
+  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus }; });
   ipcMain.handle('guncelleme-yukle', async () => {
-    const r = await dialog.showOpenDialog(pencere, { title: 'Güncelleme dosyasını seç', filters: [{ name: 'Ensar İş Takip güncellemesi', extensions: ['ensar', 'html'] }], properties: ['openFile'] });
+    const r = await dialog.showOpenDialog(pencere, { title: 'Güncelleme dosyasını seç', filters: [{ name: 'Ensar Asistan güncellemesi', extensions: ['ensar', 'html'] }], properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return { ok: false };
     return yamaUygula(r.filePaths[0]);
   });
@@ -340,7 +369,15 @@ function ipcKur() {
   ipcMain.handle('hizli-kopyala', (e, id, sadeceIban) => { const k = kisayolListesi.find(x => x.id === id); if (!k) return false; kisayolKopyala(k, sadeceIban); if (pencere) pencere.webContents.send('kisayol-kullanildi', id); setTimeout(() => { if (hizliPencere && !hizliPencere.isDestroyed()) hizliPencere.hide(); }, 450); return true; });
   ipcMain.handle('hizli-kapat', () => { if (hizliPencere && !hizliPencere.isDestroyed()) hizliPencere.hide(); return true; });
   ipcMain.handle('hizli-ana', () => { if (hizliPencere && !hizliPencere.isDestroyed()) hizliPencere.hide(); pencereGoster(); if (pencere) pencere.webContents.send('sekme', 'kisayol'); return true; });
-  ipcMain.handle('kisayol-tus', (e, acc) => { const eski = ayar.kisayolTus; ayar.kisayolTus = acc || ''; const r = tusKaydet(); if (!r.ok) { ayar.kisayolTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return r; });
+  ipcMain.handle('notlar', (e, l) => { notListesi = Array.isArray(l) ? l : []; if (notPencere && !notPencere.isDestroyed() && notPencere.isVisible()) notPencere.webContents.send('not-yenile'); return true; });
+  ipcMain.handle('not-liste', () => notListesi);
+  ipcMain.handle('not-ekle', (e, metin) => { if (pencere) pencere.webContents.send('not-ekle', String(metin || '')); return true; });
+  ipcMain.handle('not-guncelle', (e, id, metin) => { if (pencere) pencere.webContents.send('not-guncelle', { id, metin: String(metin || '') }); return true; });
+  ipcMain.handle('not-sabit', (e, id) => { if (pencere) pencere.webContents.send('not-sabit', id); return true; });
+  ipcMain.handle('not-kapat', () => { if (notPencere && !notPencere.isDestroyed()) notPencere.hide(); return true; });
+  ipcMain.handle('not-ana', () => { if (notPencere && !notPencere.isDestroyed()) notPencere.hide(); pencereGoster(); if (pencere) pencere.webContents.send('sekme', 'notlar'); return true; });
+  ipcMain.handle('not-tus', (e, acc) => { const eski = ayar.notTus; ayar.notTus = acc || ''; const r = tusKaydet(); if (!r.not) { ayar.notTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.not }; });
+  ipcMain.handle('kisayol-tus', (e, acc) => { const eski = ayar.kisayolTus; ayar.kisayolTus = acc || ''; const r = tusKaydet(); if (!r.kisayol) { ayar.kisayolTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.kisayol }; });
 }
 
 function argumanYama(argv) { if (TEST) console.log('ARGV', JSON.stringify(argv)); const f = (argv || []).find(a => /\.ensar$/i.test(a)); if (f && fs.existsSync(f)) setTimeout(() => yamaUygula(f), 800); }
@@ -359,7 +396,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 3 * 3600e3); }
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; });

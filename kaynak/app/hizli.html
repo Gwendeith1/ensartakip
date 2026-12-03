@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<title>Hızlı kopyala · Ensar İş Takip</title>
+<title>Hızlı kopyala · Ensar Asistan</title>
 <style>
   :root{--sari:#FFC20E;--sari-acik:#FFF4CC;--sari-koyu:#E5A800;--siyah:#1E1E1E;--gri:#6B6B6B;--gri-acik:#F2F2F0;--cizgi:#E2E2DE;--yesil:#2E9E5B}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -132,6 +132,7 @@
   document.getElementById('kapat').onclick = ()=>E.hizliKapat();
   document.getElementById('ana').onclick = ()=>E.hizliAna();
   E.on('hizli-yenile', yukle);
+  E.on('hizli-sec', async id=>{ await yukle(); const k = L.find(x=>x.id===id); if(k){ if(degiskenler(k.metin).length) formAc(k); else { ara.value = k.baslik; sec = 0; ciz(); } } });
   window.addEventListener('focus',()=>ara.focus());
   yukle();
 })();

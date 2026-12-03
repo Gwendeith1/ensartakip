@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.3.0">
+<meta name="ensar-surum" content="1.4.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ensar İş Takip</title>
+<title>Ensar Asistan</title>
 <style>
   :root{
     --sari:#FFC20E; --sari-koyu:#E5A800; --sari-acik:#FFF4CC;
@@ -461,6 +461,13 @@
   .not-kart.parla{animation:parla 1.6s ease-out}
   @keyframes parla{0%,40%{box-shadow:0 0 0 4px var(--sari)}100%{box-shadow:none}}
 
+  /* ONAY PENCERESİ */
+  .onay-modal{max-width:440px;margin-top:12vh;animation:gYukari .18s ease-out}
+  .onay-ic{padding:20px 22px;font-size:15px;line-height:1.55;white-space:pre-line}
+  .btn-kirmizi{background:var(--kirmizi);color:#fff}
+  .btn-kirmizi:hover{background:#b92b2b}
+  #onayPerde{z-index:70}
+
   @media (max-width:900px){ .stats{grid-template-columns:repeat(3,1fr)} }
   @media (max-width:700px){
     .modal-ic{grid-template-columns:1fr} .aksiyon{opacity:1} .tarih{display:none}
@@ -476,7 +483,7 @@
 
 <header>
   <div class="hdr">
-    <div class="logo"><div class="kutu">E</div><div><span class="y">Ensar</span>Shop İş Takip</div></div>
+    <div class="logo"><div class="kutu">E</div><div><span class="y">Ensar</span> Asistan</div></div>
     <div class="tarih" id="tarihKutu"></div>
     <button class="guncel-btn" id="guncelBtn" hidden></button>
     <button class="kayit" id="kayitGosterge"><i></i><span>Kaydedildi</span></button>
@@ -714,6 +721,13 @@
     <div class="modal-alt"><div></div><div><button class="btn btn-cizgi" data-kapat>Vazgeç</button><button class="btn btn-sari" id="dgKopyala">⧉ Kopyala</button></div></div>
   </div>
 </div>
+<div class="perde" id="onayPerde">
+  <div class="modal onay-modal">
+    <div class="modal-bas"><h2 id="onayBaslik">Emin misin?</h2><button class="kapat" data-kapat>×</button></div>
+    <div class="onay-ic" id="onayMetin"></div>
+    <div class="modal-alt"><div></div><div><button class="btn btn-cizgi" id="onayHayir">Vazgeç</button><button class="btn btn-sari" id="onayEvet">Tamam</button></div></div>
+  </div>
+</div>
 <div class="perde" id="soruPerde">
   <div class="modal" style="max-width:440px">
     <div class="modal-bas"><h2 id="soruBaslik"></h2><button class="kapat" data-kapat>×</button></div>
@@ -841,6 +855,7 @@ function kaydet(sessiz){
   try{ localStorage.setItem(ANAHTAR,json); }catch(e){}
   bekleyenJson = json;
   if(!sessiz){ kayitDurum = 'yaziyor'; gostergeCiz(); }
+  notSenkronPlanla();
   clearTimeout(derinZaman); derinZaman = setTimeout(derinKaydet,700);
 }
 async function derinKaydet(){
@@ -903,7 +918,7 @@ async function klasorSec(){
     let d = null;
     try{ d = JSON.parse(await (await (await h.getFileHandle('ensar-is-takip.json')).getFile()).text()); }catch(e){}
     if(d && Array.isArray(d.gorevler) && d.gorevler.length && JSON.stringify(d.gorevler)!==JSON.stringify(veri.gorevler)){
-      if(confirm(`Bu klasörde ${d.gorevler.length} görevlik bir kayıt var.\n\nTamam: klasördeki kayıt yüklensin\nİptal: şu anki liste klasöre yazılsın`)) veri = normalize(d);
+      if(await onayla(`Bu klasörde ${d.gorevler.length} görevlik bir kayıt var. Hangisi kullanılsın?`,{baslik:'Kayıt klasörü',evet:'Klasördeki kaydı yükle',hayir:'Şu anki listeyi yaz'})) veri = normalize(d);
     }
     klasor = h; await DB.koy('kv','klasor',h); dosyaDurum='aktif';
     kaydet(); render(); toast('Kayıtlar artık bu klasörde: '+h.name);
@@ -1444,13 +1459,13 @@ el('hizliBtn').onclick = hizliEkle;
 document.querySelector('.hizli-alt').addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
 document.querySelector('.hizli-alt').addEventListener('click',e=>{ if(e.target.closest('button') && !e.target.closest('[data-pop]')) el('hizliGiris').focus(); });
 el('hizliGiris').addEventListener('keydown',e=>{ if(e.key==='Enter') hizliEkle(); });
-el('hizliGiris').addEventListener('paste',e=>{
+el('hizliGiris').addEventListener('paste',async e=>{
   const metin = (e.clipboardData||window.clipboardData).getData('text');
   const satirlar = metin.split(/\r?\n/).map(x=>x.replace(/^[\s•\-*\d.)]+/,'').trim()).filter(Boolean);
   if(satirlar.length<2) return;
   const mevcut = el('hizliGiris').value.trim(); if(mevcut) satirlar.unshift(mevcut);
   e.preventDefault();
-  if(!confirm(`${satirlar.length} satır yapıştırıldı. Her satır ayrı görev olarak eklensin mi?`)){ el('hizliGiris').value = satirlar.join(' '); return; }
+  if(!await onayla(`${satirlar.length} satır yapıştırıldı. Her satır ayrı görev olarak eklensin mi?`,{baslik:'Toplu görev ekleme',evet:'Hepsini ekle',hayir:'Tek görev yap'})){ el('hizliGiris').value = satirlar.join(' '); return; }
   satirlar.forEach(hizliGorev); kaydet(); hizliSifirla(); render(); toast(satirlar.length+' görev eklendi');
 });
 
@@ -1567,12 +1582,34 @@ el('mSablonKaydet').onclick = async ()=>{
   const ad = ((await soruSor('Şablon adı', duzenlenen.kategori || duzenlenen.baslik))||'').trim(); if(!ad || !duzenlenen) return;
   const var_ = veri.sablonlar.find(s=>s.ad.toLocaleLowerCase('tr')===ad.toLocaleLowerCase('tr'));
   const s = {id:var_?var_.id:yeniId(),ad,kategori:duzenlenen.kategori,oncelik:duzenlenen.oncelik,sure:duzenlenen.sure,not:'',altlar:duzenlenen.altlar.map(a=>a.t).filter(Boolean)};
-  if(var_){ if(!confirm(`"${ad}" şablonu zaten var. Üzerine yazılsın mı?`)) return; Object.assign(var_,s); }
+  if(var_){ if(!await onayla(`"${ad}" şablonu zaten var. Üzerine yazılsın mı?`,{evet:'Üzerine yaz'})) return; Object.assign(var_,s); }
   else veri.sablonlar.push(s);
   kaydet(); seceneklerCiz(); toast('Şablon kaydedildi');
 };
 
 /* ================= PERDE YÖNETİMİ ================= */
+let notSenkZ = null, notSenkSon = '';
+function notSenkronPlanla(){
+  if(!M || !M.notlar) return;
+  clearTimeout(notSenkZ);
+  notSenkZ = setTimeout(()=>{ const l = veri.notlar.map(n=>({id:n.id, metin:n.metin, sabit:!!n.sabit, renk:n.renk||'sari', olusturma:n.olusturma, guncelleme:n.guncelleme})); const j = JSON.stringify(l); if(j!==notSenkSon){ notSenkSon = j; M.notlar(l); } }, 250);
+}
+let onayCoz = null;
+function onayla(mesaj, o={}){
+  return new Promise(res=>{
+    if(onayCoz) onayCoz(false);
+    onayCoz = res;
+    el('onayBaslik').textContent = o.baslik || (o.tehlikeli ? 'Emin misin?' : 'Onay');
+    el('onayMetin').textContent = mesaj;
+    const e = el('onayEvet'); e.textContent = o.evet || 'Tamam'; e.className = 'btn ' + (o.tehlikeli ? 'btn-kirmizi' : 'btn-sari');
+    el('onayHayir').textContent = o.hayir || 'Vazgeç';
+    el('onayPerde').classList.add('acik');
+    setTimeout(()=>(o.tehlikeli ? el('onayHayir') : e).focus(), 30);
+  });
+}
+function onayBitir(d){ const c = onayCoz; onayCoz = null; el('onayPerde').classList.remove('acik'); if(c) c(d); }
+el('onayEvet').onclick = ()=>onayBitir(true);
+el('onayHayir').onclick = ()=>onayBitir(false);
 let soruCoz = null;
 function soruSor(baslik, varsayilan='', liste=[]){
   return new Promise(res=>{
@@ -1589,7 +1626,7 @@ function soruBitir(d){ const c = soruCoz; soruCoz = null; el('soruPerde').classL
 el('soruTamam').onclick = ()=>soruBitir(el('soruGiris').value);
 el('soruGiris').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); soruBitir(el('soruGiris').value); } });
 function acPerde(id){ el(id).classList.add('acik'); }
-function perdeKapat(id){ if(id==='soruPerde'){ soruBitir(null); return; } el(id).classList.remove('acik'); if(id==='gorevPerde') duzenlenen=null; }
+function perdeKapat(id){ if(id==='soruPerde'){ soruBitir(null); return; } if(id==='onayPerde'){ onayBitir(false); return; } el(id).classList.remove('acik'); if(id==='gorevPerde') duzenlenen=null; }
 document.querySelectorAll('.perde').forEach(p=>{
   p.addEventListener('mousedown',e=>{ if(e.target===p) perdeKapat(p.id); });
   p.querySelectorAll('[data-kapat]').forEach(b=>b.onclick=()=>perdeKapat(p.id));
@@ -1768,16 +1805,16 @@ async function veriAyarCiz(ic){
   on('dSec',klasorSec); on('dIzin',dosyaIzinVer); on('dKopar',dosyaKopar);
   on('dKlasorAc',()=>M.klasorAc());
   on('dDegistir',async()=>{ const r = await M.klasorDegistir(); if(!r) return; let d=null; try{ d = r.veri ? JSON.parse(r.veri) : null; }catch(e){}
-    if(d && Array.isArray(d.gorevler) && d.gorevler.length && confirm(`Bu klasörde ${d.gorevler.length} görevlik bir kayıt var.\n\nTamam: klasördeki kayıt yüklensin\nİptal: şu anki liste bu klasöre yazılsın`)) veri = normalize(d);
+    if(d && Array.isArray(d.gorevler) && d.gorevler.length && await onayla(`Bu klasörde ${d.gorevler.length} görevlik bir kayıt var. Hangisi kullanılsın?`,{baslik:'Kayıt klasörü',evet:'Klasördeki kaydı yükle',hayir:'Şu anki listeyi yaz'})) veri = normalize(d);
     kaydet(); render(); ayarCiz(); toast('Kayıt klasörü değiştirildi'); });
   on('dIndir',()=>{ indir('ensar-is-takip-yedek-'+bugunISO()+'.json', JSON.stringify(veri,null,2),'application/json'); veri.ayar.sonIndirme=Date.now(); kaydet(); ayarCiz(); });
   on('dCsv',csvIndir);
   el('dYukle').onchange = e=>{
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
-    r.onload = ()=>{
+    r.onload = async ()=>{
       try{ const v = JSON.parse(r.result); if(!Array.isArray(v.gorevler)) throw 0;
-        if(!confirm(`${v.gorevler.length} görevlik yedek yüklenecek, mevcut liste bununla değişecek. Devam edilsin mi?`)) return;
+        if(!await onayla(`${v.gorevler.length} görevlik yedek yüklenecek. Şu anki liste bununla değişecek.`,{baslik:'Yedekten yükle',evet:'Yedeği yükle',tehlikeli:true})) return;
         veri = normalize(v); kaydet(); render(); ayarCiz(); toast('Yedek yüklendi');
       }catch(x){ toast('Geçersiz yedek dosyası'); }
     };
@@ -1791,7 +1828,7 @@ async function veriAyarCiz(ic){
     for(const x of k){ let n='?'; try{ n=JSON.parse(await DB.al('yedek',x)).gorevler.length; }catch(e){} satirlar.push(`<div class="satir"><span>${uzunTarih(x)} — ${n} görev</span><button class="btn btn-cizgi btn-kucuk" data-y="${x}">Geri yükle</button></div>`); }
     kutu.innerHTML = satirlar.join('');
     kutu.querySelectorAll('[data-y]').forEach(b=>b.onclick=async()=>{
-      if(!confirm(uzunTarih(b.dataset.y)+' tarihli yedek yüklenecek. Mevcut liste bununla değişecek. Devam edilsin mi?')) return;
+      if(!await onayla(uzunTarih(b.dataset.y)+' tarihli yedek yüklenecek. Şu anki liste bununla değişecek.',{baslik:'Yedeği geri yükle',evet:'Geri yükle',tehlikeli:true})) return;
       try{ veri = normalize(JSON.parse(await DB.al('yedek',b.dataset.y))); kaydet(); render(); ayarCiz(); toast('Yedek geri yüklendi'); }catch(e){ toast('Yedek okunamadı'); }
     });
   }catch(e){ const kutu=el('yedekListe'); if(kutu) kutu.textContent='Otomatik yedek deposuna erişilemedi.'; }
@@ -1834,7 +1871,7 @@ function sablonAyarCiz(ic){
     kaydet(); seceneklerCiz(); ayarCiz(); toast(n?n+' şablon eklendi':'Varsayılanların hepsi zaten var');
   };
   ic.querySelectorAll('[data-duz]').forEach(b=>b.onclick=()=>{ sablonDuzen=kopya(veri.sablonlar.find(s=>s.id===b.dataset.duz)); ayarCiz(); });
-  ic.querySelectorAll('[data-sil]').forEach(b=>b.onclick=()=>{ const s=veri.sablonlar.find(x=>x.id===b.dataset.sil); if(!confirm(`"${s.ad}" şablonu silinsin mi?`)) return; veri.sablonlar=veri.sablonlar.filter(x=>x.id!==s.id); kaydet(); seceneklerCiz(); ayarCiz(); });
+  ic.querySelectorAll('[data-sil]').forEach(b=>b.onclick=async()=>{ const s=veri.sablonlar.find(x=>x.id===b.dataset.sil); if(!await onayla(`"${s.ad}" şablonu silinsin mi?`,{evet:'Sil',tehlikeli:true})) return; veri.sablonlar=veri.sablonlar.filter(x=>x.id!==s.id); kaydet(); seceneklerCiz(); ayarCiz(); });
   ic.querySelectorAll('[data-yuk]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.yuk, a=veri.sablonlar; [a[i-1],a[i]]=[a[i],a[i-1]]; kaydet(); seceneklerCiz(); ayarCiz(); });
 }
 
@@ -1851,9 +1888,9 @@ function kategoriAyarCiz(ic){
     veri.sablonlar.forEach(s=>{ if(s.kategori===eski) s.kategori=yeni; });
     kaydet(); render(); toast('Kategori yeniden adlandırıldı');
   });
-  ic.querySelectorAll('[data-sil]').forEach(b=>b.onclick=()=>{
+  ic.querySelectorAll('[data-sil]').forEach(b=>b.onclick=async()=>{
     const k=veri.kategoriler[+b.dataset.sil], n=say(k);
-    if(!confirm(`"${k}" silinsin mi?${n?`\n${n} görevin kategorisi boş kalacak.`:''}`)) return;
+    if(!await onayla(`"${k}" kategorisi silinsin mi?${n?` ${n} görevin kategorisi boş kalacak.`:''}`,{evet:'Sil',tehlikeli:true})) return;
     veri.kategoriler.splice(+b.dataset.sil,1); veri.gorevler.forEach(g=>{ if(g.kategori===k) g.kategori=''; });
     kaydet(); render(); ayarCiz();
   });
@@ -1863,25 +1900,29 @@ function kategoriAyarCiz(ic){
   el('katYeni').addEventListener('keydown',e=>{ if(e.key==='Enter') ekle(); });
 }
 
-const TUSLAR = [['Control+Shift+K','Ctrl + Shift + K'],['Control+Shift+Space','Ctrl + Shift + Boşluk'],['Control+Shift+Y','Ctrl + Shift + Y'],['','Kapalı']];
-const tusAd = v => (TUSLAR.find(x=>x[0]===v)||['',''])[1] || '';
+const TUSLAR = [['Control+Shift+K','Ctrl + Shift + K'],['Control+Shift+Space','Ctrl + Shift + Boşluk'],['Control+Shift+J','Ctrl + Shift + J'],['','Kapalı']];
+const NOT_TUSLAR = [['Control+Shift+Y','Ctrl + Shift + Y'],['Control+Shift+U','Ctrl + Shift + U'],['Control+Shift+Space','Ctrl + Shift + Boşluk'],['','Kapalı']];
+const tusAd = v => ([...TUSLAR,...NOT_TUSLAR].find(x=>x[0]===v)||['',''])[1] || '';
 async function programAyarCiz(ic){
   const bi = await M.bilgi();
-  ic.innerHTML = `<div class="kart"><h4>Ensar İş Takip</h4><p>Program sürümü ${esc(bi.surum)} · Arayüz sürümü ${esc(bi.arayuzSurum)}${bi.yama?' (güncelleme yüklü)':''}</p></div>
+  ic.innerHTML = `<div class="kart"><h4>Ensar Asistan</h4><p>Program sürümü ${esc(bi.surum)} · Arayüz sürümü ${esc(bi.arayuzSurum)}${bi.yama?' (güncelleme yüklü)':''}</p></div>
     <div class="kart"><h4>Güncelleme</h4><p style="margin-bottom:10px">Program yeni sürümleri kendisi denetler, arka planda indirir ve hazır olunca sorar. Kayıtların etkilenmez.</p>
       <div id="pGuncelDurum">${guncellemeDurumKarti()}</div>
       <div class="satir" style="margin-top:10px;font-size:12.5px;color:var(--gri)">Elle: <button class="temizle" id="pGuncelle">.ensar dosyası seç</button>${bi.yama?'<button class="temizle" id="pGeriAl">Son güncellemeyi geri al</button>':''}</div></div>
     <div class="kart"><label class="anahtar"><input type="checkbox" id="pBaslangic" ${bi.acilistaBaslat?'checked':''}> <span><b>Windows açılışında başlat</b><br><small style="color:var(--gri)">Bilgisayar açılınca program arka planda başlar, sabah bildirimi kaçmaz.</small></span></label></div>
     <div class="kart"><h4>Kısayollar penceresi</h4><p>Hangi programdayken olursan ol, bu tuşlara basınca kopyala-yapıştır kısayolların açılır.</p>
       <div class="satir" style="margin-top:10px"><select id="pTus" class="btn-cizgi" style="padding:6px 8px;border-radius:8px">${TUSLAR.map(([v,a])=>`<option value="${v}" ${v===(bi.kisayolTus??'Control+Shift+K')?'selected':''}>${a}</option>`).join('')}</select></div></div>
+    <div class="kart"><h4>Hızlı not penceresi</h4><p>Hangi programdayken olursan ol, bu tuşlara basınca not yazma ve kayıtlı notlarını görme penceresi açılır.</p>
+      <div class="satir" style="margin-top:10px"><select id="pNotTus" class="btn-cizgi" style="padding:6px 8px;border-radius:8px">${NOT_TUSLAR.map(([v,a])=>`<option value="${v}" ${v===(bi.notTus??'Control+Shift+Y')?'selected':''}>${a}</option>`).join('')}</select></div></div>
     <div class="kart"><h4>Kapatma</h4><p>Pencereyi kapatınca program saatin yanındaki sarı <b>E</b> simgesinde çalışmaya ve bildirim göndermeye devam eder.</p>
       <div class="satir" style="margin-top:10px"><button class="btn btn-cizgi btn-kucuk btn-sil" id="pCikis">Programı tamamen kapat</button></div></div>`;
   el('pGuncelle').onclick = ()=>M.guncellemeYukle();
   guncellemeKartBagla();
-  const ga = el('pGeriAl'); if(ga) ga.onclick = ()=>{ if(confirm('Yüklenen güncelleme kaldırılıp kurulumdaki sürüme dönülsün mü?')) M.guncellemeGeriAl(); };
+  const ga = el('pGeriAl'); if(ga) ga.onclick = async ()=>{ if(await onayla('Yüklenen güncelleme kaldırılıp kurulumdaki sürüme dönülsün mü?',{evet:'Geri al'})) M.guncellemeGeriAl(); };
   el('pBaslangic').onchange = e=>M.baslangic(e.target.checked);
   el('pTus').onchange = async e=>{ const v=e.target.value; const r = await M.kisayolTus(v); if(r && r.ok){ kisayolTusAd = tusAd(v); toast(v?'Kısayol tuşu: '+kisayolTusAd:'Kısayol tuşu kapatıldı'); } else toast('Bu tuş başka bir program tarafından kullanılıyor, başka birini seç'); };
-  el('pCikis').onclick = ()=>{ if(confirm('Program tamamen kapatılsın mı? Kapalıyken bildirim gelmez.')) M.cikis(); };
+  el('pNotTus').onchange = async e=>{ const v = e.target.value; const r = await M.notTus(v); if(r && r.ok) toast(v ? 'Hızlı not tuşu: '+tusAd(v) : 'Hızlı not tuşu kapatıldı'); else { toast('Bu tuş kullanılamıyor (başka bir program ya da kısayol penceresi kullanıyor)'); programAyarCiz(el('ayarIc')); } };
+  el('pCikis').onclick = async ()=>{ if(await onayla('Program tamamen kapatılsın mı? Kapalıyken bildirim gelmez.',{evet:'Kapat',tehlikeli:true})) M.cikis(); };
 }
 function bildirimAyarCiz(ic){
   const b = veri.ayar.bildirim, m = veri.ayar.mesai;
@@ -2297,7 +2338,7 @@ function panoCiz(){
   k.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{ panoFiltre=b.dataset.pf; panoCiz(); });
   el('panoAl').onclick = ()=>panoyuOku(true);
   el('panoOto').onchange = e=>{ veri.ayar.panoOto = e.target.checked; kaydet(true); if(M) M.panoIzle(e.target.checked); else if(e.target.checked) panoyuOku(true); };
-  const tm = el('panoTemizle'); if(tm) tm.onclick = ()=>{ if(!confirm('Son kopyalananlar listesi temizlensin mi? (Notlar ve resimler etkilenmez)')) return; const g=veri.pano.map(p=>p.gid).filter(Boolean); veri.pano=[]; kaydet(); g.forEach(gorselSil); panoCiz(); };
+  const tm = el('panoTemizle'); if(tm) tm.onclick = async ()=>{ if(!await onayla('Son kopyalananlar listesi temizlensin mi? Notlar ve resimler etkilenmez.',{evet:'Temizle',tehlikeli:true})) return; const g=veri.pano.map(p=>p.gid).filter(Boolean); veri.pano=[]; kaydet(); g.forEach(gorselSil); panoCiz(); };
   k.querySelectorAll('.pano-oge').forEach(o=>{
     const p = veri.pano.find(x=>x.id===o.dataset.id);
     o.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{
@@ -2489,7 +2530,7 @@ function havaleDuzenAc(h){
 }
 function hdOdemeCiz(h){
   el('hdOdemeler').innerHTML = (h.odemeler||[]).length ? h.odemeler.map((o,i)=>`<div class="alt"><span style="flex:1">✓ ${TL(o.tutar)} · ${zamanYaz(o.zaman)} · Teyit: ${esc(o.teyit||'—')}${o.gonderen?' · '+esc(o.gonderen):''}</span><button data-osil="${i}" title="Bu ödemeyi sil">✕</button></div>`).join('') : '<span style="color:var(--gri);font-size:13px">Henüz ödeme gelmedi.</span>';
-  el('hdOdemeler').querySelectorAll('[data-osil]').forEach(b=>b.onclick=()=>{ if(!confirm('Bu ödeme kaydı silinsin mi?')) return; const o=h.odemeler.splice(+b.dataset.osil,1)[0]; log(h,'Ödeme kaydı silindi: '+TL(o.tutar)); kaydet(); hdOdemeCiz(h); });
+  el('hdOdemeler').querySelectorAll('[data-osil]').forEach(b=>b.onclick=async()=>{ if(!await onayla('Bu ödeme kaydı silinsin mi?',{evet:'Sil',tehlikeli:true})) return; const o=h.odemeler.splice(+b.dataset.osil,1)[0]; log(h,'Ödeme kaydı silindi: '+TL(o.tutar)); kaydet(); hdOdemeCiz(h); });
 }
 function havaleDuzenKaydet(){
   const h = veri.havaleler.find(x=>x.id===havaleDuzen); if(!h) return;
@@ -2559,13 +2600,13 @@ function kisayolCiz(){
   kap.querySelectorAll('[data-yeni]').forEach(b=>b.onclick=()=>kisayolDuzenAc(null,b.dataset.yeni));
   kap.querySelectorAll('.ky-kart').forEach(c=>{
     const k = veri.kisayollar.find(x=>x.id===c.dataset.id);
-    c.querySelectorAll('[data-ka]').forEach(b=>b.onclick=()=>{
+    c.querySelectorAll('[data-ka]').forEach(b=>b.onclick=async()=>{
       const a = b.dataset.ka;
       if(a==='kopyala') kisayolKopyala(k);
       else if(a==='iban') kisayolKopyala(k,true);
       else if(a==='duzen') kisayolDuzenAc(k);
       else if(a==='yukari'){ const ayni = veri.kisayollar.filter(x=>(x.grup||'Diğer')===(k.grup||'Diğer')); const i = ayni.indexOf(k); if(i>0){ const a1=veri.kisayollar.indexOf(ayni[i-1]), a2=veri.kisayollar.indexOf(k); [veri.kisayollar[a1],veri.kisayollar[a2]]=[veri.kisayollar[a2],veri.kisayollar[a1]]; kaydet(); kisayolSenkron(); kisayolCiz(); } }
-      else if(a==='sil'){ if(!confirm(`"${k.baslik}" silinsin mi?`)) return; veri.kisayollar = veri.kisayollar.filter(x=>x.id!==k.id); kaydet(); kisayolSenkron(); kisayolCiz(); }
+      else if(a==='sil'){ if(!await onayla(`"${k.baslik}" kısayolu silinsin mi?`,{evet:'Sil',tehlikeli:true})) return; veri.kisayollar = veri.kisayollar.filter(x=>x.id!==k.id); kaydet(); kisayolSenkron(); kisayolCiz(); }
     });
   });
 }
@@ -2591,11 +2632,11 @@ function kyIbanKontrol(){
   if(ibanGecerli(ham)){ d.textContent = '✓ Geçerli IBAN · '+ibanBicimle(ham); d.className='ky-iban ok'; }
   else { d.textContent = `⚠ IBAN hatalı: ${ham.length}/26 karakter${ham.length===26?' (kontrol hanesi tutmuyor, bir rakam yanlış olabilir)':''}`; d.className='ky-iban hata'; }
 }
-function kisayolKaydet(){
+async function kisayolKaydet(){
   const baslik = el('kyBaslik').value.trim(), metin = el('kyMetin').value.replace(/\s+$/,''), grup = el('kyGrup').value.trim();
   if(!baslik){ el('kyBaslik').focus(); toast('Bir ad ver'); return; }
   if(!metin.trim()){ el('kyMetin').focus(); toast('Kopyalanacak metni yaz'); return; }
-  if(grup==='IBAN' && !ibanGecerli(ibanBul(metin)) && !confirm('IBAN hatalı görünüyor. Yine de kaydedilsin mi?')) return;
+  if(grup==='IBAN' && !ibanGecerli(ibanBul(metin)) && !await onayla('IBAN hatalı görünüyor; bir rakam eksik ya da yanlış olabilir. Yine de kaydedilsin mi?',{baslik:'IBAN kontrolü',evet:'Yine de kaydet',tehlikeli:true})) return;
   if(kisayolDuzenId){ Object.assign(veri.kisayollar.find(x=>x.id===kisayolDuzenId),{baslik,metin,grup}); }
   else veri.kisayollar.push({id:yeniId(),baslik,metin,grup,olusturma:Date.now()});
   perdeKapat('kisayolPerde'); kaydet(); kisayolSenkron();
@@ -2651,7 +2692,7 @@ function guncellemeCiz(){
     : indiriyor ? `İndiriliyor… %${d.yuzde||0}` : hazir ? '✓ İndirildi, kuruluma hazır' : d.durum==='hata' ? '⚠ '+esc(d.hata||'Bir sorun oluştu') : '';
   k.innerHTML = `<div class="g-modal">
     <div class="g-bas"><div class="g-logo">E</div>
-      <div><div class="ust">${hazir||indiriyor||kuruluyor?'Yeni sürüm hazır':'Güncelleme'}</div><div class="ad">Ensar İş Takip ${esc(d.surum||'')}</div></div>
+      <div><div class="ust">${hazir||indiriyor||kuruluyor?'Yeni sürüm hazır':'Güncelleme'}</div><div class="ad">Ensar Asistan ${esc(d.surum||'')}</div></div>
       <div class="eski">şu an<br><b>${esc(SURUM)}</b></div></div>
     <div class="g-ic"><h4>Bu sürümde neler var</h4>${notlarHTML(d.notlar)}</div>
     <div class="g-ilerleme">
@@ -2676,7 +2717,7 @@ function guncellemePenceresiAc(){ guncellemeCiz(); el('guncellemePerde').classLi
 function yeniliklerGoster(y){
   const k = el('guncellemeIc');
   k.innerHTML = `<div class="g-modal">
-    <div class="g-bas"><div class="g-logo">E</div><div><div class="ust">Güncelleme tamamlandı</div><div class="ad">Ensar İş Takip ${esc(y.surum)}</div></div></div>
+    <div class="g-bas"><div class="g-logo">E</div><div><div class="ust">Güncelleme tamamlandı</div><div class="ad">Ensar Asistan ${esc(y.surum)}</div></div></div>
     <div class="g-ic" style="padding-top:20px"><div class="g-done">✓</div><h4 style="text-align:center">Bu sürümde neler var</h4>${notlarHTML(y.notlar)}</div>
     <div class="g-dugmeler"><button class="btn btn-sari" id="gTamam">Tamam</button></div></div>`;
   el('gTamam').onclick = ()=>el('guncellemePerde').classList.remove('acik');
@@ -2877,6 +2918,10 @@ if(M){
   M.on('pano-izle-degisti', b=>{ veri.ayar.panoOto = b; kaydet(true); panoCiz(); });
   M.on('uyandi', ()=>{ render(); bildirimKontrol(); });
   M.panoIzle(!!veri.ayar.panoOto);
+  M.on('not-ekle', metin=>{ metin = String(metin||'').trim(); if(!metin) return; veri.notlar.unshift({id:yeniId(),metin,gorseller:[],renk:'sari',sabit:false,olusturma:Date.now(),guncelleme:Date.now()}); kaydet(); if(gorunum==='notlar'){ notListeCiz(); altSekmeSay(); } });
+  M.on('not-guncelle', ({id,metin})=>{ const n = veri.notlar.find(x=>x.id===id); if(!n || !metin) return; n.metin = metin; n.guncelleme = Date.now(); kaydet(); if(gorunum==='notlar') notListeCiz(); });
+  M.on('not-sabit', id=>{ const n = veri.notlar.find(x=>x.id===id); if(!n) return; n.sabit = !n.sabit; kaydet(); if(gorunum==='notlar') notListeCiz(); });
+  notSenkronPlanla();
   M.on('kisayol-kullanildi', id=>{ const k = veri.kisayollar.find(x=>x.id===id); if(k){ k.kullanim=(k.kullanim||0)+1; k.sonKullanim=Date.now(); kaydet(); } });
   kisayolSenkron();
   el('guncelBtn').onclick = guncellemePenceresiAc;

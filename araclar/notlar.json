@@ -1,6 +1,6 @@
 [
-  {"tip":"yeni","metin":"Genel arama: Ctrl+F ya da üstteki 🔍 Ara ile görev, arşiv, not, resim, havale, kısayol ve son kopyalananlarda tek kutudan ara"},
-  {"tip":"yeni","metin":"Değişkenli hazır mesajlar: kısayola {müşteri}, {tutar}, {takip no} gibi alanlar koy, kopyalarken doldur"},
-  {"tip":"yeni","metin":"{tarih}, {yarın} ve {saat} alanları kendiliğinden dolar; daha önce yazdığın değerler öneri olarak gelir"},
-  {"tip":"iyilesti","metin":"Hızlı kopyala penceresi (Ctrl+Shift+K) değişkenli mesajları da doldurup kopyalıyor"}
+  {"tip":"yeni","metin":"Programın yeni adı: Ensar Asistan"},
+  {"tip":"yeni","metin":"Hızlı not: Ctrl+Shift+Y ile her yerden not yaz; kayıtlı notlarını ara, kopyala, düzenle, sabitle"},
+  {"tip":"iyilesti","metin":"Silme ve onay soruları artık Windows kutusu yerine programın kendi penceresinde"},
+  {"tip":"duzeltme","metin":"Simge menüsündeki değişkenli hazır mesajlar doldurma formuyla açılıyor"}
 ]

@@ -1,10 +1,12 @@
-# Ensar İş Takip
+# Ensar Asistan
 
-Ensar Makina için Windows masaüstü iş takip programı: görevler, öncelik ve son tarihler, haftalık plan, raporlar, notlar ve resimler, son kopyalananlar, havale takibi, kopyala-yapıştır kısayolları (IBAN, adres, hazır mesaj), Windows bildirimleri.
+Ensar Makina için Windows masaüstü iş takip ve asistan programı (eski adı: Ensar İş Takip): görevler, öncelik ve son tarihler, haftalık plan, raporlar, notlar ve resimler, son kopyalananlar, havale takibi, kopyala-yapıştır kısayolları (IBAN, adres, değişkenli hazır mesaj), genel arama, Windows bildirimleri.
+
+Her yerden açılan pencereler: **Ctrl+Shift+K** hızlı kopyala, **Ctrl+Shift+Y** hızlı not, programda **Ctrl+F** genel arama.
 
 ## Kurulum
 
-1. [Kurulum dosyasını indir](https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Is-Takip-Kurulum-1.2.0.exe)
+1. [Kurulum dosyasını indir](https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.4.0.exe)
 2. Çift tıkla. Yönetici izni istemez. Windows "bilgisayarınızı korudu" derse **Ek bilgi → Yine de çalıştır**.
 
 Önceki bir sürüm kuruluysa üzerine kurulur; kayıtlar silinmez.
