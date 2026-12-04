@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.7.0">
+<meta name="ensar-surum" content="1.7.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -782,8 +782,8 @@
     <div style="padding:16px 20px">
       <p style="font-size:13px;color:var(--gri);margin-bottom:12px">Her gün yaptığın kontroller. Ana Sayfa'da tek satırda işaretlenir, her sabah sıfırlanır; akşam bildiriminde kalanlar hatırlatılır.</p>
       <div id="rtListe"></div>
-      <div class="rt-satir" style="margin-top:8px"><input type="text" id="rtYeni" placeholder="Yeni rutin, örn: Trendyol siparişleri" maxlength="60"><button class="btn btn-sari" id="rtEkle" style="color:var(--siyah)">Ekle</button></div>
-      <button class="chip" id="rtOneri" style="margin-top:6px">+ Hazır: Amazon, Hepsiburada, Trendyol, Pazarama, N11</button>
+      <div class="rt-satir" style="margin-top:8px"><input type="text" id="rtYeni" placeholder="Yeni rutin, örn: EnsarShop siparişleri" maxlength="60"><button class="btn btn-sari" id="rtEkle" style="color:var(--siyah)">Ekle</button></div>
+      <button class="chip" id="rtOneri" style="margin-top:6px">+ Hazır: EnsarShop, Amazon, Hepsiburada, Trendyol, Pazarama, N11</button>
     </div>
     <div class="modal-alt"><div></div><div><button class="btn btn-cizgi" data-kapat>Vazgeç</button><button class="btn btn-sari" id="rtKaydet">Kaydet</button></div></div>
   </div>
@@ -3525,7 +3525,8 @@ function rtCiz(){
 function rtEkle(ad){ ad = String(ad||'').trim(); if(!ad || rtTaslak.some(r=>r.ad.toLocaleLowerCase('tr')===ad.toLocaleLowerCase('tr'))) return false; rtTaslak.push({id:'r'+yeniId(), ad}); return true; }
 el('rtEkle').onclick = ()=>{ if(rtEkle(el('rtYeni').value)){ el('rtYeni').value=''; rtCiz(); } el('rtYeni').focus(); };
 el('rtYeni').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el('rtEkle').click(); } });
-el('rtOneri').onclick = ()=>{ ['Amazon','Hepsiburada','Trendyol','Pazarama','N11'].forEach(rtEkle); rtCiz(); };
+el('rtOneri').onclick = ()=>{ const yeni = !rtTaslak.some(r=>/ensar/i.test(r.ad)); ['EnsarShop','Amazon','Hepsiburada','Trendyol','Pazarama','N11'].forEach(rtEkle);
+  if(yeni){ const i = rtTaslak.findIndex(r=>r.ad==='EnsarShop'); if(i>0) rtTaslak.unshift(rtTaslak.splice(i,1)[0]); } rtCiz(); };
 el('rtKaydet').onclick = ()=>{ rtEkle(el('rtYeni').value); el('rtYeni').value='';
   veri.rutinler = rtTaslak.map(r=>({id:r.id, ad:r.ad.trim()})).filter(r=>r.ad); if(veri.rutinler.length) veri.ayar.rutinGizle = false;
   kaydet(); perdeKapat('rutinPerde'); render(); toast('Rutin kaydedildi'); };
@@ -3656,6 +3657,10 @@ await dosyaBaslat();
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 bantCiz();
 if(!veri.kz) kaydet();
+if(!veri.ayar.rutinEnsarEk){ veri.ayar.rutinEnsarEk = true;
+  const ad = veri.rutinler.map(r=>r.ad);
+  if(['Amazon','Hepsiburada','Trendyol','Pazarama','N11'].every(x=>ad.includes(x)) && !ad.some(x=>/ensar/i.test(x))){ veri.rutinler.unshift({id:'r'+yeniId(), ad:'EnsarShop'}); render(); }
+  kaydet(true); }
 if(veri.ayar.odak){ const o = veri.ayar.odak, ms = Date.now()-o.bas, g = bul(o.id);
   if(!g){ veri.ayar.odak = null; }
   else if(ms > 4*3600e3) setTimeout(()=>onayla(`"${g.baslik}" için sayaç ${sayacYaz(ms)}dir açık kalmış (program kapalıyken de saydı). Bu süre kaydedilsin mi?`,{baslik:'Sayaç açık kalmış',evet:'Kaydet',hayir:'Kaydetme'}).then(e=>{ if(e) odakDurdur(false); else { veri.ayar.odak = null; kaydet(); render(); toast('Sayaç kaydedilmeden kapatıldı'); } }), 1200);

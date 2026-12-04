@@ -1,25 +1,17 @@
 {
-  "surum": "1.7.0",
+  "surum": "1.7.1",
   "programSurum": "1.5.0",
   "tarih": "2026-12-04",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Günlük rutin şeridi: Ana Sayfa'da her gün yaptığın kontroller (Amazon, Hepsiburada, Trendyol, Pazarama, N11…) tek satırda işaretlenir, her sabah sıfırlanır; ✎ ile düzenlenir"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Akşam bildirimi rutinden kalanları da hatırlatır"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Haftalık özet (📈 Özet): biten/eklenen iş, sayaç süresi, gelen havale ve rutin yüzdesi; gün gün grafikler, kategoriye göre zaman, rutin tablosu; önceki haftalara geçilebilir"
+      "tip": "iyilesti",
+      "metin": "Günlük rutinin hazır listesine EnsarShop eklendi (en başta); rutini önceden kurduysan EnsarShop kendiliğinden başa eklenir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.7.0.ensar",
-    "sha256": "d6f1965481a74cfa80fe4a9329314d413bd771d7ad6a08d70978176a19a2505d",
-    "boyut": 322768
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.7.1.ensar",
+    "sha256": "7353b462ab38863009fec5086a5e051e18ae60f08094828afe9eb4e5b4c52934",
+    "boyut": 323275
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.5.0.exe",

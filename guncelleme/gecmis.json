@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.7.1",
+    "tarih": "2026-12-04",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Günlük rutinin hazır listesine EnsarShop eklendi (en başta); rutini önceden kurduysan EnsarShop kendiliğinden başa eklenir"
+      }
+    ]
+  },
+  {
     "surum": "1.7.0",
     "tarih": "2026-12-04",
     "notlar": [
