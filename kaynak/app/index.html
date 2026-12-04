@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.6.0">
+<meta name="ensar-surum" content="1.6.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1410,10 +1410,12 @@ function anaCiz(){
   const q = el('ara').value.trim().toLocaleLowerCase('tr');
   const uy = g => !q || (g.baslik+' '+(g.not||'')+' '+(g.kategori||'')).toLocaleLowerCase('tr').includes(q);
   const acik = veri.gorevler.filter(g=>g.durum!=='bitti' && uy(g));
-  const bugunler = sirala(acik.filter(g=>gecikti(g) || (g.plan && g.plan<=b) || (g.sonTarih && g.sonTarih<=b)),'akilli');
-  const bugunId = new Set(bugunler.map(g=>g.id));
-  const devam = sirala(acik.filter(g=>g.durum==='devam' && !bugunId.has(g.id)),'akilli');
-  const bekle = sirala(acik.filter(g=>g.durum==='bekliyor' && !bugunId.has(g.id)),'akilli');
+  const bugunTum = acik.filter(g=>gecikti(g) || (g.plan && g.plan<=b) || (g.sonTarih && g.sonTarih<=b));
+  const bugunId = new Set(bugunTum.map(g=>g.id));
+  const bugunler = sirala(bugunTum.filter(g=>g.durum==='yapilacak'),'akilli');
+  const surenBugun = bugunTum.length - bugunler.length;
+  const devam = sirala(acik.filter(g=>g.durum==='devam'),'akilli');
+  const bekle = sirala(acik.filter(g=>g.durum==='bekliyor'),'akilli');
   const hs = gunEkle(b,7);
   const yakin = acik.filter(g=>!bugunId.has(g.id) && g.durum==='yapilacak').map(g=>({g, t:[g.plan,g.sonTarih].filter(x=>x && x>b && x<=hs).sort()[0]})).filter(x=>x.t).sort((x,y)=>x.t.localeCompare(y.t) || ONCELIK[x.g.oncelik].s-ONCELIK[y.g.oncelik].s);
   const biten = veri.gorevler.filter(g=>g.durum==='bitti' && g.bitis && tsGun(g.bitis)===b).length;
@@ -1430,8 +1432,8 @@ function anaCiz(){
     else { mesai = 'Mesai bitti'; yuzde = 100; }
   } else mesai = 'Bugün mesai günü değil';
   const sayac = [
-    {n:bugunler.filter(gecikti).length,l:'Geciken',c:'kirmizi',f:()=>{ filtreSifirla(); el('fZaman').value='gecikti'; gorunum='liste'; render(); }},
-    {n:bugunler.length,l:'Bugün',c:'turuncu',f:bugunuGoster},
+    {n:bugunTum.filter(gecikti).length,l:'Geciken',c:'kirmizi',f:()=>{ filtreSifirla(); el('fZaman').value='gecikti'; gorunum='liste'; render(); }},
+    {n:bugunTum.length,l:'Bugün',c:'turuncu',f:bugunuGoster},
     {n:acik.filter(g=>g.durum==='devam').length,l:'Devam eden',c:'',f:()=>{ filtreSifirla(); gorunum='kanban'; render(); }},
     {n:hv.length,l:'Havale bekleniyor',c:'mor',f:()=>{ gorunum='havale'; render(); }},
     {n:biten,l:'Bugün biten',c:'yesil',f:()=>{ gorunum='arsiv'; render(); }}
@@ -1454,7 +1456,8 @@ function anaCiz(){
     </div>
     <div class="ana-izgara">
       <div class="kolon" data-hedef="bugun"><h3>Bugün <span class="say">${bugunler.length}</span></h3>
-        ${bugunler.map(g=>kartHTML(g)).join('') || `<div class="ipucu">Bugün için iş yok.<br>Yaklaşan işlerden birini buraya sürükle, bugüne planlansın.</div>`}</div>
+        ${bugunler.map(g=>kartHTML(g)).join('') || `<div class="ipucu">${surenBugun?'Bugünün başlanmamış işi kalmadı.':'Bugün için iş yok.'}<br>Yaklaşan işlerden birini buraya sürükle, bugüne planlansın.</div>`}
+        ${surenBugun?`<div class="ipucu" style="padding:8px 4px">+ ${surenBugun} bugünkü iş “Sürmekte” sütununda →</div>`:''}</div>
       <div class="kolon" data-hedef="devam"><h3>Sürmekte <span class="say">${devam.length+bekle.length}</span></h3>
         <h4>▶ Devam ediyor <span>${devam.length}</span></h4>${devam.map(g=>kartHTML(g)).join('') || `<div class="ipucu">Buraya bırakılan iş “devam ediyor” olur.</div>`}
         ${bekle.length?`<h4>⏳ Bekliyor <span>${bekle.length}</span></h4>${bekle.map(g=>kartHTML(g)).join('')}`:''}</div>
@@ -1474,7 +1477,7 @@ function anaCiz(){
   });
   kap.querySelectorAll('[data-hedef]').forEach(k=>birakmaAlani(k, id=>{
     const g = bul(id); if(!g) return;
-    if(k.dataset.hedef==='bugun'){ if(g.plan===b) return; g.plan = b; log(g,'Plan: '+kisaTarih(b)); kaydet(); render(); toast('Bugüne planlandı'); }
+    if(k.dataset.hedef==='bugun'){ if(g.plan===b && g.durum==='yapilacak') return; if(g.plan!==b){ g.plan = b; log(g,'Plan: '+kisaTarih(b)); } if(g.durum!=='yapilacak'){ if(odakId()===g.id) odakDurdur(true); g.durum = 'yapilacak'; log(g,'Durum: Yapılacak'); } kaydet(); render(); toast('Bugüne planlandı'); }
     else if(g.durum!=='devam') durumDegistir(g,'devam');
   }));
   kap.querySelectorAll('[data-say]').forEach(x=>x.onclick=()=>{ sayac[x.dataset.say].f(); veri.ayar.gorunum = gorunum; });

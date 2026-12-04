@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.6.1",
+    "tarih": "2026-12-04",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Ana Sayfa: 'Sürmekte'ye sürüklenen ya da devam ediyor yapılan bugünkü iş artık Bugün sütununda kalmıyor, Sürmekte'de görünüyor"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Ana Sayfa: bir işi 'Bugün' sütununa geri bırakınca bugüne planlanır ve yapılacak olarak geri gelir"
+      }
+    ]
+  },
+  {
     "surum": "1.6.0",
     "tarih": "2026-12-03",
     "notlar": [
