@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.6.1">
+<meta name="ensar-surum" content="1.7.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -555,6 +555,73 @@
   .ana-bas .gunu-kapat{background:transparent;border:1px solid #555;color:#ddd;border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;margin-top:10px}
   .ana-bas .gunu-kapat:hover{border-color:var(--sari);color:var(--sari)}
   @media (max-width:800px){ .gs-ozet{grid-template-columns:repeat(2,1fr)} .gs-satir{flex-wrap:wrap} }
+  /* günlük rutin */
+  .rutin{background:#fff;border-radius:var(--radius);padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .rutin .rt-bas{display:flex;flex-direction:column;min-width:110px}
+  .rutin .rt-bas b{font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .rutin .rt-bas span{font-size:12px;color:var(--gri);margin-top:2px}
+  .rutin .rt-liste{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+  .rutin .rt{display:flex;align-items:center;gap:7px;border:1.5px solid var(--cizgi);border-radius:10px;padding:7px 12px 7px 8px;font-size:13.5px;font-weight:600;background:#fff;transition:.12s}
+  .rutin .rt:hover{border-color:var(--siyah)}
+  .rutin .rt i{width:19px;height:19px;border-radius:6px;border:2px solid #bdbdbd;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;flex:none}
+  .rutin .rt.ok{background:#EAF7EF;border-color:#9fd8b4;color:#2b6a43}
+  .rutin .rt.ok i{background:var(--yesil);border-color:var(--yesil);color:#fff}
+  .rutin .rt small{font-size:11px;color:#5d9a73;font-weight:600}
+  .rutin .rt-hal{width:120px}
+  .rutin .rt-cubuk{height:6px;background:var(--gri-acik);border-radius:4px;overflow:hidden}
+  .rutin .rt-cubuk div{height:100%;background:var(--yesil);border-radius:4px;transition:width .3s}
+  .rutin .rt-hal small{display:block;font-size:11.5px;color:var(--gri);margin-top:4px;text-align:right}
+  .rutin.tamam{background:#EAF7EF}
+  .rutin .rt-duz{color:var(--gri);padding:6px 8px;border-radius:7px;font-size:14px}
+  .rutin .rt-duz:hover{background:var(--gri-acik);color:var(--siyah)}
+  .rutin.bosr{justify-content:space-between;color:var(--gri);font-size:13.5px}
+  .rt-satir{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .rt-satir input{flex:1}
+  .rt-satir button{padding:6px 9px;border-radius:7px;color:var(--gri)} .rt-satir button:hover{background:var(--gri-acik);color:var(--siyah)}
+  /* haftalık özet */
+  .oz-ust{display:flex;align-items:center;gap:8px}
+  .oz-ust button{background:#333;color:#fff;border-radius:7px;width:30px;height:30px;font-size:16px}
+  .oz-ust button:disabled{opacity:.35}
+  .oz-ust span{font-size:13px;color:#ddd;min-width:150px;text-align:center}
+  .oz-ic{padding:16px 20px;display:flex;flex-direction:column;gap:14px;max-height:76vh;overflow:auto;background:var(--gri-acik)}
+  .oz-kutular{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .oz-kutu{background:#fff;border-radius:10px;padding:12px 14px}
+  .oz-kutu span{font-size:11px;color:var(--gri);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
+  .oz-kutu b{display:block;font-size:24px;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums}
+  .oz-kutu small{font-size:12px;color:var(--gri)}
+  .oz-kutu small.art{color:#2b6a43} .oz-kutu small.azl{color:#a1452e}
+  .oz-iki{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .oz-kart{background:#fff;border-radius:10px;padding:14px 16px}
+  .oz-kart h3{font-size:13px;margin-bottom:2px} .oz-kart p.oz-alt{font-size:12px;color:var(--gri);margin-bottom:10px}
+  .oz-cubuklar{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:22px;border-bottom:1px solid #d8d8d4;padding:0 4px;position:relative}
+  .oz-cubuklar .s{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:default;position:relative}
+  .oz-cubuklar .c{width:100%;max-width:34px;background:var(--siyah);border-radius:4px 4px 0 0;min-height:0}
+  .oz-cubuklar .s.bugun .c{background:var(--sari-koyu)}
+  .oz-cubuklar .s:hover .c{filter:brightness(1.35)}
+  .oz-cubuklar .d{position:absolute;font-size:11.5px;font-weight:700;color:var(--siyah);white-space:nowrap}
+  .oz-gunler{display:flex;gap:10px;padding:6px 4px 0}
+  .oz-gunler span{flex:1;text-align:center;font-size:11.5px;color:var(--gri)}
+  .oz-gunler span.bugun{color:var(--siyah);font-weight:800}
+  .oz-yatay{display:flex;flex-direction:column;gap:7px}
+  .oz-yatay .y{display:grid;grid-template-columns:130px 1fr 74px;gap:10px;align-items:center;font-size:13px;cursor:default}
+  .oz-yatay .y .ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .oz-yatay .y .bar{height:12px;background:var(--gri-acik);border-radius:0 4px 4px 0}
+  .oz-yatay .y .bar div{height:100%;background:var(--siyah);border-radius:0 4px 4px 0}
+  .oz-yatay .y:hover .bar div{filter:brightness(1.35)}
+  .oz-yatay .y .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--gri);font-size:12.5px}
+  .oz-tablo{width:100%;border-collapse:collapse;font-size:13px}
+  .oz-tablo th{font-size:11px;color:var(--gri);font-weight:700;text-transform:uppercase;padding:4px;text-align:center}
+  .oz-tablo th:first-child,.oz-tablo td:first-child{text-align:left}
+  .oz-tablo td{padding:5px 4px;text-align:center;border-top:1px solid var(--gri-acik)}
+  .oz-tablo .ok{color:var(--yesil);font-weight:900} .oz-tablo .yok{color:#c9c9c4} .oz-tablo .kac{color:#d27a5a;font-weight:700}
+  .oz-liste{font-size:13px;line-height:1.5}
+  .oz-liste div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--gri-acik)}
+  .oz-liste div:first-child{border-top:none}
+  .oz-liste span:last-child{color:var(--gri);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .oz-bos{color:var(--gri);font-size:13px;padding:14px 0;text-align:center}
+  #ipucu{position:fixed;z-index:80;background:var(--siyah);color:#fff;border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;pointer-events:none;max-width:280px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:pre-line}
+  #ipucu b{color:var(--sari)}
+  @media (max-width:900px){ .oz-kutular{grid-template-columns:repeat(2,1fr)} .oz-iki{grid-template-columns:1fr} }
   /* ana sayfa */
   .ana-bas{background:var(--siyah);color:#fff;border-radius:var(--radius);padding:18px 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-bottom:5px solid var(--sari);margin-bottom:12px}
   .ana-bas .sel{flex:1;min-width:240px}
@@ -612,6 +679,7 @@
     <button class="kayit" id="kayitGosterge"><i></i><span>Kaydedildi</span></button>
     <button class="btn btn-koyu" id="aramaBtn" title="Her şeyde ara (Ctrl+F)">🔍 Ara</button>
     <button class="btn btn-koyu" id="kisayolBtn" title="Kopyala-yapıştır kısayolları">📋 Kısayollar</button>
+    <button class="btn btn-koyu" id="ozetBtn" title="Haftalık özet">📈 Özet</button>
     <button class="btn btn-koyu" id="raporBtn">📊 Rapor</button>
     <button class="btn btn-koyu" id="ayarBtn" title="Ayarlar">⚙</button>
     <div class="bolunmus">
@@ -698,6 +766,26 @@
     <div class="modal-bas"><h2>🌙 Gün sonu</h2><button class="kapat" data-kapat>×</button></div>
     <div class="gs-ic" id="gsIc"></div>
     <div class="modal-alt"><div><button class="btn btn-cizgi" id="gsRapor">📊 Gün sonu raporu</button></div><div><button class="btn btn-cizgi" data-kapat>Vazgeç</button><button class="btn btn-sari" id="gsUygula">Uygula ve günü kapat</button></div></div>
+  </div>
+</div>
+
+<div id="ipucu" hidden></div>
+<div class="perde" id="ozetPerde">
+  <div class="modal" style="max-width:1000px">
+    <div class="modal-bas"><h2>📈 Haftalık özet</h2><div class="oz-ust"><button id="ozGeri" title="Önceki hafta">‹</button><span id="ozHafta"></span><button id="ozIleri" title="Sonraki hafta">›</button></div><button class="kapat" data-kapat>×</button></div>
+    <div class="oz-ic" id="ozIc"></div>
+  </div>
+</div>
+<div class="perde" id="rutinPerde">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-bas"><h2>Günlük rutin</h2><button class="kapat" data-kapat>×</button></div>
+    <div style="padding:16px 20px">
+      <p style="font-size:13px;color:var(--gri);margin-bottom:12px">Her gün yaptığın kontroller. Ana Sayfa'da tek satırda işaretlenir, her sabah sıfırlanır; akşam bildiriminde kalanlar hatırlatılır.</p>
+      <div id="rtListe"></div>
+      <div class="rt-satir" style="margin-top:8px"><input type="text" id="rtYeni" placeholder="Yeni rutin, örn: Trendyol siparişleri" maxlength="60"><button class="btn btn-sari" id="rtEkle" style="color:var(--siyah)">Ekle</button></div>
+      <button class="chip" id="rtOneri" style="margin-top:6px">+ Hazır: Amazon, Hepsiburada, Trendyol, Pazarama, N11</button>
+    </div>
+    <div class="modal-alt"><div></div><div><button class="btn btn-cizgi" data-kapat>Vazgeç</button><button class="btn btn-sari" id="rtKaydet">Kaydet</button></div></div>
   </div>
 </div>
 
@@ -953,7 +1041,7 @@ const DB = (()=>{
 })();
 
 function bosVeri(){
-  return {surum:2,kz:0,gorevler:[],notlar:[],pano:[],resimler:[],havaleler:[],kisayollar:[],kategoriler:VARSAYILAN_KAT.slice(),
+  return {surum:2,kz:0,gorevler:[],notlar:[],pano:[],resimler:[],havaleler:[],kisayollar:[],rutinler:[],rutinGun:{},kategoriler:VARSAYILAN_KAT.slice(),
     sablonlar:VARSAYILAN_SABLON.map(s=>Object.assign({id:yeniId()},kopya(s))),
     ayar:{gorunum:'liste',sirala:'akilli',grupla:'zaman',panoOto:true,bildirim:{acik:true,dakika:60,ozet:true,aksam:true,ses:true,kaynak:'tarayici'},
       mesai:{bas:'08:00',bit:'18:00',gunler:[1,2,3,4,5,6],uyari:30},bildirilen:{},sonIndirme:0}};
@@ -965,7 +1053,8 @@ function normalize(v){
   v.sablonlar = Array.isArray(v.sablonlar) ? v.sablonlar : b.sablonlar;
   v.notlar = Array.isArray(v.notlar) ? v.notlar : [];
   v.pano = Array.isArray(v.pano) ? v.pano : [];
-  ['resimler','havaleler','kisayollar'].forEach(k=>{ if(!Array.isArray(v[k])) v[k]=[]; });
+  ['resimler','havaleler','kisayollar','rutinler'].forEach(k=>{ if(!Array.isArray(v[k])) v[k]=[]; });
+  if(!v.rutinGun || typeof v.rutinGun!=='object' || Array.isArray(v.rutinGun)) v.rutinGun = {};
   v.ayar = Object.assign(b.ayar, v.ayar||{});
   v.ayar.bildirim = Object.assign(bosVeri().ayar.bildirim, v.ayar.bildirim||{});
   v.ayar.mesai = Object.assign(bosVeri().ayar.mesai, v.ayar.mesai||{});
@@ -1451,9 +1540,10 @@ function anaCiz(){
   let yakinHTML = '', sonGun = '';
   yakin.forEach(({g,t})=>{ if(t!==sonGun){ sonGun = t; yakinHTML += `<div class="gun-ayrac">${tarihEtiketi(t)}</div>`; } yakinHTML += kartHTML(g); });
   kap.innerHTML = `<div class="ana-bas">
-      <div class="sel"><h2>${selam}<span>.</span></h2><p>${GUNLER[d.getDay()]}, ${d.getDate()} ${AYLAR[d.getMonth()]} · ${mesai}</p>${yuzde?`<div class="mesai-cubuk"><div style="width:${Math.min(100,yuzde)}%"></div></div>`:''}<button class="gunu-kapat" id="anaGunSonu">${veri.ayar.gunSonu===b?'✓ Gün kapatıldı · tekrar aç':'🌙 Günü kapat'}</button></div>
+      <div class="sel"><h2>${selam}<span>.</span></h2><p>${GUNLER[d.getDay()]}, ${d.getDate()} ${AYLAR[d.getMonth()]} · ${mesai}</p>${yuzde?`<div class="mesai-cubuk"><div style="width:${Math.min(100,yuzde)}%"></div></div>`:''}<button class="gunu-kapat" id="anaOzet" style="margin-right:6px">📈 Haftalık özet</button><button class="gunu-kapat" id="anaGunSonu">${veri.ayar.gunSonu===b?'✓ Gün kapatıldı · tekrar aç':'🌙 Günü kapat'}</button></div>
       <div class="ana-say">${sayac.map((x,i)=>`<button class="${x.c}" data-say="${i}"><b>${x.n}</b><span>${x.l}</span></button>`).join('')}</div>
     </div>
+    ${rutinHTML()}
     <div class="ana-izgara">
       <div class="kolon" data-hedef="bugun"><h3>Bugün <span class="say">${bugunler.length}</span></h3>
         ${bugunler.map(g=>kartHTML(g)).join('') || `<div class="ipucu">${surenBugun?'Bugünün başlanmamış işi kalmadı.':'Bugün için iş yok.'}<br>Yaklaşan işlerden birini buraya sürükle, bugüne planlansın.</div>`}
@@ -1490,6 +1580,8 @@ function anaCiz(){
   });
   kap.querySelectorAll('[data-hv]').forEach(c=>c.onclick=()=>{ gorunum='havale'; render(); });
   el('anaGunSonu').onclick = gunSonuAc;
+  el('anaOzet').onclick = ()=>ozetAc(0);
+  rutinBagla(kap);
   gorselleriYukle(kap);
 }
 function notSabahDegis(n){
@@ -2295,9 +2387,10 @@ function aksamUyarisi(zorla){
   const biten = veri.gorevler.filter(g=>g.durum==='bitti' && g.bitis && tsGun(g.bitis)===bugun).length;
   const kalanDk = Math.max(0, saatDk(veri.ayar.mesai.bit) - (new Date().getHours()*60+new Date().getMinutes()));
   const ust = kalanDk>0 ? `Mesai bitimine ${kalanYaz(kalanDk*60000)}` : 'Mesai bitti';
-  if(k.length) bildirimGoster({baslik:`${ust} · ${k.length} kritik iş`,metin:madde(k,5)+(biten?`\n\nBugün ${biten} iş tamamlandı.`:''),tur:'kirmizi',anahtar:'aksam'+bugun,kalici:true,
+  const rk = rutinKalan(), rkS = rk.length ? `\n\n☐ Rutinden kalan: ${rk.map(x=>x.ad).join(', ')}` : '';
+  if(k.length) bildirimGoster({baslik:`${ust} · ${k.length} kritik iş`,metin:madde(k,5)+(biten?`\n\nBugün ${biten} iş tamamlandı.`:'')+rkS,tur:'kirmizi',anahtar:'aksam'+bugun,kalici:true,
     dugmeler:[{ad:'🌙 Günü kapat',f:gunSonuAc},{ad:'Kritikleri göster',ikincil:true,f:bugunuGoster}]}, true);
-  else bildirimGoster({baslik:`${ust} · kritik iş yok`,metin:`Bugün ${biten} iş tamamlandı.`,tur:'',anahtar:'aksam'+bugun,
+  else bildirimGoster({baslik:`${ust} · ${rk.length?rk.length+' rutin kaldı':'kritik iş yok'}`,metin:`Bugün ${biten} iş tamamlandı.`+rkS,tur:rk.length?'turuncu':'',anahtar:'aksam'+bugun,
     dugmeler:[{ad:'🌙 Günü kapat',f:gunSonuAc},{ad:'Gün sonu raporu',ikincil:true,f:()=>{ raporDonem='bugun'; raporAc(); }}]}, true);
 }
 function bildirimKontrol(){
@@ -3393,6 +3486,131 @@ el('gsUygula').onclick = ()=>{
   toast(p.length ? 'Gün kapatıldı · '+p.join(', ') : 'Gün kapatıldı. İyi akşamlar!', !!p.length);
 };
 el('gsRapor').onclick = ()=>{ perdeKapat('gunsonuPerde'); raporDonem='bugun'; raporAc(); };
+
+/* ================= GÜNLÜK RUTİN ================= */
+const rutinBugun = () => veri.rutinGun[bugunISO()] || {};
+const rutinKalan = () => mesaiGunu(new Date()) ? veri.rutinler.filter(r=>!rutinBugun()[r.id]) : [];
+function rutinHTML(){
+  const R = veri.rutinler;
+  if(!R.length) return veri.ayar.rutinGizle ? '' : `<div class="rutin bosr"><span>☐ Her gün yaptığın kontroller (pazaryeri siparişleri gibi) için <b style="color:var(--siyah)">günlük rutin şeridi</b> kurabilirsin.</span><span style="display:flex;gap:6px"><button class="btn btn-sari btn-kucuk" data-rtduz style="color:var(--siyah)">+ Rutin oluştur</button><button class="btn btn-cizgi btn-kucuk" data-rtgizle>Gizle</button></span></div>`;
+  const g = rutinBugun(), n = R.filter(r=>g[r.id]).length, tam = n===R.length;
+  return `<div class="rutin ${tam?'tamam':''}">
+    <div class="rt-bas"><b>Günlük rutin</b><span>${tam?'✓ Bugün tamam':'Bugün'}</span></div>
+    <div class="rt-liste">${R.map(r=>`<button class="rt ${g[r.id]?'ok':''}" data-rt="${r.id}" title="${g[r.id]?'İşaretlendi: '+saatYaz(g[r.id])+' · geri almak için tıkla':'Tamamlandı olarak işaretle'}"><i>${g[r.id]?'✓':''}</i>${esc(r.ad)}${g[r.id]?`<small>${saatYaz(g[r.id])}</small>`:''}</button>`).join('')}</div>
+    <div class="rt-hal"><div class="rt-cubuk"><div style="width:${Math.round(n/R.length*100)}%"></div></div><small>${n} / ${R.length}</small></div>
+    <button class="rt-duz" data-rtduz title="Rutinleri düzenle">✎</button>
+  </div>`;
+}
+function rutinBagla(kap){
+  kap.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{
+    const gun = bugunISO(), g = veri.rutinGun[gun] ||= {}, id = b.dataset.rt;
+    if(g[id]) delete g[id]; else g[id] = Date.now();
+    const sinir = gunEkle(gun,-120); Object.keys(veri.rutinGun).forEach(k=>{ if(k<sinir) delete veri.rutinGun[k]; });
+    kaydet(true); const yeni = document.createElement('div'); yeni.innerHTML = rutinHTML(); const eski = kap.querySelector('.rutin'); eski.replaceWith(yeni.firstElementChild); rutinBagla(kap);
+    const R = veri.rutinler; if(!g[id]) return;
+    if(R.every(r=>g[r.id])) toast('Günlük rutin tamam 👍');
+  });
+  kap.querySelectorAll('[data-rtduz]').forEach(b=>b.onclick=rutinDuzenle);
+  kap.querySelectorAll('[data-rtgizle]').forEach(b=>b.onclick=()=>{ veri.ayar.rutinGizle = true; kaydet(true); render(); toast('Gizlendi. İstersen 📈 Özet ekranından kurabilirsin'); });
+}
+let rtTaslak = [];
+function rutinDuzenle(){ rtTaslak = veri.rutinler.map(r=>({...r})); rtCiz(); acPerde('rutinPerde'); setTimeout(()=>el('rtYeni').focus(),50); }
+function rtCiz(){
+  el('rtListe').innerHTML = rtTaslak.length ? rtTaslak.map((r,i)=>`<div class="rt-satir"><input type="text" value="${esc(r.ad)}" data-i="${i}" maxlength="60"><button data-yuk="${i}" title="Yukarı" ${i?'':'disabled'}>↑</button><button data-asg="${i}" title="Aşağı" ${i<rtTaslak.length-1?'':'disabled'}>↓</button><button data-sil="${i}" title="Sil">✕</button></div>`).join('') : '<div class="oz-bos" style="padding:6px 0 10px;text-align:left">Henüz rutin yok.</div>';
+  el('rtListe').querySelectorAll('input').forEach(x=>x.oninput=()=>rtTaslak[+x.dataset.i].ad = x.value);
+  el('rtListe').querySelectorAll('[data-yuk]').forEach(x=>x.onclick=()=>{ const i=+x.dataset.yuk; [rtTaslak[i-1],rtTaslak[i]]=[rtTaslak[i],rtTaslak[i-1]]; rtCiz(); });
+  el('rtListe').querySelectorAll('[data-asg]').forEach(x=>x.onclick=()=>{ const i=+x.dataset.asg; [rtTaslak[i+1],rtTaslak[i]]=[rtTaslak[i],rtTaslak[i+1]]; rtCiz(); });
+  el('rtListe').querySelectorAll('[data-sil]').forEach(x=>x.onclick=()=>{ rtTaslak.splice(+x.dataset.sil,1); rtCiz(); });
+}
+function rtEkle(ad){ ad = String(ad||'').trim(); if(!ad || rtTaslak.some(r=>r.ad.toLocaleLowerCase('tr')===ad.toLocaleLowerCase('tr'))) return false; rtTaslak.push({id:'r'+yeniId(), ad}); return true; }
+el('rtEkle').onclick = ()=>{ if(rtEkle(el('rtYeni').value)){ el('rtYeni').value=''; rtCiz(); } el('rtYeni').focus(); };
+el('rtYeni').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el('rtEkle').click(); } });
+el('rtOneri').onclick = ()=>{ ['Amazon','Hepsiburada','Trendyol','Pazarama','N11'].forEach(rtEkle); rtCiz(); };
+el('rtKaydet').onclick = ()=>{ rtEkle(el('rtYeni').value); el('rtYeni').value='';
+  veri.rutinler = rtTaslak.map(r=>({id:r.id, ad:r.ad.trim()})).filter(r=>r.ad); if(veri.rutinler.length) veri.ayar.rutinGizle = false;
+  kaydet(); perdeKapat('rutinPerde'); render(); toast('Rutin kaydedildi'); };
+
+/* ================= HAFTALIK ÖZET ================= */
+let ozOfs = 0;
+function haftaBasiIso(iso){ const d = new Date(iso+'T00:00').getDay(); return gunEkle(iso, -((d+6)%7)); }
+function ozetAc(ofs){ ozOfs = ofs||0; ozetCiz(); acPerde('ozetPerde'); }
+el('ozGeri').onclick = ()=>{ ozOfs--; ozetCiz(); };
+el('ozIleri').onclick = ()=>{ if(ozOfs<0){ ozOfs++; ozetCiz(); } };
+el('ozetBtn').onclick = ()=>ozetAc(0);
+function haftaVerisi(bas){
+  const son = gunEkle(bas,6), gunler = [...Array(7)].map((_,i)=>gunEkle(bas,i)), ic = iso => iso>=bas && iso<=son;
+  const G = veri.gorevler, o = veri.ayar.odak;
+  const biten = G.filter(g=>g.durum==='bitti' && g.bitis && ic(tsGun(g.bitis)));
+  const eklenen = G.filter(g=>g.olusturma && ic(tsGun(g.olusturma)));
+  const seg = []; G.forEach(g=>(g.calisma||[]).forEach(c=>{ if(ic(tsGun(c.bas))) seg.push({g, gun:tsGun(c.bas), ms:c.bit-c.bas}); }));
+  if(o && ic(tsGun(o.bas))){ const g = bul(o.id); if(g) seg.push({g, gun:tsGun(o.bas), ms:Date.now()-o.bas}); }
+  const odeme = []; veri.havaleler.forEach(h=>(h.odemeler||[]).forEach(p=>{ if(p.zaman && ic(tsGun(p.zaman))) odeme.push({h, p}); }));
+  const bugun = bugunISO(), mesaiG = gunler.filter(d=>d<=bugun && veri.ayar.mesai.gunler.includes(new Date(d+'T00:00').getDay()));
+  const R = veri.rutinler; let rYap = 0, rTop = 0; const rIlk = Object.keys(veri.rutinGun).sort()[0] || bugun;
+  mesaiG.filter(d=>d>=rIlk).forEach(d=>{ const k = veri.rutinGun[d]||{}; R.forEach(r=>{ rTop++; if(k[r.id]) rYap++; }); });
+  return {bas, son, gunler, biten, eklenen, seg, odeme, calis:seg.reduce((t,x)=>t+x.ms,0), gelen:odeme.reduce((t,x)=>t+(+x.p.tutar||0),0), rYap, rTop, mesaiG};
+}
+function ozetCiz(){
+  const b = bugunISO(), bas = gunEkle(haftaBasiIso(b), 7*ozOfs), H = haftaVerisi(bas), O = haftaVerisi(gunEkle(bas,-7));
+  el('ozHafta').textContent = ozOfs===0 ? 'Bu hafta · '+kisaTarih(H.bas)+' – '+kisaTarih(H.son) : ozOfs===-1 ? 'Geçen hafta · '+kisaTarih(H.bas)+' – '+kisaTarih(H.son) : kisaTarih(H.bas)+' – '+kisaTarih(H.son)+' '+H.son.slice(0,4);
+  el('ozIleri').disabled = ozOfs>=0;
+  const fark = (a,o,birim='') => { if(!o && !a) return '<small>geçen haftayla aynı</small>'; const d = a-o; if(!d) return '<small>geçen haftayla aynı</small>'; return `<small class="${d>0?'art':'azl'}">${d>0?'▲':'▼'} geçen haftadan ${birim==='s'?sayacYaz(Math.abs(d)):birim==='tl'?TL(Math.abs(d)):Math.abs(d)} ${d>0?'fazla':'az'}</small>`; };
+  const gunAd = d => ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'][new Date(d+'T00:00').getDay()];
+  const ip = (baslik, satir) => esc(JSON.stringify({b:baslik, s:satir}));
+  // grafik: gün gün biten
+  const gunBiten = H.gunler.map(d=>H.biten.filter(g=>tsGun(g.bitis)===d));
+  const gunCalis = H.gunler.map(d=>H.seg.filter(x=>x.gun===d).reduce((t,x)=>t+x.ms,0));
+  const cubuk = (degerler, etiket, ipFn) => { const mx = Math.max(...degerler, 0); const mi = mx ? degerler.indexOf(mx) : -1;
+    return `<div class="oz-cubuklar">${degerler.map((v,i)=>`<div class="s ${H.gunler[i]===b?'bugun':''}" data-ipucu="${ip(...ipFn(i))}"><div class="c" style="height:${mx?Math.max(v?3:0, v/mx*100):0}%"></div>${i===mi?`<span class="d" style="bottom:calc(${v/mx*100}% + 3px)">${etiket(v)}</span>`:''}</div>`).join('')}</div>
+      <div class="oz-gunler">${H.gunler.map(d=>`<span class="${d===b?'bugun':''}">${d===b?'Bugün':gunAd(d)}</span>`).join('')}</div>`; };
+  const bitenGraf = H.biten.length ? cubuk(gunBiten.map(x=>x.length), v=>v, i=>[`${gunAd(H.gunler[i])} ${kisaTarih(H.gunler[i])} · ${gunBiten[i].length} iş bitti`, gunBiten[i].slice(0,6).map(g=>'✓ '+g.baslik).concat(gunBiten[i].length>6?['… +'+(gunBiten[i].length-6)]:[])]) : '<div class="oz-bos">Bu hafta biten iş yok.</div>';
+  const calisGraf = H.calis>=60000 ? cubuk(gunCalis, v=>sayacYaz(v), i=>[`${gunAd(H.gunler[i])} ${kisaTarih(H.gunler[i])} · ${gunCalis[i]>=60000?sayacYaz(gunCalis[i]):'sayaç yok'}`, (()=>{ const m={}; H.seg.filter(x=>x.gun===H.gunler[i]).forEach(x=>m[x.g.baslik]=(m[x.g.baslik]||0)+x.ms); return Object.entries(m).sort((a,c)=>c[1]-a[1]).slice(0,5).map(([k,v])=>k+' · '+sayacYaz(v)); })()]) : '<div class="oz-bos">Bu hafta sayaç kullanılmadı.<br>Bir işin ▶ düğmesiyle sayacı başlatınca burada görünür.</div>';
+  // kategori
+  const zamanVar = H.calis>=60000, kat = {};
+  if(zamanVar) H.seg.forEach(x=>{ const k = x.g.kategori||'Kategorisiz'; kat[k]=(kat[k]||0)+x.ms; });
+  else H.biten.forEach(g=>{ const k = g.kategori||'Kategorisiz'; kat[k]=(kat[k]||0)+1; });
+  const katL = Object.entries(kat).sort((a,c)=>c[1]-a[1]), katMx = katL.length ? katL[0][1] : 0;
+  const katTop = katL.reduce((t,x)=>t+x[1],0);
+  const katHTML = katL.length ? `<div class="oz-yatay">${katL.slice(0,8).map(([k,v])=>`<div class="y" data-ipucu="${ip(k, [(zamanVar?sayacYaz(v):v+' iş')+' · %'+Math.round(v/katTop*100)])}"><span class="ad">${esc(k)}</span><div class="bar"><div style="width:${v/katMx*100}%"></div></div><span class="v">${zamanVar?sayacYaz(v):v+' iş'}</span></div>`).join('')}</div>` : '<div class="oz-bos">Veri yok.</div>';
+  // rutin tablosu
+  const R = veri.rutinler;
+  const rutinTablo = R.length ? `<table class="oz-tablo"><tr><th>Rutin</th>${H.gunler.map(d=>`<th>${d===b?'Bugün':gunAd(d)}</th>`).join('')}</tr>${R.map(r=>`<tr><td>${esc(r.ad)}</td>${H.gunler.map(d=>{ const k=(veri.rutinGun[d]||{})[r.id]; const mesai = veri.ayar.mesai.gunler.includes(new Date(d+'T00:00').getDay());
+      if(k) return `<td class="ok" title="${saatYaz(k)}">✓</td>`; if(d>b || !mesai) return '<td class="yok">·</td>'; return `<td class="kac" title="${d===b?'Henüz yapılmadı':'Yapılmadı'}">${d===b?'○':'✕'}</td>`; }).join('')}</tr>`).join('')}</table>` : '<div class="oz-bos">Günlük rutin kurulmamış. <button class="chip" id="ozRutin">+ Rutin oluştur</button></div>';
+  // en uzun işler
+  const isZ = {}; H.seg.forEach(x=>{ isZ[x.g.id] = (isZ[x.g.id]||0)+x.ms; });
+  const uzun = Object.entries(isZ).sort((a,c)=>c[1]-a[1]).slice(0,6).map(([id,ms])=>`<div><span>${esc(bul(id)?.baslik||'—')}</span><span>⏲ ${sayacYaz(ms)}</span></div>`).join('');
+  const gelenL = H.odeme.sort((x,y)=>y.p.zaman-x.p.zaman).slice(0,8).map(x=>`<div><span>${esc(x.h.kimden||'—')} <small style="color:var(--gri)">${gunAd(tsGun(x.p.zaman))}</small></span><span>${TL(+x.p.tutar||0)}</span></div>`).join('');
+  el('ozIc').innerHTML = `<div class="oz-kutular">
+      <div class="oz-kutu"><span>Biten iş</span><b>${H.biten.length}</b>${fark(H.biten.length,O.biten.length)}</div>
+      <div class="oz-kutu"><span>Eklenen iş</span><b>${H.eklenen.length}</b>${fark(H.eklenen.length,O.eklenen.length)}</div>
+      <div class="oz-kutu"><span>Sayaçla çalışılan</span><b>${H.calis>=60000?sayacYaz(H.calis):'—'}</b>${H.calis>=60000||O.calis>=60000?fark(Math.round(H.calis/60000)*60000,Math.round(O.calis/60000)*60000,'s'):'<small>sayaç kullanılmadı</small>'}</div>
+      <div class="oz-kutu"><span>Gelen havale</span><b>${TL(H.gelen)}</b><small>${H.odeme.length} ödeme</small></div>
+      <div class="oz-kutu"><span>Rutin</span><b>${H.rTop?'%'+Math.round(H.rYap/H.rTop*100):'—'}</b><small>${H.rTop?H.rYap+' / '+H.rTop+' işaretlendi':'rutin yok'}</small></div>
+    </div>
+    <div class="oz-iki">
+      <div class="oz-kart"><h3>Gün gün biten işler</h3><p class="oz-alt">Çubuğun üzerine gelince o gün biten işler görünür</p>${bitenGraf}</div>
+      <div class="oz-kart"><h3>Gün gün sayaçla çalışma</h3><p class="oz-alt">Odak sayacıyla ölçülen süre</p>${calisGraf}</div>
+    </div>
+    <div class="oz-iki">
+      <div class="oz-kart"><h3>${zamanVar?'Zaman nereye gitti':'Biten işler kategoriye göre'}</h3><p class="oz-alt">${zamanVar?'Sayaç süresi, kategoriye göre':'Sayaç kullanılınca süreye göre gösterilir'}</p>${katHTML}</div>
+      <div class="oz-kart"><h3>Günlük rutin</h3><p class="oz-alt">✓ yapıldı · ✕ yapılmadı · · mesai dışı ya da ileri gün</p>${rutinTablo}</div>
+    </div>
+    <div class="oz-iki">
+      <div class="oz-kart"><h3>En çok zaman alan işler</h3><p class="oz-alt">Sayaçla ölçülen</p>${uzun?`<div class="oz-liste">${uzun}</div>`:'<div class="oz-bos">Sayaç verisi yok.</div>'}</div>
+      <div class="oz-kart"><h3>Gelen havaleler</h3><p class="oz-alt">${H.odeme.length?'Toplam '+TL(H.gelen):'Bu hafta kayıtlı ödeme yok'}</p>${gelenL?`<div class="oz-liste">${gelenL}</div>`:''}</div>
+    </div>`;
+  const oR = el('ozRutin'); if(oR) oR.onclick = ()=>{ perdeKapat('ozetPerde'); rutinDuzenle(); };
+}
+// ipucu (grafik üzerinde)
+document.addEventListener('mousemove', e=>{
+  const t = e.target.closest && e.target.closest('[data-ipucu]'), ipc = el('ipucu');
+  if(!t){ if(!ipc.hidden) ipc.hidden = true; return; }
+  if(ipc._t !== t){ ipc._t = t; let v; try{ v = JSON.parse(t.dataset.ipucu); }catch(x){ return; } ipc.innerHTML = `<b>${esc(v.b)}</b>${(v.s||[]).length?'\n'+v.s.map(esc).join('\n'):''}`; }
+  ipc.hidden = false;
+  const w = ipc.offsetWidth, h = ipc.offsetHeight; let x = e.clientX+14, y = e.clientY-h-12;
+  if(x+w > innerWidth-8) x = e.clientX-w-14; if(y < 8) y = e.clientY+18;
+  ipc.style.left = x+'px'; ipc.style.top = y+'px';
+});
 
 /* ================= TOAST ================= */
 let toastZ;
