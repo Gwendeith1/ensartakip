@@ -1,21 +1,17 @@
 {
-  "surum": "1.12.1",
+  "surum": "1.12.2",
   "programSurum": "1.12.1",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Siparişler listesinde uzun etiketler ('✓ Arandı · …' gibi) düğmelerin üstüne biniyordu; artık sütununa sığacak kadar kısalır, üstüne gelince tamamı görünür"
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Durumu 'İptal Edildi' / 'İade' (büyük İ ile) olan siparişler iptal sayılmıyordu ve 'Fatura bekliyor' görünüyordu; düzeltildi, eski kayıtlar da kendiliğinden düzelir"
+      "metin": "Sipariş notları ve arama konuları kesiliyordu; artık ürün satırının altında tamamı okunur (sarı kutu: not, mor kutu: arama). Nota tıklayınca düzenlenir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.12.1.ensar",
-    "sha256": "55c964f59835e7318fe0ee1eec2e7abf59824fcedb595e095b0212f875f7ca34",
-    "boyut": 457451
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.12.2.ensar",
+    "sha256": "ab77c4fd105eed135052f42cfec8566eeab6e519cc7ec5dd12d80b8ab684ddab",
+    "boyut": 458667
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.12.1.exe",

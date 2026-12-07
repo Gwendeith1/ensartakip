@@ -1,4 +1,3 @@
 [
-  {"tip":"duzeltme","metin":"Siparişler listesinde uzun etiketler ('✓ Arandı · …' gibi) düğmelerin üstüne biniyordu; artık sütununa sığacak kadar kısalır, üstüne gelince tamamı görünür"},
-  {"tip":"duzeltme","metin":"Durumu 'İptal Edildi' / 'İade' (büyük İ ile) olan siparişler iptal sayılmıyordu ve 'Fatura bekliyor' görünüyordu; düzeltildi, eski kayıtlar da kendiliğinden düzelir"}
+  {"tip":"duzeltme","metin":"Sipariş notları ve arama konuları kesiliyordu; artık ürün satırının altında tamamı okunur (sarı kutu: not, mor kutu: arama). Nota tıklayınca düzenlenir"}
 ]
