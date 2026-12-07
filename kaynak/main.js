@@ -394,6 +394,7 @@ function kargoOzet() {
   const L = Object.values(S).filter(s => s && s.no);
   const eslesen = L.filter(s => s.kargo && !s.iptal);
   const ok = s => s.kargo.onay || s.kargo.emin;
+  const yok = s => !s.kargo && !s.iptal && !s.etiket && !/iptal|iade|onay bekliyor/i.test(s.durum || '') && KE.eksikMi(s, K.okuma.aras, simdi);
   return {
     okuma: K.okuma,
     gonderi: Object.keys(K.G).length,
@@ -404,7 +405,9 @@ function kargoOzet() {
     teslimYap: eslesen.filter(s => ok(s) && s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || '')).map(s => s.no),
     kontrol: eslesen.filter(s => !ok(s)).map(s => s.no),
     tamam: eslesen.filter(s => ok(s) && KARGO_GITTI.test(s.durum || '') && !(s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || ''))).map(s => s.no),
-    eksik: L.filter(s => !s.kargo && !s.iptal && !s.etiket && !/iptal|iade/i.test(s.durum || '') && !KARGO_GITTI.test(s.durum || '') && ((s.cikti || []).length || s.fatura) && KE.eksikMi(s, K.okuma.aras, simdi)).map(s => s.no)
+    // okunan aralıkta Aras'ta adı geçmeyenler: henüz kargoya verilmemiş görünenler / IdeaSoft'ta kargoya verilmiş ama Aras'ta yok (DHL ya da hata)
+    eksik: L.filter(s => yok(s) && !KARGO_GITTI.test(s.durum || '')).map(s => s.no),
+    arasYok: L.filter(s => yok(s) && KARGO_GITTI.test(s.durum || '')).map(s => s.no)
   };
 }
 function kargoUygula() {

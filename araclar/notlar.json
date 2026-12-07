@@ -1,3 +1,4 @@
 [
-  {"tip":"iyilesti","metin":"Programdaki linkler (Sayfayı aç, rutin şeridi, görev linkleri) artık varsayılan tarayıcı yerine Google Chrome'da açılır; uzantı Chrome'da kurulu olduğu için. Tepsi menüsündeki 'Linkleri Chrome'da aç' ile kapatılabilir"}
+  {"tip":"yeni","metin":"Kargo eşle: Aras'ta okunan tarih aralığındaki her sipariş aranır. Aras'ta adı geçmeyenler iki listede çıkar: 'kargoya verilmemiş görünüyor' (çıktısı alınmamış olanlar dahil) ve 'IdeaSoft'ta Kargoya Verildi ama Aras'ta yok' (DHL ya da hata olabilir)"},
+  {"tip":"iyilesti","metin":"Kargo kesim saati: hafta içi 15:00, cumartesi 12:00; sonrası ve pazar günü gelen siparişler ertesi iş gününe (cumartesi öğleden sonrası pazartesiye) sayılır"}
 ]

@@ -45,6 +45,9 @@ function siparisTarihi(t, simdi) {
   return null;
 }
 
+// kargo kesim saati: hafta içi 15:00, cumartesi 12:00 (kurye öğlen gelir), pazar kapalı → sonrası ertesi iş günü
+const kesimSonrasi = (gunIso, saat) => { const g = isoDate(gunIso).getDay(); return g === 0 || (g === 6 && saat >= 12) || saat >= 15; };
+
 // siparişin kargoya verilmesi beklenen gün: kargo çıktısının alındığı gün; 15:00'ten sonra hazırlandıysa sonraki iş günü
 function gonderiGunu(s) {
   const c = (s.cikti || []);
@@ -53,12 +56,12 @@ function gonderiGunu(s) {
   if (!z) {
     // çıktısı bizde yok (uzantıdan önce hazırlanmış ya da listede zaten kapalı görülmüş): sipariş tarihinden say
     const st = siparisTarihi(s.tarih); if (!st) return null;
-    let gun = st.gun; if (isoDate(gun).getDay() === 0 || st.saat >= 15) gun = isGunuEkle(gun, 1);
+    let gun = st.gun; if (kesimSonrasi(gun, st.saat)) gun = isGunuEkle(gun, 1);
     return { gun, cikti: st.gun, tahmini: true };
   }
   const d = new Date(z);
   let gun = isoGun(z);
-  if (d.getDay() === 0 || d.getHours() >= 15) gun = isGunuEkle(gun, 1);
+  if (kesimSonrasi(gun, d.getHours())) gun = isGunuEkle(gun, 1);
   return { gun, cikti: isoGun(z) };
 }
 

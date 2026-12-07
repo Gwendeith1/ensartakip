@@ -13,6 +13,8 @@ const S = {
   1104: sip('1104', 'Emre Çelik', z(D2, '09:30'), 'Hazırlanıyor', { il: 'Ankara' }),
   1105: sip('1105', 'Fatma Şahin', z(D3, '09:00'), 'Hazırlanıyor'),
   1106: sip('1106', 'Hakan Öz', z(D0, '09:00'), 'Onaylandı'),
+  1107: { no: '1107', musteri: 'Kemal Uçar', durum: 'Kargoya Verildi', kapaliGeldi: true, kaynak: 'liste', tarih: pad(D2.getDate()) + ' Ara 10:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
+  1108: { no: '1108', musteri: 'Selin Aksoy', durum: 'Onaylandı', kaynak: 'liste', tarih: pad(D3.getDate()) + ' Ara 11:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
 };
 const k = path.join(os.tmpdir(), 'ensar-test'); fs.rmSync(k, { recursive: true, force: true }); fs.mkdirSync(k, { recursive: true });
 fs.writeFileSync(path.join(k, 'siparisler.json'), JSON.stringify(S));
