@@ -2,7 +2,7 @@
 // Program kapalıysa kayıt tarayıcıda tutulur (çift çıktı kilidi yine çalışır) ve program açılınca sırayla aktarılır.
 const PORTLAR = [47321, 37321, 27321]; // program ilki doluysa sıradakini kullanır
 let portSira = 0;
-const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /iptal|iade/i;
+const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i;
 const al = async k => (await chrome.storage.local.get(k))[k];
 const saat = z => { const d = new Date(z); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
@@ -21,7 +21,7 @@ async function sunucu(yol, govde) {
   }
   throw hata || new Error('baglanti');
 }
-const ACIK = d => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|iptal|iade/i.test(d || '');
+const ACIK = d => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade/i.test(d || '');
 let simgeZ = null;
 function simgeGuncelle() {
   clearTimeout(simgeZ);

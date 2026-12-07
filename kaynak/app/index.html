@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.12.0">
+<meta name="ensar-surum" content="1.12.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -662,7 +662,10 @@
   .sp-satir .ur{min-width:0} .sp-satir .ur div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sp-satir .ur small{color:var(--gri);font-size:12px}
   .sp-satir .ck{font-size:12.5px;color:var(--gri)} .sp-satir .ck b{color:var(--siyah);font-weight:700}
-  .sp-hap{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .sp-hap{display:inline-block;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+  .sp-satir > *, .ke-sat > *{min-width:0}
+  .sp-satir > div:nth-child(4), .ke-sat > div{overflow:hidden}
+  .sp-satir .ak, .ke-sat .ak{overflow:visible}
   .sp-hap.bek{background:#FDE3CF;color:#a0501a} .sp-hap.ok{background:#DDF3E5;color:#22633b} .sp-hap.gri{background:var(--gri-acik);color:var(--gri)}
   .sp-satir .ak{display:flex;gap:4px;justify-content:flex-end}
   .sp-satir .ak button{padding:5px 9px;border-radius:7px;font-size:12.5px;font-weight:700;border:1px solid var(--cizgi);background:#fff;white-space:nowrap}
@@ -3790,12 +3793,13 @@ function spTarihGun(t){
   if(m && SP_AY[m[2]]){ const b = new Date(); let y = b.getFullYear(); if(SP_AY[m[2]] > b.getMonth()+2) y--; return y+'-'+pad(SP_AY[m[2]])+'-'+pad(+m[1]); }
   return '';
 }
-const spAcik = x => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|iptal|iade/i.test(x.durum||'') && !x.iptal;
+const spAcik = x => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade/i.test(x.durum||'') && !x.iptal;
 const spYazdirilmadi = () => Object.values(SIP).filter(x=>!(x.cikti||[]).length && !x.fatura && spAcik(x) && !/onay bekliyor/i.test(x.durum||''));
 const spKargoBek = () => { const b = bugunISO(); return Object.values(SIP).filter(x=>x.fatura && !x.iptal && /hazırlan|hazirlan/i.test(x.durum||'') && tsGun(x.fatura.z) < b).sort((a,c)=>a.fatura.z-c.fatura.z); };
 const spGun = x => (x.cikti && x.cikti[0]) ? tsGun(x.cikti[0].z) : (spTarihGun(x.tarih) || tsGun(x.ilk || Date.now()));
 const spBekleyen = () => Object.values(SIP).filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).sort((a,b)=>a.cikti[0].z-b.cikti[0].z);
-async function spYukle(){ if(!M || !M.siparisler) return; try{ SIP = await M.siparisler() || {}; spUzanti = await M.uzantiDurum() || {son:0}; if(M.kargoOzet) KOZ = await M.kargoOzet(); }catch(e){} el('sekmeSiparis').hidden = false; if(gorunum==='siparis' || gorunum==='ana') render(); }
+const spDuzelt = x => { if(x && !x.iptal && /[iİ]ptal|[iİ]ade/i.test(x.durum||'')) x.iptal = 1; return x; };
+async function spYukle(){ if(!M || !M.siparisler) return; try{ SIP = await M.siparisler() || {}; Object.values(SIP).forEach(spDuzelt); spUzanti = await M.uzantiDurum() || {son:0}; if(M.kargoOzet) KOZ = await M.kargoOzet(); }catch(e){} el('sekmeSiparis').hidden = false; if(gorunum==='siparis' || gorunum==='ana') render(); }
 function siparisCiz(){
   const kap = el('gorunum'), b = bugunISO(), L = Object.values(SIP);
   const bugunCikti = L.filter(x=>(x.cikti||[]).some(c=>tsGun(c.z)===b)).length;
@@ -3901,8 +3905,8 @@ if(M && M.siparisler){
   M.on('siparis-guncel', uzTazele); M.on('siparis-toplu', uzTazele);
   M.on('kargo-guncel', o=>{ if(!o) return; KOZ = o; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
   M.on('siparis-arama', s=>{ if(s && s.no){ SIP[s.no] = s; aramaGorevi(s); } });
-  M.on('siparis-toplu', m=>{ if(!m) return; spUzanti.son = Date.now(); Object.assign(SIP, m); el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
-  M.on('siparis-guncel', x=>{ if(!x || !x.no) return; spUzanti.son = Date.now(); SIP[x.no] = x; el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); else if(gorunum==='ana') anaCiz(); });
+  M.on('siparis-toplu', m=>{ if(!m) return; spUzanti.son = Date.now(); Object.values(m).forEach(spDuzelt); Object.assign(SIP, m); el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
+  M.on('siparis-guncel', x=>{ if(!x || !x.no) return; spUzanti.son = Date.now(); SIP[x.no] = spDuzelt(x); el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); else if(gorunum==='ana') anaCiz(); });
   setInterval(async ()=>{ try{ spUzanti = await M.uzantiDurum() || spUzanti; }catch(e){} }, 60000);
 }
 if(M){

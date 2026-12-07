@@ -67,7 +67,7 @@ function gonderiGunu(s) {
   return { gun, cikti: isoGun(z) };
 }
 
-const KAPALI = /iptal|iade/i;
+const KAPALI = /[iİ]ptal|[iİ]ade/i;
 // eşleştirmeye girecek siparişler: çıktısı alınmış ya da faturası kesilmiş, iptal değil, son 20 gün
 function adaylar(S, simdi) {
   const sinir = simdi - 20 * 86400000;

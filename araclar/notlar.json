@@ -1,3 +1,4 @@
 [
-  {"tip":"duzeltme","metin":"Çift çıktı uyarısında 'Yine de yazdır'a basınca Chrome'un eklenti Hatalar sayfasına 'Content Security Policy' kaydı düşüyordu; giderildi, yazdırma aynen çalışır (uzantı 1.12.1)"}
+  {"tip":"duzeltme","metin":"Siparişler listesinde uzun etiketler ('✓ Arandı · …' gibi) düğmelerin üstüne biniyordu; artık sütununa sığacak kadar kısalır, üstüne gelince tamamı görünür"},
+  {"tip":"duzeltme","metin":"Durumu 'İptal Edildi' / 'İade' (büyük İ ile) olan siparişler iptal sayılmıyordu ve 'Fatura bekliyor' görünüyordu; düzeltildi, eski kayıtlar da kendiliğinden düzelir"}
 ]

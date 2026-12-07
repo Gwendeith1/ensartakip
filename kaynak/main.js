@@ -306,7 +306,7 @@ function sipYukle() {
   if (siparisler) return siparisler;
   let ham = null;
   try { ham = fs.readFileSync(SIP_YOL(), 'utf8'); } catch (e) {}
-  if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') return (siparisler = v); } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
+  if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (s && !s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now(); } return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
   // dosya yok ya da bozuk: en yeni yedeği dene
   try {
     const y = fs.readdirSync(klasor('Yedekler')).filter(f => /^siparisler-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse();
@@ -333,7 +333,7 @@ function aramaKur(no, o) {
   if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-arama', s);
   return s;
 }
-const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /iptal|iade/i;
+const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i;
 function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); }
 function sipIsle(o) {
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
@@ -398,7 +398,7 @@ function kargoOzet() {
   const L = Object.values(S).filter(s => s && s.no);
   const eslesen = L.filter(s => s.kargo && !s.iptal);
   const ok = s => s.kargo.onay || s.kargo.emin;
-  const yok = s => !s.kargo && !s.iptal && !s.etiket && !/iptal|iade|onay bekliyor/i.test(s.durum || '') && KE.eksikMi(s, K.okuma.aras, simdi);
+  const yok = s => !s.kargo && !s.iptal && !s.etiket && !/[iİ]ptal|[iİ]ade|onay bekliyor/i.test(s.durum || '') && KE.eksikMi(s, K.okuma.aras, simdi);
   return {
     okuma: K.okuma,
     gonderi: Object.keys(K.G).length,

@@ -1,22 +1,26 @@
 {
-  "surum": "1.12.0",
-  "programSurum": "1.11.9",
+  "surum": "1.12.1",
+  "programSurum": "1.12.1",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Çift çıktı uyarısında 'Yine de yazdır'a basınca Chrome'un eklenti Hatalar sayfasına 'Content Security Policy' kaydı düşüyordu; giderildi, yazdırma aynen çalışır (uzantı 1.12.1)"
+      "metin": "Siparişler listesinde uzun etiketler ('✓ Arandı · …' gibi) düğmelerin üstüne biniyordu; artık sütununa sığacak kadar kısalır, üstüne gelince tamamı görünür"
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Durumu 'İptal Edildi' / 'İade' (büyük İ ile) olan siparişler iptal sayılmıyordu ve 'Fatura bekliyor' görünüyordu; düzeltildi, eski kayıtlar da kendiliğinden düzelir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.12.0.ensar",
-    "sha256": "029d44509c0be91449318747c2d3e3285c251e7bee189b98244255468ce1fe73",
-    "boyut": 457010
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.12.1.ensar",
+    "sha256": "55c964f59835e7318fe0ee1eec2e7abf59824fcedb595e095b0212f875f7ca34",
+    "boyut": 457451
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.9.exe",
-    "sha256": "f458f423b1b7e512cfd777648ea3b4a5cfb0e6f295a1876c2b182a1364505da8",
-    "boyut": 74522610,
-    "programSurum": "1.11.9"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.12.1.exe",
+    "sha256": "3fd465e8e7e2a5558e3fc72780dbbf248a7cab982c8a23c19781223cfbbec79a",
+    "boyut": 74531746,
+    "programSurum": "1.12.1"
   }
 }
