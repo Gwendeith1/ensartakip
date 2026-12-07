@@ -78,7 +78,10 @@
       const adr = bolum.split('\n').map(temiz).find(x => /\/\s*t[üu]rkiye\s*$/i.test(x));
       if (adr) { const p = adr.split('/').map(temiz).filter(Boolean); if (p.length >= 3) il = p[p.length - 2]; }
     }
-    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il };
+    // IdeaSoft'a girilmiş takip numarası (Kargoya Verildi alanı): eşleştirmenin doğruluğunu ölçmek için
+    let takipGirili, firmaGirili;
+    try { const t = alanBul('kargo takip numarasi'); if (t) takipGirili = t.inp.value.replace(/\s/g, ''); const f = alanBul('kargo firmasi'); if (f) firmaGirili = temiz(f.inp.value); } catch (e) {}
+    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili };
   }
 
   // ---------- sayfadaki küçük rozet ----------
@@ -415,6 +418,7 @@
   const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet');
   new MutationObserver(kay => { if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) degisti = true; })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('input', e => { if (!(e.target && e.target.closest && e.target.closest('.ensar-etiket'))) degisti = true; }, true);
   function tara() {
     try { doldurucu(); } catch (e) {}
     if (!degisti && Date.now() - sonTam < 20000) return;
@@ -430,7 +434,7 @@
       if (benziyor) { okunamadi = true; rozetKur(); ciz(); sonAnahtar = 'okunamadi'; return; }
       if (kok) { kok.remove(); kok = null; sonKayit = null; } okunamadi = false; sonAnahtar = ''; return;
     }
-    const a = s.no + '|' + s.durum;
+    const a = s.no + '|' + s.durum + '|' + (s.takipGirili || '') + '|' + (s.firmaGirili || '');
     if (a === sonAnahtar) return;
     sonAnahtar = a;
     gonder(Object.assign({ tur: 'gorus' }, s));

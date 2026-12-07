@@ -4,7 +4,9 @@
 
 const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 const norm = t => String(t || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, c => TR[c]).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
-const kelimeler = t => norm(t).split(' ').filter(k => k.length >= 2);
+// şirket adlarındaki genel kelimeler eşleşme kanıtı sayılmaz
+const GENEL = new Set('ve san sanayi tic ticaret ltd sti sirketi sirket as anonim limited ins insaat muh muhendislik teknoloji elektrik elektronik hirdavat makina makine otomotiv gida pazarlama paz dis ithalat ihracat tekstil enerji yapi malzeme malzemeleri ticaretlimited sanayii ltdsti co ve'.split(' '));
+const kelimeler = t => norm(t).split(' ').filter(k => k.length >= 2 && !GENEL.has(k));
 const pad = n => String(n).padStart(2, '0');
 const isoGun = z => { const d = new Date(z); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const isoDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -74,7 +76,8 @@ function adaylar(S, simdi) {
 
 function puanla(s, g) {
   const gg = gonderiGunu(s); if (!gg || !g.tarih) return null;
-  const ad = Math.max(adPuan(s.alici, g.alici), adPuan(s.musteri, g.alici));
+  // kargo etiketinde teslimat adı yazar: biliniyorsa yalnızca ona bak (üye adı başka bir teslimat adresine giden siparişle karışmasın)
+  const ad = s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici);
   if (ad < 2) return null;
   if (g.tarih < gg.cikti) return null; // çıktıdan önce gönderilmiş olamaz
   const fark = isGunuFark(gg.gun, g.tarih);
@@ -89,10 +92,12 @@ function puanla(s, g) {
 // S: siparişler, G: gönderiler {takip: {...}}; mevcut onaylı eşleşmelere dokunulmaz
 function esle(S, G, simdi) {
   const ad = adaylar(S, simdi), gonderiler = Object.values(G);
-  const kullanilan = new Set(ad.filter(s => s.kargo && s.kargo.onay).map(s => s.kargo.takip));
+  const kesin = s => s.takipGirili && G[s.takipGirili];
+  const kullanilan = new Set(ad.filter(s => s.kargo && s.kargo.onay).map(s => s.kargo.takip).concat(ad.filter(kesin).map(s => s.takipGirili)));
   const ciftler = [];
   for (const s of ad) {
-    if (s.kargo && s.kargo.onay) continue;
+    if ((s.kargo && s.kargo.onay) || kesin(s)) continue;
+    if (s.takipGirili && /dhl/i.test(s.firmaGirili || '')) continue; // DHL ile gitmiş: Aras gönderisi önerme
     const red = new Set((s.kargoRed || []));
     for (const g of gonderiler) {
       if (kullanilan.has(g.takip) || red.has(g.takip)) continue;

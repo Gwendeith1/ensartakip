@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.11.6",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Kargo eşle: teslimat adı biliniyorsa yalnızca ona bakılır; üye adı aynı müşterinin başka adrese giden gönderisiyle karışmaz. Şirket adlarındaki genel kelimeler (san., tic., ltd., hırdavat, elektronik…) artık eşleşme kanıtı sayılmaz"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Doğrulama: IdeaSoft sipariş sayfasını açtığında oraya girilmiş takip numarası okunur, programın tahminiyle karşılaştırılır ve esas alınır. Kargo eşle ekranında 'doğru / yanlış' sayısı ve yanlış tahminler listesi görünür"
+      }
+    ]
+  },
+  {
     "surum": "1.11.5",
     "tarih": "2026-12-07",
     "notlar": [

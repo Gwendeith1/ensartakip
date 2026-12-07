@@ -1,3 +1,4 @@
 [
-  {"tip":"duzeltme","metin":"Kargo bilgisi / fatura çıktısı alırken eklentinin sol alttaki kutusu ve listedeki etiketler kâğıda çıkıyordu; artık yazdırırken hiçbiri görünmez (uzantı 1.10.2)"}
+  {"tip":"duzeltme","metin":"Kargo eşle: teslimat adı biliniyorsa yalnızca ona bakılır; üye adı aynı müşterinin başka adrese giden gönderisiyle karışmaz. Şirket adlarındaki genel kelimeler (san., tic., ltd., hırdavat, elektronik…) artık eşleşme kanıtı sayılmaz"},
+  {"tip":"yeni","metin":"Doğrulama: IdeaSoft sipariş sayfasını açtığında oraya girilmiş takip numarası okunur, programın tahminiyle karşılaştırılır ve esas alınır. Kargo eşle ekranında 'doğru / yanlış' sayısı ve yanlış tahminler listesi görünür"}
 ]

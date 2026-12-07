@@ -341,6 +341,9 @@ function sipIsle(o) {
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
   al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40);
+  let takipDegisti = false;
+  if (o.takipGirili !== undefined) { const t = String(o.takipGirili || '').replace(/\s/g, '').slice(0, 30); if (/^[A-Za-z0-9-]{8,30}$/.test(t) && t !== s.takipGirili) { s.takipGirili = t; takipDegisti = true; } }
+  if (o.firmaGirili && o.firmaGirili !== s.firmaGirili) { s.firmaGirili = String(o.firmaGirili).slice(0, 40); takipDegisti = true; }
   if (o.url && /^https?:\/\//i.test(o.url)) s.url = String(o.url).slice(0, 500);
   s.son = z;
   if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
@@ -355,6 +358,7 @@ function sipIsle(o) {
       s.durum = d;
     }
   }
+  if (takipDegisti && kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); // girilen numara tahminle karşılaştırılsın
   if (!o.toplu) { sipKaydet(); sipYay(s); }
   return s;
 }
@@ -398,6 +402,8 @@ function kargoOzet() {
   return {
     okuma: K.okuma,
     gonderi: Object.keys(K.G).length,
+    dogru: L.filter(s => s.dogrulama && s.dogrulama.dogru).length,
+    yanlis: L.filter(s => s.dogrulama && !s.dogrulama.dogru).map(s => s.no),
     // okunan bütün gönderiler (son okuma aralığı önce), hangi siparişle eşleştiği
     gonderiler: (() => { const es = {}; eslesen.forEach(s => { es[s.kargo.takip] = s.no; }); const a = (K.okuma.aras || {}).bas || '';
       return Object.values(K.G).filter(g => !a || g.tarih >= KE.isGunuEkle(a, -3)).sort((x, y) => (y.tarih + y.takip).localeCompare(x.tarih + x.takip)).slice(0, 400).map(g => Object.assign({}, g, { no: es[g.takip] || '' })); })(),
@@ -416,7 +422,15 @@ function kargoUygula() {
   for (const s of Object.values(S)) {
     if (!s || !s.no || !aday.has(s.no)) continue;
     const eski = JSON.stringify(s.kargo || null);
-    if (s.kargo && s.kargo.onay) { const g = K.G[s.kargo.takip]; if (g) s.kargo = kargoBilgi(g, { onay: s.kargo.onay, emin: true }); }
+    // IdeaSoft'a girilmiş takip numarası kesin bilgidir: tahminimizle karşılaştır (doğrulama), sonra onu kullan
+    const girili = s.takipGirili && K.G[s.takipGirili];
+    const tahmin = s.kargo && !s.kargo.ideasoft ? s.kargo.takip : '';
+    if (s.takipGirili && tahmin && !s.dogrulama) {
+      if (girili || /dhl/i.test(s.firmaGirili || '')) s.dogrulama = tahmin === s.takipGirili ? { dogru: true, z: simdi } : { dogru: false, tahmin, gercek: s.takipGirili, z: simdi };
+    }
+    if (girili) s.kargo = kargoBilgi(girili, { emin: true, onay: (s.kargo && s.kargo.onay) || simdi, ideasoft: true });
+    else if (s.takipGirili && /dhl/i.test(s.firmaGirili || '')) delete s.kargo;
+    else if (s.kargo && s.kargo.onay) { const g = K.G[s.kargo.takip]; if (g) s.kargo = kargoBilgi(g, { onay: s.kargo.onay, emin: true, ideasoft: s.kargo.ideasoft }); }
     else if (sonuc[s.no]) { const r = sonuc[s.no], g = K.G[r.takip]; s.kargo = kargoBilgi(g, { emin: r.emin, puan: r.puan }); }
     else if (s.kargo && K.G[s.kargo.takip] === undefined) { /* gönderi listeden düştü (eski): bilgiyi koru */ }
     else delete s.kargo;

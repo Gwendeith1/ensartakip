@@ -1,22 +1,26 @@
 {
-  "surum": "1.11.5",
-  "programSurum": "1.11.4",
+  "surum": "1.11.6",
+  "programSurum": "1.11.6",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Kargo bilgisi / fatura çıktısı alırken eklentinin sol alttaki kutusu ve listedeki etiketler kâğıda çıkıyordu; artık yazdırırken hiçbiri görünmez (uzantı 1.10.2)"
+      "metin": "Kargo eşle: teslimat adı biliniyorsa yalnızca ona bakılır; üye adı aynı müşterinin başka adrese giden gönderisiyle karışmaz. Şirket adlarındaki genel kelimeler (san., tic., ltd., hırdavat, elektronik…) artık eşleşme kanıtı sayılmaz"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Doğrulama: IdeaSoft sipariş sayfasını açtığında oraya girilmiş takip numarası okunur, programın tahminiyle karşılaştırılır ve esas alınır. Kargo eşle ekranında 'doğru / yanlış' sayısı ve yanlış tahminler listesi görünür"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.5.ensar",
-    "sha256": "3260b4b7ab22f04f2251f80e8927e5709e905b46b60d1620a8f10f1ec7d74e89",
-    "boyut": 448178
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.6.ensar",
+    "sha256": "4ad63cee541399d25e4af223e5a197f14cbc29b91640c6802a57b574d4fbea14",
+    "boyut": 450067
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.4.exe",
-    "sha256": "62ca59444b183c97b7ee1937c8c085109d806a5560a79fe22905ed9869a849ef",
-    "boyut": 74513659,
-    "programSurum": "1.11.4"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.6.exe",
+    "sha256": "f9a50039c31d85383d0f7c21bc98898b39d9926a81e23d207391aeea48faf6ed",
+    "boyut": 74505950,
+    "programSurum": "1.11.6"
   }
 }

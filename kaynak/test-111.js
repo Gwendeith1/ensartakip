@@ -7,7 +7,7 @@ module.exports = (win, app) => {
       for (let i = 0; i < 90 && !fs.existsSync('/tmp/faz1'); i++) await bekle(1000);
       await bekle(1000);
       const S = global.ensarTest.sipYukle();
-      const ozet = {}; for (const no in S) ozet[no] = S[no].kargo ? { takip: S[no].kargo.takip, emin: S[no].kargo.emin, teslim: !!S[no].kargo.teslim } : null;
+      const ozet = {}; for (const no in S) ozet[no] = S[no].kargo ? { takip: S[no].kargo.takip, emin: S[no].kargo.emin, teslim: !!S[no].kargo.teslim, ideasoft: S[no].kargo.ideasoft, dogrulama: S[no].dogrulama } : null;
       const kapali = S['22904'] ? { kapaliGeldi: S['22904'].kapaliGeldi, fatura: !!S['22904'].fatura, kargo: S['22904'].kargo && S['22904'].kargo.takip } : null;
       const kalici = { alici106: S['1106'] && S['1106'].alici, il106: S['1106'] && S['1106'].il };
       const r = await win.webContents.executeJavaScript(`(async()=>{

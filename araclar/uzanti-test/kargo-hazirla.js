@@ -13,6 +13,7 @@ const S = {
   1104: sip('1104', 'Emre Çelik', z(D2, '09:30'), 'Hazırlanıyor', { il: 'Ankara' }),
   1105: sip('1105', 'Fatma Şahin', z(D3, '09:00'), 'Hazırlanıyor'),
   1106: sip('1106', 'Hakan Öz', z(D0, '09:00'), 'Onaylandı'),
+  1109: sip('1109', 'Oğuzhan Gülcük', z(D2, '11:00'), 'Hazırlanıyor', { alici: 'PROMEC MEKANIK ARGE MÜHENDİSLİK TEKNOLOJİ SANAYİ VE TİCARET ANONİM ŞİRKETİ', il: 'Ankara' }),
   1107: { no: '1107', musteri: 'Kemal Uçar', durum: 'Kargoya Verildi', kapaliGeldi: true, kaynak: 'liste', tarih: pad(D2.getDate()) + ' Ara 10:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
   1108: { no: '1108', musteri: 'Selin Aksoy', durum: 'Onaylandı', kaynak: 'liste', tarih: pad(D3.getDate()) + ' Ara 11:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
 };
@@ -25,6 +26,8 @@ const satirlar = [
   ['6093000000104', 'EMRE ÇELİK', 'MUĞLA', D2, null],
   ['6093000000900', 'KC MÜHENDİSLİK MAKİNA ENERJİ SANAYİ VE TİCARET LTD ŞTİ', 'ANKARA', D3, [D2, '10:18', 'KC MÜHENDİSLİK']],
   ['6093000000901', 'ATEL DIŞ TİCARET', 'İSTANBUL', D2, null],
+  ['6093000000905', 'OG HIRDAVAT VE ELEKTRONİK SAN. VE TİC. LTD. ŞTİ//OĞUZHAN GÜLCÜK', 'ANKARA', D2, null],
+  ['6093000000906', 'PROMEC MEKANIK ARGE MÜHENDİSLİK TEKNOLOJİ SANAYİ VE TİCARET ANONİM ŞİRKETİ', 'ANKARA', D2, null],
   ['6093000000904', 'ADİL DEMİRCİOĞLU', 'İSTANBUL', D0, null], // liste4'te 06 Ara 22:40, Kargoya Verildi
 ];
 const th = t => `<td class="h"><a href="#">${t}</a> <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></td>`;
