@@ -14,13 +14,26 @@ async function sunucu(yol, govde) {
       const iptal = new AbortController(), zs = setTimeout(() => iptal.abort(), 2500);
       const r = await fetch('http://127.0.0.1:' + PORTLAR[i] + yol, Object.assign({ signal: iptal.signal }, govde ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) } : {})).finally(() => clearTimeout(zs));
       if (r.status === 404 && yol === '/liste') throw new Error('eski program');
+      if (r.status === 403 && yol === '/durum') { portSira = i; return { ok: true, eski: true }; } // eski program: açık ama okuma isteğine izin vermiyor
       if (!r.ok) throw new Error('durum ' + r.status);
       portSira = i; return await r.json();
     } catch (e) { hata = e; if (String(e.message).startsWith('durum') || e.message === 'eski program') throw e; }
   }
   throw hata || new Error('baglanti');
 }
-async function sakla(s) { if (s && s.no) await chrome.storage.local.set({ ['s:' + s.no]: s }); }
+const ACIK = d => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|iptal|iade/i.test(d || '');
+let simgeZ = null;
+function simgeGuncelle() {
+  clearTimeout(simgeZ);
+  simgeZ = setTimeout(async () => {
+    const hepsi = await chrome.storage.local.get(null);
+    const n = Object.keys(hepsi).filter(k => k.startsWith('s:')).map(k => hepsi[k]).filter(s => (s.cikti || []).length && !s.fatura && !s.iptal && ACIK(s.durum)).length;
+    try { await chrome.action.setBadgeBackgroundColor({ color: '#E8833A' }); await chrome.action.setBadgeText({ text: n ? String(n) : '' }); await chrome.action.setTitle({ title: 'Ensar Asistan – Sipariş Takibi' + (n ? ' · ' + n + ' sipariş fatura bekliyor' : '') }); } catch (e) {}
+  }, 300);
+}
+async function sakla(s) { if (s && s.no) { await chrome.storage.local.set({ ['s:' + s.no]: s }); simgeGuncelle(); } }
+chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(simgeGuncelle);
+chrome.runtime.onInstalled && chrome.runtime.onInstalled.addListener(simgeGuncelle);
 
 // program kapalıyken programın yapacağını burada yap (aynı kurallar)
 function yerelIsle(s, o) {
@@ -69,7 +82,7 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
       for (const k in yerel) sonuc[k.slice(2)] = yerel[k];
       return cevap({ ok: true, veri: sonuc });
     }
-    if (!m.govde) { try { cevap({ ok: true, veri: await sunucu(yol) }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
+    if (!m.govde) { try { const v = await sunucu(yol); if (yol === '/durum') await kuyrukAktar(); cevap({ ok: true, veri: v, port: PORTLAR[portSira] }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     const o = m.govde, no = String(o.no || '').replace(/\D/g, '');
     if (!no) return cevap({ ok: false });
     o.no = no;

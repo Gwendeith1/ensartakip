@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.9.0">
+<meta name="ensar-surum" content="1.9.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -3871,7 +3871,7 @@ hizliCiz();
 if(M){
   el('programSekmeBtn').hidden = false;
   M.on('pano-yeni', async r=>{ if(r && r.png) await panoyaEkle({blob:new Blob([r.png],{type:'image/png'})}); else if(r && r.metin) await panoyaEkle({metin:r.metin.trim()}); panoCiz(); });
-  M.on('bildirim-tik', gid=>{ if(gid==='guncelleme') guncellemePenceresiAc(); else if(gid==='bugun') bugunuGoster(); else if(gid){ const g = bul(gid); if(g) modalAc(g); } });
+  M.on('bildirim-tik', gid=>{ if(gid==='siparis'){ spYukle(); gorunum='siparis'; render(); return; } if(gid==='guncelleme') guncellemePenceresiAc(); else if(gid==='bugun') bugunuGoster(); else if(gid){ const g = bul(gid); if(g) modalAc(g); } });
   M.on('yeni-gorev', ()=>modalAc(null));
   M.on('sekme', sk=>{ gorunum = sk; veri.ayar.gorunum = sk; render(); });
   M.on('pano-izle-degisti', b=>{ veri.ayar.panoOto = b; kaydet(true); panoCiz(); });

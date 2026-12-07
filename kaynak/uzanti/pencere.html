@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ensar Asistan</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:340px;font:13px/1.45 'Segoe UI',system-ui,sans-serif;color:#1E1E1E;background:#F2F2F0}
+  .bas{background:#1E1E1E;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:3px solid #FFC20E}
+  .bas .e{background:#FFC20E;color:#1E1E1E;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:15px}
+  .bas b{font-size:14px} .bas small{display:block;color:#aaa;font-size:11px}
+  .kart{background:#fff;margin:10px;border-radius:10px;padding:11px 12px}
+  .baglanti{display:flex;gap:10px;align-items:flex-start}
+  .nk{width:11px;height:11px;border-radius:50%;margin-top:4px;flex:none;background:#999}
+  .nk.on{background:#2E9E5B;box-shadow:0 0 0 4px rgba(46,158,91,.18)} .nk.off{background:#D9534F;box-shadow:0 0 0 4px rgba(217,83,79,.18)}
+  .baglanti b{display:block} .baglanti small{color:#666;font-size:12px}
+  .say{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 10px}
+  .say div{background:#fff;border-radius:9px;padding:8px 9px;border-left:4px solid #FFC20E}
+  .say b{display:block;font-size:20px;line-height:1.1} .say span{font-size:10.5px;color:#777;text-transform:uppercase;font-weight:700;letter-spacing:.3px}
+  .say .bek{border-color:#E8833A} .say .bek b{color:#c0601c} .say .yeni{border-color:#2e5aa8} .say .yeni b{color:#2e5aa8}
+  h4{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#777;margin-bottom:6px}
+  .sat{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #eee;cursor:pointer}
+  .sat:first-of-type{border-top:none} .sat:hover b{color:#b88500}
+  .sat span{color:#777;font-size:12px;white-space:nowrap} .sat div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bos{color:#888;font-size:12px}
+  .dug{display:flex;gap:6px;margin:0 10px 12px}
+  button{font:inherit;font-weight:700;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;flex:1}
+  .sari{background:#FFC20E;color:#1E1E1E} .koyu{background:#1E1E1E;color:#fff}
+  button:hover{filter:brightness(1.07)}
+  .uyari{background:#FFF3D6;border:1px solid #f0d58a;color:#6b5a2b;font-size:12px}
+</style>
+</head>
+<body>
+  <div class="bas"><div class="e">E</div><div><b>Ensar Asistan</b><small id="surum">Sipariş Takibi</small></div></div>
+  <div class="kart baglanti"><span class="nk" id="nk"></span><div><b id="bd">Kontrol ediliyor…</b><small id="ba"></small></div></div>
+  <div class="say"><div><b id="sC">0</b><span>Bugün çıktı</span></div><div class="bek"><b id="sB">0</b><span>Fatura bekliyor</span></div><div class="yeni"><b id="sY">0</b><span>Yazdırılmadı</span></div></div>
+  <div class="kart" id="sonK" hidden><h4>En son çıktı</h4><div id="son"></div></div>
+  <div class="kart" id="bekK"><h4>Fatura bekleyenler</h4><div id="bek"></div></div>
+  <div class="dug"><button class="sari" id="ac">Programda siparişler</button><button class="koyu" id="yenile">↻ Yenile</button></div>
+  <script src="pencere.js"></script>
+</body>
+</html>

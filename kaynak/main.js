@@ -330,7 +330,10 @@ function sunucuKur() {
     const izinli = /^(chrome|moz|edge)-extension:\/\//i.test(origin);
     const json = (kod, v) => { res.writeHead(kod, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(v)); };
     if (izinli) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); }
-    if (!izinli) return json(403, { ok: false });
+    // Uzantının okuma (GET) isteklerinde tarayıcı Origin göndermez; bunlara izin ver (yanıtı bir web sitesi zaten okuyamaz).
+    // Yazma (POST) yalnızca uzantıdan.
+    const okuma = req.method === 'GET' && !origin && /^\/(durum|siparisler?)(\?|$)/.test(req.url || '');
+    if (!izinli && !okuma) return json(403, { ok: false });
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     uzantiSon = Date.now();
     const u = new URL(req.url, 'http://127.0.0.1');
@@ -368,7 +371,10 @@ function uzantiPaketSurum() { try { return JSON.parse(fs.readFileSync(uzantiKayn
 function uzantiYaz() {
   try {
     const kaynakK = path.join(__dirname, 'uzanti'), hedef = UZANTI_KLASOR();
-    for (const ad of fs.readdirSync(kaynakK)) {
+    const adlar = new Set(fs.readdirSync(kaynakK));
+    // arayüz güncellemesiyle gelen yeni uzantı dosyaları da yazılsın
+    if (arayuz().yama) { try { for (const f of fs.readdirSync(YAMA_KLASOR())) if (f.startsWith('uzanti-')) adlar.add(f.slice(7)); } catch (e) {} }
+    for (const ad of adlar) {
       const v = fs.readFileSync(uzantiKaynak(ad)), h = path.join(hedef, ad);
       let ayni = false; try { ayni = fs.readFileSync(h).equals(v); } catch (e) {}
       if (!ayni) fs.writeFileSync(h, v);

@@ -1,6 +1,5 @@
 [
-  {"tip":"yeni","metin":"IdeaSoft sipariş listesinde her siparişin yanında etiket: '⎙ çıktı alındı · fatura bekliyor', '✓ fatura kesildi', '• yazdırılmadı'; en son çıktı aldığın sipariş sarı 'EN SON ÇIKTI' ile işaretlenir (Kişisel Sipariş Durumu'na gerek kalmaz)"},
-  {"tip":"yeni","metin":"Müşteri adı ve telefonu da not edilir; Siparişler sayfasında müşteri adı ya da telefonla arayabilirsin"},
-  {"tip":"yeni","metin":"Siparişler sayfasında 'Yazdırılmayanlar': listede görülen ama hiç çıktısı alınmamış açık siparişler; akşam bildirimi de hatırlatır"},
-  {"tip":"duzeltme","metin":"Uzantı programa ulaşamazsa takılmaz; program yerel bağlantıyı açamazsa yedek kapı kullanır ve sorun varsa Siparişler sayfasında görünür"}
+  {"tip":"yeni","metin":"Tarayıcıdaki E simgesine tıklayınca küçük pencere: programa bağlı mı, bugün çıktı alınan / fatura bekleyen / yazdırılmayan sayıları, en son çıktı ve fatura bekleyenler (tıklayınca sipariş sayfası açılır)"},
+  {"tip":"yeni","metin":"E simgesinin üstünde fatura bekleyen sipariş sayısı görünür"},
+  {"tip":"duzeltme","metin":"Uzantının 'program açık mı' kontrolü program açıkken bile 'kapalı' görünebiliyordu; düzeltildi"}
 ]

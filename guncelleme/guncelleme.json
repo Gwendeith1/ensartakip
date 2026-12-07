@@ -1,34 +1,30 @@
 {
-  "surum": "1.9.0",
-  "programSurum": "1.9.0",
+  "surum": "1.9.1",
+  "programSurum": "1.9.1",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "IdeaSoft sipariş listesinde her siparişin yanında etiket: '⎙ çıktı alındı · fatura bekliyor', '✓ fatura kesildi', '• yazdırılmadı'; en son çıktı aldığın sipariş sarı 'EN SON ÇIKTI' ile işaretlenir (Kişisel Sipariş Durumu'na gerek kalmaz)"
+      "metin": "Tarayıcıdaki E simgesine tıklayınca küçük pencere: programa bağlı mı, bugün çıktı alınan / fatura bekleyen / yazdırılmayan sayıları, en son çıktı ve fatura bekleyenler (tıklayınca sipariş sayfası açılır)"
     },
     {
       "tip": "yeni",
-      "metin": "Müşteri adı ve telefonu da not edilir; Siparişler sayfasında müşteri adı ya da telefonla arayabilirsin"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Siparişler sayfasında 'Yazdırılmayanlar': listede görülen ama hiç çıktısı alınmamış açık siparişler; akşam bildirimi de hatırlatır"
+      "metin": "E simgesinin üstünde fatura bekleyen sipariş sayısı görünür"
     },
     {
       "tip": "duzeltme",
-      "metin": "Uzantı programa ulaşamazsa takılmaz; program yerel bağlantıyı açamazsa yedek kapı kullanır ve sorun varsa Siparişler sayfasında görünür"
+      "metin": "Uzantının 'program açık mı' kontrolü program açıkken bile 'kapalı' görünebiliyordu; düzeltildi"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.9.0.ensar",
-    "sha256": "56c787b5e3fa01a01c37bb1498af48f07f64cb2fdf486155eb994c5e87235295",
-    "boyut": 385576
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.9.1.ensar",
+    "sha256": "d5ebb1c705d965f4c9dd0c8bf2f9f5f683006977db325750c6ad27cee8308d97",
+    "boyut": 393698
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.9.0.exe",
-    "sha256": "ad523af63ab729c534e69dc4d16f29b9cc985d945e78e88838e8641185836fc1",
-    "boyut": 74501199,
-    "programSurum": "1.9.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.9.1.exe",
+    "sha256": "4608b361075c0db2ba878da9e50c86db6d22a676fec22664928e240f3cdcf242",
+    "boyut": 74489592,
+    "programSurum": "1.9.1"
   }
 }

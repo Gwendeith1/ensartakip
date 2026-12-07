@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.9.1",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Tarayıcıdaki E simgesine tıklayınca küçük pencere: programa bağlı mı, bugün çıktı alınan / fatura bekleyen / yazdırılmayan sayıları, en son çıktı ve fatura bekleyenler (tıklayınca sipariş sayfası açılır)"
+      },
+      {
+        "tip": "yeni",
+        "metin": "E simgesinin üstünde fatura bekleyen sipariş sayısı görünür"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Uzantının 'program açık mı' kontrolü program açıkken bile 'kapalı' görünebiliyordu; düzeltildi"
+      }
+    ]
+  },
+  {
     "surum": "1.9.0",
     "tarih": "2026-12-07",
     "notlar": [
