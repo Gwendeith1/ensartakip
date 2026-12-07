@@ -5,7 +5,7 @@
 const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
 const norm = t => String(t || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, c => TR[c]).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 // şirket adlarındaki genel kelimeler eşleşme kanıtı sayılmaz
-const GENEL = new Set('ve san sanayi tic ticaret ltd sti sirketi sirket as anonim limited ins insaat muh muhendislik teknoloji elektrik elektronik hirdavat makina makine otomotiv gida pazarlama paz dis ithalat ihracat tekstil enerji yapi malzeme malzemeleri ticaretlimited sanayii ltdsti co ve'.split(' '));
+const GENEL = new Set('ve san sanayi tic ticaret ltd sti sirketi sirket as anonim limited ins insaat muh muhendislik teknoloji elektrik elektronik hirdavat makina makine otomotiv gida pazarlama paz dis ithalat ihracat tekstil enerji yapi malzeme malzemeleri ticaretlimited sanayii ltdsti co ve mahallesi mahalle mah sokak sokagi sk cadde caddesi cad bulvari bulvar blok kat daire no sitesi site apt apartmani turkiye merkez koy'.split(' '));
 const kelimeler = t => norm(t).split(' ').filter(k => k.length >= 2 && !GENEL.has(k));
 const pad = n => String(n).padStart(2, '0');
 const isoGun = z => { const d = new Date(z); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -71,7 +71,8 @@ const KAPALI = /iptal|iade/i;
 // eşleştirmeye girecek siparişler: çıktısı alınmış ya da faturası kesilmiş, iptal değil, son 20 gün
 function adaylar(S, simdi) {
   const sinir = simdi - 20 * 86400000;
-  return Object.values(S).filter(s => s && s.no && !s.iptal && s.etiket !== 'iptal' && !KAPALI.test(s.durum || '') && ((s.cikti || []).length || s.fatura || s.kapaliGeldi || /kargo|teslim/i.test(s.durum || '')) && (s.son || s.ilk || 0) > sinir);
+  // çıktısı bizde olmayanlar da (takip öncesi yazdırılmış) sipariş tarihiyle girer; ödeme bekleyenler girmez
+  return Object.values(S).filter(s => s && s.no && !s.iptal && s.etiket !== 'iptal' && !KAPALI.test(s.durum || '') && !/onay bekliyor/i.test(s.durum || '') && ((s.cikti || []).length || s.fatura || s.tarih) && (s.son || s.ilk || 0) > sinir);
 }
 
 function puanla(s, g) {

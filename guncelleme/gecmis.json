@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.11.8",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Listedeki 'Kargo Takip Numarası' penceresinde eklentinin kutusu Kargo Firması alanının üstüne biniyordu (pencere başlığı alan adı sanılıyordu); artık takip numarası alanının altında, tam görünür"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Eklenti takibe başlamadan önce yazdırılmış (çıktısı kayıtlı olmayan) siparişler de sipariş tarihiyle eşleştirmeye girer"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Ad alanına adres yazılmış siparişler ('…Denizli/Pamukkale Selçuk kumlu' gibi) tanınır: mahalle, sokak, blok, daire gibi adres kelimeleri ad karşılaştırmasında sayılmaz"
+      }
+    ]
+  },
+  {
     "surum": "1.11.7",
     "tarih": "2026-12-07",
     "notlar": [

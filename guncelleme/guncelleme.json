@@ -1,30 +1,30 @@
 {
-  "surum": "1.11.7",
-  "programSurum": "1.11.6",
+  "surum": "1.11.8",
+  "programSurum": "1.11.8",
   "tarih": "2026-12-07",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "🟨 DHL eCommerce de eklendi: Online Şube → Takip Et → Gönderi Takip → Tarih Aralığı → Gönderileri Listele. Açılan raporu uzantı okur, gönderiler Aras gibi siparişlerle eşleşir; teslim edilenler de görünür"
+      "tip": "duzeltme",
+      "metin": "Listedeki 'Kargo Takip Numarası' penceresinde eklentinin kutusu Kargo Firması alanının üstüne biniyordu (pencere başlığı alan adı sanılıyordu); artık takip numarası alanının altında, tam görünür"
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Eklenti takibe başlamadan önce yazdırılmış (çıktısı kayıtlı olmayan) siparişler de sipariş tarihiyle eşleştirmeye girer"
     },
     {
       "tip": "iyilesti",
-      "metin": "DHL raporu sayfa sayfa geldiği için hepsi okunmadıysa uzantı 'Sayfada 100 seç' diye hatırlatır"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kargo eşle ekranında Aras ve DHL'nin son okuma zamanı ayrı ayrı görünür; iki listede de adı geçmeyen siparişler ayrıca listelenir"
+      "metin": "Ad alanına adres yazılmış siparişler ('…Denizli/Pamukkale Selçuk kumlu' gibi) tanınır: mahalle, sokak, blok, daire gibi adres kelimeleri ad karşılaştırmasında sayılmaz"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.7.ensar",
-    "sha256": "76e3389a46cbd1f32ec4f2b420ca3be58acaf317a63c755639cb8d01674cd8ea",
-    "boyut": 453494
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.8.ensar",
+    "sha256": "950b002f2d06afee1304733dfbdff8f9b010f690faec2c368a0d70e82de302d4",
+    "boyut": 453845
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.6.exe",
-    "sha256": "f9a50039c31d85383d0f7c21bc98898b39d9926a81e23d207391aeea48faf6ed",
-    "boyut": 74505950,
-    "programSurum": "1.11.6"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.8.exe",
+    "sha256": "28c6af4db358c266c323068697302c5efb2ad4fc8801936a1317a0bb7ce6f30d",
+    "boyut": 74509765,
+    "programSurum": "1.11.8"
   }
 }

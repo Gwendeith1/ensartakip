@@ -13,8 +13,8 @@ const puppeteer = require('puppeteer-core'), fs = require('fs'); const UZ = proc
   S.listeSonra = await p.evaluate(() => ({ firma: document.getElementById('firma').value, takip: document.getElementById('takip').value, model: window.__takip, kutu: document.querySelector('.ensar-doldur').innerText.replace(/\n/g, ' | ') }));
   await p.screenshot({ path: '/tmp/tst/311-liste-sonra.png' });
   // detay sayfası
-  await p.goto('https://127.0.0.1:8443/admin/order?no=1103&durum=Kargoya%20Verildi&kargo=1'); await b2(4000);
-  S.detayKutu = await p.evaluate(() => { const e = document.querySelector('.ensar-doldur'); return e ? e.innerText.replace(/\n/g, ' | ') : 'YOK'; });
+  await p.goto('https://127.0.0.1:8443/admin/order?no=1103&durum=Kargoya%20Verildi&kargo=1&ad=Zeynep%20Arslan'); await b2(4000);
+  S.detayKutu = await p.evaluate(() => { const e = document.querySelector('.ensar-doldur'); return e ? e.innerText.replace(/\n/g, ' | ') : 'YOK'; }); L('detay '+S.detayKutu);
   await p.evaluate(() => document.querySelector('.ensar-kbtn').click()); await b2(1200);
   S.detaySonra = await p.evaluate(() => ({ firma: document.getElementById('firma').value, takip: document.getElementById('takip').value, kutu: (document.querySelector('.ensar-doldur')||{}).innerText, n: document.querySelectorAll('.ensar-doldur').length }));
   await p.screenshot({ path: '/tmp/tst/312-detay.png' });

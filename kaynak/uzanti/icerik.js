@@ -334,17 +334,19 @@
     const x = listeSon.find(y => y.tr.isConnected && y.tr.contains(e.target)); if (x) sonSatir = { no: x.o.no, z: Date.now() };
   }, true);
   const gorunur = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  // Aynı yazı hem pencere başlığı hem alan etiketi olabilir ("Kargo Takip Numarası" penceresi): girişe en yakın (sonraki) etiketi al
   function alanBul(baslik) {
-    for (const e of document.querySelectorAll('label,div,span,p')) {
+    let en = null;
+    for (const e of document.querySelectorAll('label,div,span,p,h1,h2,h3,h4,h5')) {
       if (e.childElementCount > 2 || e.closest('.ensar-etiket')) continue;
       if (norm(e.innerText) !== baslik || !gorunur(e)) continue;
       let k = e.parentElement;
       for (let i = 0; i < 4 && k; i++, k = k.parentElement) {
-        const inp = [...k.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio])')].find(i => gorunur(i) && (e.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING));
-        if (inp) return { etiket: e, inp };
+        const inp = [...k.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio])')].find(x => gorunur(x) && (e.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING));
+        if (inp) { en = { etiket: e, inp, grup: k }; break; } // belge sırasına göre sonraki eşleşme öncekinin yerine geçer
       }
     }
-    return null;
+    return en;
   }
   const FIRMA_AD = { aras: 'Aras Kargo', dhl: 'DHL eCommerce' };
   // İzleme dönemi: eşleşmeler doğrulanana kadar otomatik doldurma kapalı, yalnızca kopyalama var.
@@ -377,15 +379,15 @@
     const d = oku();
     if (d) { no = d.no; k = sonKayit && sonKayit.no === no ? sonKayit : null; }
     else if (sonSatir && Date.now() - sonSatir.z < 180000) { no = sonSatir.no; k = listeKayit[no] || null; }
-    const kutu = tk.inp.parentElement;
+    const grup = tk.grup;
     let el = document.querySelector('.ensar-doldur');
     const anahtar = no + '|' + (k && k.kargo ? k.kargo.takip : '') + '|' + (fr ? norm(fr.inp.value) : '') + '|' + tk.inp.value;
     if (el && el.dataset.a === anahtar && el.isConnected) return;
     if (el && el.dataset.dolu && el.dataset.no === no) { el.dataset.a = anahtar; return; } // doldurduktan sonra mesajı koru
     if (!el) { el = document.createElement('div'); el.className = 'ensar-etiket ensar-doldur'; }
-    if (el.previousElementSibling !== kutu) kutu.insertAdjacentElement('afterend', el);
+    if (el.parentElement !== grup || el !== grup.lastElementChild) grup.appendChild(el);
     el.dataset.a = anahtar; el.dataset.no = no; delete el.dataset.dolu;
-    el.style.cssText = 'margin:8px 0 4px;padding:9px 11px;border-radius:10px;background:#1E1E1E;color:#fff;font:600 13px/1.45 Segoe UI,system-ui,sans-serif;border-bottom:3px solid #FFC20E';
+    el.style.cssText = 'position:static;display:block;width:auto;max-width:100%;box-sizing:border-box;white-space:normal;margin:8px 0 4px;padding:9px 11px;border-radius:10px;background:#1E1E1E;color:#fff;font:600 13px/1.45 Segoe UI,system-ui,sans-serif;border-bottom:3px solid #FFC20E';
     const g = k && k.kargo;
     if (!no) { el.innerHTML = '<span style="color:#FFC20E">E</span> Ensar Asistan: bu pencerenin hangi siparişe ait olduğunu anlayamadım. Takip numarasını elle gir.'; return; }
     if (!g) { el.innerHTML = `<span style="color:#FFC20E">E</span> #${no} için kargo eşleşmesi yok. <small style="color:#ccc;font-weight:500">Aras listesini açtıysan bu sipariş orada bulunamadı; numarayı elle gir.</small>`; return; }

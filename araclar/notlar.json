@@ -1,5 +1,5 @@
 [
-  {"tip":"yeni","metin":"🟨 DHL eCommerce de eklendi: Online Şube → Takip Et → Gönderi Takip → Tarih Aralığı → Gönderileri Listele. Açılan raporu uzantı okur, gönderiler Aras gibi siparişlerle eşleşir; teslim edilenler de görünür"},
-  {"tip":"iyilesti","metin":"DHL raporu sayfa sayfa geldiği için hepsi okunmadıysa uzantı 'Sayfada 100 seç' diye hatırlatır"},
-  {"tip":"iyilesti","metin":"Kargo eşle ekranında Aras ve DHL'nin son okuma zamanı ayrı ayrı görünür; iki listede de adı geçmeyen siparişler ayrıca listelenir"}
+  {"tip":"duzeltme","metin":"Listedeki 'Kargo Takip Numarası' penceresinde eklentinin kutusu Kargo Firması alanının üstüne biniyordu (pencere başlığı alan adı sanılıyordu); artık takip numarası alanının altında, tam görünür"},
+  {"tip":"duzeltme","metin":"Eklenti takibe başlamadan önce yazdırılmış (çıktısı kayıtlı olmayan) siparişler de sipariş tarihiyle eşleştirmeye girer"},
+  {"tip":"iyilesti","metin":"Ad alanına adres yazılmış siparişler ('…Denizli/Pamukkale Selçuk kumlu' gibi) tanınır: mahalle, sokak, blok, daire gibi adres kelimeleri ad karşılaştırmasında sayılmaz"}
 ]
