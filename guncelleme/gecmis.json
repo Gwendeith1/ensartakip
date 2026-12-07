@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.12.3",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "⚠ Faturalı ama çıktısız: faturası kesilip durumu Hazırlanıyor yapılan ama kargo çıktısı hiç alınmayan sipariş artık kırmızı uyarıyla görünür (Siparişler listesi, IdeaSoft listesi ve sipariş sayfası); faturadan 30 dk sonra bir kez bildirim gelir"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Siparişler ekranında bu durum için ayrı filtre: '⚠ Faturalı ama çıktısız (N)' — yalnızca böyle sipariş varken görünür"
+      }
+    ]
+  },
+  {
     "surum": "1.12.2",
     "tarih": "2026-12-07",
     "notlar": [

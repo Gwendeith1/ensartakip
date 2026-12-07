@@ -1,17 +1,21 @@
 {
-  "surum": "1.12.2",
+  "surum": "1.12.3",
   "programSurum": "1.12.1",
   "tarih": "2026-12-07",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Sipariş notları ve arama konuları kesiliyordu; artık ürün satırının altında tamamı okunur (sarı kutu: not, mor kutu: arama). Nota tıklayınca düzenlenir"
+      "tip": "yeni",
+      "metin": "⚠ Faturalı ama çıktısız: faturası kesilip durumu Hazırlanıyor yapılan ama kargo çıktısı hiç alınmayan sipariş artık kırmızı uyarıyla görünür (Siparişler listesi, IdeaSoft listesi ve sipariş sayfası); faturadan 30 dk sonra bir kez bildirim gelir"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Siparişler ekranında bu durum için ayrı filtre: '⚠ Faturalı ama çıktısız (N)' — yalnızca böyle sipariş varken görünür"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.12.2.ensar",
-    "sha256": "ab77c4fd105eed135052f42cfec8566eeab6e519cc7ec5dd12d80b8ab684ddab",
-    "boyut": 458667
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.12.3.ensar",
+    "sha256": "0be067ab53b93cc6bdf80e364e921b39cd58c6256da0ba9f710f00c0ac5eee35",
+    "boyut": 461339
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.12.1.exe",

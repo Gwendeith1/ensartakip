@@ -161,6 +161,11 @@
     const eskiBek = c.length && !s.fatura && !s.iptal && new Date(c[0].z).toDateString() !== new Date().toDateString();
     r.classList.toggle('uyari', !!eskiBek && !kucult);
     r.classList.toggle('turuncu', !!(c.length && !s.fatura && !s.iptal && !eskiBek));
+    if (CIKTISIZ(s) && !kucult) {
+      r.classList.add('uyari');
+      m.innerHTML = `<b>⚠ #${s.no} — fatura kesildi, kargo çıktısı alınmadı</b><small>Durum "${s.durum}" (${gunAdi(s.fatura.z)}), ama bu siparişin kargo bilgisi hiç yazdırılmadı. Paket hazırlandı mı kontrol et; etiketi yazdırınca bu uyarı kalkar.</small>`;
+      return;
+    }
     if (KARGO_BEK(s) && !kucult) {
       r.classList.add('turuncu');
       m.innerHTML = `<b>📦 #${s.no} — kargoya verilmedi</b><small>Faturası ${gunAdi(s.fatura.z)} kesildi, durum hâlâ "${s.durum}". ${s.kargo ? 'Takip numarası hazır: durumu Kargoya Verildi yap, numarayı yapıştır.' : 'Kargo takip bilgisini girip durumu Kargoya Verildi yap.'}${kargoHtml(s)}</small>`;
@@ -268,12 +273,14 @@
     return sonuc;
   }
   const gunFarkli = z => new Date(z).toDateString() !== new Date().toDateString();
+  // fatura kesilmiş (Hazırlanıyor) ama kargo çıktısı hiç görülmemiş: paket hazırlanmamış olabilir
+  const CIKTISIZ = (k, durum) => !!(k && k.fatura && !k.iptal && !(k.cikti || []).length && !k.fatura.ilkGorus && !k.fatura.el && !k.kapaliGeldi && /hazırlan|hazirlan/i.test(durum || k.durum || ''));
   const KARGO_BEK = (k, durum) => k && k.fatura && !k.iptal && /hazırlan|hazirlan/i.test(durum || k.durum || '') && gunFarkli(k.fatura.z);
   const ETK = 'display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;font:600 11.5px/1.6 Segoe UI,system-ui,sans-serif;white-space:nowrap;vertical-align:middle;text-decoration:none;';
   const ACIK_DURUM = s => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade/i.test(s || '');
   let listeAnahtar = '', listeZaman = 0, listeKayit = {}, listeOzet = null, listeSon = [];
   function listeEtiketle(L, satirlar) {
-    let son = null, nC = 0, nB = 0, nY = 0, nK = 0;
+    let son = null, nC = 0, nB = 0, nY = 0, nK = 0, nX = 0;
     satirlar.forEach(({ tr, o }) => { const k = listeKayit[o.no]; const c = k && k.cikti || []; if (c.length && (!son || c[c.length - 1].z > son.z)) son = { no: o.no, z: c[c.length - 1].z }; });
     satirlar.forEach(({ tr, hucre, o }) => {
       tr.querySelectorAll('.ensar-etiket').forEach(x => x.remove());
@@ -287,6 +294,7 @@
         if (k.fatura || !ACIK_DURUM(durum)) h += `<span style="${ETK}background:#DDF3E5;color:#22633b" title="Çıktı alındı, fatura kesildi">✓ ${gunSaat(c[c.length - 1].z)}</span>`;
         else { nB++; h += `<span style="${ETK}background:#FDE3CF;color:#a0501a" title="Çıktı alındı, fatura bekliyor">⎙ ${gunSaat(c[c.length - 1].z)} fatura?</span>`; }
         if (kargoN > 1) h += `<span style="${ETK}background:#B3261E;color:#fff" title="Kargo bilgisi ${kargoN} kez yazdırıldı">⚠ ${kargoN}×</span>`;
+      } else if (CIKTISIZ(k, durum)) { nX++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Faturası kesildi ama kargo çıktısı alınmadı: paket hazırlandı mı?">⚠ çıktı yok</span>`;
       } else if (ACIK_DURUM(durum) && !/onay bekliyor/i.test(durum)) { nY++; h += `<span style="${ETK}background:#E6EEFB;color:#2e5aa8" title="Bu sipariş hiç yazdırılmadı">yazdırılmadı</span>`; }
       if (KARGO_BEK(k, durum)) nK++;
       if (KARGO_BEK(k, durum)) h += `<span style="${ETK}background:#FBE3D9;color:#9a3412" title="Faturası kesildi, hâlâ Hazırlanıyor: kargo takip bilgisini gir, durumu Kargoya Verildi yap">📦 kargo?</span>`;
@@ -303,7 +311,7 @@
       if (h) { const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.style.cssText = 'display:block;margin:4px 0 0 -8px;line-height:1.9'; sp.innerHTML = h; hucre.insertAdjacentElement('afterend', sp);
         sp.querySelectorAll('.ensar-kop').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const t0 = b.textContent; navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = '✓ kopyalandı'; setTimeout(() => { b.textContent = t0; }, 1500); }); }, true)); }
     });
-    listeOzet = { nC, nB, nY, nK, son };
+    listeOzet = { nC, nB, nY, nK, nX, son };
   }
   async function listeTara(L) {
     const satirlar = listeSatirlari(L); if (!satirlar.length) return;
@@ -323,8 +331,8 @@
     if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Bu sayfayı yenile (F5), sonra devam et</small>`; return; }
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const o = listeOzet || { nC: 0, nB: 0, nY: 0 };
-    if (o.nB) r.classList.add('turuncu');
-    m.innerHTML = `<b>Bu sayfada</b><small>${o.nK ? '📦 ' + o.nK + ' kargoya verilmedi · ' : ''}${o.nY ? '• ' + o.nY + ' yazdırılmadı · ' : ''}${o.nB ? '⎙ ' + o.nB + ' fatura bekliyor · ' : ''}${o.nC} çıktı alındı${o.son ? ' · en son #' + o.son.no + ' (' + gunSaat(o.son.z) + ')' : ''}</small>`;
+    if (o.nX) r.classList.add('uyari'); else if (o.nB) r.classList.add('turuncu');
+    m.innerHTML = `<b>Bu sayfada</b><small>${o.nX ? '⚠ ' + o.nX + ' faturalı ama çıktısız · ' : ''}${o.nK ? '📦 ' + o.nK + ' kargoya verilmedi · ' : ''}${o.nY ? '• ' + o.nY + ' yazdırılmadı · ' : ''}${o.nB ? '⎙ ' + o.nB + ' fatura bekliyor · ' : ''}${o.nC} çıktı alındı${o.son ? ' · en son #' + o.son.no + ' (' + gunSaat(o.son.z) + ')' : ''}</small>`;
   }
 
 
