@@ -284,9 +284,39 @@ const SIP_PORTLAR = [47321, 37321, 27321]; // ilki doluysa (ör. Windows'un ayı
 let sunucuDurum = { port: 0, hata: '' };
 let siparisler = null, uzantiSon = 0, uzantiSurum = '';
 const SIP_YOL = () => path.join(klasor(), 'siparisler.json');
-function sipYukle() { if (siparisler) return siparisler; try { siparisler = JSON.parse(fs.readFileSync(SIP_YOL(), 'utf8')) || {}; } catch (e) { siparisler = {}; } return siparisler; }
+// siparişler: siparisler.json + her gün Yedekler\siparisler-YYYY-MM-DD.json; ana dosya bozulursa en yeni yedekten açılır
+let sipYedektenAcildi = '';
+function sipYukle() {
+  if (siparisler) return siparisler;
+  let ham = null;
+  try { ham = fs.readFileSync(SIP_YOL(), 'utf8'); } catch (e) {}
+  if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') return (siparisler = v); } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
+  // dosya yok ya da bozuk: en yeni yedeği dene
+  try {
+    const y = fs.readdirSync(klasor('Yedekler')).filter(f => /^siparisler-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse();
+    for (const f of y) { try { const v = JSON.parse(fs.readFileSync(path.join(klasor('Yedekler'), f), 'utf8')); if (v && typeof v === 'object') { siparisler = v; sipYedektenAcildi = f; atomikYaz(SIP_YOL(), JSON.stringify(v)); return siparisler; } } catch (e) {} }
+  } catch (e) {}
+  return (siparisler = {});
+}
 let sipZaman = null;
-function sipKaydet() { clearTimeout(sipZaman); sipZaman = setTimeout(() => { try { atomikYaz(SIP_YOL(), JSON.stringify(siparisler)); } catch (e) {} }, 300); }
+function sipKaydet() {
+  clearTimeout(sipZaman);
+  sipZaman = setTimeout(() => {
+    const json = JSON.stringify(siparisler);
+    try { atomikYaz(SIP_YOL(), json); } catch (e) {}
+    try { atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), json); } catch (e) {}
+  }, 300);
+}
+// "müşteriyi arayacağım": siparişe not düşer, programda görev olarak açılır
+function aramaKur(no, o) {
+  const S = sipYukle(), s = S[String(no).replace(/\D/g, '')]; if (!s) return null;
+  if (!o) { delete s.arama; sipKaydet(); sipYay(s); return s; }
+  const saat = /^\d{2}:\d{2}$/.test(o.saat || '') ? o.saat : '14:00', gun = /^\d{4}-\d{2}-\d{2}$/.test(o.gun || '') ? o.gun : bugun();
+  s.arama = { gid: (s.arama && s.arama.gid) || ('a' + Date.now().toString(36) + s.no), konu: String(o.konu || '').slice(0, 200), saat, gun, z: Date.now() };
+  sipKaydet(); sipYay(s);
+  if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-arama', s);
+  return s;
+}
 const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /iptal|iade/i;
 function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); }
 function sipIsle(o) {
@@ -344,10 +374,16 @@ function sunucuKur() {
       String(u.searchParams.get('no') || '').split(',').map(x => x.replace(/\D/g, '')).filter(Boolean).slice(0, 200).forEach(no => { if (S[no]) r[no] = S[no]; });
       return json(200, r);
     }
+    if (req.method === 'POST' && u.pathname === '/arama') {
+      let govde = '';
+      req.on('data', c => { govde += c; if (govde.length > 8192) req.destroy(); });
+      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); json(200, aramaKur(o.no, o.sil ? null : o)); } catch (e) { json(400, { ok: false }); } });
+      return;
+    }
     if (req.method === 'POST' && (u.pathname === '/siparis' || u.pathname === '/liste')) {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 262144) req.destroy(); });
-      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); json(200, u.pathname === '/liste' ? sipListeIsle(o.satirlar) : sipIsle(o)); } catch (e) { json(400, { ok: false }); } });
+      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); json(200, u.pathname === '/liste' ? sipListeIsle(o.satirlar) : sipIsle(o)); } catch (e) { json(400, { ok: false }); } });
       return;
     }
     json(404, { ok: false });
@@ -542,11 +578,13 @@ function ipcKur() {
     if (alan === 'sil') { delete S[s.no]; sipKaydet(); return { silindi: s.no }; }
     if (alan === 'fatura') { if (deger) s.fatura = { z: Date.now(), el: true }; else delete s.fatura; }
     if (alan === 'not') s.not = String(deger || '').slice(0, 200);
+    if (alan === 'arama') return aramaKur(s.no, deger);
+    if (alan === 'aramaBitti' && s.arama) { if (deger) s.arama.bitti = Date.now(); else delete s.arama.bitti; sipYay(s); }
     sipKaydet(); return s;
   });
   ipcMain.handle('siparis-ac', (e, url) => { if (/^https?:\/\//i.test(String(url || ''))) shell.openExternal(String(url)); return true; });
   ipcMain.handle('uzanti-klasor', () => { uzantiYaz(); const k = UZANTI_KLASOR(); shell.openPath(k); return k; });
-  ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum(), port: sunucuDurum.port, hata: sunucuDurum.hata }));
+  ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum(), port: sunucuDurum.port, hata: sunucuDurum.hata, yedektenAcildi: sipYedektenAcildi }));
   ipcMain.handle('kisayol-tus', (e, acc) => { const eski = ayar.kisayolTus; ayar.kisayolTus = acc || ''; const r = tusKaydet(); if (!r.kisayol) { ayar.kisayolTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.kisayol }; });
 }
 
@@ -567,7 +605,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 3 * 3600e3); }
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; });

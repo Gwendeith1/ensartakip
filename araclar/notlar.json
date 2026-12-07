@@ -1,6 +1,6 @@
 [
-  {"tip":"duzeltme","metin":"IdeaSoft sipariş listesindeki etiketler panelinizin tablo yapısında da çıkıyor (sütunlar ekrandaki konumdan bulunuyor); etiket renkleri düzeldi"},
-  {"tip":"iyilesti","metin":"Siparişler sayfasında en son çıktı alınanlar en üstte"},
-  {"tip":"yeni","metin":"Uzantı 1.5: program yeni uzantı dosyalarını getirdiğinde tarayıcıdaki uzantı kendini yeniler, elle ↻ gerekmez (bu sürüme geçerken bir kez daha ↻ gerekir)"},
-  {"tip":"iyilesti","metin":"'Faturayı kestim' düğmesi 'Elle işaretle' oldu ve sadeleşti; IdeaSoft'ta durumu Hazırlanıyor yapınca zaten kendiliğinden yeşile döner"}
+  {"tip":"yeni","metin":"Siparişlerin günlük yedeği: Yedekler klasörüne her gün siparisler-tarih.json yazılır; sipariş dosyası bozulursa program en yeni yedekten açar"},
+  {"tip":"yeni","metin":"📞 Müşteriyi arayacağım: IdeaSoft sipariş sayfasındaki E rozetinden ya da Siparişler ekranındaki 📞 düğmesinden konu ve saat seç; görevlere eklenir, tam o saatte bildirim gelir"},
+  {"tip":"yeni","metin":"Aranacak siparişler IdeaSoft listesinde ve Siparişler ekranında '📞 14:00' etiketiyle görünür; görevi bitirince 'Arandı' olur"},
+  {"tip":"iyilesti","metin":"Uzantı yenilendikten sonra eski sekmede 'sayfayı yenile (F5)' uyarısı çıkar; 'uzantı eski' uyarısı yanlışlıkla çıkmaz"}
 ]

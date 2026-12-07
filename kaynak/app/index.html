@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.9.2">
+<meta name="ensar-surum" content="1.10.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -642,7 +642,7 @@
   .sp-gun h4{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-size:13px;background:#FAFAF8;border-bottom:1px solid var(--cizgi)}
   .sp-gun h4 span{font-weight:600;color:var(--gri);font-size:12.5px}
   .sp-gun h4 span.bek{color:#c0601c}
-  .sp-satir{display:grid;grid-template-columns:120px minmax(0,1fr) 170px 200px 290px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px;border-left:4px solid transparent}
+  .sp-satir{display:grid;grid-template-columns:120px minmax(0,1fr) 150px 210px 330px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px;border-left:4px solid transparent}
   .sp-satir:last-child{border-bottom:none}
   .sp-satir.bek{border-left-color:var(--turuncu);background:#FFF8F1}
   .sp-satir.eski.bek{background:#FFF1EC;border-left-color:var(--kirmizi)}
@@ -845,6 +845,21 @@
       <div class="uz-adim"><i>5</i><div>IdeaSoft'ta bir siparişi aç: sol altta sarı <b>E</b> rozeti çıkıyorsa tamam. Bu ekranda da "Uzantı bağlı" yazar.</div></div>
     </div>
     <div class="modal-alt"><div></div><div><button class="btn btn-sari" data-kapat>Tamam</button></div></div>
+  </div>
+</div>
+
+<div class="perde" id="aramaPerde">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-bas"><h2>📞 Müşteriyi arayacağım</h2><button class="kapat" data-kapat>×</button></div>
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+      <div id="arBilgi" style="font-size:13.5px;line-height:1.5"></div>
+      <label style="font-size:12px;font-weight:700;color:var(--gri)">KONU<input type="text" id="arKonu" placeholder="örn: ürün stokta yok, alternatif önerilecek" maxlength="200" style="display:block;width:100%;margin-top:4px"></label>
+      <div><div style="font-size:12px;font-weight:700;color:var(--gri);margin-bottom:6px">NE ZAMAN HATIRLATILSIN</div>
+        <div class="satir" id="arGun" style="gap:6px;margin-bottom:8px"></div>
+        <div class="satir" id="arSaat" style="gap:6px;flex-wrap:wrap"></div></div>
+      <small style="color:var(--gri)">Bugünün görevlerine eklenir, seçtiğin saatte bildirim gelir. Sipariş sayfasında ve listede "📞" ile görünür.</small>
+    </div>
+    <div class="modal-alt"><div><button class="btn btn-cizgi btn-sil" id="arSil" hidden>Aramayı kaldır</button></div><div><button class="btn btn-cizgi" data-kapat>Vazgeç</button><button class="btn btn-sari" id="arKaydet">Görevi ekle</button></div></div>
   </div>
 </div>
 
@@ -1762,6 +1777,7 @@ function durumDegistir(g, yeni, sessiz){
 }
 function durumUygula(g, yeni, sessiz){
   if(yeni==='bitti' && odakId()===g.id) odakDurdur(true);
+  if(g.sipNo && M && M.siparisIsaret) M.siparisIsaret(g.sipNo, 'aramaBitti', yeni==='bitti').then(x=>{ if(x) SIP[x.no] = x; });
   g.durum = yeni;
   log(g, 'Durum: '+DURUM[yeni]+(yeni==='bekliyor'&&g.bekleme?' ('+g.bekleme+')':''));
   if(yeni==='bekliyor') g.beklemeBas = Date.now();
@@ -2492,6 +2508,13 @@ function bildirimKontrol(){
     veri.gorevler.forEach(g=>{
       if(g.durum==='bitti' || !g.sonTarih || !g.sonSaat) return;
       const ms = sonTarihMs(g);
+      if(g.sipNo){ // müşteri araması: tam saatinde bir kez
+        const k = g.id+'|ara|'+ms; if(simdi < ms || simdi-ms > 6*3600000 || bk[k]) return; bk[k]=simdi; degisti=true;
+        const sp = SIP[g.sipNo] || {};
+        bildirimGoster({baslik:'📞 Arama zamanı', metin:g.baslik.replace(/^📞\s*/,'')+(sp.telefon?'\n☎ '+sp.telefon:''), tur:'turuncu', gid:g.id, anahtar:k,
+          dugmeler:[{ad:'✓ Aradım',f:()=>eylemUygula('bitti',g.id)},{ad:'⏰ 1 saat sonra',ikincil:true,f:()=>eylemUygula('ertele',g.id)},{ad:'Siparişi aç',ikincil:true,f:()=>{ if(sp.url) M.siparisAc(sp.url); }}], eylemler:['bitti','ertele']});
+        return;
+      }
       const ac = {ad:'Görevi aç',f:()=>modalAc(bul(g.id))};
       const bitir = {ad:'✓ Bitti',f:()=>eylemUygula('bitti',g.id)}, ertele = {ad:'⏰ 1 saat sonra',ikincil:true,f:()=>eylemUygula('ertele',g.id)};
       ac.ikincil = true;
@@ -3763,8 +3786,8 @@ function siparisCiz(){
       <div class="no" ${x.url?'data-ac':'data-kop'} title="${x.url?'IdeaSoft\'ta sipariş sayfasını aç':'Numarayı kopyala'}">#${esc(x.no)}${x.url?' <span style="font-size:12px">↗</span>':''}<small>${esc(x.ref||'')}</small></div>
       <div class="ur"><div>${x.musteri?`<b>${esc(x.musteri)}</b>${x.urun?' · ':''}`:''}${esc(x.urun||(x.musteri?'':'—'))}</div><small>${x.telefon?'☎ '+esc(x.telefon)+' · ':''}${[x.tutar, x.tarih?'sipariş '+x.tarih.slice(0,16):'' , x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small></div>
       <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}${kargoN>1?`<br><span class="sp-hap" style="background:#B3261E;color:#fff;margin-top:3px;white-space:normal" title="${c.map(y=>kisaTarih(tsGun(y.z))+' '+saatYaz(y.z)+' · '+esc(y.b||'')).join('\n')}">⚠ Kargo ${kargoN} kez yazdırıldı</span>`:''}</div>
-      <div>${hap}</div>
-      <div class="ak">${x.iptal||!c.length?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap; uzantı bunu görünce kendiliğinden yeşile döner.">Elle işaretle ✓</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}<button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
+      <div>${hap}${x.arama?`<br><span class="sp-hap" style="margin-top:4px;background:${x.arama.bitti?'#DDF3E5;color:#22633b':'#EDE5FA;color:#5b2ea8'}" title="${esc(x.arama.konu||'')}">${x.arama.bitti?'✓ Arandı':'📞 '+(x.arama.gun!==b?kisaTarih(x.arama.gun)+' ':'')+x.arama.saat}${x.arama.konu?' · '+esc(x.arama.konu.slice(0,28)):''}</span>`:''}</div>
+      <div class="ak">${x.iptal||!c.length?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap; uzantı bunu görünce kendiliğinden yeşile döner.">Elle işaretle ✓</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}<button data-ara title="Müşteriyi arayacağım: göreve ekle, saatinde hatırlat">📞</button><button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
     </div>`;
   };
   kap.innerHTML = `<div class="sp-ust">
@@ -3773,7 +3796,8 @@ function siparisCiz(){
       <div class="sp-kutu" data-fl="yeni" style="border-color:#2e5aa8"><span>Yazdırılmadı (açık sipariş)</span><b style="color:#2e5aa8">${yaz.length}</b></div>
       <div class="sp-uz"><span class="nk ${bagli?'on':''}" ${spUzanti.hata?'style="background:#e5534b"':''}></span><div><b>${spUzanti.hata?'Yerel bağlantı açılamadı':bagli?'Uzantı bağlı':L.length?'Uzantı bir süredir sessiz':'Uzantı kurulmadı'}</b><small>${spUzanti.hata?'Program uzantıyı dinleyemiyor ('+esc(spUzanti.hata)+'). Programı yeniden başlat; düzelmezse ekran görüntüsünü gönder.':spUzanti.son?'Son bağlantı: '+(tsGun(spUzanti.son)===b?'bugün ':kisaTarih(tsGun(spUzanti.son))+' ')+saatYaz(spUzanti.son):'IdeaSoft siparişlerini otomatik not etmek için kur'}</small></div><button id="spKur">${L.length?'Kurulum':'Kur (1 dk)'}</button></div>
     </div>
-    ${spUzanti.son && spUzanti.paketSurum && (spUzanti.surum||'eski')!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcıdaki uzantı eski (${esc(spUzanti.surum||'1.0')}), yenisi hazır: ${esc(spUzanti.paketSurum)}</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
+    ${spUzanti.yedektenAcildi ? `<div class="sp-uz" style="background:#FDE3CF;color:var(--siyah);margin-bottom:12px"><span style="font-size:20px">🛟</span><div><b>Sipariş dosyası bozuk bulundu, yedekten açıldı</b><small style="color:#7a4a20">${esc(spUzanti.yedektenAcildi)} yedeği kullanıldı. Ondan sonraki siparişler uzantı listeyi ve sayfaları gördükçe yeniden dolacak.</small></div></div>` : ''}
+    ${spUzanti.surum && spUzanti.paketSurum && spUzanti.surum!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcıdaki uzantı eski (${esc(spUzanti.surum||'1.0')}), yenisi hazır: ${esc(spUzanti.paketSurum)}</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
     <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button><button class="chip ${spFiltre==='yeni'?'sec':''}" data-fl="yeni" style="${yaz.length?'border-color:#2e5aa8;color:#2e5aa8':''}">• Yazdırılmayanlar (${yaz.length})</button>
       <input type="text" id="spAra" placeholder="No, müşteri, telefon, ürün ara…" value="${esc(spAra)}" style="margin-left:auto"></div>
     ${gunL.length ? gunL.map(g=>{ const sz = x => { const c = x.cikti||[]; return c.length ? c[c.length-1].z : (x.ilk||0); }; const l = gunler[g].sort((a,c)=>sz(c)-sz(a)); const nb = l.filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).length;
@@ -3789,6 +3813,7 @@ function siparisCiz(){
     r.querySelectorAll('[data-kop],[data-kop2]').forEach(k=>k.onclick = ()=>metinKopyala(x.no));
     const fb = r.querySelector('[data-f]'); if(fb) fb.onclick = async ()=>{ const y = await M.siparisIsaret(x.no,'fatura',fb.dataset.f==='1'); if(y){ SIP[x.no] = y; siparisCiz(); toast(fb.dataset.f==='1' ? '#'+x.no+' fatura kesildi olarak işaretlendi' : 'İşaret kaldırıldı'); } };
     r.querySelectorAll('[data-ac]').forEach(ab=>ab.onclick = ()=>M.siparisAc(x.url));
+    r.querySelector('[data-ara]').onclick = ()=>aramaAc(x);
     r.querySelector('[data-sil]').onclick = async ()=>{ if(!await onayla(`#${x.no} listeden silinsin mi?`,{evet:'Sil',tehlikeli:true})) return; await M.siparisIsaret(x.no,'sil'); delete SIP[x.no]; siparisCiz(); };
   });
 }
@@ -3799,6 +3824,9 @@ async function uzantiKurulumAc(){
 el('uzKlasor').onclick = async ()=>{ const k = await M.uzantiKlasor(); el('uzYol').textContent = k||''; };
 document.querySelectorAll('#uzantiPerde [data-kopya]').forEach(c=>c.onclick=()=>metinKopyala(c.dataset.kopya));
 if(M && M.siparisler){
+  let uzTaze = null; const uzTazele = ()=>{ clearTimeout(uzTaze); uzTaze = setTimeout(async ()=>{ try{ spUzanti = await M.uzantiDurum() || spUzanti; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); }catch(e){} }, 1500); };
+  M.on('siparis-guncel', uzTazele); M.on('siparis-toplu', uzTazele);
+  M.on('siparis-arama', s=>{ if(s && s.no){ SIP[s.no] = s; aramaGorevi(s); } });
   M.on('siparis-toplu', m=>{ if(!m) return; spUzanti.son = Date.now(); Object.assign(SIP, m); el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
   M.on('siparis-guncel', x=>{ if(!x || !x.no) return; spUzanti.son = Date.now(); SIP[x.no] = x; el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); else if(gorunum==='ana') anaCiz(); });
   setInterval(async ()=>{ try{ spUzanti = await M.uzantiDurum() || spUzanti; }catch(e){} }, 60000);
@@ -3811,6 +3839,47 @@ if(M){
     Object.assign(g,{baslik:a.baslik||o.metin, oncelik: ONCELIK[o.oncelik] ? o.oncelik : (a.oncelik||'orta'), plan:a.plan||'', sonTarih:a.sonTarih||'', sonSaat:a.sonSaat||''});
     log(g,'Hızlı görev penceresinden oluşturuldu'); veri.gorevler.push(g); kaydet(); render(); toast('Görev eklendi: '+g.baslik.slice(0,50));
   });
+}
+
+/* ================= MÜŞTERİ ARAMA (siparişten görev) ================= */
+let arSec = {no:'', gun:'', saat:''};
+function aramaAc(x){
+  const b = bugunISO(), y = sonrakiMesaiGunu(b), a = x.arama || {};
+  arSec = {no:x.no, gun: a.gun || b, saat: a.saat || (new Date().getHours()<14 ? '14:00' : '')};
+  el('arBilgi').innerHTML = `<b>#${esc(x.no)}</b>${x.musteri?' · <b>'+esc(x.musteri)+'</b>':''}${x.telefon?' · ☎ '+esc(x.telefon):''}<br><span style="color:var(--gri)">${esc(x.urun||'')}</span>`;
+  el('arKonu').value = a.konu || '';
+  el('arSil').hidden = !x.arama;
+  const ciz = ()=>{
+    el('arGun').innerHTML = [[b,'Bugün'],[y, y===gunEkle(b,1)?'Yarın':tarihEtiketi(y)]].map(([v,t])=>`<button class="chip ${arSec.gun===v?'sec':''}" data-g="${v}">${t}</button>`).join('');
+    el('arSaat').innerHTML = ['10:00','11:00','12:00','14:00','15:00','16:00'].map(v=>`<button class="chip ${arSec.saat===v?'sec':''}" data-s="${v}">${v}</button>`).join('') + `<input type="time" id="arOzel" value="${/^(10|11|12|14|15|16):00$/.test(arSec.saat)?'':arSec.saat}" style="padding:5px 8px;border-radius:8px;border:1px solid var(--cizgi)">`;
+    el('arGun').querySelectorAll('[data-g]').forEach(c=>c.onclick=()=>{ arSec.gun = c.dataset.g; ciz(); });
+    el('arSaat').querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>{ arSec.saat = c.dataset.s; ciz(); });
+    el('arOzel').onchange = e=>{ if(e.target.value){ arSec.saat = e.target.value; ciz(); } };
+  };
+  ciz(); acPerde('aramaPerde'); setTimeout(()=>el('arKonu').focus(), 50);
+}
+el('arKaydet').onclick = async ()=>{
+  if(!arSec.saat){ toast('Saat seç'); return; }
+  const s = await M.siparisIsaret(arSec.no, 'arama', {konu:el('arKonu').value.trim(), saat:arSec.saat, gun:arSec.gun});
+  if(s){ SIP[s.no] = s; perdeKapat('aramaPerde'); if(gorunum==='siparis') siparisCiz(); }
+};
+el('arSil').onclick = async ()=>{
+  const x = SIP[arSec.no]; const gid = x && x.arama && x.arama.gid;
+  const s = await M.siparisIsaret(arSec.no, 'arama', null); if(s) SIP[s.no] = s;
+  const g = gid && bul(gid); if(g && g.durum!=='bitti'){ veri.gorevler = veri.gorevler.filter(t=>t.id!==gid); kaydet(); }
+  perdeKapat('aramaPerde'); render(); toast('Arama kaldırıldı');
+};
+el('arKonu').addEventListener('keydown', e=>{ if(e.key==='Enter') el('arKaydet').click(); });
+function aramaGorevi(s){
+  if(!s || !s.arama) return;
+  const a = s.arama, ad = s.musteri || 'Müşteri';
+  let g = bul(a.gid), yeni = false;
+  if(!g){ g = yeniGorev(); g.id = a.gid; yeni = true; }
+  Object.assign(g, {baslik:`📞 ${ad} ara · #${s.no}${a.konu?' — '+a.konu:''}`, oncelik: g.oncelik==='acil'?'acil':'yuksek', sonTarih:a.gun, sonSaat:a.saat, sipNo:s.no, link:s.url||g.link||'',
+    not:[a.konu?'Konu: '+a.konu:'', s.telefon?'Telefon: '+s.telefon:'', s.urun?'Ürün: '+s.urun:'', s.tutar?'Tutar: '+s.tutar:'', 'Sipariş #'+s.no+(s.ref?' · '+s.ref:'')].filter(Boolean).join('\n')});
+  if(g.durum==='bitti' && !a.bitti){ g.durum='yapilacak'; g.bitis=null; }
+  if(yeni){ log(g,'Siparişten oluşturuldu (#'+s.no+')'); veri.gorevler.push(g); } else log(g,'Arama güncellendi: '+a.gun+' '+a.saat);
+  kaydet(); render(); toast(`📞 Görev eklendi: ${a.saat}'de hatırlatılacak`);
 }
 
 /* ================= TOAST ================= */

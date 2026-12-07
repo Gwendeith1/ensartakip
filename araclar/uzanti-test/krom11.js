@@ -1,0 +1,20 @@
+const puppeteer=require('puppeteer-core'), fs=require('fs'); const UZ=process.argv[2]; const b2=ms=>new Promise(r=>setTimeout(r,ms));
+const rz = p => p.evaluate(()=>{ const k=document.getElementById('ensar-asistan-rozet'); return k? k.shadowRoot.querySelector('.m').innerText.replace(/\n/g,' | ') : 'YOK'; });
+const sh = (p, f) => p.evaluate(f);
+(async()=>{
+  const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:false,pipe:true,enableExtensions:[UZ],args:['--no-sandbox','--ignore-certificate-errors']});
+  const p=await b.newPage(); await p.setViewport({width:1300,height:850}); const S={};
+  await p.goto('https://127.0.0.1:8443/admin/order?no=22909'); await b2(3500);
+  S.once = await rz(p);
+  await sh(p, ()=>document.getElementById('ensar-asistan-rozet').shadowRoot.querySelector('.arb').click()); await b2(400);
+  await p.keyboard.type('Stok yok, alternatif önerilecek'); await b2(200);
+  await sh(p, ()=>document.getElementById('ensar-asistan-rozet').shadowRoot.querySelector('[data-s="15:00"]').click()); await b2(300);
+  S.formKonu = await sh(p, ()=>document.getElementById('ensar-asistan-rozet').shadowRoot.querySelector('.konu').value);
+  await p.screenshot({path:'/tmp/tst/200-arama-form.png'});
+  await sh(p, ()=>document.getElementById('ensar-asistan-rozet').shadowRoot.querySelector('.kay').click()); await b2(1500);
+  S.sonra = await rz(p); await p.screenshot({path:'/tmp/tst/201-arama-rozet.png'});
+  await p.goto('https://127.0.0.1:8443/admin/orders'); await b2(4000);
+  S.liste = await p.evaluate(()=>[...document.querySelectorAll('.ensar-etiket')].map(e=>e.innerText.replace(/\s+/g,' ')));
+  fs.writeFileSync('/tmp/faz1','1');
+  console.log('KROM', JSON.stringify(S,null,1)); await b.close();
+})().catch(e=>{ console.log('KROM HATA',e.message); fs.writeFileSync('/tmp/faz1','1'); });

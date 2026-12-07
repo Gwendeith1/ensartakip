@@ -72,10 +72,11 @@ function kuyrukAktar() {
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     const yol = String(m && m.yol || '');
-    if (!/^\/(durum|siparis|liste)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (!/^\/(durum|siparis|liste|arama)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (yol === '/arama') { try { const v = await sunucu('/arama', m.govde || {}); await sakla(v); cevap({ ok: !!v, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     if (yol === '/liste') {
       const satirlar = (m.govde && m.govde.satirlar || []).filter(x => x && x.no);
-      try { await kuyrukAktar(); const v = await sunucu('/liste', { satirlar }); for (const k in v) await sakla(v[k]); }
+      try { await kuyrukAktar(); const v = await sunucu('/liste', { satirlar, uz: m.govde.uz || '' }); for (const k in v) await sakla(v[k]); }
       catch (e) { /* program kapalı: yalnızca tarayıcıdaki kayıtlarla etiketle */ }
       const anahtarlar = satirlar.map(x => 's:' + String(x.no).replace(/\D/g, ''));
       const yerel = await chrome.storage.local.get(anahtarlar), sonuc = {};
