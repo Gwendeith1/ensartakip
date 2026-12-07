@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.11.5",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Kargo bilgisi / fatura çıktısı alırken eklentinin sol alttaki kutusu ve listedeki etiketler kâğıda çıkıyordu; artık yazdırırken hiçbiri görünmez (uzantı 1.10.2)"
+      }
+    ]
+  },
+  {
     "surum": "1.11.4",
     "tarih": "2026-12-07",
     "notlar": [

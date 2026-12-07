@@ -4,6 +4,8 @@
   if (window.__ensarKargo) return; window.__ensarKargo = true;
   const FIRMA = /araskargo\.com\.tr$/i.test(location.hostname) ? 'aras' : '';
   if (!FIRMA) return;
+  // yazdırırken (kargo çıktısı, fatura vb.) eklentinin hiçbir şeyi kâğıda çıkmasın
+  try { const st = document.createElement('style'); st.id = 'ensar-asistan-yazdir'; st.textContent = '@media print{#ensar-asistan-rozet,#ensar-asistan-kargo,.ensar-etiket,.ensar-doldur{display:none!important;visibility:hidden!important}}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
   const SURUM = (() => { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
   const kucuk = t => String(t || '').toLocaleLowerCase('tr');
   const temiz = t => String(t || '').replace(/\s+/g, ' ').trim();
@@ -73,6 +75,7 @@
       kok.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483646;';
       govde = kok.attachShadow({ mode: 'open' });
       govde.innerHTML = `<style>
+        @media print{:host{display:none!important}}
         .r{font:600 13px/1.4 'Segoe UI',system-ui,sans-serif;background:#1E1E1E;color:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;gap:10px;padding:10px 14px 10px 10px;cursor:pointer;border-bottom:3px solid #FFC20E;max-width:440px;user-select:none}
         .e{background:#FFC20E;color:#1E1E1E;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:900;flex:none}
         .m b{color:#FFC20E} .m small{display:block;color:#ccc;font-weight:500;font-size:12px;margin-top:2px}
