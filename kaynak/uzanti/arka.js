@@ -103,8 +103,18 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
 
 // ara ara bekleyenleri aktarmayı dene; 60 günden eski yerel kayıtları temizle
 chrome.alarms && chrome.alarms.create('aktar', { periodInMinutes: 1 });
+// Program uzantı klasörüne yeni dosyaları yazdıysa (diskteki manifest sürümü farklıysa) uzantı kendini yeniler
+async function surumDenetle() {
+  try {
+    const disk = await (await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' })).json();
+    if (disk.version && disk.version !== chrome.runtime.getManifest().version) chrome.runtime.reload();
+  } catch (e) {}
+}
+chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(surumDenetle);
+surumDenetle();
 chrome.alarms && chrome.alarms.onAlarm.addListener(async a => {
   if (a.name !== 'aktar') return;
+  await surumDenetle();
   await kuyrukAktar();
   const hepsi = await chrome.storage.local.get(null), sinir = Date.now() - 60 * 86400000;
   const sil = Object.keys(hepsi).filter(k => k.startsWith('s:') && (hepsi[k].son || 0) < sinir);

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.9.1">
+<meta name="ensar-surum" content="1.9.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -657,7 +657,8 @@
   .sp-satir .ak{display:flex;gap:4px;justify-content:flex-end}
   .sp-satir .ak button{padding:5px 9px;border-radius:7px;font-size:12.5px;font-weight:700;border:1px solid var(--cizgi);background:#fff;white-space:nowrap}
   .sp-satir .ak button:hover{border-color:var(--siyah)}
-  .sp-satir .ak button.kes{background:var(--siyah);color:var(--sari);border-color:var(--siyah)}
+  .sp-satir .ak button.kes{color:var(--siyah);border-color:#c9c9c4}
+  .sp-satir .ak button.kes:hover{background:var(--siyah);color:var(--sari);border-color:var(--siyah)}
   .uz-adim{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--gri-acik);font-size:14px;line-height:1.5}
   .uz-adim:last-child{border-bottom:none}
   .uz-adim i{font-style:normal;background:var(--sari);color:var(--siyah);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none}
@@ -3763,7 +3764,7 @@ function siparisCiz(){
       <div class="ur"><div>${x.musteri?`<b>${esc(x.musteri)}</b>${x.urun?' · ':''}`:''}${esc(x.urun||(x.musteri?'':'—'))}</div><small>${x.telefon?'☎ '+esc(x.telefon)+' · ':''}${[x.tutar, x.tarih?'sipariş '+x.tarih.slice(0,16):'' , x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small></div>
       <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}${kargoN>1?`<br><span class="sp-hap" style="background:#B3261E;color:#fff;margin-top:3px;white-space:normal" title="${c.map(y=>kisaTarih(tsGun(y.z))+' '+saatYaz(y.z)+' · '+esc(y.b||'')).join('\n')}">⚠ Kargo ${kargoN} kez yazdırıldı</span>`:''}</div>
       <div>${hap}</div>
-      <div class="ak">${x.iptal||!c.length?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap.">✓ Faturayı kestim</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}<button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
+      <div class="ak">${x.iptal||!c.length?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap; uzantı bunu görünce kendiliğinden yeşile döner.">Elle işaretle ✓</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}<button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
     </div>`;
   };
   kap.innerHTML = `<div class="sp-ust">
@@ -3772,10 +3773,10 @@ function siparisCiz(){
       <div class="sp-kutu" data-fl="yeni" style="border-color:#2e5aa8"><span>Yazdırılmadı (açık sipariş)</span><b style="color:#2e5aa8">${yaz.length}</b></div>
       <div class="sp-uz"><span class="nk ${bagli?'on':''}" ${spUzanti.hata?'style="background:#e5534b"':''}></span><div><b>${spUzanti.hata?'Yerel bağlantı açılamadı':bagli?'Uzantı bağlı':L.length?'Uzantı bir süredir sessiz':'Uzantı kurulmadı'}</b><small>${spUzanti.hata?'Program uzantıyı dinleyemiyor ('+esc(spUzanti.hata)+'). Programı yeniden başlat; düzelmezse ekran görüntüsünü gönder.':spUzanti.son?'Son bağlantı: '+(tsGun(spUzanti.son)===b?'bugün ':kisaTarih(tsGun(spUzanti.son))+' ')+saatYaz(spUzanti.son):'IdeaSoft siparişlerini otomatik not etmek için kur'}</small></div><button id="spKur">${L.length?'Kurulum':'Kur (1 dk)'}</button></div>
     </div>
-    ${spUzanti.surum && spUzanti.paketSurum && spUzanti.surum!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcı uzantısının yeni sürümü hazır (${esc(spUzanti.paketSurum)})</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
+    ${spUzanti.son && spUzanti.paketSurum && (spUzanti.surum||'eski')!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcıdaki uzantı eski (${esc(spUzanti.surum||'1.0')}), yenisi hazır: ${esc(spUzanti.paketSurum)}</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
     <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button><button class="chip ${spFiltre==='yeni'?'sec':''}" data-fl="yeni" style="${yaz.length?'border-color:#2e5aa8;color:#2e5aa8':''}">• Yazdırılmayanlar (${yaz.length})</button>
       <input type="text" id="spAra" placeholder="No, müşteri, telefon, ürün ara…" value="${esc(spAra)}" style="margin-left:auto"></div>
-    ${gunL.length ? gunL.map(g=>{ const l = gunler[g].sort((a,c)=>((a.cikti[0]||{}).z||a.ilk)-((c.cikti[0]||{}).z||c.ilk)); const nb = l.filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).length;
+    ${gunL.length ? gunL.map(g=>{ const sz = x => { const c = x.cikti||[]; return c.length ? c[c.length-1].z : (x.ilk||0); }; const l = gunler[g].sort((a,c)=>sz(c)-sz(a)); const nb = l.filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).length;
         const nf = l.filter(x=>x.fatura).length;
         return `<div class="sp-gun"><h4>${g===b?'Bugün · ':g===gunEkle(b,-1)?'Dün · ':''}${uzunTarih(g)} <span class="${nb?'bek':''}">${l.length} sipariş · ${nf} fatura kesildi${nb?' · ⚠ '+nb+' fatura bekliyor':nf===l.length?' ✓':''}</span></h4>${l.map(satir).join('')}</div>`; }).join('')
       : `<div class="bos" style="background:#fff;border-radius:var(--radius);padding:40px">${spFiltre==='bek' && L.length ? 'Faturası kesilmemiş sipariş yok 🎉' : spFiltre==='bugun' && L.length && !q ? 'Bugün henüz çıktı alınmadı.' : L.length ? 'Aramaya uyan sipariş yok.' : 'Henüz sipariş yok.<br><br>Uzantıyı kurduktan sonra IdeaSoft’ta bir siparişte <b>Yazdır</b> düğmesine bastığında burada görünür; durumunu <b>Hazırlanıyor</b> yaptığında "fatura kesildi" olur.'}</div>`}`;

@@ -1,25 +1,29 @@
 {
-  "surum": "1.9.1",
+  "surum": "1.9.2",
   "programSurum": "1.9.1",
   "tarih": "2026-12-07",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Tarayıcıdaki E simgesine tıklayınca küçük pencere: programa bağlı mı, bugün çıktı alınan / fatura bekleyen / yazdırılmayan sayıları, en son çıktı ve fatura bekleyenler (tıklayınca sipariş sayfası açılır)"
-    },
-    {
-      "tip": "yeni",
-      "metin": "E simgesinin üstünde fatura bekleyen sipariş sayısı görünür"
-    },
-    {
       "tip": "duzeltme",
-      "metin": "Uzantının 'program açık mı' kontrolü program açıkken bile 'kapalı' görünebiliyordu; düzeltildi"
+      "metin": "IdeaSoft sipariş listesindeki etiketler panelinizin tablo yapısında da çıkıyor (sütunlar ekrandaki konumdan bulunuyor); etiket renkleri düzeldi"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Siparişler sayfasında en son çıktı alınanlar en üstte"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Uzantı 1.5: program yeni uzantı dosyalarını getirdiğinde tarayıcıdaki uzantı kendini yeniler, elle ↻ gerekmez (bu sürüme geçerken bir kez daha ↻ gerekir)"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "'Faturayı kestim' düğmesi 'Elle işaretle' oldu ve sadeleşti; IdeaSoft'ta durumu Hazırlanıyor yapınca zaten kendiliğinden yeşile döner"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.9.1.ensar",
-    "sha256": "d5ebb1c705d965f4c9dd0c8bf2f9f5f683006977db325750c6ad27cee8308d97",
-    "boyut": 393698
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.9.2.ensar",
+    "sha256": "975d7469fabfe9d65159d9be23ae34a3751aa360b5275773e47b34b6c04f0f27",
+    "boyut": 398344
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.9.1.exe",

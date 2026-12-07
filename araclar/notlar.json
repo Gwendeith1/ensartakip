@@ -1,5 +1,6 @@
 [
-  {"tip":"yeni","metin":"Tarayıcıdaki E simgesine tıklayınca küçük pencere: programa bağlı mı, bugün çıktı alınan / fatura bekleyen / yazdırılmayan sayıları, en son çıktı ve fatura bekleyenler (tıklayınca sipariş sayfası açılır)"},
-  {"tip":"yeni","metin":"E simgesinin üstünde fatura bekleyen sipariş sayısı görünür"},
-  {"tip":"duzeltme","metin":"Uzantının 'program açık mı' kontrolü program açıkken bile 'kapalı' görünebiliyordu; düzeltildi"}
+  {"tip":"duzeltme","metin":"IdeaSoft sipariş listesindeki etiketler panelinizin tablo yapısında da çıkıyor (sütunlar ekrandaki konumdan bulunuyor); etiket renkleri düzeldi"},
+  {"tip":"iyilesti","metin":"Siparişler sayfasında en son çıktı alınanlar en üstte"},
+  {"tip":"yeni","metin":"Uzantı 1.5: program yeni uzantı dosyalarını getirdiğinde tarayıcıdaki uzantı kendini yeniler, elle ↻ gerekmez (bu sürüme geçerken bir kez daha ↻ gerekir)"},
+  {"tip":"iyilesti","metin":"'Faturayı kestim' düğmesi 'Elle işaretle' oldu ve sadeleşti; IdeaSoft'ta durumu Hazırlanıyor yapınca zaten kendiliğinden yeşile döner"}
 ]
