@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.12.0",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Çift çıktı uyarısında 'Yine de yazdır'a basınca Chrome'un eklenti Hatalar sayfasına 'Content Security Policy' kaydı düşüyordu; giderildi, yazdırma aynen çalışır (uzantı 1.12.1)"
+      }
+    ]
+  },
+  {
     "surum": "1.11.9",
     "tarih": "2026-12-07",
     "notlar": [

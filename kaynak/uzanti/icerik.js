@@ -359,7 +359,11 @@
     inp.focus(); set.call(inp, v);
     inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  function tikla(e) { for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) e.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window })); }
+  function tikla(e) {
+    const a = e.closest && e.closest('a[href^="javascript:" i]'), h = a ? a.getAttribute('href') : null; if (a) a.removeAttribute('href');
+    try { for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) e.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window })); }
+    finally { if (a) setTimeout(() => a.setAttribute('href', h), 0); }
+  }
   const bekle = ms => new Promise(r => setTimeout(r, ms));
   function secenekBul(hedef, inp) {
     const n = norm(hedef);
@@ -449,6 +453,14 @@
   const grup = t => { const k = kucuk(t); return k.includes('kargo') ? 'kargo' : k.includes('detay') ? 'detay' : k.includes('fatura') ? 'fatura' : 'diger'; };
   const GRUP_AD = { kargo: 'kargo bilgisi', detay: 'sipariş detayı', fatura: 'fatura çıktısı', diger: 'çıktı' };
   let izinli = null, modalAcik = false;
+  // IdeaSoft'un düğmesine bizim adımıza bas. Düğmede/üst bağlantıda "javascript:" adresi varsa Chrome bunu
+  // eklentinin güvenlik kuralına takar (Hatalar sayfasına kırmızı kayıt düşer); basarken adresi geçici olarak kaldır.
+  function dugmeyeBas(b) {
+    const a = b.closest('a[href^="javascript:" i]') || (b.matches('a[href^="javascript:" i]') ? b : null);
+    const h = a ? a.getAttribute('href') : null;
+    if (a) a.removeAttribute('href');
+    try { b.click(); } finally { if (a) setTimeout(() => a.setAttribute('href', h), 0); }
+  }
   function ciftCiktiUyar(b, t, s, onceki) {
     if (modalAcik) return; modalAcik = true; rozetKur();
     const p = document.createElement('div'); p.className = 'perde';
@@ -465,7 +477,7 @@
     document.addEventListener('keydown', tus, true);
     p.querySelector('.vaz').onclick = kapat;
     p.onclick = e => { if (e.target === p) kapat(); };
-    p.querySelector('.yine').onclick = () => { kapat(); izinli = b; b.click(); };
+    p.querySelector('.yine').onclick = () => { kapat(); izinli = b; dugmeyeBas(b); };
     setTimeout(() => p.querySelector('.vaz').focus(), 30);
   }
   window.addEventListener('click', e => {

@@ -1,5 +1,3 @@
 [
-  {"tip":"duzeltme","metin":"Eklenti güncellenince açık IdeaSoft, Aras ve DHL sekmelerinde 'Bu sayfayı yenile (F5)' çıkıyordu; artık eklenti kendini açık sekmelere yeniden takar, F5 gerekmez (uzantı 1.12)"},
-  {"tip":"duzeltme","metin":"Kopan eski eklenti kopyası kendini durdurur; sayfada çift kutu ya da birbirini silen etiketler oluşmaz"},
-  {"tip":"duzeltme","metin":"Program uzantı dosyalarını yazarken tarayıcı yarım güncellenmiş eklenti yükleyebiliyordu; sürüm dosyası artık en son yazılır"}
+  {"tip":"duzeltme","metin":"Çift çıktı uyarısında 'Yine de yazdır'a basınca Chrome'un eklenti Hatalar sayfasına 'Content Security Policy' kaydı düşüyordu; giderildi, yazdırma aynen çalışır (uzantı 1.12.1)"}
 ]
