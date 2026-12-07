@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.10.1",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "📦 Kargoya verilmedi uyarısı: faturası kesilip (Hazırlanıyor) ertesi gün hâlâ Kargoya Verildi yapılmamış siparişler sabah özetinde, 11:00 bildiriminde ve Siparişler ekranında hatırlatılır"
+      },
+      {
+        "tip": "yeni",
+        "metin": "IdeaSoft listesinde bu siparişlerin yanında '📦 kargo?' etiketi, sipariş sayfasında uyarı, uzantı penceresinde liste çıkar"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargoya verilen siparişler Siparişler ekranında '🚚 Kargoya Verildi' olarak görünür; Teslim Edildi yapıp yapmaman önemli değil"
+      }
+    ]
+  },
+  {
     "surum": "1.10.0",
     "tarih": "2026-12-07",
     "notlar": [

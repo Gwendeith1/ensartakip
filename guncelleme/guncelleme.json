@@ -1,29 +1,25 @@
 {
-  "surum": "1.10.0",
+  "surum": "1.10.1",
   "programSurum": "1.10.0",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Siparişlerin günlük yedeği: Yedekler klasörüne her gün siparisler-tarih.json yazılır; sipariş dosyası bozulursa program en yeni yedekten açar"
+      "metin": "📦 Kargoya verilmedi uyarısı: faturası kesilip (Hazırlanıyor) ertesi gün hâlâ Kargoya Verildi yapılmamış siparişler sabah özetinde, 11:00 bildiriminde ve Siparişler ekranında hatırlatılır"
     },
     {
       "tip": "yeni",
-      "metin": "📞 Müşteriyi arayacağım: IdeaSoft sipariş sayfasındaki E rozetinden ya da Siparişler ekranındaki 📞 düğmesinden konu ve saat seç; görevlere eklenir, tam o saatte bildirim gelir"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Aranacak siparişler IdeaSoft listesinde ve Siparişler ekranında '📞 14:00' etiketiyle görünür; görevi bitirince 'Arandı' olur"
+      "metin": "IdeaSoft listesinde bu siparişlerin yanında '📦 kargo?' etiketi, sipariş sayfasında uyarı, uzantı penceresinde liste çıkar"
     },
     {
       "tip": "iyilesti",
-      "metin": "Uzantı yenilendikten sonra eski sekmede 'sayfayı yenile (F5)' uyarısı çıkar; 'uzantı eski' uyarısı yanlışlıkla çıkmaz"
+      "metin": "Kargoya verilen siparişler Siparişler ekranında '🚚 Kargoya Verildi' olarak görünür; Teslim Edildi yapıp yapmaman önemli değil"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.10.0.ensar",
-    "sha256": "e93816edac4ffe703aff014c541bee0f772599cc159b4a151816d14ba9cffe72",
-    "boyut": 410455
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.10.1.ensar",
+    "sha256": "e96694e5ceec5ebd0669619acec4a06b360907408275c344d496e92ee1d680dc",
+    "boyut": 414057
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.10.0.exe",

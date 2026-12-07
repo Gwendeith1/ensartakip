@@ -17,6 +17,8 @@ async function ciz() {
   const bek = S.filter(s => (s.cikti || []).length && !s.fatura && !s.iptal && ACIK(s.durum)).sort((a, b) => a.cikti[0].z - b.cikti[0].z);
   $('sC').textContent = S.filter(s => (s.cikti || []).some(c => new Date(c.z).toDateString() === bugun)).length;
   $('sB').textContent = bek.length;
+  const kargo = S.filter(s => s.fatura && !s.iptal && /hazırlan|hazirlan/i.test(s.durum || '') && new Date(s.fatura.z).toDateString() !== bugun);
+  if (kargo.length) { $('kargoK').hidden = false; $('kargo').innerHTML = kargo.slice(0, 6).map(s => `<div class="sat" data-url="${esc(s.url)}"><div><b>#${esc(s.no)}</b> ${esc(s.musteri || s.urun || '')}</div><span>fatura ${gunSaat(s.fatura.z)}</span></div>`).join('') + (kargo.length > 6 ? `<div class="bos">… ve ${kargo.length - 6} sipariş daha</div>` : ''); }
   $('sY').textContent = S.filter(s => !(s.cikti || []).length && !s.fatura && !s.iptal && ACIK(s.durum) && !/onay bekliyor/i.test(s.durum || '')).length;
   let son = null; S.forEach(s => { const c = s.cikti || []; if (c.length && (!son || c[c.length - 1].z > son.z)) son = { s, z: c[c.length - 1].z }; });
   $('sonK').hidden = !son;
