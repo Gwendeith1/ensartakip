@@ -1,5 +1,5 @@
 [
-  {"tip":"duzeltme","metin":"Listedeki 'Kargo Takip Numarası' penceresinde eklentinin kutusu Kargo Firması alanının üstüne biniyordu (pencere başlığı alan adı sanılıyordu); artık takip numarası alanının altında, tam görünür"},
-  {"tip":"duzeltme","metin":"Eklenti takibe başlamadan önce yazdırılmış (çıktısı kayıtlı olmayan) siparişler de sipariş tarihiyle eşleştirmeye girer"},
-  {"tip":"iyilesti","metin":"Ad alanına adres yazılmış siparişler ('…Denizli/Pamukkale Selçuk kumlu' gibi) tanınır: mahalle, sokak, blok, daire gibi adres kelimeleri ad karşılaştırmasında sayılmaz"}
+  {"tip":"duzeltme","metin":"Eklenti güncellenince açık IdeaSoft, Aras ve DHL sekmelerinde 'Bu sayfayı yenile (F5)' çıkıyordu; artık eklenti kendini açık sekmelere yeniden takar, F5 gerekmez (uzantı 1.12)"},
+  {"tip":"duzeltme","metin":"Kopan eski eklenti kopyası kendini durdurur; sayfada çift kutu ya da birbirini silen etiketler oluşmaz"},
+  {"tip":"duzeltme","metin":"Program uzantı dosyalarını yazarken tarayıcı yarım güncellenmiş eklenti yükleyebiliyordu; sürüm dosyası artık en son yazılır"}
 ]

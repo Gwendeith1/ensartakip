@@ -2,6 +2,9 @@
 // Yalnızca sayfada hem "Ref No:" hem "Sipariş Durumu" yazıyorsa çalışır; başka sitelerde hiçbir şey yapmaz.
 (() => {
   if (window.__ensarSiparis) return; window.__ensarSiparis = true;
+  // uzantı güncellenince eski betiğin bıraktığı kutu/etiketler: temizle (yenisi çizecek)
+  document.querySelectorAll('#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir').forEach(e => e.remove());
+  const canli = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
   // yazdırırken (kargo çıktısı, fatura vb.) eklentinin hiçbir şeyi kâğıda çıkmasın
   try { const st = document.createElement('style'); st.id = 'ensar-asistan-yazdir'; st.textContent = '@media print{#ensar-asistan-rozet,#ensar-asistan-kargo,.ensar-etiket,.ensar-doldur{display:none!important;visibility:hidden!important}}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
 
@@ -418,10 +421,12 @@
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
   const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet');
-  new MutationObserver(kay => { if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) degisti = true; })
+  const gozcu = new MutationObserver(kay => { if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) degisti = true; })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   document.addEventListener('input', e => { if (!(e.target && e.target.closest && e.target.closest('.ensar-etiket'))) degisti = true; }, true);
   function tara() {
+    // uzantı güncellendi/yeniden yüklendi: bu kopya artık çalışmasın (yenisi sekmeye takılır)
+    if (!canli()) { clearInterval(zaman); try { gozcu.disconnect(); } catch (e) {} koptu = true; try { if (listeOzet) listeCiz(); else ciz(); } catch (e) {} return; }
     try { doldurucu(); } catch (e) {}
     if (!degisti && Date.now() - sonTam < 20000) return;
     degisti = false; sonTam = Date.now();
@@ -464,6 +469,7 @@
     setTimeout(() => p.querySelector('.vaz').focus(), 30);
   }
   window.addEventListener('click', e => {
+    if (!canli()) return;
     const b = e.target && e.target.closest && e.target.closest('button,a,[role=button],[role=menuitem],li');
     if (!b) return;
     const t = temiz(b.innerText || b.textContent).replace(/^[^\p{L}\d(]+/u, '');
@@ -477,6 +483,6 @@
     if (Date.now() - sonFlas < 800) return; sonFlas = Date.now();
     gonder(Object.assign({ tur: 'cikti', buton: t }, s), true);
   }, true);
-  setInterval(tara, 1500);
-  setTimeout(tara, 600);
+  const zaman = setInterval(() => { try { tara(); } catch (e) {} }, 1500);
+  setTimeout(() => { try { tara(); } catch (e) {} }, 600);
 })();

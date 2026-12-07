@@ -5,6 +5,8 @@
   const FIRMA = /araskargo\.com\.tr$/i.test(location.hostname) ? 'aras' : /dhlecommerce\.com\.tr$/i.test(location.hostname) ? 'dhl' : '';
   const FIRMA_AD = { aras: 'Aras', dhl: 'DHL' }[FIRMA];
   if (!FIRMA) return;
+  if (window.top === window) document.querySelectorAll('#ensar-asistan-kargo').forEach(e => e.remove());
+  const canli = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
   // yazdırırken (kargo çıktısı, fatura vb.) eklentinin hiçbir şeyi kâğıda çıkmasın
   try { const st = document.createElement('style'); st.id = 'ensar-asistan-yazdir'; st.textContent = '@media print{#ensar-asistan-rozet,#ensar-asistan-kargo,.ensar-etiket,.ensar-doldur{display:none!important;visibility:hidden!important}}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
   const SURUM = (() => { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
@@ -116,6 +118,7 @@
   // ---------- izleme ----------
   let sonAnahtar = '', sonZ = 0;
   async function tara() {
+    if (!canli()) { clearInterval(zaman); return; }
     if (!document.body) return;
     const T = tablo(document); if (!T) return;
     const l = satirlar(document, T); if (!l.length) return;
@@ -135,6 +138,6 @@
     if (sy && +sy[3] - +sy[2] + 1 < +sy[1]) v.ipucu = `Rapor ${sy[1]} kayıt, ekranda ${+sy[3] - +sy[2] + 1} tanesi var: aşağıdan "Sayfada 100" seç (ya da sayfaları tek tek aç), hepsi okunsun.`;
     rozet(v);
   }
-  setInterval(tara, 2000);
-  setTimeout(tara, 800);
+  const zaman = setInterval(() => { tara().catch(() => {}); }, 2000);
+  setTimeout(() => { tara().catch(() => {}); }, 800);
 })();

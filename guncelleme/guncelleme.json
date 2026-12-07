@@ -1,30 +1,30 @@
 {
-  "surum": "1.11.8",
-  "programSurum": "1.11.8",
+  "surum": "1.11.9",
+  "programSurum": "1.11.9",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Listedeki 'Kargo Takip Numarası' penceresinde eklentinin kutusu Kargo Firması alanının üstüne biniyordu (pencere başlığı alan adı sanılıyordu); artık takip numarası alanının altında, tam görünür"
+      "metin": "Eklenti güncellenince açık IdeaSoft, Aras ve DHL sekmelerinde 'Bu sayfayı yenile (F5)' çıkıyordu; artık eklenti kendini açık sekmelere yeniden takar, F5 gerekmez (uzantı 1.12)"
     },
     {
       "tip": "duzeltme",
-      "metin": "Eklenti takibe başlamadan önce yazdırılmış (çıktısı kayıtlı olmayan) siparişler de sipariş tarihiyle eşleştirmeye girer"
+      "metin": "Kopan eski eklenti kopyası kendini durdurur; sayfada çift kutu ya da birbirini silen etiketler oluşmaz"
     },
     {
-      "tip": "iyilesti",
-      "metin": "Ad alanına adres yazılmış siparişler ('…Denizli/Pamukkale Selçuk kumlu' gibi) tanınır: mahalle, sokak, blok, daire gibi adres kelimeleri ad karşılaştırmasında sayılmaz"
+      "tip": "duzeltme",
+      "metin": "Program uzantı dosyalarını yazarken tarayıcı yarım güncellenmiş eklenti yükleyebiliyordu; sürüm dosyası artık en son yazılır"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.8.ensar",
-    "sha256": "950b002f2d06afee1304733dfbdff8f9b010f690faec2c368a0d70e82de302d4",
-    "boyut": 453845
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.9.ensar",
+    "sha256": "cf18868b808b62779755080d7424430f4f9cbcf5a3f96879cc400c3617ba5b60",
+    "boyut": 456200
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.8.exe",
-    "sha256": "28c6af4db358c266c323068697302c5efb2ad4fc8801936a1317a0bb7ce6f30d",
-    "boyut": 74509765,
-    "programSurum": "1.11.8"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.9.exe",
+    "sha256": "f458f423b1b7e512cfd777648ea3b4a5cfb0e6f295a1876c2b182a1364505da8",
+    "boyut": 74522610,
+    "programSurum": "1.11.9"
   }
 }

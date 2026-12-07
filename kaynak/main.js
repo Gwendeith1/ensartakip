@@ -527,7 +527,8 @@ function uzantiYaz() {
     const adlar = new Set(fs.readdirSync(kaynakK));
     // arayüz güncellemesiyle gelen yeni uzantı dosyaları da yazılsın
     if (arayuz().yama) { try { for (const f of fs.readdirSync(YAMA_KLASOR())) if (f.startsWith('uzanti-')) adlar.add(f.slice(7)); } catch (e) {} }
-    for (const ad of adlar) {
+    // manifest en son: tarayıcı sürüm değişikliğini görüp kendini yenilediğinde diğer dosyalar hazır olsun
+    for (const ad of [...adlar].sort((a, b) => (a === 'manifest.json') - (b === 'manifest.json'))) {
       const v = fs.readFileSync(uzantiKaynak(ad)), h = path.join(hedef, ad);
       let ayni = false; try { ayni = fs.readFileSync(h).equals(v); } catch (e) {}
       if (!ayni) fs.writeFileSync(h, v);

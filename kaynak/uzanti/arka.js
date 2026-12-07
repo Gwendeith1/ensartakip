@@ -114,6 +114,17 @@ async function surumDenetle() {
 }
 chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(surumDenetle);
 surumDenetle();
+// Güncellemeden (yeniden yüklemeden) sonra açık sekmelerdeki eski betik kopar: yenisini kendimiz takalım, F5 gerekmesin
+const SEKMELER = [['icerik.js', ['https://*.myideasoft.com/*'], false], ['kargo.js', ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'], true]];
+async function yenidenTak() {
+  for (const [dosya, url, hepsi] of SEKMELER) {
+    let sekmeler = []; try { sekmeler = await chrome.tabs.query({ url }); } catch (e) {}
+    for (const t of sekmeler) { try { await chrome.scripting.executeScript({ target: { tabId: t.id, allFrames: hepsi }, files: [dosya] }); } catch (e) {} }
+  }
+}
+chrome.runtime.onInstalled && chrome.runtime.onInstalled.addListener(d => { if (d.reason === 'update' || d.reason === 'install') yenidenTak(); });
+// yedek: servis çalışanı her başladığında sürüm değişmişse de tak (onInstalled kaçarsa)
+(async () => { try { const v = chrome.runtime.getManifest().version; if ((await al('takilanSurum')) !== v) { await chrome.storage.local.set({ takilanSurum: v }); await yenidenTak(); } } catch (e) {} })();
 chrome.alarms && chrome.alarms.onAlarm.addListener(async a => {
   if (a.name !== 'aktar') return;
   await surumDenetle();
