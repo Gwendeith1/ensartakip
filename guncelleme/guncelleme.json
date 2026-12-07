@@ -1,34 +1,34 @@
 {
-  "surum": "1.8.2",
-  "programSurum": "1.8.1",
+  "surum": "1.9.0",
+  "programSurum": "1.9.0",
   "tarih": "2026-12-07",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Siparişler sayfası gün gün liste olarak açılır: Bugün, Dün ve önceki günler ayrı başlıklarda; Bugün / Son 7 gün / Fatura bekleyenler düğmeleri"
+      "tip": "yeni",
+      "metin": "IdeaSoft sipariş listesinde her siparişin yanında etiket: '⎙ çıktı alındı · fatura bekliyor', '✓ fatura kesildi', '• yazdırılmadı'; en son çıktı aldığın sipariş sarı 'EN SON ÇIKTI' ile işaretlenir (Kişisel Sipariş Durumu'na gerek kalmaz)"
     },
     {
       "tip": "yeni",
-      "metin": "Sipariş numarasına ya da 'Sayfayı aç' düğmesine tıklayınca IdeaSoft'taki sipariş sayfası açılır (müşteri arayınca hemen bakabilirsin)"
+      "metin": "Müşteri adı ve telefonu da not edilir; Siparişler sayfasında müşteri adı ya da telefonla arayabilirsin"
     },
     {
       "tip": "yeni",
-      "metin": "Uzantı 1.2: program kapalıyken alınan çıktılar tarayıcıda tutulur, çift çıktı kilidi yine çalışır; program açılınca kayıtlar aktarılır"
+      "metin": "Siparişler sayfasında 'Yazdırılmayanlar': listede görülen ama hiç çıktısı alınmamış açık siparişler; akşam bildirimi de hatırlatır"
     },
     {
-      "tip": "iyilesti",
-      "metin": "Uzantı bir sipariş sayfasını okuyamazsa sessiz kalmaz, turuncu uyarı gösterir"
+      "tip": "duzeltme",
+      "metin": "Uzantı programa ulaşamazsa takılmaz; program yerel bağlantıyı açamazsa yedek kapı kullanır ve sorun varsa Siparişler sayfasında görünür"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.8.2.ensar",
-    "sha256": "c49c7fb44b8c9e42f10658fbed0744562e6693a663afeeb9f7c28e77ca9d4dbc",
-    "boyut": 376048
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.9.0.ensar",
+    "sha256": "56c787b5e3fa01a01c37bb1498af48f07f64cb2fdf486155eb994c5e87235295",
+    "boyut": 385576
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.8.1.exe",
-    "sha256": "061ea9218937424585dc4e9398565fbbcf409685786c4b707c3cb74db76dcd87",
-    "boyut": 74509157,
-    "programSurum": "1.8.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.9.0.exe",
+    "sha256": "ad523af63ab729c534e69dc4d16f29b9cc985d945e78e88838e8641185836fc1",
+    "boyut": 74501199,
+    "programSurum": "1.9.0"
   }
 }

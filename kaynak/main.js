@@ -280,7 +280,8 @@ function gorevKonumla() {
 }
 
 /* ---------------- sipariş takibi (tarayıcı uzantısı ↔ yerel sunucu) ---------------- */
-const SIP_PORT = 47321;
+const SIP_PORTLAR = [47321, 37321, 27321]; // ilki doluysa (ör. Windows'un ayırdığı aralık) sıradakiler denenir
+let sunucuDurum = { port: 0, hata: '' };
 let siparisler = null, uzantiSon = 0, uzantiSurum = '';
 const SIP_YOL = () => path.join(klasor(), 'siparisler.json');
 function sipYukle() { if (siparisler) return siparisler; try { siparisler = JSON.parse(fs.readFileSync(SIP_YOL(), 'utf8')) || {}; } catch (e) { siparisler = {}; } return siparisler; }
@@ -293,10 +294,11 @@ function sipIsle(o) {
   const S = sipYukle(), z = Date.now();
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
-  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300);
+  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40);
   if (o.url && /^https?:\/\//i.test(o.url)) s.url = String(o.url).slice(0, 500);
   s.son = z;
   if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
+  if (o.tur === 'liste' && !s.kaynak) s.kaynak = 'liste';
   if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
   if (o.durum) {
     const d = String(o.durum).replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -307,8 +309,20 @@ function sipIsle(o) {
       s.durum = d;
     }
   }
-  sipKaydet(); sipYay(s);
+  if (!o.toplu) { sipKaydet(); sipYay(s); }
   return s;
+}
+function sipListeIsle(satirlar) {
+  const S = sipYukle(), sonuc = {};
+  (Array.isArray(satirlar) ? satirlar : []).slice(0, 200).forEach(o => {
+    const no = String(o && o.no || '').replace(/\D/g, ''); if (!no) return;
+    const yeni = !S[no];
+    // listede görülen eski, zaten kapanmış siparişleri boşuna kaydetme
+    if (yeni && o.durum && (FATURA_DURUM.test(o.durum) || IPTAL_DURUM.test(o.durum))) return;
+    sonuc[no] = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true }));
+  });
+  sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', sonuc);
+  return sonuc;
 }
 function sunucuKur() {
   const srv = http.createServer((req, res) => {
@@ -322,16 +336,27 @@ function sunucuKur() {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (req.method === 'GET' && u.pathname === '/durum') return json(200, { ok: true, ad: UYGULAMA_ADI, surum: app.getVersion() });
     if (req.method === 'GET' && u.pathname === '/siparis') { const no = String(u.searchParams.get('no') || '').replace(/\D/g, ''); return json(200, sipYukle()[no] || null); }
-    if (req.method === 'POST' && u.pathname === '/siparis') {
+    if (req.method === 'GET' && u.pathname === '/siparisler') {
+      const S = sipYukle(), r = {};
+      String(u.searchParams.get('no') || '').split(',').map(x => x.replace(/\D/g, '')).filter(Boolean).slice(0, 200).forEach(no => { if (S[no]) r[no] = S[no]; });
+      return json(200, r);
+    }
+    if (req.method === 'POST' && (u.pathname === '/siparis' || u.pathname === '/liste')) {
       let govde = '';
-      req.on('data', c => { govde += c; if (govde.length > 65536) req.destroy(); });
-      req.on('end', () => { try { json(200, sipIsle(JSON.parse(govde || '{}'))); } catch (e) { json(400, { ok: false }); } });
+      req.on('data', c => { govde += c; if (govde.length > 262144) req.destroy(); });
+      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); json(200, u.pathname === '/liste' ? sipListeIsle(o.satirlar) : sipIsle(o)); } catch (e) { json(400, { ok: false }); } });
       return;
     }
     json(404, { ok: false });
   });
-  srv.on('error', e => { if (TEST) console.log('SUNUCU HATA', e.message); });
-  srv.listen(SIP_PORT, '127.0.0.1');
+  let i = 0;
+  srv.on('error', e => {
+    if (TEST) console.log('SUNUCU HATA', SIP_PORTLAR[i], e.message);
+    if (i < SIP_PORTLAR.length - 1) { i++; setTimeout(() => srv.listen(SIP_PORTLAR[i], '127.0.0.1'), 200); }
+    else sunucuDurum = { port: 0, hata: e.code || e.message };
+  });
+  srv.on('listening', () => { sunucuDurum = { port: SIP_PORTLAR[i], hata: '' }; if (TEST) console.log('SUNUCU', SIP_PORTLAR[i]); });
+  srv.listen(SIP_PORTLAR[0], '127.0.0.1');
 }
 const UZANTI_KLASOR = () => klasor('Tarayici Uzantisi');
 // Uzantı dosyaları: arayüz güncellemesi 'uzanti-<ad>' olarak yenisini getirdiyse o kullanılır (yeniden kurulum gerekmez)
@@ -515,7 +540,7 @@ function ipcKur() {
   });
   ipcMain.handle('siparis-ac', (e, url) => { if (/^https?:\/\//i.test(String(url || ''))) shell.openExternal(String(url)); return true; });
   ipcMain.handle('uzanti-klasor', () => { uzantiYaz(); const k = UZANTI_KLASOR(); shell.openPath(k); return k; });
-  ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum() }));
+  ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum(), port: sunucuDurum.port, hata: sunucuDurum.hata }));
   ipcMain.handle('kisayol-tus', (e, acc) => { const eski = ayar.kisayolTus; ayar.kisayolTus = acc || ''; const r = tusKaydet(); if (!r.kisayol) { ayar.kisayolTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.kisayol }; });
 }
 

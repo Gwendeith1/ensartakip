@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.8.2">
+<meta name="ensar-surum" content="1.9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -2464,7 +2464,7 @@ function aksamUyarisi(zorla){
   const biten = veri.gorevler.filter(g=>g.durum==='bitti' && g.bitis && tsGun(g.bitis)===bugun).length;
   const kalanDk = Math.max(0, saatDk(veri.ayar.mesai.bit) - (new Date().getHours()*60+new Date().getMinutes()));
   const ust = kalanDk>0 ? `Mesai bitimine ${kalanYaz(kalanDk*60000)}` : 'Mesai bitti';
-  const rk = rutinKalan(), spB = spBekleyen(), rkS = (rk.length ? `\n\n☐ Rutinden kalan: ${rk.map(x=>x.ad).join(', ')}` : '') + (spB.length ? `\n\n🧾 Faturası kesilmemiş ${spB.length} sipariş: ${spB.slice(0,6).map(x=>'#'+x.no).join(', ')}${spB.length>6?' …':''}` : '');
+  const rk = rutinKalan(), spB = spBekleyen(), rkS = (rk.length ? `\n\n☐ Rutinden kalan: ${rk.map(x=>x.ad).join(', ')}` : '') + (spB.length ? `\n\n🧾 Faturası kesilmemiş ${spB.length} sipariş: ${spB.slice(0,6).map(x=>'#'+x.no).join(', ')}${spB.length>6?' …':''}` : '') + (spYazdirilmadi().length ? `\n\n• Hiç yazdırılmamış ${spYazdirilmadi().length} açık sipariş var (IdeaSoft listesinde mavi etiketli)` : '');
   if(k.length) bildirimGoster({baslik:`${ust} · ${k.length} kritik iş`,metin:madde(k,5)+(biten?`\n\nBugün ${biten} iş tamamlandı.`:'')+rkS,tur:'kirmizi',anahtar:'aksam'+bugun,kalici:true,
     dugmeler:[{ad:'🌙 Günü kapat',f:gunSonuAc},{ad:'Kritikleri göster',ikincil:true,f:bugunuGoster}]}, true);
   else bildirimGoster({baslik:`${ust} · ${rk.length?rk.length+' rutin kaldı':'kritik iş yok'}`,metin:`Bugün ${biten} iş tamamlandı.`+rkS,tur:rk.length?'turuncu':'',anahtar:'aksam'+bugun,
@@ -3729,7 +3729,17 @@ document.addEventListener('mousemove', e=>{
 
 /* ================= SİPARİŞ TAKİBİ ================= */
 let SIP = {}, spFiltre = 'hepsi', spAra = '', spUzanti = {son:0};
-const spGun = x => tsGun((x.cikti && x.cikti[0] ? x.cikti[0].z : x.ilk) || Date.now());
+const SP_AY = {oca:1,şub:2,sub:2,mar:3,nis:4,may:5,haz:6,tem:7,ağu:8,agu:8,eyl:9,eki:10,kas:11,ara:12};
+function spTarihGun(t){
+  t = String(t||'');
+  let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t); if(m) return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);
+  m = /(\d{1,2})\s+([a-zçğıöşü]{3})/i.exec(t.toLocaleLowerCase('tr'));
+  if(m && SP_AY[m[2]]){ const b = new Date(); let y = b.getFullYear(); if(SP_AY[m[2]] > b.getMonth()+2) y--; return y+'-'+pad(SP_AY[m[2]])+'-'+pad(+m[1]); }
+  return '';
+}
+const spAcik = x => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|iptal|iade/i.test(x.durum||'') && !x.iptal;
+const spYazdirilmadi = () => Object.values(SIP).filter(x=>!(x.cikti||[]).length && !x.fatura && spAcik(x) && !/onay bekliyor/i.test(x.durum||''));
+const spGun = x => (x.cikti && x.cikti[0]) ? tsGun(x.cikti[0].z) : (spTarihGun(x.tarih) || tsGun(x.ilk || Date.now()));
 const spBekleyen = () => Object.values(SIP).filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).sort((a,b)=>a.cikti[0].z-b.cikti[0].z);
 async function spYukle(){ if(!M || !M.siparisler) return; try{ SIP = await M.siparisler() || {}; spUzanti = await M.uzantiDurum() || {son:0}; }catch(e){} el('sekmeSiparis').hidden = false; if(gorunum==='siparis' || gorunum==='ana') render(); }
 function siparisCiz(){
@@ -3739,31 +3749,32 @@ function siparisCiz(){
   const bek = spBekleyen(), bagli = spUzanti.son && Date.now()-spUzanti.son < 30*60000;
   const q = spAra.trim().toLocaleLowerCase('tr');
   const hafta = gunEkle(b,-6);
-  let liste = L.filter(x=> spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
-    .filter(x=>!q || ('#'+x.no+' '+(x.ref||'')+' '+(x.urun||'')+' '+(x.tutar||'')).toLocaleLowerCase('tr').includes(q));
+  const yaz = spYazdirilmadi(), qRakam = q.replace(/\D/g,'');
+  let liste = L.filter(x=> spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='yeni' ? yaz.includes(x) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
+    .filter(x=>!q || ('#'+x.no+' '+(x.ref||'')+' '+(x.urun||'')+' '+(x.tutar||'')+' '+(x.musteri||'')).toLocaleLowerCase('tr').includes(q) || (qRakam.length>=4 && String(x.telefon||'').replace(/\D/g,'').includes(qRakam)));
   const gunler = {}; liste.forEach(x=>{ (gunler[spGun(x)] ||= []).push(x); });
   const gunL = Object.keys(gunler).sort().reverse().slice(0, 45);
   const satir = x => {
     const c = x.cikti||[], bk = c.length && !x.fatura && !x.iptal, eski = bk && spGun(x) < b;
     const kargoN = c.filter(y=>/kargo/i.test(y.b||'')).length;
-    const hap = x.iptal ? '<span class="sp-hap gri">İptal</span>' : x.fatura ? `<span class="sp-hap ok" title="${x.fatura.el?'Elle işaretlendi':'Durum: '+esc(x.fatura.d||'')}">✓ Fatura kesildi · ${saatYaz(x.fatura.z)}${tsGun(x.fatura.z)!==spGun(x)?' ('+kisaTarih(tsGun(x.fatura.z))+')':''}</span>` : c.length ? `<span class="sp-hap bek">${eski?'⚠ ':''}Fatura bekliyor</span>` : '<span class="sp-hap gri">Sadece açıldı</span>';
+    const hap = x.iptal ? '<span class="sp-hap gri">İptal</span>' : !c.length && !x.fatura && spAcik(x) ? `<span class="sp-hap" style="background:#E6EEFB;color:#2e5aa8">• Yazdırılmadı</span>` : x.fatura ? `<span class="sp-hap ok" title="${x.fatura.el?'Elle işaretlendi':'Durum: '+esc(x.fatura.d||'')}">✓ Fatura kesildi · ${saatYaz(x.fatura.z)}${tsGun(x.fatura.z)!==spGun(x)?' ('+kisaTarih(tsGun(x.fatura.z))+')':''}</span>` : c.length ? `<span class="sp-hap bek">${eski?'⚠ ':''}Fatura bekliyor</span>` : '<span class="sp-hap gri">Sadece açıldı</span>';
     return `<div class="sp-satir ${bk?'bek':''} ${eski?'eski':''}" data-no="${esc(x.no)}">
       <div class="no" ${x.url?'data-ac':'data-kop'} title="${x.url?'IdeaSoft\'ta sipariş sayfasını aç':'Numarayı kopyala'}">#${esc(x.no)}${x.url?' <span style="font-size:12px">↗</span>':''}<small>${esc(x.ref||'')}</small></div>
-      <div class="ur"><div>${esc(x.urun||'—')}</div><small>${[x.tutar, x.tarih?'sipariş '+x.tarih.slice(0,16):'' , x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <div class="ur"><div>${x.musteri?`<b>${esc(x.musteri)}</b>${x.urun?' · ':''}`:''}${esc(x.urun||(x.musteri?'':'—'))}</div><small>${x.telefon?'☎ '+esc(x.telefon)+' · ':''}${[x.tutar, x.tarih?'sipariş '+x.tarih.slice(0,16):'' , x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small></div>
       <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}${kargoN>1?`<br><span class="sp-hap" style="background:#B3261E;color:#fff;margin-top:3px;white-space:normal" title="${c.map(y=>kisaTarih(tsGun(y.z))+' '+saatYaz(y.z)+' · '+esc(y.b||'')).join('\n')}">⚠ Kargo ${kargoN} kez yazdırıldı</span>`:''}</div>
       <div>${hap}</div>
-      <div class="ak">${x.iptal?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap.">✓ Faturayı kestim</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}<button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
+      <div class="ak">${x.iptal||!c.length?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap.">✓ Faturayı kestim</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}<button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
     </div>`;
   };
   kap.innerHTML = `<div class="sp-ust">
       <div class="sp-kutu" data-fl="bugun"><span>Bugün çıktı alınan</span><b>${bugunCikti}</b></div>
-      <div class="sp-kutu ok" data-fl="bugun"><span>Bugün fatura kesilen</span><b>${bugunFatura}</b></div>
-      <div class="sp-kutu bek" data-fl="bek"><span>Fatura bekleyen (tümü)</span><b>${bek.length}</b></div>
-      <div class="sp-uz"><span class="nk ${bagli?'on':''}"></span><div><b>${bagli?'Uzantı bağlı':L.length?'Uzantı bir süredir sessiz':'Uzantı kurulmadı'}</b><small>${spUzanti.son?'Son bağlantı: '+(tsGun(spUzanti.son)===b?'bugün ':kisaTarih(tsGun(spUzanti.son))+' ')+saatYaz(spUzanti.son):'IdeaSoft siparişlerini otomatik not etmek için kur'}</small></div><button id="spKur">${L.length?'Kurulum':'Kur (1 dk)'}</button></div>
+      <div class="sp-kutu bek" data-fl="bek"><span>Fatura bekleyen</span><b>${bek.length}</b></div>
+      <div class="sp-kutu" data-fl="yeni" style="border-color:#2e5aa8"><span>Yazdırılmadı (açık sipariş)</span><b style="color:#2e5aa8">${yaz.length}</b></div>
+      <div class="sp-uz"><span class="nk ${bagli?'on':''}" ${spUzanti.hata?'style="background:#e5534b"':''}></span><div><b>${spUzanti.hata?'Yerel bağlantı açılamadı':bagli?'Uzantı bağlı':L.length?'Uzantı bir süredir sessiz':'Uzantı kurulmadı'}</b><small>${spUzanti.hata?'Program uzantıyı dinleyemiyor ('+esc(spUzanti.hata)+'). Programı yeniden başlat; düzelmezse ekran görüntüsünü gönder.':spUzanti.son?'Son bağlantı: '+(tsGun(spUzanti.son)===b?'bugün ':kisaTarih(tsGun(spUzanti.son))+' ')+saatYaz(spUzanti.son):'IdeaSoft siparişlerini otomatik not etmek için kur'}</small></div><button id="spKur">${L.length?'Kurulum':'Kur (1 dk)'}</button></div>
     </div>
     ${spUzanti.surum && spUzanti.paketSurum && spUzanti.surum!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcı uzantısının yeni sürümü hazır (${esc(spUzanti.paketSurum)})</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
-    <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button>
-      <input type="text" id="spAra" placeholder="Sipariş no, ürün ara…" value="${esc(spAra)}" style="margin-left:auto"></div>
+    <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button><button class="chip ${spFiltre==='yeni'?'sec':''}" data-fl="yeni" style="${yaz.length?'border-color:#2e5aa8;color:#2e5aa8':''}">• Yazdırılmayanlar (${yaz.length})</button>
+      <input type="text" id="spAra" placeholder="No, müşteri, telefon, ürün ara…" value="${esc(spAra)}" style="margin-left:auto"></div>
     ${gunL.length ? gunL.map(g=>{ const l = gunler[g].sort((a,c)=>((a.cikti[0]||{}).z||a.ilk)-((c.cikti[0]||{}).z||c.ilk)); const nb = l.filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).length;
         const nf = l.filter(x=>x.fatura).length;
         return `<div class="sp-gun"><h4>${g===b?'Bugün · ':g===gunEkle(b,-1)?'Dün · ':''}${uzunTarih(g)} <span class="${nb?'bek':''}">${l.length} sipariş · ${nf} fatura kesildi${nb?' · ⚠ '+nb+' fatura bekliyor':nf===l.length?' ✓':''}</span></h4>${l.map(satir).join('')}</div>`; }).join('')
@@ -3787,6 +3798,7 @@ async function uzantiKurulumAc(){
 el('uzKlasor').onclick = async ()=>{ const k = await M.uzantiKlasor(); el('uzYol').textContent = k||''; };
 document.querySelectorAll('#uzantiPerde [data-kopya]').forEach(c=>c.onclick=()=>metinKopyala(c.dataset.kopya));
 if(M && M.siparisler){
+  M.on('siparis-toplu', m=>{ if(!m) return; spUzanti.son = Date.now(); Object.assign(SIP, m); el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
   M.on('siparis-guncel', x=>{ if(!x || !x.no) return; spUzanti.son = Date.now(); SIP[x.no] = x; el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); else if(gorunum==='ana') anaCiz(); });
   setInterval(async ()=>{ try{ spUzanti = await M.uzantiDurum() || spUzanti; }catch(e){} }, 60000);
 }

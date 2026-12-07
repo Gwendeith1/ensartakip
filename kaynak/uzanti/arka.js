@@ -1,14 +1,24 @@
 // Ensar Asistan uzantısı — sayfadaki betikten gelen bilgiyi bilgisayardaki programa (127.0.0.1) iletir.
 // Program kapalıysa kayıt tarayıcıda tutulur (çift çıktı kilidi yine çalışır) ve program açılınca sırayla aktarılır.
-const ADRES = 'http://127.0.0.1:47321';
+const PORTLAR = [47321, 37321, 27321]; // program ilki doluysa sıradakini kullanır
+let portSira = 0;
 const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /iptal|iade/i;
 const al = async k => (await chrome.storage.local.get(k))[k];
 const saat = z => { const d = new Date(z); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
 async function sunucu(yol, govde) {
-  const r = await fetch(ADRES + yol, govde ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) } : {});
-  if (!r.ok) throw new Error('durum ' + r.status);
-  return r.json();
+  let hata;
+  for (let d = 0; d < PORTLAR.length; d++) {
+    const i = (portSira + d) % PORTLAR.length;
+    try {
+      const iptal = new AbortController(), zs = setTimeout(() => iptal.abort(), 2500);
+      const r = await fetch('http://127.0.0.1:' + PORTLAR[i] + yol, Object.assign({ signal: iptal.signal }, govde ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) } : {})).finally(() => clearTimeout(zs));
+      if (r.status === 404 && yol === '/liste') throw new Error('eski program');
+      if (!r.ok) throw new Error('durum ' + r.status);
+      portSira = i; return await r.json();
+    } catch (e) { hata = e; if (String(e.message).startsWith('durum') || e.message === 'eski program') throw e; }
+  }
+  throw hata || new Error('baglanti');
 }
 async function sakla(s) { if (s && s.no) await chrome.storage.local.set({ ['s:' + s.no]: s }); }
 
@@ -16,7 +26,7 @@ async function sakla(s) { if (s && s.no) await chrome.storage.local.set({ ['s:' 
 function yerelIsle(s, o) {
   const z = Date.now();
   s = s || { no: o.no, ilk: z, cikti: [], durumlar: [] };
-  for (const k of ['ref', 'tarih', 'tutar', 'urun', 'url']) if (o[k]) s[k] = o[k];
+  for (const k of ['ref', 'tarih', 'tutar', 'urun', 'url', 'musteri', 'telefon']) if (o[k]) s[k] = o[k];
   s.son = z;
   if (o.tur === 'cikti') { s.cikti = (s.cikti || []).concat({ z, b: o.buton || '' }).slice(-20); }
   if (o.durum && o.durum !== s.durum) {
@@ -49,7 +59,16 @@ function kuyrukAktar() {
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     const yol = String(m && m.yol || '');
-    if (!/^\/(durum|siparis)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (!/^\/(durum|siparis|liste)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (yol === '/liste') {
+      const satirlar = (m.govde && m.govde.satirlar || []).filter(x => x && x.no);
+      try { await kuyrukAktar(); const v = await sunucu('/liste', { satirlar }); for (const k in v) await sakla(v[k]); }
+      catch (e) { /* program kapalı: yalnızca tarayıcıdaki kayıtlarla etiketle */ }
+      const anahtarlar = satirlar.map(x => 's:' + String(x.no).replace(/\D/g, ''));
+      const yerel = await chrome.storage.local.get(anahtarlar), sonuc = {};
+      for (const k in yerel) sonuc[k.slice(2)] = yerel[k];
+      return cevap({ ok: true, veri: sonuc });
+    }
     if (!m.govde) { try { cevap({ ok: true, veri: await sunucu(yol) }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     const o = m.govde, no = String(o.no || '').replace(/\D/g, '');
     if (!no) return cevap({ ok: false });
