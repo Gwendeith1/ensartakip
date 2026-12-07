@@ -1,34 +1,22 @@
 {
-  "surum": "1.11.2",
-  "programSurum": "1.11.2",
+  "surum": "1.11.3",
+  "programSurum": "1.11.3",
   "tarih": "2026-12-07",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "🚚 Kargo eşle ekranında artık eşleşen bütün siparişler (takip numarasıyla) ve Aras'ta okunan bütün gönderiler listelenir; hangisi hangi siparişle eşleşti, hangisi eşleşmedi görünür"
-    },
-    {
-      "tip": "yeni",
-      "metin": "🏷 Siparişlere etiket: İptal, İade, Değişim, Teslimat değişikliği, Bekletiliyor (kısa notla). Etiketli siparişler 'kargo kaydı bulunamadı' uyarısına girmez; IdeaSoft listesinde de görünür"
-    },
-    {
       "tip": "iyilesti",
-      "metin": "IdeaSoft listesinde zaten Kargoya Verildi görünen son 10 günün siparişleri de eşleştirmeye girer (takip öncesi siparişler dahil)"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "İzleme dönemi: otomatik doldurma kilitli; IdeaSoft'taki Kargo Takip Numarası alanında 'Takip no'yu kopyala' düğmesi ve yanlış firma uyarısı var"
+      "metin": "Programdaki linkler (Sayfayı aç, rutin şeridi, görev linkleri) artık varsayılan tarayıcı yerine Google Chrome'da açılır; uzantı Chrome'da kurulu olduğu için. Tepsi menüsündeki 'Linkleri Chrome'da aç' ile kapatılabilir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.2.ensar",
-    "sha256": "2abddc2ae4719020afb86753482060629a45eee031b42823f99f488fe1251c13",
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.3.ensar",
+    "sha256": "ace82f892c47bf6e7c01bc595cb84b2ecc08780b29ded27e9cb2f192abcef82c",
     "boyut": 446502
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.2.exe",
-    "sha256": "f49f7746c967ad2bacc5151bbcef5f7dfa58d8353a1b417ed2a3be9b3493493f",
-    "boyut": 74489933,
-    "programSurum": "1.11.2"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.3.exe",
+    "sha256": "6ee9b157f74d14b67935182c6b3cba9e77bdb75f7874e5040379de738151ff5b",
+    "boyut": 74512800,
+    "programSurum": "1.11.3"
   }
 }

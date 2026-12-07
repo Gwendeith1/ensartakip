@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.11.3",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Programdaki linkler (Sayfayı aç, rutin şeridi, görev linkleri) artık varsayılan tarayıcı yerine Google Chrome'da açılır; uzantı Chrome'da kurulu olduğu için. Tepsi menüsündeki 'Linkleri Chrome'da aç' ile kapatılabilir"
+      }
+    ]
+  },
+  {
     "surum": "1.11.2",
     "tarih": "2026-12-07",
     "notlar": [

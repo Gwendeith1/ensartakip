@@ -17,7 +17,7 @@ if (!TEST && !app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 /* ---------------- ayarlar ---------------- */
 const AYAR_YOL = () => path.join(app.getPath('userData'), 'ayar.json');
-let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, acilistaGoster: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K', notTus: 'Control+Shift+Y', gorevTus: 'Control+Shift+G' };
+let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, acilistaGoster: true, chromeAc: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K', notTus: 'Control+Shift+Y', gorevTus: 'Control+Shift+G' };
 function ayarYukle() {
   try { Object.assign(ayar, JSON.parse(fs.readFileSync(AYAR_YOL(), 'utf8'))); } catch (e) {}
   if (!ayar.klasor) ayar.klasor = TEST ? path.join(app.getPath('temp'), 'ensar-test') : path.join(app.getPath('documents'), 'Ensar Is Takip');
@@ -41,6 +41,20 @@ function arayuz() {
     if (surumKarsilastir(s, yerlesik.surum) > 0) return { yol: YAMA_YOL(), surum: s, yama: true };
   } catch (e) {}
   return yerlesik;
+}
+// Linkler: varsayılan tarayıcı yerine Chrome'da aç (IdeaSoft'ta uzantı Chrome'da kurulu). Chrome yoksa varsayılan tarayıcı.
+function chromeYolu() {
+  if (process.platform !== 'win32') return '';
+  const e = process.env, adaylar = [e.LOCALAPPDATA, e.PROGRAMFILES, e['PROGRAMFILES(X86)'], e.ProgramW6432].filter(Boolean).map(k => path.join(k, 'Google', 'Chrome', 'Application', 'chrome.exe'));
+  return adaylar.find(f => { try { return fs.existsSync(f); } catch (x) { return false; } }) || '';
+}
+function disAc(url) {
+  url = String(url || '');
+  if (!/^https?:\/\//i.test(url)) { if (/^mailto:/i.test(url)) shell.openExternal(url); return; }
+  if (TEST) console.log('DIS-AC', url);
+  const c = ayar.chromeAc !== false && chromeYolu();
+  if (c) { try { require('child_process').spawn(c, [url], { detached: true, stdio: 'ignore' }).unref(); return; } catch (x) {} }
+  shell.openExternal(url);
 }
 function hataGoster(m) { if (TEST) { console.log('HATA-KUTUSU', m); return; } dialog.showMessageBox(pencere, { type: 'error', title: UYGULAMA_ADI, message: m }); }
 const YAMA_KLASOR = () => path.join(app.getPath('userData'), 'arayuz');
@@ -163,8 +177,8 @@ function pencereOlustur(gizli) {
     e.preventDefault(); pencere.hide();
     if (!ayar.gizlemeBildirildi) { ayar.gizlemeBildirildi = true; ayarKaydet(); bildir({ baslik: 'Ensar Asistan arka planda çalışıyor', metin: 'Bildirimler gelmeye devam edecek. Açmak için saatin yanındaki sarı E simgesine tıkla.' }); }
   });
-  pencere.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  pencere.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+  pencere.webContents.setWindowOpenHandler(({ url }) => { disAc(url); return { action: 'deny' }; });
+  pencere.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); disAc(url); } });
   pencere.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F5') { pencere.reload(); e.preventDefault(); }
     if (input.type === 'keyDown' && input.key === 'F12' && input.control && input.shift) pencere.webContents.openDevTools({ mode: 'detach' });
@@ -201,6 +215,7 @@ function tepsiMenu() {
     { type: 'separator' },
     { label: 'Kopyaladıklarımı kaydet (pano)', type: 'checkbox', checked: ayar.panoIzle, click: m => { ayar.panoIzle = m.checked; ayarKaydet(); if (pencere) pencere.webContents.send('pano-izle-degisti', ayar.panoIzle); } },
     { label: 'Windows açılışında başlat', type: 'checkbox', checked: ayar.acilistaBaslat, click: m => { ayar.acilistaBaslat = m.checked; ayarKaydet(); baslangicAyarla(); tepsiMenu(); } },
+    { label: 'Linkleri Chrome\'da aç', type: 'checkbox', checked: ayar.chromeAc !== false, click: m => { ayar.chromeAc = m.checked; ayarKaydet(); } },
     { label: 'Açılışta pencereyi aç', type: 'checkbox', enabled: !!ayar.acilistaBaslat, checked: ayar.acilistaGoster !== false, click: m => { ayar.acilistaGoster = m.checked; ayarKaydet(); baslangicAyarla(); } },
     { label: 'Kayıt klasörünü aç', click: () => shell.openPath(klasor()) },
     { label: 'Güncellemeleri denetle', click: () => { pencereGoster(); guncellemeKontrol(true); } },
@@ -673,7 +688,7 @@ function ipcKur() {
     sipKaydet(); return s;
   });
   ipcMain.handle('kargo-ozet', () => kargoOzet());
-  ipcMain.handle('siparis-ac', (e, url) => { if (/^https?:\/\//i.test(String(url || ''))) shell.openExternal(String(url)); return true; });
+  ipcMain.handle('siparis-ac', (e, url) => { disAc(url); return true; });
   ipcMain.handle('uzanti-klasor', () => { uzantiYaz(); const k = UZANTI_KLASOR(); shell.openPath(k); return k; });
   ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum(), port: sunucuDurum.port, hata: sunucuDurum.hata, yedektenAcildi: sipYedektenAcildi }));
   ipcMain.handle('kisayol-tus', (e, acc) => { const eski = ayar.kisayolTus; ayar.kisayolTus = acc || ''; const r = tusKaydet(); if (!r.kisayol) { ayar.kisayolTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.kisayol }; });
