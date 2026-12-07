@@ -5,6 +5,7 @@ const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, clipboard, native
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const http = require('http');
 
 const AUMID = 'com.ensarmakina.istakip';
 const UYGULAMA_ADI = 'Ensar Asistan';
@@ -16,7 +17,7 @@ if (!TEST && !app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 /* ---------------- ayarlar ---------------- */
 const AYAR_YOL = () => path.join(app.getPath('userData'), 'ayar.json');
-let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, acilistaGoster: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K', notTus: 'Control+Shift+Y' };
+let ayar = { klasor: '', panoIzle: true, acilistaBaslat: true, acilistaGoster: true, gizlemeBildirildi: false, kisayolTus: 'Control+Shift+K', notTus: 'Control+Shift+Y', gorevTus: 'Control+Shift+G' };
 function ayarYukle() {
   try { Object.assign(ayar, JSON.parse(fs.readFileSync(AYAR_YOL(), 'utf8'))); } catch (e) {}
   if (!ayar.klasor) ayar.klasor = TEST ? path.join(app.getPath('temp'), 'ensar-test') : path.join(app.getPath('documents'), 'Ensar Is Takip');
@@ -194,6 +195,7 @@ function tepsiMenu() {
     { label: 'Kopyala', submenu: kisayolMenusu() },
     { label: 'Hızlı kopyala penceresi' + (ayar.kisayolTus ? '  (' + tusAd(ayar.kisayolTus) + ')' : ''), click: () => hizliGoster() },
     { label: 'Hızlı not' + (ayar.notTus ? '  (' + tusAd(ayar.notTus) + ')' : ''), click: () => notGoster() },
+    { label: 'Hızlı görev' + (ayar.gorevTus ? '  (' + tusAd(ayar.gorevTus) + ')' : ''), click: () => gorevGoster() },
     { type: 'separator' },
     { label: 'Kopyaladıklarımı kaydet (pano)', type: 'checkbox', checked: ayar.panoIzle, click: m => { ayar.panoIzle = m.checked; ayarKaydet(); if (pencere) pencere.webContents.send('pano-izle-degisti', ayar.panoIzle); } },
     { label: 'Windows açılışında başlat', type: 'checkbox', checked: ayar.acilistaBaslat, click: m => { ayar.acilistaBaslat = m.checked; ayarKaydet(); baslangicAyarla(); tepsiMenu(); } },
@@ -249,9 +251,110 @@ function tusKaydet() {
   const sonuc = { ok: true, kisayol: true, not: true };
   try { if (ayar.kisayolTus) sonuc.kisayol = globalShortcut.register(ayar.kisayolTus, () => hizliGoster()); } catch (e) { sonuc.kisayol = false; }
   try { if (ayar.notTus && ayar.notTus !== ayar.kisayolTus) sonuc.not = globalShortcut.register(ayar.notTus, () => notGoster()); else if (ayar.notTus) sonuc.not = false; } catch (e) { sonuc.not = false; }
-  sonuc.ok = sonuc.kisayol && sonuc.not;
+  sonuc.gorev = true;
+  try { if (ayar.gorevTus && ayar.gorevTus !== ayar.kisayolTus && ayar.gorevTus !== ayar.notTus) sonuc.gorev = globalShortcut.register(ayar.gorevTus, () => gorevGoster()); else if (ayar.gorevTus) sonuc.gorev = false; } catch (e) { sonuc.gorev = false; }
+  sonuc.ok = sonuc.kisayol && sonuc.not && sonuc.gorev;
   return sonuc;
 }
+
+/* ---------------- hızlı görev penceresi ---------------- */
+let gorevPencere = null;
+function gorevGoster() {
+  if (!gorevPencere || gorevPencere.isDestroyed()) {
+    gorevPencere = new BrowserWindow({ width: 560, height: 210, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, show: false, backgroundColor: '#1E1E1E', icon: IKON,
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+    gorevPencere.loadFile(arayuzDosya('gorev.html'));
+    gorevPencere.on('blur', () => { if (!TEST && gorevPencere && !gorevPencere.isDestroyed()) gorevPencere.hide(); });
+    gorevPencere.webContents.once('did-finish-load', () => gorevKonumla());
+    return;
+  }
+  gorevKonumla();
+}
+function gorevKonumla() {
+  const p = screen.getCursorScreenPoint(), d = screen.getDisplayNearestPoint(p).workArea;
+  const [w] = gorevPencere.getSize();
+  gorevPencere.setPosition(Math.round(d.x + (d.width - w) / 2), Math.round(d.y + d.height * 0.22));
+  gorevPencere.show(); gorevPencere.focus(); gorevPencere.webContents.send('gorev-ac');
+}
+
+/* ---------------- sipariş takibi (tarayıcı uzantısı ↔ yerel sunucu) ---------------- */
+const SIP_PORT = 47321;
+let siparisler = null, uzantiSon = 0;
+const SIP_YOL = () => path.join(klasor(), 'siparisler.json');
+function sipYukle() { if (siparisler) return siparisler; try { siparisler = JSON.parse(fs.readFileSync(SIP_YOL(), 'utf8')) || {}; } catch (e) { siparisler = {}; } return siparisler; }
+let sipZaman = null;
+function sipKaydet() { clearTimeout(sipZaman); sipZaman = setTimeout(() => { try { atomikYaz(SIP_YOL(), JSON.stringify(siparisler)); } catch (e) {} }, 300); }
+const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /iptal|iade/i;
+function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); }
+function sipIsle(o) {
+  const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
+  const S = sipYukle(), z = Date.now();
+  const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
+  const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
+  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300);
+  if (o.url && /^https?:\/\//i.test(o.url)) s.url = String(o.url).slice(0, 500);
+  s.son = z;
+  if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
+  if (o.durum) {
+    const d = String(o.durum).replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (d && d !== s.durum) {
+      s.durumlar.push({ z, d }); if (s.durumlar.length > 20) s.durumlar.shift();
+      if (FATURA_DURUM.test(d) && !s.fatura) s.fatura = { z, d, oto: true, ilkGorus: !s.durum };
+      if (IPTAL_DURUM.test(d)) s.iptal = z; else delete s.iptal;
+      s.durum = d;
+    }
+  }
+  sipKaydet(); sipYay(s);
+  return s;
+}
+function sunucuKur() {
+  const srv = http.createServer((req, res) => {
+    const origin = req.headers.origin || '';
+    const izinli = /^(chrome|moz|edge)-extension:\/\//i.test(origin);
+    const json = (kod, v) => { res.writeHead(kod, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(v)); };
+    if (izinli) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); }
+    if (!izinli) return json(403, { ok: false });
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+    uzantiSon = Date.now();
+    const u = new URL(req.url, 'http://127.0.0.1');
+    if (req.method === 'GET' && u.pathname === '/durum') return json(200, { ok: true, ad: UYGULAMA_ADI, surum: app.getVersion() });
+    if (req.method === 'GET' && u.pathname === '/siparis') { const no = String(u.searchParams.get('no') || '').replace(/\D/g, ''); return json(200, sipYukle()[no] || null); }
+    if (req.method === 'POST' && u.pathname === '/siparis') {
+      let govde = '';
+      req.on('data', c => { govde += c; if (govde.length > 65536) req.destroy(); });
+      req.on('end', () => { try { json(200, sipIsle(JSON.parse(govde || '{}'))); } catch (e) { json(400, { ok: false }); } });
+      return;
+    }
+    json(404, { ok: false });
+  });
+  srv.on('error', e => { if (TEST) console.log('SUNUCU HATA', e.message); });
+  srv.listen(SIP_PORT, '127.0.0.1');
+}
+const UZANTI_KLASOR = () => klasor('Tarayici Uzantisi');
+function uzantiYaz() {
+  try {
+    const kaynakK = path.join(__dirname, 'uzanti'), hedef = UZANTI_KLASOR();
+    for (const ad of fs.readdirSync(kaynakK)) {
+      const v = fs.readFileSync(path.join(kaynakK, ad)), h = path.join(hedef, ad);
+      let ayni = false; try { ayni = fs.readFileSync(h).equals(v); } catch (e) {}
+      if (!ayni) fs.writeFileSync(h, v);
+    }
+  } catch (e) { if (TEST) console.log('UZANTI HATA', e.message); }
+}
+
+/* ---------------- bildirim düğmeleri (ensarasistan:// protokolü) ---------------- */
+const PROTOKOL = 'ensarasistan';
+const EYLEM_AD = { bitti: '✓ Bitti', ertele: '⏰ 1 saat sonra', sordum: 'Sordum', geldi: 'Geldi, devam' };
+function protokolIsle(argv) {
+  const u = (argv || []).find(a => typeof a === 'string' && a.toLowerCase().startsWith(PROTOKOL + '://'));
+  if (!u) return false;
+  const m = /^[a-z]+:\/\/([a-z]+)\/?([^/?#]*)/i.exec(u); if (!m) return false;
+  const eylem = m[1].toLowerCase(), id = decodeURIComponent(m[2] || '');
+  if (eylem === 'ac') { pencereGoster(); if (pencere && id) pencere.webContents.send('bildirim-tik', id); return true; }
+  if (EYLEM_AD[eylem] && pencere) pencere.webContents.send('bildirim-eylem', { eylem, id });
+  return true;
+}
+const xmlKac = t => String(t || '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
 
 /* ---------------- hızlı not penceresi ---------------- */
 let notListesi = [], notPencere = null;
@@ -287,10 +390,16 @@ function kisayolKontrol() {
 
 /* ---------------- bildirimler ---------------- */
 const acikBildirimler = new Set();
-function bildir({ baslik, metin, gid, kalici }) {
-  if (TEST) { console.log('BILDIRIM', baslik, '|', metin); return; }
+function bildir({ baslik, metin, gid, kalici, eylemler }) {
+  const ey = (Array.isArray(eylemler) ? eylemler : []).filter(x => EYLEM_AD[x]).slice(0, 3);
+  if (TEST) { console.log('BILDIRIM', baslik, '|', metin, ey.length ? '| ' + ey.join(',') : ''); return; }
   if (!Notification.isSupported()) return;
-  const n = new Notification({ title: baslik || UYGULAMA_ADI, body: metin || '', icon: IKON, timeoutType: kalici ? 'never' : 'default', urgency: kalici ? 'critical' : 'normal' });
+  const secenek = { title: baslik || UYGULAMA_ADI, body: metin || '', icon: IKON, timeoutType: kalici ? 'never' : 'default', urgency: kalici ? 'critical' : 'normal' };
+  if (process.platform === 'win32' && ey.length && gid) {
+    const id = encodeURIComponent(gid), satirlar = String(metin || '').split('\n').slice(0, 4).join('\n');
+    secenek.toastXml = `<toast activationType="protocol" launch="${PROTOKOL}://ac/${id}"${kalici ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric"><text>${xmlKac(baslik || UYGULAMA_ADI)}</text><text>${xmlKac(satirlar)}</text></binding></visual><actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions></toast>`;
+  }
+  const n = new Notification(secenek);
   acikBildirimler.add(n);
   n.on('click', () => { pencereGoster(); if (pencere) pencere.webContents.send('bildirim-tik', gid || ''); acikBildirimler.delete(n); });
   n.on('close', () => acikBildirimler.delete(n));
@@ -339,7 +448,7 @@ function ipcKur() {
     if (path.resolve(eski) === path.resolve(yeni)) return null;
     for (const alt of ['Gorseller', 'Yedekler']) { try { fs.cpSync(path.join(eski, alt), path.join(yeni, alt), { recursive: true, force: false, errorOnExist: false }); } catch (e2) {} }
     let veri = null; try { veri = fs.readFileSync(path.join(yeni, 'ensar-is-takip.json'), 'utf8'); } catch (e2) {}
-    ayar.klasor = yeni; ayarKaydet();
+    sipYukle(); ayar.klasor = yeni; ayarKaydet(); try { atomikYaz(SIP_YOL(), JSON.stringify(siparisler)); } catch (e) {} uzantiYaz();
     return { yol: yeni, veri };
   });
   ipcMain.handle('bildirim', (e, o) => { bildir(o || {}); return true; });
@@ -353,7 +462,7 @@ function ipcKur() {
   ipcMain.handle('pano-izle', (e, b) => { ayar.panoIzle = !!b; ayarKaydet(); tepsiMenu(); if (b) panoIlkDurum(); return true; });
   ipcMain.handle('baslangic', (e, b) => { ayar.acilistaBaslat = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
   ipcMain.handle('acilis-goster', (e, b) => { ayar.acilistaGoster = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
-  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, acilistaGoster: ayar.acilistaGoster !== false, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus }; });
+  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, acilistaGoster: ayar.acilistaGoster !== false, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus, gorevTus: ayar.gorevTus }; });
   ipcMain.handle('guncelleme-yukle', async () => {
     const r = await dialog.showOpenDialog(pencere, { title: 'Güncelleme dosyasını seç', filters: [{ name: 'Ensar Asistan güncellemesi', extensions: ['ensar', 'html'] }], properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return { ok: false };
@@ -384,26 +493,41 @@ function ipcKur() {
   ipcMain.handle('not-kapat', () => { if (notPencere && !notPencere.isDestroyed()) notPencere.hide(); return true; });
   ipcMain.handle('not-ana', () => { if (notPencere && !notPencere.isDestroyed()) notPencere.hide(); pencereGoster(); if (pencere) pencere.webContents.send('sekme', 'notlar'); return true; });
   ipcMain.handle('not-tus', (e, acc) => { const eski = ayar.notTus; ayar.notTus = acc || ''; const r = tusKaydet(); if (!r.not) { ayar.notTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.not }; });
+  ipcMain.handle('gorev-ekle', (e, o) => { if (!o || !String(o.metin || '').trim()) return false; if (pencere) pencere.webContents.send('gorev-ekle', { metin: String(o.metin).slice(0, 400), yok: Array.isArray(o.yok) ? o.yok.map(String).slice(0, 5) : [], oncelik: String(o.oncelik || '') }); return true; });
+  ipcMain.handle('gorev-kapat', () => { if (gorevPencere && !gorevPencere.isDestroyed()) gorevPencere.hide(); return true; });
+  ipcMain.handle('gorev-tus', (e, acc) => { const eski = ayar.gorevTus; ayar.gorevTus = acc || ''; const r = tusKaydet(); if (!r.gorev) { ayar.gorevTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.gorev }; });
+  ipcMain.handle('siparisler', () => sipYukle());
+  ipcMain.handle('siparis-isaret', (e, no, alan, deger) => {
+    const S = sipYukle(), s = S[String(no)]; if (!s) return null;
+    if (alan === 'sil') { delete S[s.no]; sipKaydet(); return { silindi: s.no }; }
+    if (alan === 'fatura') { if (deger) s.fatura = { z: Date.now(), el: true }; else delete s.fatura; }
+    if (alan === 'not') s.not = String(deger || '').slice(0, 200);
+    sipKaydet(); return s;
+  });
+  ipcMain.handle('siparis-ac', (e, url) => { if (/^https?:\/\//i.test(String(url || ''))) shell.openExternal(String(url)); return true; });
+  ipcMain.handle('uzanti-klasor', () => { uzantiYaz(); const k = UZANTI_KLASOR(); shell.openPath(k); return k; });
+  ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR() }));
   ipcMain.handle('kisayol-tus', (e, acc) => { const eski = ayar.kisayolTus; ayar.kisayolTus = acc || ''; const r = tusKaydet(); if (!r.kisayol) { ayar.kisayolTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.kisayol }; });
 }
 
 function argumanYama(argv) { if (TEST) console.log('ARGV', JSON.stringify(argv)); const f = (argv || []).find(a => /\.ensar$/i.test(a)); if (f && fs.existsSync(f)) setTimeout(() => yamaUygula(f), 800); }
 
 /* ---------------- başlat ---------------- */
-app.on('second-instance', (e, argv) => { pencereGoster(); argumanYama(argv); });
+app.on('second-instance', (e, argv) => { if (protokolIsle(argv)) return; pencereGoster(); argumanYama(argv); });
 app.whenReady().then(() => {
   ayarYukle();
   ipcKur();
   const gizli = process.argv.includes('--gizli');
   pencereOlustur(gizli);
-  if (!TEST) { tepsiOlustur(); baslangicAyarla(); kisayolKontrol(); }
+  if (!TEST) { tepsiOlustur(); baslangicAyarla(); kisayolKontrol(); try { if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOKOL); } catch (e) {} }
+  sunucuKur(); uzantiYaz();
   panoIlkDurum();
   setInterval(panoKontrol, 1500);
   tusKaydet();
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 3 * 3600e3); }
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; });

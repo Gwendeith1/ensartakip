@@ -1,5 +1,35 @@
 [
   {
+    "surum": "1.8.0",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Siparişler sayfası: IdeaSoft'ta Yazdır'a bastığın siparişler gün gün not edilir; durumu Hazırlanıyor yapınca 'fatura kesildi' olur. Faturası kesilmeyenler turuncu görünür"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Tarayıcı uzantısı (bir kerelik kurulum): Siparişler sayfasındaki 'Kur' düğmesi adım adım gösterir; IdeaSoft sipariş sayfasında sol altta küçük E rozeti durumu gösterir"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Akşam bildirimi faturası kesilmemiş siparişleri, sabah özeti dünden kalanları hatırlatır"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Hızlı görev (Ctrl+Shift+G): hangi programda olursan ol küçük kutu açılır, 'yarın 14:00 Hüseyin Abi'yi ara' yaz, Enter"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Bildirimlerde ✓ Bitti ve ⏰ 1 saat sonra düğmeleri; program açmadan işi kapat ya da ertele"
+      },
+      {
+        "tip": "yeni",
+        "metin": "'Kimi bekliyorum' hatırlatması: bekleyen iş 2 iş gününü geçince 'sormak ister misin?' diye sorar (Ayarlar → Bildirimler'den gün sayısı)"
+      }
+    ]
+  },
+  {
     "surum": "1.7.2",
     "tarih": "2026-12-07",
     "notlar": [

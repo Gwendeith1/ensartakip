@@ -29,7 +29,7 @@ const kars = (a, b) => { const x = String(a).split('.').map(Number), y = String(
 const index = fs.readFileSync(path.join(kaynak, 'app', 'index.html'), 'utf8');
 const hizli = fs.readFileSync(path.join(kaynak, 'app', 'hizli.html'), 'utf8');
 const ekDosyalar = {};
-for (const f of ['not.html']) { const y = path.join(kaynak, 'app', f); if (fs.existsSync(y)) ekDosyalar[f] = fs.readFileSync(y, 'utf8'); }
+for (const f of ['not.html', 'gorev.html']) { const y = path.join(kaynak, 'app', f); if (fs.existsSync(y)) ekDosyalar[f] = fs.readFileSync(y, 'utf8'); }
 const m = /<meta\s+name="ensar-surum"\s+content="([\d.]+)"/.exec(index);
 if (!m) hata('index.html içinde ensar-surum etiketi yok');
 const surum = m[1];

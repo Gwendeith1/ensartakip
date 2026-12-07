@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac'];
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -28,6 +28,14 @@ contextBridge.exposeInMainWorld('ensar', {
   notSabit: id => ipcRenderer.invoke('not-sabit', id),
   notSabah: id => ipcRenderer.invoke('not-sabah', id),
   acilisGoster: b => ipcRenderer.invoke('acilis-goster', b),
+  gorevEkle: o => ipcRenderer.invoke('gorev-ekle', o),
+  gorevKapat: () => ipcRenderer.invoke('gorev-kapat'),
+  gorevTus: acc => ipcRenderer.invoke('gorev-tus', acc),
+  siparisler: () => ipcRenderer.invoke('siparisler'),
+  siparisIsaret: (no, alan, deger) => ipcRenderer.invoke('siparis-isaret', no, alan, deger),
+  siparisAc: url => ipcRenderer.invoke('siparis-ac', url),
+  uzantiKlasor: () => ipcRenderer.invoke('uzanti-klasor'),
+  uzantiDurum: () => ipcRenderer.invoke('uzanti-durum'),
   notKapat: () => ipcRenderer.invoke('not-kapat'),
   notAna: () => ipcRenderer.invoke('not-ana'),
   notTus: acc => ipcRenderer.invoke('not-tus', acc),

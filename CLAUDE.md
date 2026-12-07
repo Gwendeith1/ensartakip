@@ -7,6 +7,9 @@ Kullanıcıyla Türkçe konuş. Program tek bir kişinin (Ensar Makina) bilgisay
 - `kaynak/app/index.html` — tüm arayüz (tek dosya, vanilla JS). `window.ensar` varsa masaüstü modunda çalışır; yoksa tarayıcıda da açılır.
 - `kaynak/app/hizli.html` — Ctrl+Shift+K ile açılan Hızlı kopyala penceresi.
 - `kaynak/app/not.html` — Ctrl+Shift+Y ile açılan Hızlı not penceresi (kayıtlı notlar; veri ana penceredeki `veri.notlar`, main.js üzerinden aktarılır).
+- `kaynak/app/gorev.html` — Ctrl+Shift+G ile açılan Hızlı görev penceresi (akıllı ayrıştırıcının bir kopyası içinde; index.html'deki `akilliAyristir` değişirse burayı da güncelle).
+- `kaynak/uzanti/` — IdeaSoft sipariş sayfası için Chrome/Edge uzantısı (MV3). Program açılışta bunu `Belgeler\Ensar Is Takip\Tarayici Uzantisi` klasörüne kopyalar; kullanıcı "Paketlenmemiş öğe yükle" ile kurar. Uzantı `127.0.0.1:47321` yerel sunucusuna yalnızca `chrome-extension://` kaynağıyla yazabilir. Siparişler `siparisler.json` (kayıt klasörü) içinde, main.js tutar. Uzantı değişirse kullanıcı tarayıcıda uzantıyı "yeniden yükle"melidir. Test: `araclar/uzanti-test/` (sahte IdeaSoft sayfası + puppeteer).
+- Bildirim düğmeleri Windows'ta `toastXml` + `ensarasistan://eylem/id` protokolüyle çalışır (kurulum protokolü kaydeder).
 - `kaynak/main.js` — Electron ana süreç: tepsi simgesi, bildirimler, pano izleme, kayıt klasörü (Belgeler\Ensar Is Takip), global kısayol, otomatik güncelleme.
 - `kaynak/preload.js` — `window.ensar` köprüsü.
 - `kaynak/kurulum/kurulum.nsi` — NSIS kurulum betiği (kullanıcı düzeyi, `/S` sessiz kurulumda programı yeniden başlatır).
