@@ -28,11 +28,11 @@ async function ciz() {
 
   if (d.ok) {
     const k = await new Promise(r => chrome.runtime.sendMessage({ yol: '/kargo-ozet' }, x => { void chrome.runtime.lastError; r(x || { ok: false }); }));
-    const o = k.ok && k.veri, a = o && o.okuma && o.okuma.aras;
+    const o = k.ok && k.veri, a = o && o.okuma && (o.okuma.aras || o.okuma.dhl), dh = o && o.okuma && o.okuma.dhl;
     if (a) {
       const n = x => (x || []).length;
       $('kesK').hidden = false;
-      $('kes').innerHTML = `<div class="bos" style="text-align:left;padding:2px 0">Aras son okuma: ${gunSaat(a.z)} · ${a.n} gönderi</div>` +
+      $('kes').innerHTML = [['Aras', o.okuma.aras], ['DHL', dh]].filter(x => x[1]).map(([ad, x]) => `<div class="bos" style="text-align:left;padding:2px 0">${ad} son okuma: ${gunSaat(x.z)} · ${x.n} gönderi</div>`).join('') +
         [[n(o.girilecek), '✓ takip no girilecek', '#22633b'], [n(o.teslimYap), '📬 teslim edildi yapılacak', '#1d4ed8'], [n(o.kontrol), '? kontrol et', '#a0501a'], [n(o.eksik), '✗ kargo kaydı yok', '#B3261E']]
           .filter(x => x[0]).map(x => `<div class="sat"><div style="color:${x[2]}"><b>${x[0]}</b> ${x[1]}</div></div>`).join('');
     }

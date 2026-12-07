@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.11.7",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "🟨 DHL eCommerce de eklendi: Online Şube → Takip Et → Gönderi Takip → Tarih Aralığı → Gönderileri Listele. Açılan raporu uzantı okur, gönderiler Aras gibi siparişlerle eşleşir; teslim edilenler de görünür"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "DHL raporu sayfa sayfa geldiği için hepsi okunmadıysa uzantı 'Sayfada 100 seç' diye hatırlatır"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo eşle ekranında Aras ve DHL'nin son okuma zamanı ayrı ayrı görünür; iki listede de adı geçmeyen siparişler ayrıca listelenir"
+      }
+    ]
+  },
+  {
     "surum": "1.11.6",
     "tarih": "2026-12-07",
     "notlar": [

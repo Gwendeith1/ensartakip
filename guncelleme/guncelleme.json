@@ -1,21 +1,25 @@
 {
-  "surum": "1.11.6",
+  "surum": "1.11.7",
   "programSurum": "1.11.6",
   "tarih": "2026-12-07",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Kargo eşle: teslimat adı biliniyorsa yalnızca ona bakılır; üye adı aynı müşterinin başka adrese giden gönderisiyle karışmaz. Şirket adlarındaki genel kelimeler (san., tic., ltd., hırdavat, elektronik…) artık eşleşme kanıtı sayılmaz"
+      "tip": "yeni",
+      "metin": "🟨 DHL eCommerce de eklendi: Online Şube → Takip Et → Gönderi Takip → Tarih Aralığı → Gönderileri Listele. Açılan raporu uzantı okur, gönderiler Aras gibi siparişlerle eşleşir; teslim edilenler de görünür"
     },
     {
-      "tip": "yeni",
-      "metin": "Doğrulama: IdeaSoft sipariş sayfasını açtığında oraya girilmiş takip numarası okunur, programın tahminiyle karşılaştırılır ve esas alınır. Kargo eşle ekranında 'doğru / yanlış' sayısı ve yanlış tahminler listesi görünür"
+      "tip": "iyilesti",
+      "metin": "DHL raporu sayfa sayfa geldiği için hepsi okunmadıysa uzantı 'Sayfada 100 seç' diye hatırlatır"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Kargo eşle ekranında Aras ve DHL'nin son okuma zamanı ayrı ayrı görünür; iki listede de adı geçmeyen siparişler ayrıca listelenir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.6.ensar",
-    "sha256": "4ad63cee541399d25e4af223e5a197f14cbc29b91640c6802a57b574d4fbea14",
-    "boyut": 450067
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.7.ensar",
+    "sha256": "76e3389a46cbd1f32ec4f2b420ca3be58acaf317a63c755639cb8d01674cd8ea",
+    "boyut": 453494
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.6.exe",

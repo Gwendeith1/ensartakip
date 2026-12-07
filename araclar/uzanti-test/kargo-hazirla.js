@@ -14,6 +14,8 @@ const S = {
   1105: sip('1105', 'Fatma Şahin', z(D3, '09:00'), 'Hazırlanıyor'),
   1106: sip('1106', 'Hakan Öz', z(D0, '09:00'), 'Onaylandı'),
   1109: sip('1109', 'Oğuzhan Gülcük', z(D2, '11:00'), 'Hazırlanıyor', { alici: 'PROMEC MEKANIK ARGE MÜHENDİSLİK TEKNOLOJİ SANAYİ VE TİCARET ANONİM ŞİRKETİ', il: 'Ankara' }),
+  1110: sip('1110', 'Adem Tek', z(D3, '10:30'), 'Kargoya Verildi'),
+  1111: sip('1111', 'Emre Önday', z(D2, '13:00'), 'Hazırlanıyor'),
   1107: { no: '1107', musteri: 'Kemal Uçar', durum: 'Kargoya Verildi', kapaliGeldi: true, kaynak: 'liste', tarih: pad(D2.getDate()) + ' Ara 10:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
   1108: { no: '1108', musteri: 'Selin Aksoy', durum: 'Onaylandı', kaynak: 'liste', tarih: pad(D3.getDate()) + ' Ara 11:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
 };
@@ -40,4 +42,16 @@ ${satirlar.map((r, i) => `<tr><td>${i + 1}</td><td><a href="#">DETAY</a> CC</td>
 <tr><td colspan="15" style="text-align:right">Toplamlar :</td><td>${satirlar.length}</td></tr></table></body></html>`;
 fs.writeFileSync(__dirname + '/aras-rapor.html', rapor);
 fs.writeFileSync(__dirname + '/aras.html', `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Aras</title></head><body style="margin:0"><div style="background:#d00;height:60px;color:#fff">aras</div><div style="display:flex"><div style="width:200px">GÖNDERİ TAKİP<br>Gönderilen Kargolar</div><iframe src="/rapor" style="width:1600px;height:700px;border:0"></iframe></div></body></html>`);
+const t2 = d => pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
+const dhl = [['588833423589', 'ADEM TEK', D3, 'Teslim Edildi', t2(D2) + ' 14:21:57', 'ADEM TEK'], ['851890629624', 'EMRE ÖNDAY', D2, 'Alıcı Adresine Yönlendirildi', '-', ''], ['634379940669', 'SAVAŞ SULU', D3, 'Teslim Edildi', t2(D2) + ' 11:51:42', 'SAVAŞ SULU']];
+const BH = ['Tarih', 'Fatura Seri No', 'Gönderi No', 'Referans No', 'İrsaliye No', 'Çıkış Şubesi', 'Gönderici Müşteri', 'Alıcı Müşteri', 'Adres', 'Adet/KgDesi', 'Son Durum', 'Teslim Alan', 'Son Devir Açıklama', 'Teslim Tarihi', 'İade Teslim Tarihi'];
+const W = [90, 110, 130, 100, 100, 100, 260, 200, 260, 110, 160, 160, 140, 160, 140];
+const col = W.map(w => `<col style="width:${w}px">`).join('');
+fs.writeFileSync(__dirname + '/dhl.html', `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font:13px sans-serif;margin:0} table{border-collapse:collapse;table-layout:fixed;width:${W.reduce((a, b) => a + b)}px} td,th{padding:8px;border-bottom:1px solid #eee;text-align:left;overflow:hidden}</style></head><body>
+<div style="background:#fc0;height:60px">DHL eCommerce Online Şube</div>
+<div style="padding:20px"><div><label>Başlangıç Tarihi</label><div><input value="${t2(D3)}"></div></div><div><label>Bitiş Tarihi</label><div><input value="${t2(D0)}"></div></div><button id="listele">Gönderileri Listele</button></div>
+<div id="modal" style="position:fixed;top:40px;left:20px;right:20px;bottom:20px;background:#fff;box-shadow:0 0 0 2000px rgba(0,0,0,.3);overflow:hidden"><h3>Gönderi Takip Raporu</h3>
+<div id="kay" style="overflow-x:auto;width:100%"><div style="width:max-content"><table><colgroup>${col}</colgroup><thead><tr>${BH.map(h => `<th>${h} ⇅</th>`).join('')}</tr></thead></table>
+<table><colgroup>${col}</colgroup><thead style="visibility:collapse"><tr>${BH.map(h => `<th style="height:0;padding:0">${h}</th>`).join('')}</tr></thead><tbody>${dhl.map(r => `<tr><td>${t2(r[2])}</td><td>TB-1024</td><td>${r[0]}</td><td></td><td></td><td>ERENLER</td><td>E**** MA***** ELEKTRİVE HIRDAVAT</td><td>${r[1]}</td><td>Ç****** M** 2**</td><td>1 Adet 2 KgDesi</td><td>${r[3]}</td><td>${r[5]}</td><td></td><td>${r[4]}</td><td>-</td></tr>`).join('')}</tbody></table></div></div>
+<div>Sayfada <select><option>10</option></select> kayıt · 3 kayıttan 1 - 3 arası kayıtlar</div></div></body></html>`);
 console.log('hazir', tr(D3), tr(D0));

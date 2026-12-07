@@ -1,4 +1,5 @@
 [
-  {"tip":"duzeltme","metin":"Kargo eşle: teslimat adı biliniyorsa yalnızca ona bakılır; üye adı aynı müşterinin başka adrese giden gönderisiyle karışmaz. Şirket adlarındaki genel kelimeler (san., tic., ltd., hırdavat, elektronik…) artık eşleşme kanıtı sayılmaz"},
-  {"tip":"yeni","metin":"Doğrulama: IdeaSoft sipariş sayfasını açtığında oraya girilmiş takip numarası okunur, programın tahminiyle karşılaştırılır ve esas alınır. Kargo eşle ekranında 'doğru / yanlış' sayısı ve yanlış tahminler listesi görünür"}
+  {"tip":"yeni","metin":"🟨 DHL eCommerce de eklendi: Online Şube → Takip Et → Gönderi Takip → Tarih Aralığı → Gönderileri Listele. Açılan raporu uzantı okur, gönderiler Aras gibi siparişlerle eşleşir; teslim edilenler de görünür"},
+  {"tip":"iyilesti","metin":"DHL raporu sayfa sayfa geldiği için hepsi okunmadıysa uzantı 'Sayfada 100 seç' diye hatırlatır"},
+  {"tip":"iyilesti","metin":"Kargo eşle ekranında Aras ve DHL'nin son okuma zamanı ayrı ayrı görünür; iki listede de adı geçmeyen siparişler ayrıca listelenir"}
 ]

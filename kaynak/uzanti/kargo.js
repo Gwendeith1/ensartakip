@@ -1,8 +1,9 @@
-// Ensar Asistan — kargo paneli okuyucu (şimdilik Aras Kargo "Gönderilen Kargolar" raporu).
+// Ensar Asistan — kargo paneli okuyucu: Aras Kargo "Gönderilen Kargolar" raporu, DHL eCommerce "Gönderi Takip Raporu".
 // Rapor tablosunu ekranda gördüğü gibi okur ve gönderileri bilgisayardaki programa iletir. Panelde hiçbir şeye tıklamaz, hiçbir şey yazmaz.
 (() => {
   if (window.__ensarKargo) return; window.__ensarKargo = true;
-  const FIRMA = /araskargo\.com\.tr$/i.test(location.hostname) ? 'aras' : '';
+  const FIRMA = /araskargo\.com\.tr$/i.test(location.hostname) ? 'aras' : /dhlecommerce\.com\.tr$/i.test(location.hostname) ? 'dhl' : '';
+  const FIRMA_AD = { aras: 'Aras', dhl: 'DHL' }[FIRMA];
   if (!FIRMA) return;
   // yazdırırken (kargo çıktısı, fatura vb.) eklentinin hiçbir şeyi kâğıda çıkmasın
   try { const st = document.createElement('style'); st.id = 'ensar-asistan-yazdir'; st.textContent = '@media print{#ensar-asistan-rozet,#ensar-asistan-kargo,.ensar-etiket,.ensar-doldur{display:none!important;visibility:hidden!important}}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
@@ -17,7 +18,9 @@
   });
 
   // başlık metni (sadeleştirilmiş) → alan
-  const BASLIK = { 'kargo takipno': 'takip', 'kargo takip no': 'takip', 'alici adi': 'alici', 'sehir': 'sehir', 'irstarih': 'tarih', 'irs tarih': 'tarih', 'teslim tarihi': 'teslimTarih', 'teslim saati': 'teslimSaat', 'teslim alan': 'teslimAlan', 'adet': 'adet' };
+  const BASLIK = FIRMA === 'dhl'
+    ? { 'gonderi no': 'takip', 'alici musteri': 'alici', 'tarih': 'tarih', 'son durum': 'durum', 'teslim alan': 'teslimAlan', 'teslim tarihi': 'teslimTarih' }
+    : { 'kargo takipno': 'takip', 'kargo takip no': 'takip', 'alici adi': 'alici', 'sehir': 'sehir', 'irstarih': 'tarih', 'irs tarih': 'tarih', 'teslim tarihi': 'teslimTarih', 'teslim saati': 'teslimSaat', 'teslim alan': 'teslimAlan', 'adet': 'adet' };
   function tablo(belge) {
     const aday = {};
     for (const e of belge.querySelectorAll('td,th,div,span,a,b')) {
@@ -57,13 +60,25 @@
         const k = sutunBul(T, (rr.left + rr.right) / 2); if (k) (m[k] ||= []).push(v);
       }
       const al = k => (m[k] || []).join(' ').trim();
-      sonuc.push({ takip: t, alici: al('alici'), sehir: al('sehir'), tarih: al('tarih'), teslimTarih: al('teslimTarih'), teslimSaat: al('teslimSaat'), teslimAlan: al('teslimAlan'), adet: al('adet') });
+      const x = { takip: t, alici: al('alici'), sehir: al('sehir'), tarih: al('tarih'), teslimTarih: al('teslimTarih'), teslimSaat: al('teslimSaat'), teslimAlan: al('teslimAlan'), adet: al('adet'), durum: al('durum') };
+      if (FIRMA === 'dhl') { // "01.12.2026 14:21:57" → tarih + saat; yalnızca "Teslim Edildi" ise teslim say
+        const m = /(\d{1,2}[./]\d{1,2}[./]\d{4})\s+(\d{1,2}:\d{2})/.exec(x.teslimTarih);
+        if (m && /teslim edildi/i.test(x.durum)) { x.teslimTarih = m[1]; x.teslimSaat = m[2]; } else { x.teslimTarih = ''; x.teslimAlan = ''; }
+      }
+      sonuc.push(x);
     }
     return sonuc.filter(x => x.alici && /\d{1,2}[./]\d{1,2}[./]\d{4}/.test(x.tarih));
   }
-  function aralik(metin) {
+  function aralik(metin, l) {
     const m = /tarih aral[ıi]ğ[ıi]\s*:?\s*(\d{1,2}[./]\d{1,2}[./]\d{4})\s*-\s*(\d{1,2}[./]\d{1,2}[./]\d{4})/i.exec(metin);
-    return m ? { bas: m[1], bit: m[2] } : {};
+    if (m) return { bas: m[1], bit: m[2] };
+    // DHL: arama formundaki Başlangıç / Bitiş Tarihi kutuları
+    const kutu = baslik => { for (const e of document.querySelectorAll('label,div,span,p')) { if (e.childElementCount > 2 || norm(e.innerText) !== baslik) continue; let k = e.parentElement; for (let i = 0; i < 4 && k; i++, k = k.parentElement) { const inp = [...k.querySelectorAll('input')].find(x => (e.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING) && /\d{1,2}[./]\d{1,2}[./]\d{4}/.test(x.value)); if (inp) return inp.value; } } return ''; };
+    const b = kutu('baslangic tarihi'), s = kutu('bitis tarihi');
+    if (b && s) return { bas: b, bit: s };
+    // olmazsa okunan satırların en eski / en yeni tarihi
+    const t = (l || []).map(x => (/(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(x.tarih) || []).slice(1)).filter(a => a.length).map(a => a[2] + a[1].padStart(2, '0') + a[0].padStart(2, '0')).sort();
+    return t.length ? { bas: t[0].slice(6) + '.' + t[0].slice(4, 6) + '.' + t[0].slice(0, 4), bit: t[t.length - 1].slice(6) + '.' + t[t.length - 1].slice(4, 6) + '.' + t[t.length - 1].slice(0, 4) } : {};
   }
 
   // ---------- rozet (her zaman en üst pencerede) ----------
@@ -92,8 +107,8 @@
     if (!v.ok) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Program kapalı olabilir. Programı açıp bu sayfayı yenile. (${v.n || 0} gönderi görüldü)</small>`; return; }
     const say = a => (a || []).length;
     const ipucu = v.ipucu ? `<small class="ip">💡 ${v.ipucu}</small>` : '';
-    m.innerHTML = `<b>🚚 Aras: ${v.okunan} gönderi okundu</b>
-      <div class="s">${say(v.girilecek) ? `<span class="p y">✓ ${say(v.girilecek)} takip no girilecek</span>` : ''}${say(v.teslimYap) ? `<span class="p t">📬 ${say(v.teslimYap)} teslim edildi</span>` : ''}${say(v.kontrol) ? `<span class="p k">? ${say(v.kontrol)} kontrol et</span>` : ''}${say(v.eksik) ? `<span class="p x">✗ ${say(v.eksik)} kargoya verilmemiş görünüyor</span>` : ''}${say(v.arasYok) ? `<span class="p k">🔎 ${say(v.arasYok)} Kargoya Verildi ama Aras'ta yok</span>` : ''}${!say(v.girilecek) && !say(v.teslimYap) && !say(v.kontrol) && !say(v.eksik) && !say(v.arasYok) ? '<span class="p g">Yapılacak bir şey yok</span>' : ''}</div>
+    m.innerHTML = `<b>🚚 ${FIRMA_AD}: ${v.okunan} gönderi okundu</b>
+      <div class="s">${say(v.girilecek) ? `<span class="p y">✓ ${say(v.girilecek)} takip no girilecek</span>` : ''}${say(v.teslimYap) ? `<span class="p t">📬 ${say(v.teslimYap)} teslim edildi</span>` : ''}${say(v.kontrol) ? `<span class="p k">? ${say(v.kontrol)} kontrol et</span>` : ''}${say(v.eksik) ? `<span class="p x">✗ ${say(v.eksik)} kargoya verilmemiş görünüyor</span>` : ''}${say(v.arasYok) ? `<span class="p k">🔎 ${say(v.arasYok)} Kargoya Verildi ama kargo listesinde yok</span>` : ''}${!say(v.girilecek) && !say(v.teslimYap) && !say(v.kontrol) && !say(v.eksik) && !say(v.arasYok) ? '<span class="p g">Yapılacak bir şey yok</span>' : ''}</div>
       <small>Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>${ipucu}`;
   }
   if (window.top === window) window.addEventListener('message', e => { const v = e.data && e.data.__ensarKargo; if (v && typeof v === 'object') rozet(v); });
@@ -104,7 +119,7 @@
     if (!document.body) return;
     const T = tablo(document); if (!T) return;
     const l = satirlar(document, T); if (!l.length) return;
-    const ar = aralik(document.body.innerText || '');
+    const metin = document.body.innerText || '', ar = aralik(metin, l);
     const anahtar = JSON.stringify([ar, l]);
     if (anahtar === sonAnahtar && Date.now() - sonZ < 10 * 60000) return;
     sonAnahtar = anahtar; sonZ = Date.now();
@@ -115,6 +130,9 @@
     const gun = t => { const m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
     const b = gun(ar.bas), sinir = new Date(); sinir.setHours(0, 0, 0, 0); sinir.setDate(sinir.getDate() - 3);
     if (b && b > sinir) v.ipucu = 'Geç girilen kargolar kaçmasın: Başlangıç Tarihi\'ni 3 gün öncesine al.';
+    // DHL raporu sayfa sayfa: hepsi okunsun diye "Sayfada 100" seçilmeli
+    const sy = /(\d+)\s*kay[ıi]ttan\s*(\d+)\s*-\s*(\d+)\s*aras[ıi]/i.exec(metin);
+    if (sy && +sy[3] - +sy[2] + 1 < +sy[1]) v.ipucu = `Rapor ${sy[1]} kayıt, ekranda ${+sy[3] - +sy[2] + 1} tanesi var: aşağıdan "Sayfada 100" seç (ya da sayfaları tek tek aç), hepsi okunsun.`;
     rozet(v);
   }
   setInterval(tara, 2000);
