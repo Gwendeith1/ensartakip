@@ -1,13 +1,80 @@
 // Ensar Asistan uzantısı — sayfadaki betikten gelen bilgiyi bilgisayardaki programa (127.0.0.1) iletir.
+// Program kapalıysa kayıt tarayıcıda tutulur (çift çıktı kilidi yine çalışır) ve program açılınca sırayla aktarılır.
 const ADRES = 'http://127.0.0.1:47321';
+const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /iptal|iade/i;
+const al = async k => (await chrome.storage.local.get(k))[k];
+const saat = z => { const d = new Date(z); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+
+async function sunucu(yol, govde) {
+  const r = await fetch(ADRES + yol, govde ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) } : {});
+  if (!r.ok) throw new Error('durum ' + r.status);
+  return r.json();
+}
+async function sakla(s) { if (s && s.no) await chrome.storage.local.set({ ['s:' + s.no]: s }); }
+
+// program kapalıyken programın yapacağını burada yap (aynı kurallar)
+function yerelIsle(s, o) {
+  const z = Date.now();
+  s = s || { no: o.no, ilk: z, cikti: [], durumlar: [] };
+  for (const k of ['ref', 'tarih', 'tutar', 'urun', 'url']) if (o[k]) s[k] = o[k];
+  s.son = z;
+  if (o.tur === 'cikti') { s.cikti = (s.cikti || []).concat({ z, b: o.buton || '' }).slice(-20); }
+  if (o.durum && o.durum !== s.durum) {
+    s.durumlar = (s.durumlar || []).concat({ z, d: o.durum }).slice(-20);
+    if (FATURA_DURUM.test(o.durum) && !s.fatura) s.fatura = { z, d: o.durum, oto: true, ilkGorus: !s.durum };
+    if (IPTAL_DURUM.test(o.durum)) s.iptal = z; else delete s.iptal;
+    s.durum = o.durum;
+  }
+  return s;
+}
+
+let aktariliyor = null;
+function kuyrukAktar() {
+  if (aktariliyor) return aktariliyor;
+  aktariliyor = (async () => {
+    const q = (await al('kuyruk')) || [];
+    while (q.length) {
+      const o = q[0];
+      // program kapalıyken alınan çıktının gerçek saatini düğme adına ekle
+      const gonderilen = Object.assign({}, o);
+      if (o.tur === 'cikti' && o.yz) { const k = String(o.buton || '').toLocaleLowerCase('tr'); gonderilen.buton = (k.includes('kargo') ? 'Kargo bilgisi' : k.includes('detay') ? 'Sipariş detayı' : k.includes('fatura') ? 'Fatura çıktısı' : 'Çıktı') + ' · ' + saat(o.yz) + ' (program kapalıyken)'; }
+      try { await sakla(await sunucu('/siparis', gonderilen)); q.shift(); await chrome.storage.local.set({ kuyruk: q }); }
+      catch (e) { break; }
+    }
+    return q.length;
+  })().finally(() => { aktariliyor = null; });
+  return aktariliyor;
+}
+
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
+    const yol = String(m && m.yol || '');
+    if (!/^\/(durum|siparis)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (!m.govde) { try { cevap({ ok: true, veri: await sunucu(yol) }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
+    const o = m.govde, no = String(o.no || '').replace(/\D/g, '');
+    if (!no) return cevap({ ok: false });
+    o.no = no;
     try {
-      const yol = String(m && m.yol || '');
-      if (!/^\/(durum|siparis)(\?|$)/.test(yol)) return cevap({ ok: false });
-      const r = await fetch(ADRES + yol, m.govde ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m.govde) } : {});
-      cevap({ ok: r.ok, veri: r.ok ? await r.json() : null });
-    } catch (e) { cevap({ ok: false, hata: 'baglanti' }); }
+      const kalan = await kuyrukAktar();
+      if (kalan) throw new Error('kuyruk dolu');
+      const v = await sunucu(yol, o); await sakla(v);
+      cevap({ ok: true, veri: v });
+    } catch (e) {
+      const s = yerelIsle(await al('s:' + no), o); await sakla(s);
+      const q = (await al('kuyruk')) || [];
+      if (o.tur === 'cikti' || q.length < 300) { q.push(Object.assign({}, o, { yz: Date.now() })); await chrome.storage.local.set({ kuyruk: q }); }
+      cevap({ ok: true, veri: s, yerel: true, bekleyen: q.length });
+    }
   })();
   return true;
+});
+
+// ara ara bekleyenleri aktarmayı dene; 60 günden eski yerel kayıtları temizle
+chrome.alarms && chrome.alarms.create('aktar', { periodInMinutes: 1 });
+chrome.alarms && chrome.alarms.onAlarm.addListener(async a => {
+  if (a.name !== 'aktar') return;
+  await kuyrukAktar();
+  const hepsi = await chrome.storage.local.get(null), sinir = Date.now() - 60 * 86400000;
+  const sil = Object.keys(hepsi).filter(k => k.startsWith('s:') && (hepsi[k].son || 0) < sinir);
+  if (sil.length) await chrome.storage.local.remove(sil);
 });

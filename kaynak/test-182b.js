@@ -1,0 +1,7 @@
+module.exports = (win, app) => { const fs=require('fs'),path=require('path'),os=require('os'); win.setSize(1600,1000);
+  const K=path.join(os.tmpdir(),'ensar-test'); fs.mkdirSync(K,{recursive:true}); const g=n=>Date.now()-n*86400000;
+  const S={}; [[22884,0,'QBRICK System One Organizer L 2.0 Takım Çantası','2.200,00 TL',false],[22886,0,'Knipex 87 01 250 Cobra Pense','1.450,00 TL',true],[22887,0,'Metabo SB 18 LTX BL Darbeli Matkap','6.900,00 TL',false],[22870,1,'İzeltaş Kombine Anahtar Takımı','980,00 TL',true],[22871,1,'Wera Kraftform Tornavida Seti','1.120,00 TL',false],[22850,2,'Makita DHP485 Akülü Matkap','5.400,00 TL',true]].forEach(([no,gun,urun,tutar,f],i)=>{ const z=g(gun)-i*900000; S[no]={no:String(no),ref:'NT3826'+no,urun,tutar,url:'https://www.ensarshop.com/admin/order/'+no,ilk:z,cikti:[{z,b:'Kargo Bilgisini (Ürün Özellikli) Yazdır'}].concat(no===22871?[{z:z+3600e3,b:'Kargo Bilgisini Yazdır'}]:[]),durumlar:[],durum:f?'Hazırlanıyor':'Onaylandı',fatura:f?{z:z+1800e3,d:'Hazırlanıyor',oto:true}:undefined,son:z}; });
+  fs.writeFileSync(path.join(K,'siparisler.json'),JSON.stringify(S));
+  win.webContents.once('did-finish-load', async () => { const b=ms=>new Promise(r=>setTimeout(r,ms)); await b(1800);
+    await win.webContents.executeJavaScript(`document.querySelectorAll('.bld .x').forEach(x=>x.click()); document.querySelector('.sekme[data-g=siparis]').click()`); await b(500);
+    fs.writeFileSync('/tmp/tst/185-siparis-gun.png',(await win.webContents.capturePage()).toPNG()); app.cikiliyor=true; app.exit(0); }); };

@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.8.2",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Siparişler sayfası gün gün liste olarak açılır: Bugün, Dün ve önceki günler ayrı başlıklarda; Bugün / Son 7 gün / Fatura bekleyenler düğmeleri"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Sipariş numarasına ya da 'Sayfayı aç' düğmesine tıklayınca IdeaSoft'taki sipariş sayfası açılır (müşteri arayınca hemen bakabilirsin)"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Uzantı 1.2: program kapalıyken alınan çıktılar tarayıcıda tutulur, çift çıktı kilidi yine çalışır; program açılınca kayıtlar aktarılır"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Uzantı bir sipariş sayfasını okuyamazsa sessiz kalmaz, turuncu uyarı gösterir"
+      }
+    ]
+  },
+  {
     "surum": "1.8.1",
     "tarih": "2026-12-07",
     "notlar": [

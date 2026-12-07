@@ -52,7 +52,7 @@
   }
 
   // ---------- sayfadaki küçük rozet ----------
-  let kok = null, govde = null, kucult = false, sonKayit = null, baglanti = true, sonFlas = 0;
+  let kok = null, govde = null, kucult = false, sonKayit = null, baglanti = true, yerel = false, bekleyen = 0, okunamadi = false, sonFlas = 0;
   function rozetKur() {
     if (kok) return;
     const k = document.createElement('div'); k.id = 'ensar-asistan-rozet';
@@ -91,7 +91,9 @@
     if (!kok) return;
     const r = govde.querySelector('.r'), m = govde.querySelector('.m');
     r.classList.toggle('k', kucult);
-    if (!baglanti) { m.innerHTML = `<b>Ensar Asistan kapalı</b><small>Program açık değil; bu sipariş not edilmedi</small>`; return; }
+    r.classList.remove('uyari', 'turuncu');
+    if (okunamadi) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan bu sayfayı okuyamadı</b><small>Sipariş numarası bulunamadı; bu sayfada çift çıktı kilidi çalışmıyor. Ekran görüntüsünü gönder.</small>`; return; }
+    if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const s = sonKayit; if (!s) { m.innerHTML = '<b>Ensar Asistan</b><small>Sipariş okunuyor…</small>'; return; }
     const c = s.cikti || [];
     let durum;
@@ -103,14 +105,15 @@
     r.classList.toggle('uyari', !!eskiBek && !kucult);
     r.classList.toggle('turuncu', !!(c.length && !s.fatura && !s.iptal && !eskiBek));
     if (eskiBek) { m.innerHTML = `<b>⚠ #${s.no} — çıktısı ${gunAdi(c[0].z)} alındı, fatura kesilmedi</b><small>Durumu hâlâ "${s.durum || 'Onaylandı'}". Bu sipariş hazırlandıysa tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap.</small>`; return; }
-    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}</small>`;
+    const yerelNot = yerel ? `<br>💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ' kayıt)' : ''}, program açılınca aktarılacak` : '';
+    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}${yerelNot}</small>`;
     if (flas) { r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
   }
   const SURUM = (() => { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
   async function gonder(o, flas) {
     o.uz = SURUM;
     const x = await yolla('/siparis', o);
-    baglanti = !!x.ok;
+    baglanti = !!x.ok; yerel = !!x.yerel; bekleyen = x.bekleyen || 0; okunamadi = false;
     if (x.ok && x.veri) sonKayit = x.veri;
     rozetKur(); ciz(flas);
   }
@@ -119,7 +122,13 @@
   let sonAnahtar = '';
   function tara() {
     const s = oku();
-    if (!s) { if (kok) { kok.remove(); kok = null; sonKayit = null; } sonAnahtar = ''; return; }
+    if (!s) {
+      // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin
+      const k = kucuk(document.body ? document.body.innerText : '');
+      const benziyor = k.includes('sipariş durumu') && /kargo bilgisini|sipariş detayını/.test(k);
+      if (benziyor) { okunamadi = true; rozetKur(); ciz(); sonAnahtar = 'okunamadi'; return; }
+      if (kok) { kok.remove(); kok = null; sonKayit = null; } okunamadi = false; sonAnahtar = ''; return;
+    }
     const a = s.no + '|' + s.durum;
     if (a === sonAnahtar) return;
     sonAnahtar = a;

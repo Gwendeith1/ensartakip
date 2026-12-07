@@ -1,33 +1,29 @@
 {
-  "surum": "1.8.1",
+  "surum": "1.8.2",
   "programSurum": "1.8.1",
   "tarih": "2026-12-07",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Çift çıktı kilidi: çıktısı daha önce alınmış bir siparişte Yazdır'a basınca yazdırma durdurulur ve uyarı çıkar; aynı ürün iki kez gönderilmez ('Yine de yazdır' ile geçilebilir)"
+      "tip": "iyilesti",
+      "metin": "Siparişler sayfası gün gün liste olarak açılır: Bugün, Dün ve önceki günler ayrı başlıklarda; Bugün / Son 7 gün / Fatura bekleyenler düğmeleri"
     },
     {
       "tip": "yeni",
-      "metin": "Önceki gün çıktısı alınıp faturası kesilmemiş sipariş açılınca IdeaSoft sayfasında kırmızı uyarı rozeti çıkar"
+      "metin": "Sipariş numarasına ya da 'Sayfayı aç' düğmesine tıklayınca IdeaSoft'taki sipariş sayfası açılır (müşteri arayınca hemen bakabilirsin)"
     },
     {
       "tip": "yeni",
-      "metin": "Fatura hatırlatması: çıktıdan 2 saat sonra hâlâ Hazırlanıyor yapılmamış siparişler için bildirim (Ayarlar → Bildirimler'den süre)"
+      "metin": "Uzantı 1.2: program kapalıyken alınan çıktılar tarayıcıda tutulur, çift çıktı kilidi yine çalışır; program açılınca kayıtlar aktarılır"
     },
     {
       "tip": "iyilesti",
-      "metin": "Siparişler listesinde kargo bilgisi iki kez yazdırılan siparişler kırmızı ile işaretlenir"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Tarayıcı uzantısının yenisi küçük güncellemelerle de gelir; programda 'yenile' uyarısı çıkar"
+      "metin": "Uzantı bir sipariş sayfasını okuyamazsa sessiz kalmaz, turuncu uyarı gösterir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.8.1.ensar",
-    "sha256": "7eed483c34faf5aa716655ce26137a6e79a80cc00b1225c999884446d0d75a10",
-    "boyut": 370422
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.8.2.ensar",
+    "sha256": "c49c7fb44b8c9e42f10658fbed0744562e6693a663afeeb9f7c28e77ca9d4dbc",
+    "boyut": 376048
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.8.1.exe",

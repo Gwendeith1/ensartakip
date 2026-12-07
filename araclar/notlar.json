@@ -1,7 +1,6 @@
 [
-  {"tip":"yeni","metin":"Çift çıktı kilidi: çıktısı daha önce alınmış bir siparişte Yazdır'a basınca yazdırma durdurulur ve uyarı çıkar; aynı ürün iki kez gönderilmez ('Yine de yazdır' ile geçilebilir)"},
-  {"tip":"yeni","metin":"Önceki gün çıktısı alınıp faturası kesilmemiş sipariş açılınca IdeaSoft sayfasında kırmızı uyarı rozeti çıkar"},
-  {"tip":"yeni","metin":"Fatura hatırlatması: çıktıdan 2 saat sonra hâlâ Hazırlanıyor yapılmamış siparişler için bildirim (Ayarlar → Bildirimler'den süre)"},
-  {"tip":"iyilesti","metin":"Siparişler listesinde kargo bilgisi iki kez yazdırılan siparişler kırmızı ile işaretlenir"},
-  {"tip":"iyilesti","metin":"Tarayıcı uzantısının yenisi küçük güncellemelerle de gelir; programda 'yenile' uyarısı çıkar"}
+  {"tip":"iyilesti","metin":"Siparişler sayfası gün gün liste olarak açılır: Bugün, Dün ve önceki günler ayrı başlıklarda; Bugün / Son 7 gün / Fatura bekleyenler düğmeleri"},
+  {"tip":"yeni","metin":"Sipariş numarasına ya da 'Sayfayı aç' düğmesine tıklayınca IdeaSoft'taki sipariş sayfası açılır (müşteri arayınca hemen bakabilirsin)"},
+  {"tip":"yeni","metin":"Uzantı 1.2: program kapalıyken alınan çıktılar tarayıcıda tutulur, çift çıktı kilidi yine çalışır; program açılınca kayıtlar aktarılır"},
+  {"tip":"iyilesti","metin":"Uzantı bir sipariş sayfasını okuyamazsa sessiz kalmaz, turuncu uyarı gösterir"}
 ]
