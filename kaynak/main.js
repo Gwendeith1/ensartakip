@@ -324,7 +324,7 @@ function sipIsle(o) {
   const S = sipYukle(), z = Date.now();
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
-  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40);
+  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40);
   if (o.url && /^https?:\/\//i.test(o.url)) s.url = String(o.url).slice(0, 500);
   s.son = z;
   if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
@@ -354,6 +354,76 @@ function sipListeIsle(satirlar) {
   sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', sonuc);
   return sonuc;
 }
+/* ---------------- kargo eşleştirme (Aras / DHL panelinden okunan gönderiler) ---------------- */
+const KE = require('./kargo-esle');
+const KARGO_YOL = () => path.join(klasor(), 'kargolar.json');
+let kargolar = null;
+function kargoYukle() {
+  if (kargolar) return kargolar;
+  try { const v = JSON.parse(fs.readFileSync(KARGO_YOL(), 'utf8')); if (v && v.G) return (kargolar = v); } catch (e) {}
+  return (kargolar = { G: {}, okuma: {} });
+}
+let kargoZaman = null;
+function kargoKaydet() { clearTimeout(kargoZaman); kargoZaman = setTimeout(() => { try { atomikYaz(KARGO_YOL(), JSON.stringify(kargolar)); } catch (e) {} }, 300); }
+const KARGO_GITTI = /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i;
+function kargoBilgi(g, extra) {
+  return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: g.teslimAlan || '' } : null }, extra || {});
+}
+function kargoOzet() {
+  const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
+  const L = Object.values(S).filter(s => s && s.no);
+  const eslesen = L.filter(s => s.kargo && !s.iptal);
+  const ok = s => s.kargo.onay || s.kargo.emin;
+  return {
+    okuma: K.okuma,
+    gonderi: Object.keys(K.G).length,
+    girilecek: eslesen.filter(s => ok(s) && !KARGO_GITTI.test(s.durum || '')).map(s => s.no),
+    teslimYap: eslesen.filter(s => ok(s) && s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || '')).map(s => s.no),
+    kontrol: eslesen.filter(s => !ok(s)).map(s => s.no),
+    tamam: eslesen.filter(s => ok(s) && KARGO_GITTI.test(s.durum || '') && !(s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || ''))).map(s => s.no),
+    eksik: L.filter(s => !s.kargo && !s.iptal && !/iptal|iade/i.test(s.durum || '') && !KARGO_GITTI.test(s.durum || '') && ((s.cikti || []).length || s.fatura) && KE.eksikMi(s, K.okuma.aras, simdi)).map(s => s.no)
+  };
+}
+function kargoUygula() {
+  const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
+  const sonuc = KE.esle(S, K.G, simdi), degisen = {}, aday = new Set(KE.adaylar(S, simdi).map(s => s.no));
+  for (const s of Object.values(S)) {
+    if (!s || !s.no || !aday.has(s.no)) continue;
+    const eski = JSON.stringify(s.kargo || null);
+    if (s.kargo && s.kargo.onay) { const g = K.G[s.kargo.takip]; if (g) s.kargo = kargoBilgi(g, { onay: s.kargo.onay, emin: true }); }
+    else if (sonuc[s.no]) { const r = sonuc[s.no], g = K.G[r.takip]; s.kargo = kargoBilgi(g, { emin: r.emin, puan: r.puan }); }
+    else if (s.kargo && K.G[s.kargo.takip] === undefined) { /* gönderi listeden düştü (eski): bilgiyi koru */ }
+    else delete s.kargo;
+    if (JSON.stringify(s.kargo || null) !== eski) degisen[s.no] = s;
+  }
+  if (Object.keys(degisen).length) { sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', degisen); }
+  const oz = kargoOzet();
+  if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', oz);
+  return oz;
+}
+function kargoIsle(o) {
+  const firma = /^(aras|dhl)$/.test(o && o.firma) ? o.firma : ''; if (!firma) return { ok: false };
+  const K = kargoYukle(), z = Date.now();
+  const kes = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  let n = 0;
+  (Array.isArray(o.gonderiler) ? o.gonderiler : []).slice(0, 2000).forEach(x => {
+    const takip = kes(x && x.takip, 30).replace(/\s/g, ''); if (!/^[A-Za-z0-9-]{6,30}$/.test(takip)) return;
+    const tarih = KE.tarihIso(x.tarih); if (!tarih) return;
+    const g = K.G[takip] || (K.G[takip] = { takip, firma, ilk: z });
+    g.alici = kes(x.alici, 100); g.sehir = kes(x.sehir, 40); g.tarih = tarih; g.adet = kes(x.adet, 6);
+    g.teslimTarih = KE.tarihIso(x.teslimTarih); g.teslimSaat = kes(x.teslimSaat, 8); g.teslimAlan = kes(x.teslimAlan, 100);
+    g.durum = kes(x.durum, 60); g.son = z; n++;
+  });
+  const bas = KE.tarihIso(o.bas), bit = KE.tarihIso(o.bit);
+  if (n || (bas && bit)) K.okuma[firma] = { z, bas: bas || '', bit: bit || '', n };
+  // 45 günden eski gönderileri unut
+  const sinir = KE.isoGun(z - 45 * 86400000);
+  for (const t in K.G) if ((K.G[t].tarih || '') < sinir) delete K.G[t];
+  kargoKaydet();
+  const oz = kargoUygula();
+  return Object.assign({ ok: true, okunan: n }, oz);
+}
+
 function sunucuKur() {
   const srv = http.createServer((req, res) => {
     const origin = req.headers.origin || '';
@@ -362,7 +432,7 @@ function sunucuKur() {
     if (izinli) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); }
     // Uzantının okuma (GET) isteklerinde tarayıcı Origin göndermez; bunlara izin ver (yanıtı bir web sitesi zaten okuyamaz).
     // Yazma (POST) yalnızca uzantıdan.
-    const okuma = req.method === 'GET' && !origin && /^\/(durum|siparisler?)(\?|$)/.test(req.url || '');
+    const okuma = req.method === 'GET' && !origin && /^\/(durum|siparisler?|kargo-ozet)(\?|$)/.test(req.url || '');
     if (!izinli && !okuma) return json(403, { ok: false });
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     uzantiSon = Date.now();
@@ -373,6 +443,13 @@ function sunucuKur() {
       const S = sipYukle(), r = {};
       String(u.searchParams.get('no') || '').split(',').map(x => x.replace(/\D/g, '')).filter(Boolean).slice(0, 200).forEach(no => { if (S[no]) r[no] = S[no]; });
       return json(200, r);
+    }
+    if (req.method === 'GET' && u.pathname === '/kargo-ozet') return json(200, kargoOzet());
+    if (req.method === 'POST' && u.pathname === '/kargo') {
+      let govde = '';
+      req.on('data', c => { govde += c; if (govde.length > 2097152) req.destroy(); });
+      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); json(200, kargoIsle(o)); } catch (e) { json(400, { ok: false }); } });
+      return;
     }
     if (req.method === 'POST' && u.pathname === '/arama') {
       let govde = '';
@@ -579,9 +656,14 @@ function ipcKur() {
     if (alan === 'fatura') { if (deger) s.fatura = { z: Date.now(), el: true }; else delete s.fatura; }
     if (alan === 'not') s.not = String(deger || '').slice(0, 200);
     if (alan === 'arama') return aramaKur(s.no, deger);
+    if (alan === 'kargoOnay' && s.kargo) {
+      if (deger) { s.kargo.onay = Date.now(); s.kargo.emin = true; sipKaydet(); kargoUygula(); return s; }
+      s.kargoRed = (s.kargoRed || []).concat(s.kargo.takip).slice(-10); delete s.kargo; sipKaydet(); kargoUygula(); return s;
+    }
     if (alan === 'aramaBitti' && s.arama) { if (deger) s.arama.bitti = Date.now(); else delete s.arama.bitti; sipYay(s); }
     sipKaydet(); return s;
   });
+  ipcMain.handle('kargo-ozet', () => kargoOzet());
   ipcMain.handle('siparis-ac', (e, url) => { if (/^https?:\/\//i.test(String(url || ''))) shell.openExternal(String(url)); return true; });
   ipcMain.handle('uzanti-klasor', () => { uzantiYaz(); const k = UZANTI_KLASOR(); shell.openPath(k); return k; });
   ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum(), port: sunucuDurum.port, hata: sunucuDurum.hata, yedektenAcildi: sipYedektenAcildi }));

@@ -18,7 +18,7 @@ async function ciz() {
   $('sC').textContent = S.filter(s => (s.cikti || []).some(c => new Date(c.z).toDateString() === bugun)).length;
   $('sB').textContent = bek.length;
   const kargo = S.filter(s => s.fatura && !s.iptal && /hazırlan|hazirlan/i.test(s.durum || '') && new Date(s.fatura.z).toDateString() !== bugun);
-  if (kargo.length) { $('kargoK').hidden = false; $('kargo').innerHTML = kargo.slice(0, 6).map(s => `<div class="sat" data-url="${esc(s.url)}"><div><b>#${esc(s.no)}</b> ${esc(s.musteri || s.urun || '')}</div><span>fatura ${gunSaat(s.fatura.z)}</span></div>`).join('') + (kargo.length > 6 ? `<div class="bos">… ve ${kargo.length - 6} sipariş daha</div>` : ''); }
+  if (kargo.length) { $('kargoK').hidden = false; $('kargo').innerHTML = kargo.slice(0, 6).map(s => `<div class="sat" data-url="${esc(s.url)}"><div><b>#${esc(s.no)}</b> ${esc(s.musteri || s.urun || '')}${s.kargo ? '<br><small style="color:#22633b">🚚 takip ' + esc(s.kargo.takip) + '</small>' : ''}</div><span>fatura ${gunSaat(s.fatura.z)}</span></div>`).join('') + (kargo.length > 6 ? `<div class="bos">… ve ${kargo.length - 6} sipariş daha</div>` : ''); }
   $('sY').textContent = S.filter(s => !(s.cikti || []).length && !s.fatura && !s.iptal && ACIK(s.durum) && !/onay bekliyor/i.test(s.durum || '')).length;
   let son = null; S.forEach(s => { const c = s.cikti || []; if (c.length && (!son || c[c.length - 1].z > son.z)) son = { s, z: c[c.length - 1].z }; });
   $('sonK').hidden = !son;
@@ -26,6 +26,17 @@ async function ciz() {
   $('bek').innerHTML = bek.length ? bek.slice(0, 7).map(s => `<div class="sat" data-url="${esc(s.url)}"><div><b>#${esc(s.no)}</b> ${esc(s.musteri || s.urun || '')}</div><span>⎙ ${gunSaat(s.cikti[0].z)}</span></div>`).join('') + (bek.length > 7 ? `<div class="bos">… ve ${bek.length - 7} sipariş daha</div>` : '') : '<div class="bos">Faturası kesilmemiş sipariş yok 🎉</div>';
   document.querySelectorAll('[data-url]').forEach(x => x.onclick = () => ac(x.dataset.url));
 
+  if (d.ok) {
+    const k = await new Promise(r => chrome.runtime.sendMessage({ yol: '/kargo-ozet' }, x => { void chrome.runtime.lastError; r(x || { ok: false }); }));
+    const o = k.ok && k.veri, a = o && o.okuma && o.okuma.aras;
+    if (a) {
+      const n = x => (x || []).length;
+      $('kesK').hidden = false;
+      $('kes').innerHTML = `<div class="bos" style="text-align:left;padding:2px 0">Aras son okuma: ${gunSaat(a.z)} · ${a.n} gönderi</div>` +
+        [[n(o.girilecek), '✓ takip no girilecek', '#22633b'], [n(o.teslimYap), '📬 teslim edildi yapılacak', '#1d4ed8'], [n(o.kontrol), '? kontrol et', '#a0501a'], [n(o.eksik), '✗ kargo kaydı yok', '#B3261E']]
+          .filter(x => x[0]).map(x => `<div class="sat"><div style="color:${x[2]}"><b>${x[0]}</b> ${x[1]}</div></div>`).join('');
+    }
+  }
   const nk = $('nk');
   if (d.ok) {
     nk.className = 'nk on'; $('bd').textContent = 'Programa bağlı';

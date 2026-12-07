@@ -1,5 +1,6 @@
 [
-  {"tip":"yeni","metin":"📦 Kargoya verilmedi uyarısı: faturası kesilip (Hazırlanıyor) ertesi gün hâlâ Kargoya Verildi yapılmamış siparişler sabah özetinde, 11:00 bildiriminde ve Siparişler ekranında hatırlatılır"},
-  {"tip":"yeni","metin":"IdeaSoft listesinde bu siparişlerin yanında '📦 kargo?' etiketi, sipariş sayfasında uyarı, uzantı penceresinde liste çıkar"},
-  {"tip":"iyilesti","metin":"Kargoya verilen siparişler Siparişler ekranında '🚚 Kargoya Verildi' olarak görünür; Teslim Edildi yapıp yapmaman önemli değil"}
+  {"tip":"yeni","metin":"🚚 Kargo eşle (Aras): Aras panelinde Gönderilen Kargolar (Tümü) listesini açınca uzantı gönderileri okur, alıcı adı + tarih + şehirle IdeaSoft siparişlerine eşleştirir"},
+  {"tip":"yeni","metin":"Siparişler → 🚚 Kargo eşle: takip numarası girilecekler (tek tıkla kopyala), teslim edilenler, emin olunamayanlar (Doğru/Yanlış) ve Aras'ta kaydı bulunamayanlar ayrı ayrı listelenir"},
+  {"tip":"yeni","metin":"IdeaSoft sipariş sayfasında ve listede eşleşen takip numarası görünür; tıklayınca kopyalanır. Teslim edilen siparişlere '📬 teslim edildi' etiketi gelir"},
+  {"tip":"iyilesti","metin":"Kargo firması kaydı ertesi gün (bazen öğlene kadar) girdiği için 'kayıt bulunamadı' uyarısı ancak sonraki iş günü 15:00'ten sonra çıkar; 15:00'ten sonra hazırlanan sipariş ertesi güne sayılır"}
 ]

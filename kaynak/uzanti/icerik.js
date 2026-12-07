@@ -67,7 +67,16 @@
     const tutar = ((/genel toplam\s*:?\s*([\d.,]+\s*tl)/.exec(k) || /kdv dahil\s*:?\s*([\d.,]+\s*tl)/.exec(k) || [])[1] || '').replace(/tl$/, 'TL');
     const musteri = alanOku(metin, ['adı soyadı', 'ad soyad', 'müşteri']);
     const telefon = alanOku(metin, ['cep telefonu', 'telefon']).replace(/[^\d+ ]/g, '').trim();
-    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon };
+    // teslimat bölümü: kargo etiketindeki alıcı adı ve il (kargo eşleştirmesi için)
+    let alici = '', il = '';
+    const ti = k.indexOf('teslimat bilgileri');
+    if (ti >= 0) {
+      const fi = k.indexOf('fatura bilgileri', ti), bolum = metin.slice(ti, fi > ti ? fi : ti + 1500);
+      alici = alanOku(bolum, ['adı soyadı', 'ad soyad']);
+      const adr = bolum.split('\n').map(temiz).find(x => /\/\s*t[üu]rkiye\s*$/i.test(x));
+      if (adr) { const p = adr.split('/').map(temiz).filter(Boolean); if (p.length >= 3) il = p[p.length - 2]; }
+    }
+    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il };
   }
 
   // ---------- sayfadaki küçük rozet ----------
@@ -103,9 +112,11 @@
       .arf input,.arf select{font:inherit;font-size:12.5px;border-radius:7px;border:1px solid #555;background:#2b2b2b;color:#fff;padding:5px 8px}
       .arf .sa{display:flex;gap:4px;flex-wrap:wrap} .arf .sa button{font:inherit;font-size:12px;border:1px solid #555;background:#2b2b2b;color:#ddd;border-radius:12px;padding:2px 8px;cursor:pointer}
       .arf .sa button.s{background:#FFC20E;color:#1E1E1E;border-color:#FFC20E;font-weight:700}
+      .krg{display:block;margin-top:5px;color:#bfe3ff} .krg b{color:#fff;letter-spacing:.3px} .krg .tsl{color:#9fe0b6}
+      .kop{font:inherit;font-size:11.5px;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:6px;padding:1px 8px;margin-left:4px;cursor:pointer}
       .arf .al{display:flex;gap:6px} .arf .al button{font:inherit;font-weight:800;font-size:12.5px;border:none;border-radius:7px;padding:5px 12px;cursor:pointer} .arf .kay{background:#FFC20E;color:#1E1E1E} .arf .vz{background:#444;color:#fff}
     </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e">E</div><div class="m"></div></div>`;
-    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
+    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
     (document.body || document.documentElement).appendChild(k);
     kok = k; govde = g;
   }
@@ -113,6 +124,16 @@
   const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const gunAdi = z => { const d = new Date(z), b = new Date(); b.setHours(0, 0, 0, 0); const f = Math.round((b - new Date(d).setHours(0, 0, 0, 0)) / 86400000); return f === 0 ? 'bugün ' + saat(z) : f === 1 ? 'dün ' + saat(z) : f < 7 ? GUN[d.getDay()] + ' ' + saat(z) : d.getDate() + '.' + (d.getMonth() + 1) + ' ' + saat(z); };
   const gunSaat = z => { const d = new Date(z), b = new Date(); return (d.toDateString() === b.toDateString() ? '' : d.getDate() + '.' + (d.getMonth() + 1) + ' ') + saat(z); };
+  const kisaT = iso => iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) : '';
+  function kargoHtml(s) {
+    const k = s.kargo; if (!k) return '';
+    const ok = k.emin || k.onay, firma = k.firma === 'dhl' ? 'DHL' : 'Aras';
+    const tYap = k.teslim && !/teslim|tamamlan/i.test(s.durum || '');
+    return `<span class="krg">🚚 ${firma} takip: <b>${k.takip}</b><button class="kop" data-t="${k.takip}">Kopyala</button>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(k.alici || '').replace(/[<>&]/g, '')} · ${kisaT(k.tarih)})</span>`}${k.teslim ? `<br><span class="tsl">📬 Teslim edildi ${kisaT(k.teslim.tarih)} ${k.teslim.saat || ''}${tYap ? ' — durumu Teslim Edildi yap' : ''}</span>` : ''}</span>`;
+  }
+  function kopBagla(m) {
+    m.querySelectorAll('.kop').forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = 'Kopyalandı ✓'; setTimeout(() => { b.textContent = 'Kopyala'; }, 1500); }, () => { b.textContent = 'Kopyalanamadı'; }); });
+  }
   function ciz(flas) {
     if (!kok) return;
     const r = govde.querySelector('.r'), m = govde.querySelector('.m');
@@ -133,7 +154,8 @@
     r.classList.toggle('turuncu', !!(c.length && !s.fatura && !s.iptal && !eskiBek));
     if (KARGO_BEK(s) && !kucult) {
       r.classList.add('turuncu');
-      m.innerHTML = `<b>📦 #${s.no} — kargoya verilmedi</b><small>Faturası ${gunAdi(s.fatura.z)} kesildi, durum hâlâ "${s.durum}". Kargo takip bilgisini girip durumu Kargoya Verildi yap.</small>`;
+      m.innerHTML = `<b>📦 #${s.no} — kargoya verilmedi</b><small>Faturası ${gunAdi(s.fatura.z)} kesildi, durum hâlâ "${s.durum}". ${s.kargo ? 'Takip numarası hazır: durumu Kargoya Verildi yap, numarayı yapıştır.' : 'Kargo takip bilgisini girip durumu Kargoya Verildi yap.'}${kargoHtml(s)}</small>`;
+      kopBagla(m);
       return;
     }
     if (eskiBek) { m.innerHTML = `<b>⚠ #${s.no} — çıktısı ${gunAdi(c[0].z)} alındı, fatura kesilmedi</b><small>Durumu hâlâ "${s.durum || 'Onaylandı'}". Bu sipariş hazırlandıysa tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap.</small>`; return; }
@@ -141,7 +163,8 @@
     if (aramaForm) return; // form açıkken yeniden çizme
     const a = s.arama, bg = new Date(); const bugunIso = bg.getFullYear() + '-' + String(bg.getMonth() + 1).padStart(2, '0') + '-' + String(bg.getDate()).padStart(2, '0');
     const aramaS = a ? `<span class="ara ${a.bitti ? 'ok' : ''}">${a.bitti ? '✓ Arandı' : '📞 Aranacak: ' + (a.gun !== bugunIso ? a.gun.slice(8, 10) + '.' + a.gun.slice(5, 7) + ' ' : '') + a.saat}${a.konu ? ' · ' + a.konu.replace(/[<>&]/g, '') : ''}</span>` : '';
-    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}${yerelNot}${aramaS}</small>${yerel ? '' : `<button class="arb">${a && !a.bitti ? '📞 Aramayı değiştir' : '📞 Müşteriyi arayacağım'}</button>`}`;
+    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}${yerelNot}${kargoHtml(s)}${aramaS}</small>${yerel ? '' : `<button class="arb">${a && !a.bitti ? '📞 Aramayı değiştir' : '📞 Müşteriyi arayacağım'}</button>`}`;
+    kopBagla(m);
     const ab = m.querySelector('.arb'); if (ab) ab.onclick = e => { e.stopPropagation(); aramaFormAc(); };
     if (flas) { r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
   }
@@ -258,9 +281,15 @@
       } else if (ACIK_DURUM(durum) && !/onay bekliyor/i.test(durum)) { nY++; h += `<span style="${ETK}background:#E6EEFB;color:#2e5aa8" title="Bu sipariş hiç yazdırılmadı">yazdırılmadı</span>`; }
       if (KARGO_BEK(k, durum)) nK++;
       if (KARGO_BEK(k, durum)) h += `<span style="${ETK}background:#FBE3D9;color:#9a3412" title="Faturası kesildi, hâlâ Hazırlanıyor: kargo takip bilgisini gir, durumu Kargoya Verildi yap">📦 kargo?</span>`;
+      if (k && k.kargo) {
+        const kg = k.kargo, ok = kg.emin || kg.onay, tYap = kg.teslim && !/teslim|tamamlan/i.test(durum);
+        if (tYap) h += `<span style="${ETK}background:#DCE8FB;color:#1d4ed8" title="Kargo ${kisaT(kg.teslim.tarih)} ${kg.teslim.saat || ''} teslim edildi${kg.teslim.alan ? ' (' + kg.teslim.alan.replace(/"/g, '') + ')' : ''}: durumu Teslim Edildi yap">📬 teslim edildi</span>`;
+        if (!/kargo|teslim|tamamlan/i.test(durum) || !ok) h += `<span class="ensar-kop" data-t="${kg.takip}" style="${ETK}background:${ok ? '#DDF3E5;color:#22633b' : '#FDE3CF;color:#a0501a'};cursor:copy" title="${ok ? '' : 'Emin değilim: ' + String(kg.alici || '').replace(/"/g, '') + ' · '}Tıkla: takip numarasını kopyala">🚚 ${ok ? '' : '? '}${kg.takip} ⧉</span>`;
+      }
       if (k && k.arama && !k.arama.bitti) h += `<span style="${ETK}background:#EDE5FA;color:#5b2ea8" title="${(k.arama.konu || '').replace(/"/g, '&quot;')}">📞 ${k.arama.saat}</span>`;
       if (son && son.no === o.no) { h += `<span style="${ETK}background:#FFC20E;color:#1E1E1E;font-weight:800" title="En son çıktı aldığın sipariş">EN SON</span>`; tr.style.boxShadow = 'inset 5px 0 0 #FFC20E'; }
-      if (h) { const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.style.cssText = 'display:block;margin:4px 0 0 -8px;line-height:1.9'; sp.innerHTML = h; hucre.insertAdjacentElement('afterend', sp); }
+      if (h) { const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.style.cssText = 'display:block;margin:4px 0 0 -8px;line-height:1.9'; sp.innerHTML = h; hucre.insertAdjacentElement('afterend', sp);
+        sp.querySelectorAll('.ensar-kop').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const t0 = b.textContent; navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = '✓ kopyalandı'; setTimeout(() => { b.textContent = t0; }, 1500); }); }, true)); }
     });
     listeOzet = { nC, nB, nY, nK, son };
   }

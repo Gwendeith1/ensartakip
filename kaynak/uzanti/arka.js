@@ -13,7 +13,7 @@ async function sunucu(yol, govde) {
     try {
       const iptal = new AbortController(), zs = setTimeout(() => iptal.abort(), 2500);
       const r = await fetch('http://127.0.0.1:' + PORTLAR[i] + yol, Object.assign({ signal: iptal.signal }, govde ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(govde) } : {})).finally(() => clearTimeout(zs));
-      if (r.status === 404 && yol === '/liste') throw new Error('eski program');
+      if (r.status === 404 && (yol === '/liste' || yol === '/kargo')) throw new Error('eski program');
       if (r.status === 403 && yol === '/durum') { portSira = i; return { ok: true, eski: true }; } // eski program: açık ama okuma isteğine izin vermiyor
       if (!r.ok) throw new Error('durum ' + r.status);
       portSira = i; return await r.json();
@@ -39,7 +39,7 @@ chrome.runtime.onInstalled && chrome.runtime.onInstalled.addListener(simgeGuncel
 function yerelIsle(s, o) {
   const z = Date.now();
   s = s || { no: o.no, ilk: z, cikti: [], durumlar: [] };
-  for (const k of ['ref', 'tarih', 'tutar', 'urun', 'url', 'musteri', 'telefon']) if (o[k]) s[k] = o[k];
+  for (const k of ['ref', 'tarih', 'tutar', 'urun', 'url', 'musteri', 'telefon', 'alici', 'il']) if (o[k]) s[k] = o[k];
   s.son = z;
   if (o.tur === 'cikti') { s.cikti = (s.cikti || []).concat({ z, b: o.buton || '' }).slice(-20); }
   if (o.durum && o.durum !== s.durum) {
@@ -72,7 +72,8 @@ function kuyrukAktar() {
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     const yol = String(m && m.yol || '');
-    if (!/^\/(durum|siparis|liste|arama)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (yol === '/kargo') { try { const v = await sunucu('/kargo', m.govde || {}); cevap({ ok: true, veri: v }); } catch (e) { cevap({ ok: false, hata: String(e.message || 'baglanti') }); } return; }
     if (yol === '/arama') { try { const v = await sunucu('/arama', m.govde || {}); await sakla(v); cevap({ ok: !!v, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     if (yol === '/liste') {
       const satirlar = (m.govde && m.govde.satirlar || []).filter(x => x && x.no);

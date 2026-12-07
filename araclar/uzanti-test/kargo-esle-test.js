@@ -1,0 +1,19 @@
+const KE = require('../../kaynak/kargo-esle.js');
+const z = (g, s) => new Date(g + 'T' + s + ':00').getTime();
+const simdi = z('2026-12-07', '10:20');
+const S = {
+  1: { no: '1', musteri: 'Selçuk Kumlu', il: 'Denizli', cikti: [{ z: z('2026-12-05', '10:00'), b: 'Kargo Bilgisini (Ürün Özellikli) Yazdır' }], son: simdi },
+  2: { no: '2', musteri: 'Hasan Omay', cikti: [{ z: z('2026-12-04', '11:00'), b: 'Kargo' }], durum: 'Kargoya Verildi', son: simdi },
+  3: { no: '3', musteri: 'Mehmet Yılmaz', cikti: [{ z: z('2026-12-04', '09:00'), b: 'Kargo' }], durum: 'Hazırlanıyor', son: simdi },
+  4: { no: '4', musteri: 'Can Akkaya', alici: 'Abdullah Can Akkaya', il: 'İstanbul', cikti: [{ z: z('2026-12-04', '16:10'), b: 'Kargo' }], son: simdi },
+  5: { no: '5', musteri: 'Ali Ulaşan', il: 'Ankara', cikti: [{ z: z('2026-12-05', '09:00'), b: 'Kargo' }], son: simdi }, // şehir tutmuyor
+  6: { no: '6', musteri: 'Yılmaz Badur', cikti: [{ z: z('2026-12-06', '12:00'), b: 'Kargo' }], son: simdi }, // pazar hazırlanmış -> pzt beklenir, aras 05/12 -> çıktıdan önce: ret
+};
+const G = {};
+[['6093350041250', 'SELÇUK KUMLU', 'DENİZLİ', '05/12/2026'], ['6093233522893', 'HASAN OMAY', 'İSTANBUL', '04/12/2026', '05/12/2026'], ['6093000000001', 'ABDULLAH CAN AKKAYA', 'İSTANBUL', '05/12/2026'], ['6093354050731', 'ALİ ULAŞAN', 'MUĞLA', '05/12/2026'], ['6093355448353', 'YILMAZ BADUR', 'İSTANBUL', '05/12/2026']]
+  .forEach(([takip, alici, sehir, t, tt]) => G[takip] = { takip, alici, sehir, tarih: KE.tarihIso(t), teslimTarih: tt ? KE.tarihIso(tt) : '' });
+console.log(KE.esle(S, G, simdi));
+const ok = { z: simdi, bas: '2026-12-04', bit: '2026-12-07' };
+console.log('eksik', Object.values(S).filter(s => KE.eksikMi(s, ok, simdi)).map(s => s.no));
+console.log(KE.adPuan('Can Akkaya', 'ABDULLAH CAN AKKAYA'), KE.adPuan('İbrahim Işık', 'IBRAHIM ISIK'), KE.adPuan('Ahmet Kaya', 'MEHMET KAYA'));
+console.log(KE.isGunuEkle('2026-12-05', 1), KE.isGunuFark('2026-12-05', '2026-12-07'));

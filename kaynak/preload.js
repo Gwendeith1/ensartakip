@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac'];
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('ensar', {
   gorevTus: acc => ipcRenderer.invoke('gorev-tus', acc),
   siparisler: () => ipcRenderer.invoke('siparisler'),
   siparisIsaret: (no, alan, deger) => ipcRenderer.invoke('siparis-isaret', no, alan, deger),
+  kargoOzet: () => ipcRenderer.invoke('kargo-ozet'),
   siparisAc: url => ipcRenderer.invoke('siparis-ac', url),
   uzantiKlasor: () => ipcRenderer.invoke('uzanti-klasor'),
   uzantiDurum: () => ipcRenderer.invoke('uzanti-durum'),

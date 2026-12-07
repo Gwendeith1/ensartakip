@@ -1,30 +1,34 @@
 {
-  "surum": "1.10.1",
-  "programSurum": "1.10.0",
+  "surum": "1.11.0",
+  "programSurum": "1.11.0",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "📦 Kargoya verilmedi uyarısı: faturası kesilip (Hazırlanıyor) ertesi gün hâlâ Kargoya Verildi yapılmamış siparişler sabah özetinde, 11:00 bildiriminde ve Siparişler ekranında hatırlatılır"
+      "metin": "🚚 Kargo eşle (Aras): Aras panelinde Gönderilen Kargolar (Tümü) listesini açınca uzantı gönderileri okur, alıcı adı + tarih + şehirle IdeaSoft siparişlerine eşleştirir"
     },
     {
       "tip": "yeni",
-      "metin": "IdeaSoft listesinde bu siparişlerin yanında '📦 kargo?' etiketi, sipariş sayfasında uyarı, uzantı penceresinde liste çıkar"
+      "metin": "Siparişler → 🚚 Kargo eşle: takip numarası girilecekler (tek tıkla kopyala), teslim edilenler, emin olunamayanlar (Doğru/Yanlış) ve Aras'ta kaydı bulunamayanlar ayrı ayrı listelenir"
+    },
+    {
+      "tip": "yeni",
+      "metin": "IdeaSoft sipariş sayfasında ve listede eşleşen takip numarası görünür; tıklayınca kopyalanır. Teslim edilen siparişlere '📬 teslim edildi' etiketi gelir"
     },
     {
       "tip": "iyilesti",
-      "metin": "Kargoya verilen siparişler Siparişler ekranında '🚚 Kargoya Verildi' olarak görünür; Teslim Edildi yapıp yapmaman önemli değil"
+      "metin": "Kargo firması kaydı ertesi gün (bazen öğlene kadar) girdiği için 'kayıt bulunamadı' uyarısı ancak sonraki iş günü 15:00'ten sonra çıkar; 15:00'ten sonra hazırlanan sipariş ertesi güne sayılır"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.10.1.ensar",
-    "sha256": "e96694e5ceec5ebd0669619acec4a06b360907408275c344d496e92ee1d680dc",
-    "boyut": 414057
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.0.ensar",
+    "sha256": "16e479a9aa43c3c33d23f9753f008c39dfac13095488359da737b5095e280902",
+    "boyut": 435393
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.10.0.exe",
-    "sha256": "3d3f2f909b0d961cf6bdad8308bd97cc79846f6a8c03972002bc082db11f6f7a",
-    "boyut": 74520279,
-    "programSurum": "1.10.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.0.exe",
+    "sha256": "ebc5d6b39672ee00430a2ba6d8808fdd41c9a3596198a07c69966ee9cf0ad0cc",
+    "boyut": 74508666,
+    "programSurum": "1.11.0"
   }
 }
