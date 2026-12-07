@@ -7,12 +7,12 @@ const tr = d => pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFull
 const D0 = gun(0), D1 = gun(1), D2 = gun(2), D3 = gun(3), simdi = Date.now();
 const sip = (no, musteri, cikti, durum, ek) => Object.assign({ no, musteri, ilk: cikti, son: simdi, cikti: [{ z: cikti, b: 'Kargo Bilgisini (Ürün Özellikli) Yazdır' }], durumlar: [], durum, url: 'https://127.0.0.1:8443/admin/order?no=' + no + '&durum=' + encodeURIComponent(durum) }, /hazırlan|kargo/i.test(durum) ? { fatura: { z: cikti + 3600000, d: durum, oto: true } } : {}, ek || {});
 const S = {
-  101: sip('101', 'Ayşe Demir', z(D2, '10:00'), 'Hazırlanıyor', { il: 'İzmir' }),
-  102: sip('102', 'Mert Kaya', z(D2, '16:30'), 'Hazırlanıyor', { alici: 'Ahmet Mert Kaya' }),
-  103: sip('103', 'Zeynep Arslan', z(D3, '11:00'), 'Kargoya Verildi'),
-  104: sip('104', 'Emre Çelik', z(D2, '09:30'), 'Hazırlanıyor', { il: 'Ankara' }),
-  105: sip('105', 'Fatma Şahin', z(D3, '09:00'), 'Hazırlanıyor'),
-  106: sip('106', 'Hakan Öz', z(D0, '09:00'), 'Onaylandı'),
+  1101: sip('1101', 'Ayşe Demir', z(D2, '10:00'), 'Hazırlanıyor', { il: 'İzmir' }),
+  1102: sip('1102', 'Mert Kaya', z(D2, '16:30'), 'Hazırlanıyor', { alici: 'Ahmet Mert Kaya' }),
+  1103: sip('1103', 'Zeynep Arslan', z(D3, '11:00'), 'Kargoya Verildi'),
+  1104: sip('1104', 'Emre Çelik', z(D2, '09:30'), 'Hazırlanıyor', { il: 'Ankara' }),
+  1105: sip('1105', 'Fatma Şahin', z(D3, '09:00'), 'Hazırlanıyor'),
+  1106: sip('1106', 'Hakan Öz', z(D0, '09:00'), 'Onaylandı'),
 };
 const k = path.join(os.tmpdir(), 'ensar-test'); fs.rmSync(k, { recursive: true, force: true }); fs.mkdirSync(k, { recursive: true });
 fs.writeFileSync(path.join(k, 'siparisler.json'), JSON.stringify(S));

@@ -262,7 +262,7 @@
   const KARGO_BEK = (k, durum) => k && k.fatura && !k.iptal && /hazırlan|hazirlan/i.test(durum || k.durum || '') && gunFarkli(k.fatura.z);
   const ETK = 'display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;font:600 11.5px/1.6 Segoe UI,system-ui,sans-serif;white-space:nowrap;vertical-align:middle;text-decoration:none;';
   const ACIK_DURUM = s => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|iptal|iade/i.test(s || '');
-  let listeAnahtar = '', listeZaman = 0, listeKayit = {}, listeOzet = null;
+  let listeAnahtar = '', listeZaman = 0, listeKayit = {}, listeOzet = null, listeSon = [];
   function listeEtiketle(L, satirlar) {
     let son = null, nC = 0, nB = 0, nY = 0, nK = 0;
     satirlar.forEach(({ tr, o }) => { const k = listeKayit[o.no]; const c = k && k.cikti || []; if (c.length && (!son || c[c.length - 1].z > son.z)) son = { no: o.no, z: c[c.length - 1].z }; });
@@ -295,6 +295,7 @@
   }
   async function listeTara(L) {
     const satirlar = listeSatirlari(L); if (!satirlar.length) return;
+    listeSon = satirlar;
     const anahtar = satirlar.map(x => x.o.no + ':' + x.o.durum).join('|');
     const eksik = satirlar.some(({ tr }) => !tr.querySelector('.ensar-etiket')) && Object.keys(listeKayit).length;
     if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); return; }
@@ -314,6 +315,88 @@
     m.innerHTML = `<b>Bu sayfada</b><small>${o.nK ? '📦 ' + o.nK + ' kargoya verilmedi · ' : ''}${o.nY ? '• ' + o.nY + ' yazdırılmadı · ' : ''}${o.nB ? '⎙ ' + o.nB + ' fatura bekliyor · ' : ''}${o.nC} çıktı alındı${o.son ? ' · en son #' + o.son.no + ' (' + gunSaat(o.son.z) + ')' : ''}</small>`;
   }
 
+
+  // ---------- kargo takip numarası doldurucu ----------
+  // IdeaSoft'ta durum "Kargoya Verildi" seçilince açılan "Kargo Firması / Kargo Takip Numarası" alanlarına
+  // eşleşen gönderiyi tek tıkla yazar. Kaydet/Onayla'ya kullanıcı basar.
+  let sonSatir = null; // listede en son tıklanan satırın sipariş no'su (açılan pencere hangi siparişe ait)
+  window.addEventListener('mousedown', e => {
+    if (!listeSon.length || !e.target || !e.target.closest) return;
+    const x = listeSon.find(y => y.tr.isConnected && y.tr.contains(e.target)); if (x) sonSatir = { no: x.o.no, z: Date.now() };
+  }, true);
+  const gorunur = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  function alanBul(baslik) {
+    for (const e of document.querySelectorAll('label,div,span,p')) {
+      if (e.childElementCount > 2 || e.closest('.ensar-etiket')) continue;
+      if (norm(e.innerText) !== baslik || !gorunur(e)) continue;
+      let k = e.parentElement;
+      for (let i = 0; i < 4 && k; i++, k = k.parentElement) {
+        const inp = [...k.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio])')].find(i => gorunur(i) && (e.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING));
+        if (inp) return { etiket: e, inp };
+      }
+    }
+    return null;
+  }
+  const FIRMA_AD = { aras: 'Aras Kargo', dhl: 'DHL eCommerce' };
+  function degerYaz(inp, v) {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    inp.focus(); set.call(inp, v);
+    inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function tikla(e) { for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) e.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window })); }
+  const bekle = ms => new Promise(r => setTimeout(r, ms));
+  function secenekBul(hedef, inp) {
+    const n = norm(hedef);
+    return [...document.querySelectorAll('li,div,span,a,button,[role=option]')].filter(e => e !== inp && !e.contains(inp) && !e.closest('.ensar-etiket') && e.childElementCount <= 2 && norm(e.innerText) === n && gorunur(e)).pop();
+  }
+  async function firmaSec(inp, hedef) {
+    if (norm(inp.value) === norm(hedef)) return true;
+    tikla(inp); inp.focus(); await bekle(350);
+    let o = secenekBul(hedef, inp);
+    if (!o) { degerYaz(inp, hedef.split(' ')[0]); await bekle(500); o = secenekBul(hedef, inp); }
+    if (o) { tikla(o); await bekle(350); }
+    return norm(inp.value) === norm(hedef) || !!o;
+  }
+  function doldurucu() {
+    if (!document.body || document.body.textContent.indexOf('Takip Numaras') < 0) { const e = document.querySelector('.ensar-doldur'); if (e) e.remove(); return; }
+    const tk = alanBul('kargo takip numarasi'); if (!tk) return;
+    const fr = alanBul('kargo firmasi');
+    // hangi sipariş?
+    let no = '', k = null;
+    const d = oku();
+    if (d) { no = d.no; k = sonKayit && sonKayit.no === no ? sonKayit : null; }
+    else if (sonSatir && Date.now() - sonSatir.z < 180000) { no = sonSatir.no; k = listeKayit[no] || null; }
+    const kutu = tk.inp.parentElement;
+    let el = document.querySelector('.ensar-doldur');
+    const anahtar = no + '|' + (k && k.kargo ? k.kargo.takip : '') + '|' + (fr ? norm(fr.inp.value) : '') + '|' + tk.inp.value;
+    if (el && el.dataset.a === anahtar && el.isConnected) return;
+    if (el && el.dataset.dolu && el.dataset.no === no) { el.dataset.a = anahtar; return; } // doldurduktan sonra mesajı koru
+    if (!el) { el = document.createElement('div'); el.className = 'ensar-etiket ensar-doldur'; }
+    if (el.previousElementSibling !== kutu) kutu.insertAdjacentElement('afterend', el);
+    el.dataset.a = anahtar; el.dataset.no = no; delete el.dataset.dolu;
+    el.style.cssText = 'margin:8px 0 4px;padding:9px 11px;border-radius:10px;background:#1E1E1E;color:#fff;font:600 13px/1.45 Segoe UI,system-ui,sans-serif;border-bottom:3px solid #FFC20E';
+    const g = k && k.kargo;
+    if (!no) { el.innerHTML = '<span style="color:#FFC20E">E</span> Ensar Asistan: bu pencerenin hangi siparişe ait olduğunu anlayamadım. Takip numarasını elle gir.'; return; }
+    if (!g) { el.innerHTML = `<span style="color:#FFC20E">E</span> #${no} için kargo eşleşmesi yok. <small style="color:#ccc;font-weight:500">Aras listesini açtıysan bu sipariş orada bulunamadı; numarayı elle gir.</small>`; return; }
+    const hedef = FIRMA_AD[g.firma] || 'Aras Kargo', ok = g.emin || g.onay;
+    const yanlisFirma = fr && fr.inp.value && norm(fr.inp.value) !== norm(hedef);
+    const dolu = tk.inp.value.replace(/\s/g, '');
+    el.innerHTML = `<div><span style="color:#FFC20E">E</span> #${no} · ${hedef}: <b style="letter-spacing:.3px">${g.takip}</b>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(g.alici || '').replace(/[<>&]/g, '')})</span>`}</div>
+      ${yanlisFirma ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Seçili firma "${fr.inp.value.replace(/[<>&]/g, '')}", gönderinin firması ${hedef}. Doldur'a basınca düzeltilir.</div>` : ''}
+      ${dolu && dolu !== g.takip ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Yazılı numara eşleşen gönderiyle aynı değil.</div>` : ''}
+      <button type="button" class="ensar-dbtn" style="margin-top:7px;font:inherit;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:8px;padding:6px 14px;cursor:pointer">⬇ Doldur</button>`;
+    el.querySelector('.ensar-dbtn').onclick = async e => {
+      e.preventDefault(); e.stopPropagation();
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Dolduruluyor…';
+      let firmaOk = true;
+      const f2 = alanBul('kargo firmasi'); if (f2) firmaOk = await firmaSec(f2.inp, hedef);
+      const t2 = alanBul('kargo takip numarasi'); if (t2) degerYaz(t2.inp, g.takip);
+      el.dataset.dolu = '1';
+      el.innerHTML = firmaOk ? `<span style="color:#9fe0b6">✓ Dolduruldu: ${hedef} · ${g.takip}</span><div style="color:#ccc;font-weight:500;font-size:12px">Kontrol et, sonra ${d ? 'üstteki Kaydet\'e' : 'Onayla\'ya'} bas.</div>`
+        : `<span style="color:#ffb4a8">Takip numarası yazıldı ama firmayı seçemedim: Kargo Firması'ndan "${hedef}"i elle seç.</span>`;
+    };
+  }
+
   // ---------- izleme ----------
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
@@ -321,6 +404,7 @@
   new MutationObserver(kay => { if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) degisti = true; })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   function tara() {
+    try { doldurucu(); } catch (e) {}
     if (!degisti && Date.now() - sonTam < 20000) return;
     degisti = false; sonTam = Date.now();
     const L = listeTablosu();

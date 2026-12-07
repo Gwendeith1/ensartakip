@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.11.1",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "⬇ Doldur düğmesi: IdeaSoft'ta durumu Kargoya Verildi seçince açılan Kargo Firması / Kargo Takip Numarası alanlarının altında çıkar; eşleşen takip numarasını ve doğru kargo firmasını tek tıkla yazar. Kaydet/Onayla'ya sen basarsın"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Hem sipariş sayfasında hem listedeki Kargo Takip Numarası penceresinde çalışır; listede firma yanlış (ör. DHL) seçili gelirse uyarır ve düzeltir"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Eşleşme yoksa ya da yazılı numara eşleşen gönderiyle tutmuyorsa alanın altında uyarı görünür"
+      }
+    ]
+  },
+  {
     "surum": "1.11.0",
     "tarih": "2026-12-07",
     "notlar": [

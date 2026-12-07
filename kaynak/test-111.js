@@ -8,7 +8,7 @@ module.exports = (win, app) => {
       await bekle(1000);
       const S = global.ensarTest.sipYukle();
       const ozet = {}; for (const no in S) ozet[no] = S[no].kargo ? { takip: S[no].kargo.takip, emin: S[no].kargo.emin, teslim: !!S[no].kargo.teslim } : null;
-      const kalici = { alici106: S['106'] && S['106'].alici, il106: S['106'] && S['106'].il };
+      const kalici = { alici106: S['1106'] && S['1106'].alici, il106: S['1106'] && S['1106'].il };
       const r = await win.webContents.executeJavaScript(`(async()=>{
         document.querySelector('[data-g=siparis]').click(); await new Promise(r=>setTimeout(r,800));
         const c = document.querySelector('[data-fl=kesle]'); const chip = c && c.innerText; c.click(); await new Promise(r=>setTimeout(r,600));
@@ -18,11 +18,11 @@ module.exports = (win, app) => {
       fs.writeFileSync('/tmp/tst/302-program.png', (await win.webContents.capturePage()).toPNG());
       // "Yanlış" → 104 eşleşmesi kalkar, tekrar önerilmez
       const r2 = await win.webContents.executeJavaScript(`(async()=>{
-        const s = document.querySelector('.ke-sat[data-no="104"] [data-kh]'); if(!s) return 'yok'; s.click(); await new Promise(r=>setTimeout(r,800));
+        const s = document.querySelector('.ke-sat[data-no="1104"] [data-kh]'); if(!s) return 'yok'; s.click(); await new Promise(r=>setTimeout(r,800));
         return [...document.querySelectorAll('.sp-gun h4')].map(h=>h.innerText.replace(/\\n/g,' '));
       })()`);
       const S2 = global.ensarTest.sipYukle();
-      console.log('SONUC', JSON.stringify({ ozet, kalici, r, r2, red104: S2['104'].kargoRed, kargo104: S2['104'].kargo || null, hatalar }, null, 1));
+      console.log('SONUC', JSON.stringify({ ozet, kalici, r, r2, red104: S2['1104'].kargoRed, kargo104: S2['1104'].kargo || null, hatalar }, null, 1));
     } catch (e) { console.log('TEST HATA', e.stack); }
     app.cikiliyor = true; app.exit(0);
   });

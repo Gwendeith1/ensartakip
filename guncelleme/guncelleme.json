@@ -1,29 +1,25 @@
 {
-  "surum": "1.11.0",
+  "surum": "1.11.1",
   "programSurum": "1.11.0",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "🚚 Kargo eşle (Aras): Aras panelinde Gönderilen Kargolar (Tümü) listesini açınca uzantı gönderileri okur, alıcı adı + tarih + şehirle IdeaSoft siparişlerine eşleştirir"
+      "metin": "⬇ Doldur düğmesi: IdeaSoft'ta durumu Kargoya Verildi seçince açılan Kargo Firması / Kargo Takip Numarası alanlarının altında çıkar; eşleşen takip numarasını ve doğru kargo firmasını tek tıkla yazar. Kaydet/Onayla'ya sen basarsın"
     },
     {
       "tip": "yeni",
-      "metin": "Siparişler → 🚚 Kargo eşle: takip numarası girilecekler (tek tıkla kopyala), teslim edilenler, emin olunamayanlar (Doğru/Yanlış) ve Aras'ta kaydı bulunamayanlar ayrı ayrı listelenir"
-    },
-    {
-      "tip": "yeni",
-      "metin": "IdeaSoft sipariş sayfasında ve listede eşleşen takip numarası görünür; tıklayınca kopyalanır. Teslim edilen siparişlere '📬 teslim edildi' etiketi gelir"
+      "metin": "Hem sipariş sayfasında hem listedeki Kargo Takip Numarası penceresinde çalışır; listede firma yanlış (ör. DHL) seçili gelirse uyarır ve düzeltir"
     },
     {
       "tip": "iyilesti",
-      "metin": "Kargo firması kaydı ertesi gün (bazen öğlene kadar) girdiği için 'kayıt bulunamadı' uyarısı ancak sonraki iş günü 15:00'ten sonra çıkar; 15:00'ten sonra hazırlanan sipariş ertesi güne sayılır"
+      "metin": "Eşleşme yoksa ya da yazılı numara eşleşen gönderiyle tutmuyorsa alanın altında uyarı görünür"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.0.ensar",
-    "sha256": "16e479a9aa43c3c33d23f9753f008c39dfac13095488359da737b5095e280902",
-    "boyut": 435393
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.11.1.ensar",
+    "sha256": "52f4aec4c931c45c5850edc896e689f64f6fb0324753c4a7f6cc4917dea49feb",
+    "boyut": 441892
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.11.0.exe",
