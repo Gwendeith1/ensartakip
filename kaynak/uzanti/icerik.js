@@ -284,8 +284,11 @@
       if (k && k.kargo) {
         const kg = k.kargo, ok = kg.emin || kg.onay, tYap = kg.teslim && !/teslim|tamamlan/i.test(durum);
         if (tYap) h += `<span style="${ETK}background:#DCE8FB;color:#1d4ed8" title="Kargo ${kisaT(kg.teslim.tarih)} ${kg.teslim.saat || ''} teslim edildi${kg.teslim.alan ? ' (' + kg.teslim.alan.replace(/"/g, '') + ')' : ''}: durumu Teslim Edildi yap">📬 teslim edildi</span>`;
-        if (!/kargo|teslim|tamamlan/i.test(durum) || !ok) h += `<span class="ensar-kop" data-t="${kg.takip}" style="${ETK}background:${ok ? '#DDF3E5;color:#22633b' : '#FDE3CF;color:#a0501a'};cursor:copy" title="${ok ? '' : 'Emin değilim: ' + String(kg.alici || '').replace(/"/g, '') + ' · '}Tıkla: takip numarasını kopyala">🚚 ${ok ? '' : '? '}${kg.takip} ⧉</span>`;
+        const gitti = /kargo|teslim|tamamlan/i.test(durum) && ok;
+        h += `<span class="ensar-kop" data-t="${kg.takip}" style="${ETK}background:${gitti ? '#EEEEEE;color:#555' : ok ? '#DDF3E5;color:#22633b' : '#FDE3CF;color:#a0501a'};cursor:copy" title="${ok ? '' : 'Emin değilim: ' + String(kg.alici || '').replace(/"/g, '') + ' · '}Tıkla: takip numarasını kopyala">🚚 ${ok ? '' : '? '}${kg.takip} ⧉</span>`;
       }
+      const ETAD = { iptal: 'İptal', iade: 'İade', degisim: 'Değişim', teslimat: 'Teslimat değişikliği', bekle: 'Bekletiliyor', diger: 'Not' };
+      if (k && k.etiket && ETAD[k.etiket]) h += `<span style="${ETK}background:#F3E8D8;color:#7a4a20" title="${String(k.not || '').replace(/"/g, '&quot;')}">🏷 ${ETAD[k.etiket]}</span>`;
       if (k && k.arama && !k.arama.bitti) h += `<span style="${ETK}background:#EDE5FA;color:#5b2ea8" title="${(k.arama.konu || '').replace(/"/g, '&quot;')}">📞 ${k.arama.saat}</span>`;
       if (son && son.no === o.no) { h += `<span style="${ETK}background:#FFC20E;color:#1E1E1E;font-weight:800" title="En son çıktı aldığın sipariş">EN SON</span>`; tr.style.boxShadow = 'inset 5px 0 0 #FFC20E'; }
       if (h) { const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.style.cssText = 'display:block;margin:4px 0 0 -8px;line-height:1.9'; sp.innerHTML = h; hucre.insertAdjacentElement('afterend', sp);
@@ -338,6 +341,8 @@
     return null;
   }
   const FIRMA_AD = { aras: 'Aras Kargo', dhl: 'DHL eCommerce' };
+  // İzleme dönemi: eşleşmeler doğrulanana kadar otomatik doldurma kapalı, yalnızca kopyalama var.
+  const DOLDUR_ACIK = false;
   function degerYaz(inp, v) {
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     inp.focus(); set.call(inp, v);
@@ -382,9 +387,13 @@
     const yanlisFirma = fr && fr.inp.value && norm(fr.inp.value) !== norm(hedef);
     const dolu = tk.inp.value.replace(/\s/g, '');
     el.innerHTML = `<div><span style="color:#FFC20E">E</span> #${no} · ${hedef}: <b style="letter-spacing:.3px">${g.takip}</b>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(g.alici || '').replace(/[<>&]/g, '')})</span>`}</div>
-      ${yanlisFirma ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Seçili firma "${fr.inp.value.replace(/[<>&]/g, '')}", gönderinin firması ${hedef}. Doldur'a basınca düzeltilir.</div>` : ''}
+      ${yanlisFirma ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Seçili firma "${fr.inp.value.replace(/[<>&]/g, '')}", gönderinin firması ${hedef}. ${DOLDUR_ACIK ? "Doldur'a basınca düzeltilir." : 'Firmayı ' + hedef + ' olarak değiştir.'}</div>` : ''}
       ${dolu && dolu !== g.takip ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Yazılı numara eşleşen gönderiyle aynı değil.</div>` : ''}
-      <button type="button" class="ensar-dbtn" style="margin-top:7px;font:inherit;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:8px;padding:6px 14px;cursor:pointer">⬇ Doldur</button>`;
+      ${DOLDUR_ACIK ? '<button type="button" class="ensar-dbtn" style="margin-top:7px;font:inherit;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:8px;padding:6px 14px;cursor:pointer">⬇ Doldur</button>'
+        : `<button type="button" class="ensar-kbtn" style="margin-top:7px;font:inherit;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:8px;padding:6px 14px;cursor:pointer">⧉ Takip no'yu kopyala</button><span style="color:#aaa;font-weight:500;font-size:12px;margin-left:8px">Otomatik doldurma izleme dönemi bitince açılacak</span>`}`;
+    const kb = el.querySelector('.ensar-kbtn');
+    if (kb) kb.onclick = e => { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(g.takip).then(() => { kb.textContent = '✓ Kopyalandı — alana yapıştır (Ctrl+V)'; }, () => { kb.textContent = 'Kopyalanamadı'; }); };
+    if (!DOLDUR_ACIK) return;
     el.querySelector('.ensar-dbtn').onclick = async e => {
       e.preventDefault(); e.stopPropagation();
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Dolduruluyor…';

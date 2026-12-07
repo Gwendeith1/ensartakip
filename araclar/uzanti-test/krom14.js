@@ -5,17 +5,17 @@ const puppeteer = require('puppeteer-core'), fs = require('fs'); const UZ = proc
   const p = await b.newPage(); await p.setViewport({ width: 1400, height: 850 }); const S = {}; const L = m => console.log('ADIM', m);
   await p.goto('https://esasweb.araskargo.com.tr/FrmMain.aspx'); await b2(5000);
   // liste penceresi (firma DHL hazır gelir; 102 Aras'ta)
-  L('aras'); await p.goto('https://127.0.0.1:8443/liste4'); await b2(4000); L('liste');
+  L('aras'); await p.goto('https://127.0.0.1:8443/liste4'); await b2(4000); L('liste'); S.listeEtiket = await p.evaluate(() => [...document.querySelectorAll('.ensar-etiket')].map(e => e.innerText.replace(/\s+/g, ' ')));
   await p.click('.m[data-no="1102"]'); await b2(2500);
   S.listeKutu = await p.evaluate(() => { const e = document.querySelector('.ensar-doldur'); return e ? e.innerText.replace(/\n/g, ' | ') : 'YOK'; });
   await p.screenshot({ path: '/tmp/tst/310-liste-oncesi.png' });
-  L('kutu '+S.listeKutu); await p.click('.ensar-dbtn'); await b2(1500); L('tik');
+  L('kutu '+S.listeKutu); await p.evaluate(() => document.querySelector('.ensar-kbtn').click()); await b2(1500); L('tik');
   S.listeSonra = await p.evaluate(() => ({ firma: document.getElementById('firma').value, takip: document.getElementById('takip').value, model: window.__takip, kutu: document.querySelector('.ensar-doldur').innerText.replace(/\n/g, ' | ') }));
   await p.screenshot({ path: '/tmp/tst/311-liste-sonra.png' });
   // detay sayfası
   await p.goto('https://127.0.0.1:8443/admin/order?no=1103&durum=Kargoya%20Verildi&kargo=1'); await b2(4000);
   S.detayKutu = await p.evaluate(() => { const e = document.querySelector('.ensar-doldur'); return e ? e.innerText.replace(/\n/g, ' | ') : 'YOK'; });
-  await p.evaluate(() => document.querySelector('.ensar-dbtn').click()); await b2(1200);
+  await p.evaluate(() => document.querySelector('.ensar-kbtn').click()); await b2(1200);
   S.detaySonra = await p.evaluate(() => ({ firma: document.getElementById('firma').value, takip: document.getElementById('takip').value, kutu: (document.querySelector('.ensar-doldur')||{}).innerText, n: document.querySelectorAll('.ensar-doldur').length }));
   await p.screenshot({ path: '/tmp/tst/312-detay.png' });
   await p.goto('https://127.0.0.1:8443/admin/order?no=1106&kargo=1'); await b2(4000);

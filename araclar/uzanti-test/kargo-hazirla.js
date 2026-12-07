@@ -23,6 +23,7 @@ const satirlar = [
   ['6093000000104', 'EMRE ÇELİK', 'MUĞLA', D2, null],
   ['6093000000900', 'KC MÜHENDİSLİK MAKİNA ENERJİ SANAYİ VE TİCARET LTD ŞTİ', 'ANKARA', D3, [D2, '10:18', 'KC MÜHENDİSLİK']],
   ['6093000000901', 'ATEL DIŞ TİCARET', 'İSTANBUL', D2, null],
+  ['6093000000904', 'ADİL DEMİRCİOĞLU', 'İSTANBUL', D0, null], // liste4'te 06 Ara 22:40, Kargoya Verildi
 ];
 const th = t => `<td class="h"><a href="#">${t}</a> <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></td>`;
 const BAS = ['Sıra', 'Seri', 'İrs.No', 'Ref.No', 'İrs.Tarih', 'Müş.<br>İrs.No', 'MÖK', 'ÖT', 'Çıkış<br>Şubesi', 'Teslimat<br>Şubesi', 'Gönderici Adı', 'Sevk Adresi', 'Alıcı Kodu', 'Alıcı Adı', 'Şehir', 'Adet', 'Desi', 'Tutar<br>(Kdv\'siz)', 'Teslim Alan', 'Teslim<br>Tarihi', 'Teslim<br>Saati', 'Telefon No', 'İade', 'Tahsilatlı<br>Kargo', 'Kargo_Icerik', 'Kargo TakipNo', 'Ağırlık(Kg)', 'Hacim(Dm3)'];

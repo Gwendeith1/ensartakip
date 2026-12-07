@@ -280,6 +280,7 @@ function gorevKonumla() {
 }
 
 /* ---------------- sipariş takibi (tarayıcı uzantısı ↔ yerel sunucu) ---------------- */
+const KE = require('./kargo-esle');
 const SIP_PORTLAR = [47321, 37321, 27321]; // ilki doluysa (ör. Windows'un ayırdığı aralık) sıradakiler denenir
 let sunucuDurum = { port: 0, hata: '' };
 let siparisler = null, uzantiSon = 0, uzantiSurum = '';
@@ -334,7 +335,7 @@ function sipIsle(o) {
     const d = String(o.durum).replace(/\s+/g, ' ').trim().slice(0, 40);
     if (d && d !== s.durum) {
       s.durumlar.push({ z, d }); if (s.durumlar.length > 20) s.durumlar.shift();
-      if (FATURA_DURUM.test(d) && !s.fatura) s.fatura = { z, d, oto: true, ilkGorus: !s.durum };
+      if (FATURA_DURUM.test(d) && !s.fatura && !s.kapaliGeldi) s.fatura = { z, d, oto: true, ilkGorus: !s.durum };
       if (IPTAL_DURUM.test(d)) s.iptal = z; else delete s.iptal;
       s.durum = d;
     }
@@ -343,19 +344,23 @@ function sipIsle(o) {
   return s;
 }
 function sipListeIsle(satirlar) {
-  const S = sipYukle(), sonuc = {};
+  const S = sipYukle(), sonuc = {}; let yeniKapali = false;
   (Array.isArray(satirlar) ? satirlar : []).slice(0, 200).forEach(o => {
     const no = String(o && o.no || '').replace(/\D/g, ''); if (!no) return;
     const yeni = !S[no];
-    // listede görülen eski, zaten kapanmış siparişleri boşuna kaydetme
-    if (yeni && o.durum && (FATURA_DURUM.test(o.durum) || IPTAL_DURUM.test(o.durum))) return;
+    if (yeni && o.durum && IPTAL_DURUM.test(o.durum)) return;
+    // listede zaten kargoya verilmiş görülen siparişler: son 10 günün olanlarını yalnızca kargo eşleştirmesi için tut (çıktı/fatura sayılmaz)
+    if (yeni && o.durum && FATURA_DURUM.test(o.durum)) {
+      const st = KE.siparisTarihi(o.tarih); if (!st || st.gun < KE.isoGun(Date.now() - 10 * 86400000)) return;
+      S[no] = { no, ilk: Date.now(), cikti: [], durumlar: [], kapaliGeldi: true, kaynak: 'liste' }; yeniKapali = true;
+    }
     sonuc[no] = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true }));
   });
+  if (yeniKapali && Object.keys(kargoYukle().G).length) kargoUygula(); // yeni gelenler hemen eşleşsin (sonuc aynı nesneler)
   sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', sonuc);
   return sonuc;
 }
 /* ---------------- kargo eşleştirme (Aras / DHL panelinden okunan gönderiler) ---------------- */
-const KE = require('./kargo-esle');
 const KARGO_YOL = () => path.join(klasor(), 'kargolar.json');
 let kargolar = null;
 function kargoYukle() {
@@ -377,11 +382,14 @@ function kargoOzet() {
   return {
     okuma: K.okuma,
     gonderi: Object.keys(K.G).length,
-    girilecek: eslesen.filter(s => ok(s) && !KARGO_GITTI.test(s.durum || '')).map(s => s.no),
+    // okunan bütün gönderiler (son okuma aralığı önce), hangi siparişle eşleştiği
+    gonderiler: (() => { const es = {}; eslesen.forEach(s => { es[s.kargo.takip] = s.no; }); const a = (K.okuma.aras || {}).bas || '';
+      return Object.values(K.G).filter(g => !a || g.tarih >= KE.isGunuEkle(a, -3)).sort((x, y) => (y.tarih + y.takip).localeCompare(x.tarih + x.takip)).slice(0, 400).map(g => Object.assign({}, g, { no: es[g.takip] || '' })); })(),
+    girilecek: eslesen.filter(s => ok(s) && !KARGO_GITTI.test(s.durum || '') && s.etiket !== 'iptal').map(s => s.no),
     teslimYap: eslesen.filter(s => ok(s) && s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || '')).map(s => s.no),
     kontrol: eslesen.filter(s => !ok(s)).map(s => s.no),
     tamam: eslesen.filter(s => ok(s) && KARGO_GITTI.test(s.durum || '') && !(s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || ''))).map(s => s.no),
-    eksik: L.filter(s => !s.kargo && !s.iptal && !/iptal|iade/i.test(s.durum || '') && !KARGO_GITTI.test(s.durum || '') && ((s.cikti || []).length || s.fatura) && KE.eksikMi(s, K.okuma.aras, simdi)).map(s => s.no)
+    eksik: L.filter(s => !s.kargo && !s.iptal && !s.etiket && !/iptal|iade/i.test(s.durum || '') && !KARGO_GITTI.test(s.durum || '') && ((s.cikti || []).length || s.fatura) && KE.eksikMi(s, K.okuma.aras, simdi)).map(s => s.no)
   };
 }
 function kargoUygula() {
@@ -656,6 +664,7 @@ function ipcKur() {
     if (alan === 'fatura') { if (deger) s.fatura = { z: Date.now(), el: true }; else delete s.fatura; }
     if (alan === 'not') s.not = String(deger || '').slice(0, 200);
     if (alan === 'arama') return aramaKur(s.no, deger);
+    if (alan === 'etiket') { if (deger) s.etiket = String(deger).slice(0, 30); else delete s.etiket; sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'kargoOnay' && s.kargo) {
       if (deger) { s.kargo.onay = Date.now(); s.kargo.emin = true; sipKaydet(); kargoUygula(); return s; }
       s.kargoRed = (s.kargoRed || []).concat(s.kargo.takip).slice(-10); delete s.kargo; sipKaydet(); kargoUygula(); return s;

@@ -34,12 +34,28 @@ function adPuan(a, b) {
   return 0;
 }
 
+// IdeaSoft sipariş tarihi: "07 Ara 04:30" (liste) ya da "07/12/2026 04:30:02" (detay) → {gun, saat}
+const AY = { oca: 1, sub: 2, mar: 3, nis: 4, may: 5, haz: 6, tem: 7, agu: 8, eyl: 9, eki: 10, kas: 11, ara: 12 };
+function siparisTarihi(t, simdi) {
+  t = String(t || '');
+  let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})\D+(\d{1,2}):(\d{2})/.exec(t);
+  if (m) return { gun: m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]), saat: +m[4] };
+  m = /(\d{1,2})\s+([a-zçğıöşü]{3})\D*(\d{1,2})?:?(\d{2})?/i.exec(t.toLocaleLowerCase('tr'));
+  if (m) { const ay = AY[norm(m[2])]; if (!ay) return null; const b = new Date(simdi || Date.now()); let y = b.getFullYear(); if (ay > b.getMonth() + 2) y--; return { gun: y + '-' + pad(ay) + '-' + pad(+m[1]), saat: m[3] ? +m[3] : 0 }; }
+  return null;
+}
+
 // siparişin kargoya verilmesi beklenen gün: kargo çıktısının alındığı gün; 15:00'ten sonra hazırlandıysa sonraki iş günü
 function gonderiGunu(s) {
   const c = (s.cikti || []);
   const k = c.find(x => /kargo/i.test(x.b || '')) || c[0];
   const z = k ? k.z : (s.fatura && s.fatura.z) || 0;
-  if (!z) return null;
+  if (!z) {
+    // çıktısı bizde yok (uzantıdan önce hazırlanmış ya da listede zaten kapalı görülmüş): sipariş tarihinden say
+    const st = siparisTarihi(s.tarih); if (!st) return null;
+    let gun = st.gun; if (isoDate(gun).getDay() === 0 || st.saat >= 15) gun = isGunuEkle(gun, 1);
+    return { gun, cikti: st.gun, tahmini: true };
+  }
   const d = new Date(z);
   let gun = isoGun(z);
   if (d.getDay() === 0 || d.getHours() >= 15) gun = isGunuEkle(gun, 1);
@@ -50,7 +66,7 @@ const KAPALI = /iptal|iade/i;
 // eşleştirmeye girecek siparişler: çıktısı alınmış ya da faturası kesilmiş, iptal değil, son 20 gün
 function adaylar(S, simdi) {
   const sinir = simdi - 20 * 86400000;
-  return Object.values(S).filter(s => s && s.no && !s.iptal && !KAPALI.test(s.durum || '') && ((s.cikti || []).length || s.fatura) && (s.son || s.ilk || 0) > sinir);
+  return Object.values(S).filter(s => s && s.no && !s.iptal && s.etiket !== 'iptal' && !KAPALI.test(s.durum || '') && ((s.cikti || []).length || s.fatura || s.kapaliGeldi || /kargo|teslim/i.test(s.durum || '')) && (s.son || s.ilk || 0) > sinir);
 }
 
 function puanla(s, g) {
@@ -59,8 +75,10 @@ function puanla(s, g) {
   if (ad < 2) return null;
   if (g.tarih < gg.cikti) return null; // çıktıdan önce gönderilmiş olamaz
   const fark = isGunuFark(gg.gun, g.tarih);
-  if (fark < -1 || fark > 3) return null;
-  let p = ad * 2 + (fark === 0 ? 2 : Math.abs(fark) === 1 ? 1 : 0);
+  if (fark < -1 || fark > (gg.tahmini ? 5 : 3)) return null;
+  // çıktı saati biliniyorsa gün tutması güçlü kanıt; yalnızca sipariş tarihi biliniyorsa zayıf
+  let p = ad * 2 + (gg.tahmini ? (fark >= 0 && fark <= 2 ? 1 : 0) : fark === 0 ? 2 : Math.abs(fark) === 1 ? 1 : 0);
+  if (gg.tahmini) p += 1; // ölçek aynı kalsın (tam ad + gün tutarsa 7)
   if (s.il && g.sehir) p += norm(s.il) === norm(g.sehir) ? 1 : -4;
   return { p, ad, fark };
 }
@@ -75,7 +93,7 @@ function esle(S, G, simdi) {
     const red = new Set((s.kargoRed || []));
     for (const g of gonderiler) {
       if (kullanilan.has(g.takip) || red.has(g.takip)) continue;
-      const r = puanla(s, g); if (r) ciftler.push({ s, g, ...r });
+      const r = puanla(s, g); if (r) ciftler.push({ s, g, ...r, tahmini: !!(gonderiGunu(s) || {}).tahmini });
     }
   }
   ciftler.sort((a, b) => b.p - a.p);
@@ -84,7 +102,7 @@ function esle(S, G, simdi) {
     if (alinan.has(c.g.takip) || atanan.has(c.s.no)) continue;
     // aynı sipariş için eşit puanlı başka gönderi ya da aynı gönderi için eşit puanlı başka sipariş varsa emin değiliz
     const rakip = ciftler.some(d => d !== c && d.p === c.p && ((d.s === c.s && !alinan.has(d.g.takip)) || (d.g === c.g && !atanan.has(d.s.no))));
-    const emin = c.ad >= 3 && c.fark >= 0 && c.fark <= 1 && !rakip && c.p >= 7;
+    const emin = c.ad >= 3 && c.fark >= 0 && c.fark <= (c.tahmini ? 2 : 1) && !rakip && c.p >= 7;
     sonuc[c.s.no] = { takip: c.g.takip, emin, puan: c.p };
     alinan.add(c.g.takip); atanan.add(c.s.no);
   }
@@ -100,4 +118,4 @@ function eksikMi(s, okuma, simdi) {
   return simdi >= +sinir && okuma.z >= +sinir; // liste bu sınırdan sonra okunmuş olmalı
 }
 
-module.exports = { norm, adPuan, gonderiGunu, isGunuEkle, isGunuFark, tarihIso, esle, eksikMi, isoGun, adaylar };
+module.exports = { norm, adPuan, gonderiGunu, isGunuEkle, isGunuFark, tarihIso, esle, eksikMi, isoGun, adaylar, siparisTarihi };

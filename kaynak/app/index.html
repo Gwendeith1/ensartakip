@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.11.1">
+<meta name="ensar-surum" content="1.11.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -644,7 +644,7 @@
   .sp-gun h4 span.bek{color:#c0601c}
   .sp-satir{display:grid;grid-template-columns:120px minmax(0,1fr) 150px 210px 330px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px;border-left:4px solid transparent}
   .sp-satir:last-child{border-bottom:none}
-  .ke-sat{display:grid;grid-template-columns:110px minmax(0,1fr) 120px 230px 250px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px}
+  .ke-sat{display:grid;grid-template-columns:110px minmax(0,1fr) 110px 210px 360px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px}
   .ke-sat:last-child{border-bottom:none}
   .ke-sat .no{font-size:15px;font-weight:800;cursor:pointer}
   .ke-sat small{display:block;color:var(--gri);font-size:12px}
@@ -3771,6 +3771,17 @@ document.addEventListener('mousemove', e=>{
 
 /* ================= SİPARİŞ TAKİBİ ================= */
 let SIP = {}, spFiltre = 'hepsi', spAra = '', spUzanti = {son:0}, KOZ = null;
+const SP_ETIKET = {iptal:['İptal','#555','#eee'], iade:['İade','#9a3412','#FBE3D9'], degisim:['Değişim','#5b2ea8','#EDE5FA'], teslimat:['Teslimat değişikliği','#1d4ed8','#DCE8FB'], bekle:['Bekletiliyor','#a0501a','#FDE3CF'], diger:['Not var','#22633b','#DDF3E5']};
+const spEtiketHap = x => x.etiket && SP_ETIKET[x.etiket] ? `<span class="sp-hap" style="background:${SP_ETIKET[x.etiket][2]};color:${SP_ETIKET[x.etiket][1]}" title="${esc(x.not||'')}">🏷 ${SP_ETIKET[x.etiket][0]}${x.not?' · '+esc(x.not.slice(0,24)):''}</span>` : '';
+const spEtiketSec = x => `<select data-et title="Etiket: iptal, iade, değişim…" style="font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:4px 4px;background:#fff;max-width:96px"><option value="">🏷 Etiket</option>${Object.entries(SP_ETIKET).map(([k,v])=>`<option value="${k}" ${x.etiket===k?'selected':''}>${v[0]}</option>`).join('')}${x.etiket?'<option value="-">✕ Kaldır</option>':''}</select>`;
+async function spEtiketBagla(kap){
+  kap.querySelectorAll('[data-et]').forEach(sel=>{ const r = sel.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
+    sel.onclick = e=>e.stopPropagation();
+    sel.onchange = async ()=>{ const v = sel.value==='-' ? '' : sel.value; let y = await M.siparisIsaret(x.no,'etiket',v);
+      if(v){ const n = await soruSor('#'+x.no+' · '+SP_ETIKET[v][0]+' — kısa not (boş bırakabilirsin)', x.not||''); if(n!==null) y = await M.siparisIsaret(x.no,'not',n) || y; }
+      if(y){ SIP[x.no] = y; } try{ KOZ = await M.kargoOzet(); }catch(e){} siparisCiz(); toast(v ? '#'+x.no+' etiketlendi: '+SP_ETIKET[v][0] : 'Etiket kaldırıldı'); };
+  });
+}
 const SP_AY = {oca:1,şub:2,sub:2,mar:3,nis:4,may:5,haz:6,tem:7,ağu:8,agu:8,eyl:9,eki:10,kas:11,ara:12};
 function spTarihGun(t){
   t = String(t||'');
@@ -3795,7 +3806,7 @@ function siparisCiz(){
   const yaz = spYazdirilmadi(), qRakam = q.replace(/\D/g,'');
   const kargoB = spKargoBek();
   const keN = KOZ ? ['girilecek','teslimYap','kontrol','eksik'].reduce((t,k)=>t+(KOZ[k]||[]).filter(n=>SIP[n]).length,0) : 0;
-  let liste = L.filter(x=> spFiltre==='kargo' ? kargoB.includes(x) : spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='yeni' ? yaz.includes(x) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
+  let liste = L.filter(x=> q || !x.kapaliGeldi || (x.cikti||[]).length).filter(x=> spFiltre==='kargo' ? kargoB.includes(x) : spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='yeni' ? yaz.includes(x) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
     .filter(x=>!q || ('#'+x.no+' '+(x.ref||'')+' '+(x.urun||'')+' '+(x.tutar||'')+' '+(x.musteri||'')).toLocaleLowerCase('tr').includes(q) || (qRakam.length>=4 && String(x.telefon||'').replace(/\D/g,'').includes(qRakam)));
   const gunler = {}; liste.forEach(x=>{ (gunler[spGun(x)] ||= []).push(x); });
   const gunL = Object.keys(gunler).sort().reverse().slice(0, 45);
@@ -3809,8 +3820,8 @@ function siparisCiz(){
       <div class="no" ${x.url?'data-ac':'data-kop'} title="${x.url?'IdeaSoft\'ta sipariş sayfasını aç':'Numarayı kopyala'}">#${esc(x.no)}${x.url?' <span style="font-size:12px">↗</span>':''}<small>${esc(x.ref||'')}</small></div>
       <div class="ur"><div>${x.musteri?`<b>${esc(x.musteri)}</b>${x.urun?' · ':''}`:''}${esc(x.urun||(x.musteri?'':'—'))}</div><small>${x.telefon?'☎ '+esc(x.telefon)+' · ':''}${[x.tutar, x.tarih?'sipariş '+x.tarih.slice(0,16):'' , x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small></div>
       <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}${kargoN>1?`<br><span class="sp-hap" style="background:#B3261E;color:#fff;margin-top:3px;white-space:normal" title="${c.map(y=>kisaTarih(tsGun(y.z))+' '+saatYaz(y.z)+' · '+esc(y.b||'')).join('\n')}">⚠ Kargo ${kargoN} kez yazdırıldı</span>`:''}</div>
-      <div>${hap}${x.kargo?`<br><span class="sp-hap" data-takip="${esc(x.kargo.takip)}" style="margin-top:4px;cursor:copy;background:${x.kargo.emin||x.kargo.onay?'#DDF3E5;color:#22633b':'#FDE3CF;color:#a0501a'}" title="${x.kargo.emin||x.kargo.onay?'':'Emin değilim · '}Alıcı: ${esc(x.kargo.alici||'')} · gönderi ${kisaTarih(x.kargo.tarih)} — tıkla: kopyala">🚚 ${x.kargo.emin||x.kargo.onay?'':'? '}${esc(x.kargo.takip)} ⧉</span>${x.kargo.teslim?`<br><span class="sp-hap" style="margin-top:4px;background:#DCE8FB;color:#1d4ed8">📬 Teslim ${kisaTarih(x.kargo.teslim.tarih)} ${esc(x.kargo.teslim.saat||'')}</span>`:''}`:''}${x.arama?`<br><span class="sp-hap" style="margin-top:4px;background:${x.arama.bitti?'#DDF3E5;color:#22633b':'#EDE5FA;color:#5b2ea8'}" title="${esc(x.arama.konu||'')}">${x.arama.bitti?'✓ Arandı':'📞 '+(x.arama.gun!==b?kisaTarih(x.arama.gun)+' ':'')+x.arama.saat}${x.arama.konu?' · '+esc(x.arama.konu.slice(0,28)):''}</span>`:''}</div>
-      <div class="ak">${x.iptal||!c.length?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap; uzantı bunu görünce kendiliğinden yeşile döner.">Elle işaretle ✓</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}<button data-ara title="Müşteriyi arayacağım: göreve ekle, saatinde hatırlat">📞</button><button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
+      <div>${hap}${x.etiket?'<br>'+spEtiketHap(x).replace('class="sp-hap"','class="sp-hap" style="margin-top:4px;"').replace('" style="background','background'):''}${x.kargo?`<br><span class="sp-hap" data-takip="${esc(x.kargo.takip)}" style="margin-top:4px;cursor:copy;background:${x.kargo.emin||x.kargo.onay?'#DDF3E5;color:#22633b':'#FDE3CF;color:#a0501a'}" title="${x.kargo.emin||x.kargo.onay?'':'Emin değilim · '}Alıcı: ${esc(x.kargo.alici||'')} · gönderi ${kisaTarih(x.kargo.tarih)} — tıkla: kopyala">🚚 ${x.kargo.emin||x.kargo.onay?'':'? '}${esc(x.kargo.takip)} ⧉</span>${x.kargo.teslim?`<br><span class="sp-hap" style="margin-top:4px;background:#DCE8FB;color:#1d4ed8">📬 Teslim ${kisaTarih(x.kargo.teslim.tarih)} ${esc(x.kargo.teslim.saat||'')}</span>`:''}`:''}${x.arama?`<br><span class="sp-hap" style="margin-top:4px;background:${x.arama.bitti?'#DDF3E5;color:#22633b':'#EDE5FA;color:#5b2ea8'}" title="${esc(x.arama.konu||'')}">${x.arama.bitti?'✓ Arandı':'📞 '+(x.arama.gun!==b?kisaTarih(x.arama.gun)+' ':'')+x.arama.saat}${x.arama.konu?' · '+esc(x.arama.konu.slice(0,28)):''}</span>`:''}</div>
+      <div class="ak">${x.iptal||!c.length?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Programda elle işaretler. Asıl kayıt için IdeaSoft'ta durumu Hazırlanıyor yap; uzantı bunu görünce kendiliğinden yeşile döner.">Elle işaretle ✓</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}${spEtiketSec(x)}<button data-ara title="Müşteriyi arayacağım: göreve ekle, saatinde hatırlat">📞</button><button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
     </div>`;
   };
   kap.innerHTML = `<div class="sp-ust">
@@ -3840,6 +3851,8 @@ function siparisCiz(){
     r.querySelector('[data-ara]').onclick = ()=>aramaAc(x);
     r.querySelector('[data-sil]').onclick = async ()=>{ if(!await onayla(`#${x.no} listeden silinsin mi?`,{evet:'Sil',tehlikeli:true})) return; await M.siparisIsaret(x.no,'sil'); delete SIP[x.no]; siparisCiz(); };
   });
+  kap.querySelectorAll('[data-gk]').forEach(k=>k.onclick = ()=>metinKopyala(k.dataset.gk));
+  spEtiketBagla(kap);
   kap.querySelectorAll('.ke-sat').forEach(r=>{
     const x = SIP[r.dataset.no]; if(!x) return;
     r.querySelectorAll('[data-ac]').forEach(ab=>ab.onclick = ()=>x.url && M.siparisAc(x.url));
@@ -3851,21 +3864,27 @@ function siparisCiz(){
 function kargoEslePanel(){
   const o = KOZ || {}, a = o.okuma && o.okuma.aras, b = bugunISO();
   const L = k => (o[k]||[]).map(n=>SIP[n]).filter(Boolean);
-  const gir = L('girilecek'), tes = L('teslimYap'), kon = L('kontrol'), eks = L('eksik');
-  const nasil = `<ol><li>Aras kurumsal panelde <b>Gönderi Takip → Gönderilen Kargolar</b>’a gir.</li><li>Sevk adresinde <b>ENSAR MAKİNA ELETRİK SAN.TİC.LTD.ŞTİ.</b> işaretli olsun, <b>Başlangıç Tarihi</b>’ni 3 gün öncesine al.</li><li><b>Gönderilen Kargolar (Tümü)</b>’ne tıkla. Liste açılınca uzantı okur, sonuç buraya düşer.</li></ol>`;
+  const gir = L('girilecek'), tes = L('teslimYap'), kon = L('kontrol'), eks = L('eksik'), tam = L('tamam');
+  const nasil = `<ol><li>Aras kurumsal panelde <b>Gönderi Takip → Gönderilen Kargolar</b>’a gir.</li><li>Sevk adresinde <b>ENSAR MAKİNA ELETRİK SAN.TİC.LTD.ŞTİ.</b> işaretli olsun, <b>Başlangıç Tarihi</b>’ni 3 gün öncesine al.</li><li><b>Gönderilen Kargolar (Tümü)</b>’ne tıkla. Liste açılınca uzantı okur, sonuç buraya düşer.</li><li>IdeaSoft sipariş listesini de bir kez aç: kargoya verilmiş son siparişler de eşleştirmeye girer.</li></ol>`;
   if(!a) return `<div class="ke-bilgi"><b>🚚 Kargo eşle henüz çalışmadı</b>${nasil}<small style="color:var(--gri)">Panelde hiçbir şeye dokunulmaz, sadece ekrandaki liste okunur. DHL eklenecek.</small></div>`;
   const tar = iso => iso ? kisaTarih(iso) : '?';
   const ad = x => esc(x.alici||x.musteri||'');
   const no = x => `<div class="no" ${x.url?'data-ac':''}>#${esc(x.no)}${x.url?' <span style="font-size:12px">↗</span>':''}<small>${esc(x.durum||'')}</small></div>`;
-  const kg = x => { const k = x.kargo||{}; return `<div><b>${ad(x)}</b><small>Aras: ${esc(k.alici||'')}${k.sehir?' · '+esc(k.sehir):''}${x.il && k.sehir?' (sipariş: '+esc(x.il)+')':''}</small></div><div>${tar(k.tarih)}<small>gönderi tarihi</small></div><div class="tk">${esc(k.takip||'')}<small>${k.teslim?'📬 teslim '+tar(k.teslim.tarih)+' '+esc(k.teslim.saat||'')+(k.teslim.alan?' · '+esc(k.teslim.alan):''):'yolda'}</small></div>`; };
-  const bol = (bas, renk, l, satir, bos) => l.length ? `<div class="sp-gun"><h4 style="color:${renk}">${bas} <span>${l.length} sipariş</span></h4>${l.map(satir).join('')}</div>` : (bos||'');
-  return `<div class="ke-bilgi" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:260px"><b>🚚 Aras son okuma: ${tsGun(a.z)===b?'bugün ':kisaTarih(tsGun(a.z))+' '}${saatYaz(a.z)}</b> · ${a.n} gönderi${a.bas?` · aralık ${tar(a.bas)} – ${tar(a.bit)}`:''}<small style="display:block;color:var(--gri)">Yenilemek için Aras panelinde listeyi tekrar aç. IdeaSoft’a henüz hiçbir şey yazılmıyor; takip numarasını kopyalayıp sen giriyorsun. Eşleşmeler birkaç gün doğru çıkınca otomatik girişi açacağız.</small></div></div>
-    ${bol('✓ Takip numarası girilecek — durumu Kargoya Verildi yap', '#22633b', gir, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}<div class="ak"><button class="sari" data-kt>⧉ Takip no</button>${x.url?'<button data-ac>Aç ↗</button>':''}<button data-kh title="Bu eşleşme yanlış">✕</button></div></div>`)}
-    ${bol('📬 Teslim edildi — durumu Teslim Edildi yap', '#1d4ed8', tes, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}<div class="ak">${x.url?'<button class="sari" data-ac>Aç ↗</button>':''}<button data-kh title="Bu eşleşme yanlış">✕</button></div></div>`)}
-    ${bol('? Emin değilim — kontrol et', '#a0501a', kon, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}<div class="ak"><button class="sari" data-kd>Doğru ✓</button><button data-kh>Yanlış ✕</button><button data-kt>⧉</button></div></div>`)}
-    ${bol('✗ Aras’ta kargo kaydı bulunamadı', '#B3261E', eks, x=>{ const c = (x.cikti||[])[0]; return `<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}<div><b>${ad(x)}</b><small>${esc(x.urun||'')}</small></div><div>${c?kisaTarih(tsGun(c.z))+' '+saatYaz(c.z):'—'}<small>çıktı</small></div><div><small style="color:#B3261E">Gönderildi mi? DHL ile gittiyse sorun yok (DHL okuma yakında).</small></div><div class="ak">${x.url?'<button data-ac>Aç ↗</button>':''}</div></div>`; })}
-    ${!gir.length && !tes.length && !kon.length && !eks.length ? '<div class="bos" style="background:#fff;border-radius:var(--radius);padding:30px">Yapılacak bir şey yok 🎉 Eşleşen siparişlerin hepsi IdeaSoft’ta güncel.</div>' : ''}
-    <details class="ke-bilgi"><summary style="cursor:pointer;font-weight:700">Nasıl çalışır?</summary>${nasil}<p style="margin:8px 0 0">Eşleştirme: Aras’taki alıcı adı siparişteki ad soyadla (teslimat adı dahil), gönderi tarihi çıktı tarihiyle karşılaştırılır; şehir de tutarsa güven artar. 15:00’ten sonra hazırlanan sipariş ertesi iş gününe sayılır. Aras kaydı ertesi gün (bazen öğlene kadar) girdiği için “kayıt bulunamadı” uyarısı ancak sonraki iş günü 15:00’ten sonra okunan listede çıkar.</p></details>`;
+  const kg = x => { const k = x.kargo||{}; return `<div><b>${ad(x)}</b> ${spEtiketHap(x)}<small>Aras: ${esc(k.alici||'')}${k.sehir?' · '+esc(k.sehir):''}${x.il && k.sehir?' (sipariş: '+esc(x.il)+')':''}</small></div><div>${tar(k.tarih)}<small>gönderi tarihi</small></div><div class="tk">${esc(k.takip||'')}<small>${k.teslim?'📬 teslim '+tar(k.teslim.tarih)+' '+esc(k.teslim.saat||'')+(k.teslim.alan?' · '+esc(k.teslim.alan):''):'yolda'}</small></div>`; };
+  const bol = (bas, renk, l, satir, acik=true) => l.length ? `<details class="sp-gun" ${acik?'open':''}><summary style="list-style:none;cursor:pointer"><h4 style="color:${renk}">${bas} <span>${l.length}</span></h4></summary>${l.map(satir).join('')}</details>` : '';
+  const ak = (x, ekstra) => `<div class="ak">${ekstra||''}<button data-kt title="Takip numarasını kopyala">⧉ Kopyala</button>${x.url?'<button data-ac>Aç ↗</button>':''}${spEtiketSec(x)}<button data-kh title="Bu eşleşme yanlış">✕</button></div>`;
+  const G = o.gonderiler || [], esles = G.filter(g=>g.no).length;
+  const gSatir = g => { const x = g.no && SIP[g.no]; return `<div class="ke-sat" ${x?`data-no="${esc(x.no)}"`:''}><div>${x?`<div class="no" ${x.url?'data-ac':''}>#${esc(x.no)}</div>`:'<small style="color:var(--gri)">eşleşmedi</small>'}</div><div><b>${esc(g.alici||'')}</b><small>${esc(g.sehir||'')}${x?' · sipariş: '+ad(x):' · pazaryeri ya da takip öncesi sipariş olabilir'}</small></div><div>${tar(g.tarih)}<small>gönderi</small></div><div class="tk">${esc(g.takip)}<small>${g.teslimTarih?'📬 teslim '+tar(g.teslimTarih)+' '+esc(g.teslimSaat||''):'yolda'}</small></div><div class="ak"><button data-gk="${esc(g.takip)}">⧉ Kopyala</button></div></div>`; };
+  return `<div class="ke-bilgi"><b>🚚 Aras son okuma: ${tsGun(a.z)===b?'bugün ':kisaTarih(tsGun(a.z))+' '}${saatYaz(a.z)}</b> · ${a.n} gönderi${a.bas?` · aralık ${tar(a.bas)} – ${tar(a.bit)}`:''} · <b>${esles}</b> tanesi siparişle eşleşti
+      <small style="display:block;color:var(--gri)">İzleme dönemi: IdeaSoft’a hiçbir şey yazılmıyor ve “Doldur” kilitli. Takip numarasını buradan kopyalayıp girebilir, Aras’taki asıl kayıtla karşılaştırabilirsin. Yenilemek için Aras’ta listeyi tekrar aç.</small></div>
+    ${bol('✓ Takip numarası girilecek — durumu Kargoya Verildi yap', '#22633b', gir, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}${ak(x)}</div>`)}
+    ${bol('📬 Teslim edildi — durumu Teslim Edildi yap', '#1d4ed8', tes, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}${ak(x)}</div>`)}
+    ${bol('? Emin değilim — kontrol et', '#a0501a', kon, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}${ak(x,'<button class="sari" data-kd>Doğru ✓</button>')}</div>`)}
+    ${bol('✗ Aras’ta kargo kaydı bulunamadı — kargoya verilmeyen var mı?', '#B3261E', eks, x=>{ const c = (x.cikti||[])[0]; return `<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}<div><b>${ad(x)}</b> ${spEtiketHap(x)}<small>${esc(x.urun||'')}</small></div><div>${c?kisaTarih(tsGun(c.z))+' '+saatYaz(c.z):'—'}<small>çıktı</small></div><div><small style="color:#B3261E">Gönderildi mi? DHL ile gittiyse sorun yok (DHL okuma yakında). İptal/iade ise etiketle, listeden çıkar.</small></div><div class="ak">${x.url?'<button data-ac>Aç ↗</button>':''}${spEtiketSec(x)}</div></div>`; })}
+    ${!gir.length && !tes.length && !kon.length && !eks.length ? '<div class="bos" style="background:#fff;border-radius:var(--radius);padding:22px;margin-bottom:12px">Yapılacak bir şey yok 🎉</div>' : ''}
+    ${bol('✓ Eşleşenler — IdeaSoft’ta güncel', '#22633b', tam, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}${ak(x)}</div>`, true)}
+    ${bol('📋 Aras’ta okunan bütün gönderiler', 'var(--siyah)', G, gSatir, false)}
+    <details class="ke-bilgi"><summary style="cursor:pointer;font-weight:700">Nasıl çalışır?</summary>${nasil}<p style="margin:8px 0 0">Eşleştirme: Aras’taki alıcı adı siparişteki ad soyadla (teslimat adı dahil), gönderi tarihi çıktı tarihiyle (çıktı yoksa sipariş tarihiyle) karşılaştırılır; şehir de tutarsa güven artar. 15:00’ten sonra hazırlanan sipariş ertesi iş gününe sayılır. Aras kaydı ertesi gün (bazen öğlene kadar) girdiği için “kayıt bulunamadı” uyarısı ancak sonraki iş günü 15:00’ten sonra okunan listede çıkar. Etiketli (iptal, iade, değişim…) siparişler bu uyarıya girmez.</p></details>`;
 }
 async function uzantiKurulumAc(){
   acPerde('uzantiPerde');

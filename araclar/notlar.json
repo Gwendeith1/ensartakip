@@ -1,5 +1,6 @@
 [
-  {"tip":"yeni","metin":"⬇ Doldur düğmesi: IdeaSoft'ta durumu Kargoya Verildi seçince açılan Kargo Firması / Kargo Takip Numarası alanlarının altında çıkar; eşleşen takip numarasını ve doğru kargo firmasını tek tıkla yazar. Kaydet/Onayla'ya sen basarsın"},
-  {"tip":"yeni","metin":"Hem sipariş sayfasında hem listedeki Kargo Takip Numarası penceresinde çalışır; listede firma yanlış (ör. DHL) seçili gelirse uyarır ve düzeltir"},
-  {"tip":"iyilesti","metin":"Eşleşme yoksa ya da yazılı numara eşleşen gönderiyle tutmuyorsa alanın altında uyarı görünür"}
+  {"tip":"yeni","metin":"🚚 Kargo eşle ekranında artık eşleşen bütün siparişler (takip numarasıyla) ve Aras'ta okunan bütün gönderiler listelenir; hangisi hangi siparişle eşleşti, hangisi eşleşmedi görünür"},
+  {"tip":"yeni","metin":"🏷 Siparişlere etiket: İptal, İade, Değişim, Teslimat değişikliği, Bekletiliyor (kısa notla). Etiketli siparişler 'kargo kaydı bulunamadı' uyarısına girmez; IdeaSoft listesinde de görünür"},
+  {"tip":"iyilesti","metin":"IdeaSoft listesinde zaten Kargoya Verildi görünen son 10 günün siparişleri de eşleştirmeye girer (takip öncesi siparişler dahil)"},
+  {"tip":"iyilesti","metin":"İzleme dönemi: otomatik doldurma kilitli; IdeaSoft'taki Kargo Takip Numarası alanında 'Takip no'yu kopyala' düğmesi ve yanlış firma uyarısı var"}
 ]

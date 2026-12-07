@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.11.2",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "🚚 Kargo eşle ekranında artık eşleşen bütün siparişler (takip numarasıyla) ve Aras'ta okunan bütün gönderiler listelenir; hangisi hangi siparişle eşleşti, hangisi eşleşmedi görünür"
+      },
+      {
+        "tip": "yeni",
+        "metin": "🏷 Siparişlere etiket: İptal, İade, Değişim, Teslimat değişikliği, Bekletiliyor (kısa notla). Etiketli siparişler 'kargo kaydı bulunamadı' uyarısına girmez; IdeaSoft listesinde de görünür"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft listesinde zaten Kargoya Verildi görünen son 10 günün siparişleri de eşleştirmeye girer (takip öncesi siparişler dahil)"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "İzleme dönemi: otomatik doldurma kilitli; IdeaSoft'taki Kargo Takip Numarası alanında 'Takip no'yu kopyala' düğmesi ve yanlış firma uyarısı var"
+      }
+    ]
+  },
+  {
     "surum": "1.11.1",
     "tarih": "2026-12-07",
     "notlar": [
