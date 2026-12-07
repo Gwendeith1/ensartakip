@@ -1,42 +1,38 @@
 {
-  "surum": "1.8.0",
-  "programSurum": "1.8.0",
+  "surum": "1.8.1",
+  "programSurum": "1.8.1",
   "tarih": "2026-12-07",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Siparişler sayfası: IdeaSoft'ta Yazdır'a bastığın siparişler gün gün not edilir; durumu Hazırlanıyor yapınca 'fatura kesildi' olur. Faturası kesilmeyenler turuncu görünür"
+      "metin": "Çift çıktı kilidi: çıktısı daha önce alınmış bir siparişte Yazdır'a basınca yazdırma durdurulur ve uyarı çıkar; aynı ürün iki kez gönderilmez ('Yine de yazdır' ile geçilebilir)"
     },
     {
       "tip": "yeni",
-      "metin": "Tarayıcı uzantısı (bir kerelik kurulum): Siparişler sayfasındaki 'Kur' düğmesi adım adım gösterir; IdeaSoft sipariş sayfasında sol altta küçük E rozeti durumu gösterir"
+      "metin": "Önceki gün çıktısı alınıp faturası kesilmemiş sipariş açılınca IdeaSoft sayfasında kırmızı uyarı rozeti çıkar"
     },
     {
       "tip": "yeni",
-      "metin": "Akşam bildirimi faturası kesilmemiş siparişleri, sabah özeti dünden kalanları hatırlatır"
+      "metin": "Fatura hatırlatması: çıktıdan 2 saat sonra hâlâ Hazırlanıyor yapılmamış siparişler için bildirim (Ayarlar → Bildirimler'den süre)"
     },
     {
-      "tip": "yeni",
-      "metin": "Hızlı görev (Ctrl+Shift+G): hangi programda olursan ol küçük kutu açılır, 'yarın 14:00 Hüseyin Abi'yi ara' yaz, Enter"
+      "tip": "iyilesti",
+      "metin": "Siparişler listesinde kargo bilgisi iki kez yazdırılan siparişler kırmızı ile işaretlenir"
     },
     {
-      "tip": "yeni",
-      "metin": "Bildirimlerde ✓ Bitti ve ⏰ 1 saat sonra düğmeleri; program açmadan işi kapat ya da ertele"
-    },
-    {
-      "tip": "yeni",
-      "metin": "'Kimi bekliyorum' hatırlatması: bekleyen iş 2 iş gününü geçince 'sormak ister misin?' diye sorar (Ayarlar → Bildirimler'den gün sayısı)"
+      "tip": "iyilesti",
+      "metin": "Tarayıcı uzantısının yenisi küçük güncellemelerle de gelir; programda 'yenile' uyarısı çıkar"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.8.0.ensar",
-    "sha256": "ec230d28e129496b057210e786f9cdd28d6294fdbe922636a688278b4e8f8d68",
-    "boyut": 354412
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.8.1.ensar",
+    "sha256": "7eed483c34faf5aa716655ce26137a6e79a80cc00b1225c999884446d0d75a10",
+    "boyut": 370422
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.8.0.exe",
-    "sha256": "824c5e986ad0d0baf5dbf63af8c190bfb4eaa09f3bb3430a160e7f100ff24ce6",
-    "boyut": 74486020,
-    "programSurum": "1.8.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.8.1.exe",
+    "sha256": "061ea9218937424585dc4e9398565fbbcf409685786c4b707c3cb74db76dcd87",
+    "boyut": 74509157,
+    "programSurum": "1.8.1"
   }
 }

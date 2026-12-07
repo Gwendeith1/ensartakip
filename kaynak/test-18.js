@@ -11,6 +11,7 @@ module.exports = (win, app) => {
     fs.mkdirSync(K,{recursive:true}); fs.writeFileSync(path.join(K,'ensar-is-takip.json'), JSON.stringify(v));
     const dun = Date.now()-86400000;
     fs.writeFileSync(path.join(K,'siparisler.json'), JSON.stringify({
+      '22884': {no:'22884',ref:'NT38262P0004373620',urun:'QBRICK System One Organizer L 2.0 Takım Çantası',tutar:'2.200,00 TL',ilk:dun,cikti:[{z:dun,b:'Kargo Bilgisini (Ürün Özellikli) Yazdır'}],durumlar:[{z:dun,d:'Onaylandı'}],durum:'Onaylandı',son:dun},
       '22870': {no:'22870',ref:'NT1111',urun:'Knipex 87 01 250 Cobra',tutar:'1.450,00 TL',ilk:dun,cikti:[{z:dun,b:'Kargo Bilgisini Yazdır'}],durumlar:[],durum:'Onaylandı',son:dun},
       '22871': {no:'22871',ref:'NT1112',urun:'Metabo SB 18 LTX',tutar:'6.900,00 TL',ilk:dun,cikti:[{z:dun+600000,b:'Kargo Bilgisini Yazdır'}],durumlar:[],durum:'Hazırlanıyor',fatura:{z:dun+3600000,d:'Hazırlanıyor',oto:true},son:dun}}));
   }
@@ -23,6 +24,7 @@ module.exports = (win, app) => {
       S.siteden = (await istek('/siparis','POST',{no:'1',tur:'cikti'},'https://kotu-site.com')).kod;
       S.uzantidan = (await istek('/durum','GET',null,'chrome-extension://abc')).kod;
       S.uzantiKlasor = fs.existsSync(path.join(K,'Tarayici Uzantisi','manifest.json'));
+      S.uzDurum = await J(`window.ensar.uzantiDurum()`);
       S.bildirimler = await J(`[...document.querySelectorAll('#bildirimler .bld')].map(x=>x.querySelector('.ust b').textContent+' || '+[...x.querySelectorAll('.dugmeler button')].map(b=>b.textContent).join('/'))`);
       // Sordum düğmesi
       await J(`(()=>{ const x=[...document.querySelectorAll('#bildirimler .bld')].find(x=>x.textContent.includes('bekliyorsun')); if(x) [...x.querySelectorAll('.dugmeler button')].find(b=>b.textContent==='Sordum').click(); })()`); await b(300);
@@ -43,8 +45,8 @@ module.exports = (win, app) => {
       S.gorevGizli = !gp.isVisible();
       // Chrome uzantısını bekle
       console.log('HAZIR-KROM');
-      let s; for (let i = 0; i < 90; i++) { await b(1000); s = global.ensarTest.sipYukle()['22884']; if (s && s.fatura) break; }
-      S.siparis = s ? {cikti:s.cikti.length, durum:s.durum, fatura:!!s.fatura, urun:s.urun, tutar:s.tutar, ref:s.ref, tarih:s.tarih} : null;
+      let s; for (let i = 0; i < 90; i++) { await b(1000); s = global.ensarTest.sipYukle()['22890']; if (s && s.cikti && s.cikti.length) { await b(2500); break; } } s = global.ensarTest.sipYukle()['22884'];
+      S.siparis = s ? {ciktiler:s.cikti.map(c=>c.b), cikti:s.cikti.length, durum:s.durum, fatura:!!s.fatura, urun:s.urun, tutar:s.tutar, ref:s.ref, tarih:s.tarih} : null;
       await b(500);
       await J(`document.querySelector('.sekme[data-g=siparis]').click()`); await b(300);
       await J(`document.querySelector('[data-fl=hepsi]').click()`); await b(300);

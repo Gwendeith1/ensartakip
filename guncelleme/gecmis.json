@@ -1,5 +1,31 @@
 [
   {
+    "surum": "1.8.1",
+    "tarih": "2026-12-07",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Çift çıktı kilidi: çıktısı daha önce alınmış bir siparişte Yazdır'a basınca yazdırma durdurulur ve uyarı çıkar; aynı ürün iki kez gönderilmez ('Yine de yazdır' ile geçilebilir)"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Önceki gün çıktısı alınıp faturası kesilmemiş sipariş açılınca IdeaSoft sayfasında kırmızı uyarı rozeti çıkar"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Fatura hatırlatması: çıktıdan 2 saat sonra hâlâ Hazırlanıyor yapılmamış siparişler için bildirim (Ayarlar → Bildirimler'den süre)"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Siparişler listesinde kargo bilgisi iki kez yazdırılan siparişler kırmızı ile işaretlenir"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Tarayıcı uzantısının yenisi küçük güncellemelerle de gelir; programda 'yenile' uyarısı çıkar"
+      }
+    ]
+  },
+  {
     "surum": "1.8.0",
     "tarih": "2026-12-07",
     "notlar": [

@@ -77,6 +77,8 @@ async function yamaUygula(dosya, sessiz, otomatik) {
   if (!otomatik) { ayar.yenilik = { surum: yeni, notlar: [] }; ayarKaydet(); }
   if (hizliPencere && !hizliPencere.isDestroyed()) { hizliPencere.destroy(); hizliPencere = null; }
   if (notPencere && !notPencere.isDestroyed()) { notPencere.destroy(); notPencere = null; }
+  if (gorevPencere && !gorevPencere.isDestroyed()) { gorevPencere.destroy(); gorevPencere = null; }
+  uzantiYaz();
   if (pencere) { pencere.loadFile(YAMA_YOL()); pencereGoster(); }
   return { ok: true, surum: yeni };
 }
@@ -279,7 +281,7 @@ function gorevKonumla() {
 
 /* ---------------- sipariş takibi (tarayıcı uzantısı ↔ yerel sunucu) ---------------- */
 const SIP_PORT = 47321;
-let siparisler = null, uzantiSon = 0;
+let siparisler = null, uzantiSon = 0, uzantiSurum = '';
 const SIP_YOL = () => path.join(klasor(), 'siparisler.json');
 function sipYukle() { if (siparisler) return siparisler; try { siparisler = JSON.parse(fs.readFileSync(SIP_YOL(), 'utf8')) || {}; } catch (e) { siparisler = {}; } return siparisler; }
 let sipZaman = null;
@@ -294,6 +296,7 @@ function sipIsle(o) {
   al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300);
   if (o.url && /^https?:\/\//i.test(o.url)) s.url = String(o.url).slice(0, 500);
   s.son = z;
+  if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
   if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
   if (o.durum) {
     const d = String(o.durum).replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -331,11 +334,17 @@ function sunucuKur() {
   srv.listen(SIP_PORT, '127.0.0.1');
 }
 const UZANTI_KLASOR = () => klasor('Tarayici Uzantisi');
+// Uzantı dosyaları: arayüz güncellemesi 'uzanti-<ad>' olarak yenisini getirdiyse o kullanılır (yeniden kurulum gerekmez)
+function uzantiKaynak(ad) {
+  if (arayuz().yama) { const y = path.join(YAMA_KLASOR(), 'uzanti-' + ad); if (fs.existsSync(y)) return y; }
+  return path.join(__dirname, 'uzanti', ad);
+}
+function uzantiPaketSurum() { try { return JSON.parse(fs.readFileSync(uzantiKaynak('manifest.json'), 'utf8')).version || ''; } catch (e) { return ''; } }
 function uzantiYaz() {
   try {
     const kaynakK = path.join(__dirname, 'uzanti'), hedef = UZANTI_KLASOR();
     for (const ad of fs.readdirSync(kaynakK)) {
-      const v = fs.readFileSync(path.join(kaynakK, ad)), h = path.join(hedef, ad);
+      const v = fs.readFileSync(uzantiKaynak(ad)), h = path.join(hedef, ad);
       let ayni = false; try { ayni = fs.readFileSync(h).equals(v); } catch (e) {}
       if (!ayni) fs.writeFileSync(h, v);
     }
@@ -506,7 +515,7 @@ function ipcKur() {
   });
   ipcMain.handle('siparis-ac', (e, url) => { if (/^https?:\/\//i.test(String(url || ''))) shell.openExternal(String(url)); return true; });
   ipcMain.handle('uzanti-klasor', () => { uzantiYaz(); const k = UZANTI_KLASOR(); shell.openPath(k); return k; });
-  ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR() }));
+  ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum() }));
   ipcMain.handle('kisayol-tus', (e, acc) => { const eski = ayar.kisayolTus; ayar.kisayolTus = acc || ''; const r = tusKaydet(); if (!r.kisayol) { ayar.kisayolTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.kisayol }; });
 }
 

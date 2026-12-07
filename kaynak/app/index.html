@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.8.0">
+<meta name="ensar-surum" content="1.8.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1101,7 +1101,7 @@ const DB = (()=>{
 function bosVeri(){
   return {surum:2,kz:0,gorevler:[],notlar:[],pano:[],resimler:[],havaleler:[],kisayollar:[],rutinler:[],rutinGun:{},kategoriler:VARSAYILAN_KAT.slice(),
     sablonlar:VARSAYILAN_SABLON.map(s=>Object.assign({id:yeniId()},kopya(s))),
-    ayar:{gorunum:'liste',sirala:'akilli',grupla:'zaman',panoOto:true,bildirim:{acik:true,dakika:60,ozet:true,aksam:true,ses:true,kaynak:'tarayici',bekle:true,bekleGun:2},
+    ayar:{gorunum:'liste',sirala:'akilli',grupla:'zaman',panoOto:true,bildirim:{acik:true,dakika:60,ozet:true,aksam:true,ses:true,kaynak:'tarayici',bekle:true,bekleGun:2,spSaat:2},
       mesai:{bas:'08:00',bit:'18:00',gunler:[1,2,3,4,5,6],uyari:30},bildirilen:{},sonIndirme:0}};
 }
 function normalize(v){
@@ -2342,6 +2342,7 @@ function bildirimAyarCiz(ic){
     <div class="kart">
       <label class="anahtar"><input type="checkbox" id="bOzet" ${b.ozet?'checked':''}> <span><b>Mesai başında özet</b><br><small style="color:var(--gri)">Dünden kalan, bugüne planlı, son günü bugün olan ve bekleyen işler.</small></span></label>
       <label class="anahtar"><input type="checkbox" id="bBekle" ${b.bekle!==false?'checked':''}> <span><b>"Kimi bekliyorum" hatırlatması</b><br><small style="color:var(--gri)">Bekliyor durumundaki iş <select id="bBekleGun" class="btn-cizgi" style="padding:2px 6px;border-radius:6px">${[1,2,3,5].map(d=>`<option value="${d}" ${(+b.bekleGun||2)===d?'selected':''}>${d}</option>`).join('')}</select> iş günü geçince "sormak ister misin?" diye hatırlatır.</small></span></label>
+      ${M && M.siparisler ? `<div class="satir" style="padding:4px 0 10px;font-size:13.5px"><b style="margin-right:6px">🧾 Fatura hatırlatması:</b> çıktısı alınıp faturası kesilmeyen sipariş için <select id="bSpSaat" class="btn-cizgi" style="padding:2px 6px;border-radius:6px">${[[1,'1 saat'],[2,'2 saat'],[3,'3 saat'],[4,'4 saat'],[0,'hiç']].map(([v,a])=>`<option value="${v}" ${(b.spSaat??2)===v?'selected':''}>${a}</option>`).join('')}</select> sonra uyar</div>` : ''}
       <label class="anahtar"><input type="checkbox" id="bAksam" ${b.aksam?'checked':''}> <span><b>Mesai bitmeden kritik iş uyarısı</b><br><small style="color:var(--gri)">Geciken, son günü bugün olan ve bugüne planlı acil / yüksek işler.</small></span></label>
       <div class="satir" style="padding-left:28px">Mesai bitiminden
         <select id="mUyari" class="btn-cizgi" style="padding:6px 8px;border-radius:8px">${[15,30,45,60,90].map(d=>`<option value="${d}" ${+m.uyari===d?'selected':''}>${d} dk</option>`).join('')}</select> önce</div>
@@ -2365,7 +2366,7 @@ function bildirimAyarCiz(ic){
     el('bTest').textContent = 'Deneme bildirimi';
   }
   const kayit = ()=>{
-    b.acik=el('bAcik').checked; b.dakika=+el('bDakika').value; b.ozet=el('bOzet').checked; b.aksam=el('bAksam').checked; b.ses=el('bSes').checked; b.bekle=el('bBekle').checked; b.bekleGun=+el('bBekleGun').value||2;
+    b.acik=el('bAcik').checked; b.dakika=+el('bDakika').value; b.ozet=el('bOzet').checked; b.aksam=el('bAksam').checked; b.ses=el('bSes').checked; b.bekle=el('bBekle').checked; b.bekleGun=+el('bBekleGun').value||2; if(el('bSpSaat')) b.spSaat=+el('bSpSaat').value;
     m.bas = el('mBas').value||'08:00'; m.bit = el('mBit').value||'18:00'; m.uyari = +el('mUyari').value;
     m.gunler = [...ic.querySelectorAll('[data-gun]')].filter(x=>x.checked).map(x=>+x.dataset.gun);
     const k = ic.querySelector('[name=bKaynak]:checked'); const eski=b.kaynak; b.kaynak = k ? k.value : 'tarayici';
@@ -2512,6 +2513,14 @@ function bildirimKontrol(){
     const bas = saatDk(m.bas), bit = saatDk(m.bit);
     if(a.ozet && simdiDk>=bas && simdiDk<bit && !bk['sabah|'+bugun]){ bk['sabah|'+bugun]=simdi; degisti=true; sabahOzeti(); }
     if(a.aksam && simdiDk>=bit-(+m.uyari||30) && simdiDk<bit+120 && !bk['aksam|'+bugun]){ bk['aksam|'+bugun]=simdi; degisti=true; aksamUyarisi(); }
+    if(M && +a.spSaat>0 && simdiDk>=bas && simdiDk<bit){
+      const due = spBekleyen().filter(x=>simdi - x.cikti[x.cikti.length-1].z >= (+a.spSaat)*3600e3 && !bk['sp|'+x.no+'|'+bugun]);
+      if(due.length){ due.forEach(x=>bk['sp|'+x.no+'|'+bugun]=simdi); degisti = true;
+        bildirimGoster({baslik:`🧾 ${due.length===1?'#'+due[0].no+' siparişinin':due.length+' siparişin'} faturası kesilmedi`,
+          metin: due.slice(0,5).map(x=>`#${x.no}${x.urun?' · '+x.urun.slice(0,40):''} (çıktı ${tsGun(x.cikti[0].z)===bugun?'':kisaTarih(tsGun(x.cikti[0].z))+' '}${saatYaz(x.cikti[0].z)})`).join('\n')+(due.length>5?`\n… ve ${due.length-5} sipariş daha`:'')+'\n\nFaturayı kesince IdeaSoft\'ta durumu Hazırlanıyor yap; yoksa sipariş ertesi gün yeniden hazırlanabilir.',
+          tur:'kirmizi',anahtar:'sp|'+bugun+'|'+simdi,dugmeler:[{ad:'Siparişleri göster',f:()=>{ spFiltre='bek'; gorunum='siparis'; render(); }}]});
+      }
+    }
     if(a.bekle!==false && simdiDk>=bas+60 && simdiDk<bit-(+m.uyari||30)){
       veri.gorevler.forEach(g=>{
         if(g.durum!=='bekliyor' || !g.beklemeBas) return;
@@ -3735,11 +3744,12 @@ function siparisCiz(){
   const gunL = Object.keys(gunler).sort().reverse().slice(0, 45);
   const satir = x => {
     const c = x.cikti||[], bk = c.length && !x.fatura && !x.iptal, eski = bk && spGun(x) < b;
+    const kargoN = c.filter(y=>/kargo/i.test(y.b||'')).length;
     const hap = x.iptal ? '<span class="sp-hap gri">İptal</span>' : x.fatura ? `<span class="sp-hap ok" title="${x.fatura.el?'Elle işaretlendi':'Durum: '+esc(x.fatura.d||'')}">✓ Fatura kesildi · ${saatYaz(x.fatura.z)}${tsGun(x.fatura.z)!==spGun(x)?' ('+kisaTarih(tsGun(x.fatura.z))+')':''}</span>` : c.length ? `<span class="sp-hap bek">${eski?'⚠ ':''}Fatura bekliyor</span>` : '<span class="sp-hap gri">Sadece açıldı</span>';
     return `<div class="sp-satir ${bk?'bek':''} ${eski?'eski':''}" data-no="${esc(x.no)}">
       <div class="no" data-kop title="Numarayı kopyala">#${esc(x.no)}<small>${esc(x.ref||'')}</small></div>
       <div class="ur"><div>${esc(x.urun||'—')}</div><small>${[x.tutar, x.tarih?'sipariş '+x.tarih.slice(0,16):'' , x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small></div>
-      <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}</div>
+      <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}${kargoN>1?`<br><span class="sp-hap" style="background:#B3261E;color:#fff;margin-top:3px" title="${c.map(y=>kisaTarih(tsGun(y.z))+' '+saatYaz(y.z)+' · '+esc(y.b||'')).join('\n')}">⚠ Kargo ${kargoN} kez yazdırıldı</span>`:''}</div>
       <div>${hap}</div>
       <div class="ak">${x.iptal?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1">✓ Faturayı kestim</button>`}${x.url?'<button data-ac title="Siparişi tarayıcıda aç">↗</button>':''}<button data-sil title="Listeden sil">🗑</button></div>
     </div>`;
@@ -3750,6 +3760,7 @@ function siparisCiz(){
       <div class="sp-kutu bek" data-fl="bek"><span>Fatura bekleyen (tümü)</span><b>${bek.length}</b></div>
       <div class="sp-uz"><span class="nk ${bagli?'on':''}"></span><div><b>${bagli?'Uzantı bağlı':L.length?'Uzantı bir süredir sessiz':'Uzantı kurulmadı'}</b><small>${spUzanti.son?'Son bağlantı: '+(tsGun(spUzanti.son)===b?'bugün ':kisaTarih(tsGun(spUzanti.son))+' ')+saatYaz(spUzanti.son):'IdeaSoft siparişlerini otomatik not etmek için kur'}</small></div><button id="spKur">${L.length?'Kurulum':'Kur (1 dk)'}</button></div>
     </div>
+    ${spUzanti.surum && spUzanti.paketSurum && spUzanti.surum!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcı uzantısının yeni sürümü hazır (${esc(spUzanti.paketSurum)})</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
     <div class="sp-filtre"><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek">Fatura bekleyenler (${bek.length})</button><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tüm siparişler</button>
       <input type="text" id="spAra" placeholder="Sipariş no, ürün ara…" value="${esc(spAra)}" style="margin-left:auto"></div>
     ${gunL.length ? gunL.map(g=>{ const l = gunler[g].sort((a,c)=>((a.cikti[0]||{}).z||a.ilk)-((c.cikti[0]||{}).z||c.ilk)); const nb = l.filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).length;
@@ -3758,6 +3769,7 @@ function siparisCiz(){
   kap.querySelectorAll('[data-fl]').forEach(x=>x.onclick=()=>{ spFiltre = x.dataset.fl; siparisCiz(); });
   const ar = el('spAra'); ar.oninput = ()=>{ spAra = ar.value; const p = ar.selectionStart; siparisCiz(); const y = el('spAra'); y.focus(); y.setSelectionRange(p,p); };
   el('spKur').onclick = uzantiKurulumAc;
+  const ku = kap.querySelector('[data-kopya-uz]'); if(ku) ku.onclick = ()=>metinKopyala('chrome://extensions');
   kap.querySelectorAll('.sp-satir').forEach(r=>{
     const x = SIP[r.dataset.no]; if(!x) return;
     r.querySelector('[data-kop]').onclick = ()=>metinKopyala(x.no);

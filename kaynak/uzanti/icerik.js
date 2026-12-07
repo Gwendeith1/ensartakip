@@ -66,12 +66,26 @@
       .bek{background:#E8833A;color:#fff} .ok{background:#2E9E5B;color:#fff} .gri{background:#555;color:#ddd}
       .r.k .m{display:none} .r.k{padding:4px}
       .flas{animation:f 1.2s} @keyframes f{0%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(255,194,14,.5)}100%{transform:none}}
+      .r.uyari{background:#B3261E;border-bottom-color:#ffd54f;padding:12px 16px 12px 12px;max-width:520px;font-size:14px}
+      .r.uyari .m b{color:#fff} .r.uyari .m small{color:#ffe0dc;font-size:12.5px}
+      .r.turuncu{border-bottom-color:#E8833A}
+      .perde{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:2147483647;font:14px/1.5 'Segoe UI',system-ui,sans-serif}
+      .kutu{background:#fff;color:#1E1E1E;border-radius:16px;width:min(520px,92vw);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+      .kb{background:#B3261E;color:#fff;padding:16px 20px;font-size:18px;font-weight:800;display:flex;gap:10px;align-items:center}
+      .ki{padding:16px 20px} .ki p{margin:0 0 8px} .ki ul{margin:6px 0 10px;padding-left:20px;color:#444}
+      .ki .f{display:inline-block;border-radius:8px;padding:2px 9px;font-weight:700;font-size:13px}
+      .ki .f.yok{background:#FDE3CF;color:#a0501a} .ki .f.var{background:#DDF3E5;color:#22633b}
+      .ka{display:flex;gap:10px;justify-content:flex-end;padding:12px 20px 18px}
+      .ka button{font:inherit;font-weight:800;border-radius:10px;padding:10px 18px;cursor:pointer;border:2px solid #1E1E1E}
+      .ka .vaz{background:#1E1E1E;color:#FFC20E} .ka .yine{background:#fff;color:#B3261E;border-color:#e4b4b0}
     </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e">E</div><div class="m"></div></div>`;
     g.querySelector('.r').onclick = () => { kucult = !kucult; ciz(); };
     (document.body || document.documentElement).appendChild(k);
     kok = k; govde = g;
   }
   const saat = z => { const d = new Date(z); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const gunAdi = z => { const d = new Date(z), b = new Date(); b.setHours(0, 0, 0, 0); const f = Math.round((b - new Date(d).setHours(0, 0, 0, 0)) / 86400000); return f === 0 ? 'bugün ' + saat(z) : f === 1 ? 'dün ' + saat(z) : f < 7 ? GUN[d.getDay()] + ' ' + saat(z) : d.getDate() + '.' + (d.getMonth() + 1) + ' ' + saat(z); };
   const gunSaat = z => { const d = new Date(z), b = new Date(); return (d.toDateString() === b.toDateString() ? '' : d.getDate() + '.' + (d.getMonth() + 1) + ' ') + saat(z); };
   function ciz(flas) {
     if (!kok) return;
@@ -85,10 +99,16 @@
     else if (s.fatura) durum = `<span class="p ok">✓ Fatura kesildi ${gunSaat(s.fatura.z)}</span>`;
     else if (c.length) durum = '<span class="p bek">Fatura bekliyor</span>';
     else durum = '<span class="p gri">Çıktı alınmadı</span>';
-    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}</small>`;
+    const eskiBek = c.length && !s.fatura && !s.iptal && new Date(c[0].z).toDateString() !== new Date().toDateString();
+    r.classList.toggle('uyari', !!eskiBek && !kucult);
+    r.classList.toggle('turuncu', !!(c.length && !s.fatura && !s.iptal && !eskiBek));
+    if (eskiBek) { m.innerHTML = `<b>⚠ #${s.no} — çıktısı ${gunAdi(c[0].z)} alındı, fatura kesilmedi</b><small>Durumu hâlâ "${s.durum || 'Onaylandı'}". Bu sipariş hazırlandıysa tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap.</small>`; return; }
+    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}</small>`;
     if (flas) { r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
   }
+  const SURUM = (() => { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
   async function gonder(o, flas) {
+    o.uz = SURUM;
     const x = await yolla('/siparis', o);
     baglanti = !!x.ok;
     if (x.ok && x.veri) sonKayit = x.veri;
@@ -105,12 +125,39 @@
     sonAnahtar = a;
     gonder(Object.assign({ tur: 'gorus' }, s));
   }
-  document.addEventListener('click', e => {
+  const grup = t => { const k = kucuk(t); return k.includes('kargo') ? 'kargo' : k.includes('detay') ? 'detay' : k.includes('fatura') ? 'fatura' : 'diger'; };
+  const GRUP_AD = { kargo: 'kargo bilgisi', detay: 'sipariş detayı', fatura: 'fatura çıktısı', diger: 'çıktı' };
+  let izinli = null, modalAcik = false;
+  function ciftCiktiUyar(b, t, s, onceki) {
+    if (modalAcik) return; modalAcik = true; rozetKur();
+    const p = document.createElement('div'); p.className = 'perde';
+    const c = s.cikti || [];
+    p.innerHTML = `<div class="kutu"><div class="kb">⚠ Bu siparişin çıktısı zaten alındı</div><div class="ki">
+      <p><b>#${s.no}</b>${s.urun ? ' · ' + s.urun.replace(/[<>&]/g, '') : ''}</p>
+      <ul>${onceki.slice(-4).map(x => `<li>${gunAdi(x.z)} — ${String(x.b || '').replace(/[<>&]/g, '')}</li>`).join('')}</ul>
+      <p>Fatura: ${s.fatura ? `<span class="f var">✓ kesildi (${gunAdi(s.fatura.z)})</span>` : '<span class="f yok">kesilmedi — durum: ' + (s.durum || 'Onaylandı') + '</span>'}</p>
+      <p style="color:#555">Aynı ürün iki kez gönderilmesin diye yazdırmayı durdurdum. Bu siparişin paketi hazırlandı mı, kontrol et.</p>
+    </div><div class="ka"><button class="yine">Yine de yazdır</button><button class="vaz">Vazgeç</button></div></div>`;
+    govde.appendChild(p);
+    const kapat = () => { p.remove(); modalAcik = false; document.removeEventListener('keydown', tus, true); };
+    const tus = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); } };
+    document.addEventListener('keydown', tus, true);
+    p.querySelector('.vaz').onclick = kapat;
+    p.onclick = e => { if (e.target === p) kapat(); };
+    p.querySelector('.yine').onclick = () => { kapat(); izinli = b; b.click(); };
+    setTimeout(() => p.querySelector('.vaz').focus(), 30);
+  }
+  window.addEventListener('click', e => {
     const b = e.target && e.target.closest && e.target.closest('button,a,[role=button],[role=menuitem],li');
     if (!b) return;
-    const t = temiz(b.innerText || b.textContent);
+    const t = temiz(b.innerText || b.textContent).replace(/^[^\p{L}\d(]+/u, '');
     if (!t || t.length > 60 || !/yazd[ıi]r|[çc][ıi]kt[ıi]/i.test(t)) return;
     const s = oku(); if (!s) return;
+    if (izinli === b) { izinli = null; }
+    else if (sonKayit && sonKayit.no === s.no && baglanti) {
+      const onceki = (sonKayit.cikti || []).filter(x => grup(x.b) === grup(t));
+      if (onceki.length) { e.preventDefault(); e.stopImmediatePropagation(); ciftCiktiUyar(b, t, sonKayit, onceki); return; }
+    }
     if (Date.now() - sonFlas < 800) return; sonFlas = Date.now();
     gonder(Object.assign({ tur: 'cikti', buton: t }, s), true);
   }, true);

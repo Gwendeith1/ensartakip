@@ -5,15 +5,17 @@ button{padding:8px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;
 <div id="app"></div>
 <script>
 // SPA gibi: içerik sonradan çiziliyor
+const NO = new URLSearchParams(location.search).get('no')||'22884'; window.__basildi = 0;
 setTimeout(()=>{ document.getElementById('app').innerHTML = `
 <a href="#">‹ Siparişler</a>
-<div class="bas"><h1>#22884</h1><span>Ref No: NT38262P0004373620 - 05/12/2026 16:25:54</span></div>
+<div class="bas"><h1>#${NO}</h1><span>Ref No: NT38262P0004373620 - 05/12/2026 16:25:54</span></div>
 <div style="margin-top:14px"><button><i>🖶</i> Sipariş Detayını Yazdır</button><button><i>🖶</i> Kargo Bilgisini Yazdır</button><button id="kargo"><i>🖶</i> Kargo Bilgisini (Ürün Özellikli) Yazdır</button><button>Fatura Çıktısı</button></div>
 <div class="kart"><div class="up">Sepet Detayı</div>
 <table><tr><th></th><th class="up">Sepetim</th><th class="up">Miktar</th><th class="up">Stok Kodu</th><th class="up">Barkod Kodu</th><th class="up">Tutar</th></tr>
 <tr><td>🖼</td><td>QBRICK System One Organizer L 2.0 Takım Çantası</td><td>x 1</td><td>ORGQL2CZATR002</td><td>5901238251279</td><td>1.833,33 TL</td></tr></table>
 <div>Ara Toplam : 1.833,33 TL</div><div>KDV : 366,67 TL</div><div>KDV Dahil : 2.200,00 TL</div><div>Kargo Ücreti : 205,00 TL</div></div>
 <div class="kart" style="width:300px"><div class="up">Sipariş Durumu</div><div style="border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:10px"><span style="color:green">●</span> <span id="durum">Onaylandı</span> <span id="menu" style="float:right;cursor:pointer">⋮</span></div></div>`;
+  document.getElementById('kargo').addEventListener('click', ()=>{ window.__basildi++; });
   document.getElementById('menu').onclick = ()=>{ document.getElementById('durum').textContent = 'Hazırlanıyor'; };
 }, 400);
 </script></body></html>
