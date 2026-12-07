@@ -1,3 +1,6 @@
 [
-  {"tip":"iyilesti","metin":"Günlük rutinin hazır listesine EnsarShop eklendi (en başta); rutini önceden kurduysan EnsarShop kendiliğinden başa eklenir"}
+  {"tip":"duzeltme","metin":"Önceki günden kalan bildirimler (dünkü 'mesai bitimine 30 dk' gibi) yeni gün başlayınca kendiliğinden kapanıyor"},
+  {"tip":"iyilesti","metin":"Pazartesi sabahı özeti 'Dünden kalan' yerine 'Cumartesiden kalan' diyor"},
+  {"tip":"iyilesti","metin":"Pazar mesai günlerinden çıkarıldı; pazar günü bildirim gelmez"},
+  {"tip":"yeni","metin":"Sol üstteki Ensar Asistan logosuna tıklayınca Ana Sayfa'ya dönülür"}
 ]

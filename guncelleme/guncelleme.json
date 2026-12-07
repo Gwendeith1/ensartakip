@@ -1,17 +1,29 @@
 {
-  "surum": "1.7.1",
+  "surum": "1.7.2",
   "programSurum": "1.5.0",
-  "tarih": "2026-12-04",
+  "tarih": "2026-12-07",
   "notlar": [
     {
+      "tip": "duzeltme",
+      "metin": "Önceki günden kalan bildirimler (dünkü 'mesai bitimine 30 dk' gibi) yeni gün başlayınca kendiliğinden kapanıyor"
+    },
+    {
       "tip": "iyilesti",
-      "metin": "Günlük rutinin hazır listesine EnsarShop eklendi (en başta); rutini önceden kurduysan EnsarShop kendiliğinden başa eklenir"
+      "metin": "Pazartesi sabahı özeti 'Dünden kalan' yerine 'Cumartesiden kalan' diyor"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Pazar mesai günlerinden çıkarıldı; pazar günü bildirim gelmez"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Sol üstteki Ensar Asistan logosuna tıklayınca Ana Sayfa'ya dönülür"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.7.1.ensar",
-    "sha256": "7353b462ab38863009fec5086a5e051e18ae60f08094828afe9eb4e5b4c52934",
-    "boyut": 323275
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.7.2.ensar",
+    "sha256": "08fe6d9bb64d34eb447100a808dae4d3041efeaf1f7799c90e49528d4cfcf5e9",
+    "boyut": 324504
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.5.0.exe",

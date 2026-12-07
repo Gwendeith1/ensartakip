@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.7.1">
+<meta name="ensar-surum" content="1.7.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -22,7 +22,8 @@
   /* ÜST BAR */
   header{background:var(--siyah);color:#fff;border-bottom:5px solid var(--sari);position:sticky;top:0;z-index:30}
   .hdr{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:11px 20px;flex-wrap:wrap}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto;cursor:pointer;user-select:none}
+  .logo:hover .kutu{transform:scale(1.06)} .logo .kutu{transition:transform .15s}
   .logo .kutu{background:var(--sari);color:var(--siyah);width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:19px;font-weight:900}
   .logo .y{color:var(--sari)}
   .tarih{font-size:13px;color:#ccc;text-align:right;margin-right:6px;line-height:1.25}
@@ -673,7 +674,7 @@
 
 <header>
   <div class="hdr">
-    <div class="logo"><div class="kutu">E</div><div><span class="y">Ensar</span> Asistan</div></div>
+    <div class="logo" id="logo" title="Ana Sayfa"><div class="kutu">E</div><div><span class="y">Ensar</span> Asistan</div></div>
     <div class="tarih" id="tarihKutu"></div>
     <button class="guncel-btn" id="guncelBtn" hidden></button>
     <button class="kayit" id="kayitGosterge"><i></i><span>Kaydedildi</span></button>
@@ -2338,7 +2339,9 @@ function bildirimGoster(b, sesli=true){
   const d = document.createElement('div');
   d.className = 'bld '+(b.tur||'');
   d.innerHTML = `<div class="ust"><b>${esc(b.baslik)}</b><button class="x" title="Kapat">×</button></div><p>${esc(b.metin)}</p>${(b.dugmeler||[]).length?`<div class="dugmeler">${b.dugmeler.map((x,i)=>`<button data-i="${i}" class="${x.ikincil?'ikincil':''}">${esc(x.ad)}</button>`).join('')}</div>`:''}`;
-  const kapat = ()=>{ d.remove(); okunmamis=Math.max(0,okunmamis-1); baslikGuncelle(); };
+  const kapat = ()=>{ if(!d.isConnected) return; d.remove(); okunmamis=Math.max(0,okunmamis-1); baslikGuncelle(); };
+  d.dataset.gun = bugunISO(); d._kapat = kapat;
+  eskiBildirimleriKapat();
   d.querySelector('.x').onclick = kapat;
   d.querySelectorAll('.dugmeler button').forEach(x=>x.onclick=()=>{ b.dugmeler[x.dataset.i].f(); kapat(); });
   el('bildirimler').prepend(d);
@@ -2363,12 +2366,19 @@ function kritikler(){
 }
 const madde = (liste,n) => liste.slice(0,n).map(g=>'• '+g.baslik).join('\n') + (liste.length>n ? `\n… ve ${liste.length-n} iş daha` : '');
 function bugunuGoster(){ filtreSifirla(); el('fZaman').value='bugun'; gorunum='liste'; veri.ayar.gorunum='liste'; render(); }
+function oncekiIsGunuAd(){
+  let d = new Date(); d.setHours(12,0,0,0);
+  for(let i=1;i<=7;i++){ d.setDate(d.getDate()-1); if(veri.ayar.mesai.gunler.includes(d.getDay())) break; }
+  const fark = Math.round((new Date().setHours(12,0,0,0) - d.getTime())/86400000);
+  if(fark<=1) return 'Dünden';
+  return ['Pazardan','Pazartesiden','Salıdan','Çarşambadan','Perşembeden','Cumadan','Cumartesiden'][d.getDay()];
+}
 function sabahOzeti(zorla){
   const bugun = bugunISO(), acik = veri.gorevler.filter(g=>g.durum!=='bitti');
   const kalan = sirala(dundenKalanlar(),'akilli');
   const planli = acik.filter(g=>g.plan===bugun), sonGun = acik.filter(g=>g.sonTarih===bugun), bek = acik.filter(g=>g.durum==='bekliyor');
   const s = [];
-  if(kalan.length) s.push(`Dünden kalan ${kalan.length} iş:\n${madde(kalan,4)}`);
+  if(kalan.length) s.push(`${oncekiIsGunuAd()} kalan ${kalan.length} iş:\n${madde(kalan,4)}`);
   const dig = [planli.length&&`${planli.length} iş bugüne planlı`, sonGun.length&&`${sonGun.length} işin son günü bugün`, bek.length&&`${bek.length} iş bekliyor`].filter(Boolean);
   const hvb = veri.havaleler.filter(h=>havaleAcik(h) && (!h.beklenen || h.beklenen<=bugun));
   if(hvb.length) dig.push(`${hvb.length} havale bekleniyor (${TL(hvb.reduce((t,h)=>t+havaleKalan(h),0))})`);
@@ -2393,7 +2403,9 @@ function aksamUyarisi(zorla){
   else bildirimGoster({baslik:`${ust} · ${rk.length?rk.length+' rutin kaldı':'kritik iş yok'}`,metin:`Bugün ${biten} iş tamamlandı.`+rkS,tur:rk.length?'turuncu':'',anahtar:'aksam'+bugun,
     dugmeler:[{ad:'🌙 Günü kapat',f:gunSonuAc},{ad:'Gün sonu raporu',ikincil:true,f:()=>{ raporDonem='bugun'; raporAc(); }}]}, true);
 }
+function eskiBildirimleriKapat(){ const b = bugunISO(); document.querySelectorAll('#bildirimler .bld').forEach(x=>{ if(x.dataset.gun && x.dataset.gun!==b && x._kapat) x._kapat(); }); }
 function bildirimKontrol(){
+  eskiBildirimleriKapat();
   const a = veri.ayar.bildirim, m = veri.ayar.mesai, simdi = Date.now(), bk = veri.ayar.bildirilen;
   let degisti = false;
   for(const k in bk){ if(simdi-bk[k] > 3*86400000){ delete bk[k]; degisti=true; } }
@@ -3538,6 +3550,7 @@ function ozetAc(ofs){ ozOfs = ofs||0; ozetCiz(); acPerde('ozetPerde'); }
 el('ozGeri').onclick = ()=>{ ozOfs--; ozetCiz(); };
 el('ozIleri').onclick = ()=>{ if(ozOfs<0){ ozOfs++; ozetCiz(); } };
 el('ozetBtn').onclick = ()=>ozetAc(0);
+el('logo').onclick = ()=>{ document.querySelectorAll('.perde.acik').forEach(p=>perdeKapat(p.id)); gorunum = 'ana'; veri.ayar.gorunum = 'ana'; render(); scrollTo({top:0,behavior:'smooth'}); };
 function haftaVerisi(bas){
   const son = gunEkle(bas,6), gunler = [...Array(7)].map((_,i)=>gunEkle(bas,i)), ic = iso => iso>=bas && iso<=son;
   const G = veri.gorevler, o = veri.ayar.odak;
@@ -3657,6 +3670,7 @@ await dosyaBaslat();
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 bantCiz();
 if(!veri.kz) kaydet();
+if(!veri.ayar.pazarCikti){ veri.ayar.pazarCikti = true; veri.ayar.mesai.gunler = veri.ayar.mesai.gunler.filter(x=>x!==0); kaydet(true); }
 if(!veri.ayar.rutinEnsarEk){ veri.ayar.rutinEnsarEk = true;
   const ad = veri.rutinler.map(r=>r.ad);
   if(['Amazon','Hepsiburada','Trendyol','Pazarama','N11'].every(x=>ad.includes(x)) && !ad.some(x=>/ensar/i.test(x))){ veri.rutinler.unshift({id:'r'+yeniId(), ad:'EnsarShop'}); render(); }
