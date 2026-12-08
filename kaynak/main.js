@@ -306,7 +306,9 @@ function sipYukle() {
   if (siparisler) return siparisler;
   let ham = null;
   try { ham = fs.readFileSync(SIP_YOL(), 'utf8'); } catch (e) {}
-  if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (s && !s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now(); } return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
+  if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue; if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
+          // eski sürüm: Hazırlanıyor'a hiç geçmeden Kargoya Verildi olanları "fatura kesildi" saymıştı → yeniden sor (son 14 gün)
+          const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
   // dosya yok ya da bozuk: en yeni yedeği dene
   try {
     const y = fs.readdirSync(klasor('Yedekler')).filter(f => /^siparisler-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse();
@@ -333,7 +335,7 @@ function aramaKur(no, o) {
   if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-arama', s);
   return s;
 }
-const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i;
+const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i, HAZIR_DURUM = /hazırlan|hazirlan/i;
 function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); }
 function sipIsle(o) {
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
@@ -348,12 +350,18 @@ function sipIsle(o) {
   s.son = z;
   if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
   if (o.tur === 'liste' && !s.kaynak) s.kaynak = 'liste';
+  if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true, d: 'eklenti' }; delete s.faturaSor; }
   if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
   if (o.durum) {
     const d = String(o.durum).replace(/\s+/g, ' ').trim().slice(0, 40);
     if (d && d !== s.durum) {
       s.durumlar.push({ z, d }); if (s.durumlar.length > 20) s.durumlar.shift();
-      if (FATURA_DURUM.test(d) && !s.fatura && !s.kapaliGeldi) s.fatura = { z, d, oto: true, ilkGorus: !s.durum };
+      // Fatura işareti "Hazırlanıyor"dur. Onaylandı'dan doğrudan Kargoya Verildi/Teslim'e geçen siparişte fatura kesildiği varsayılmaz:
+      // "fatura kesildi mi?" diye sorulur (kullanıcı 🧾 Faturayı kestim ile işaretler). İlk kez kapalı görülenler (takip öncesi) kesilmiş sayılır.
+      if (FATURA_DURUM.test(d) && !s.fatura && !s.kapaliGeldi) {
+        if (!s.durum || HAZIR_DURUM.test(d)) s.fatura = { z, d, oto: true, ilkGorus: !s.durum };
+        else if (!s.faturaSor) s.faturaSor = z;
+      }
       if (IPTAL_DURUM.test(d)) s.iptal = z; else delete s.iptal;
       s.durum = d;
     }
@@ -694,7 +702,7 @@ function ipcKur() {
   ipcMain.handle('siparis-isaret', (e, no, alan, deger) => {
     const S = sipYukle(), s = S[String(no)]; if (!s) return null;
     if (alan === 'sil') { delete S[s.no]; sipKaydet(); return { silindi: s.no }; }
-    if (alan === 'fatura') { if (deger) s.fatura = { z: Date.now(), el: true }; else delete s.fatura; }
+    if (alan === 'fatura') { if (deger) { s.fatura = { z: Date.now(), el: true }; delete s.faturaSor; } else delete s.fatura; }
     if (alan === 'not') s.not = String(deger || '').slice(0, 200);
     if (alan === 'arama') return aramaKur(s.no, deger);
     if (alan === 'etiket') { if (deger) s.etiket = String(deger).slice(0, 30); else delete s.etiket; sipKaydet(); sipYay(s); kargoUygula(); return s; }

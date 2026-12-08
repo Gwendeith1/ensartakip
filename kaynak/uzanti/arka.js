@@ -42,6 +42,7 @@ function yerelIsle(s, o) {
   for (const k of ['ref', 'tarih', 'tutar', 'urun', 'url', 'musteri', 'telefon', 'alici', 'il']) if (o[k]) s[k] = o[k];
   s.son = z;
   if (o.tur === 'cikti') { s.cikti = (s.cikti || []).concat({ z, b: o.buton || '' }).slice(-20); }
+  if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true }; delete s.faturaSor; }
   if (o.durum && o.durum !== s.durum) {
     s.durumlar = (s.durumlar || []).concat({ z, d: o.durum }).slice(-20);
     if (FATURA_DURUM.test(o.durum) && !s.fatura) s.fatura = { z, d: o.durum, oto: true, ilkGorus: !s.durum };

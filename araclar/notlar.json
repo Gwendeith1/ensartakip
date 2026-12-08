@@ -1,4 +1,4 @@
 [
-  {"tip":"yeni","metin":"⚠ Faturalı ama çıktısız: faturası kesilip durumu Hazırlanıyor yapılan ama kargo çıktısı hiç alınmayan sipariş artık kırmızı uyarıyla görünür (Siparişler listesi, IdeaSoft listesi ve sipariş sayfası); faturadan 30 dk sonra bir kez bildirim gelir"},
-  {"tip":"iyilesti","metin":"Siparişler ekranında bu durum için ayrı filtre: '⚠ Faturalı ama çıktısız (N)' — yalnızca böyle sipariş varken görünür"}
+  {"tip":"duzeltme","metin":"Durum Hazırlanıyor'a hiç geçmeden doğrudan Kargoya Verildi / Teslim Edildi yapılan siparişler yanlışlıkla 'fatura kesildi' sayılıyordu; artık kırmızı '⚠ fatura kesildi mi?' olarak çıkar ve fatura hatırlatmasına girer. Son 14 günün böyle kayıtları da yeniden sorulur"},
+  {"tip":"yeni","metin":"🧾 Faturayı kestim düğmesi: IdeaSoft sipariş sayfasındaki eklenti kutusunda ve programdaki Siparişler listesinde. Durumu Hazırlanıyor yapmadan da faturayı tek tıkla işaretlersin"}
 ]

@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.13.0",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Durum Hazırlanıyor'a hiç geçmeden doğrudan Kargoya Verildi / Teslim Edildi yapılan siparişler yanlışlıkla 'fatura kesildi' sayılıyordu; artık kırmızı '⚠ fatura kesildi mi?' olarak çıkar ve fatura hatırlatmasına girer. Son 14 günün böyle kayıtları da yeniden sorulur"
+      },
+      {
+        "tip": "yeni",
+        "metin": "🧾 Faturayı kestim düğmesi: IdeaSoft sipariş sayfasındaki eklenti kutusunda ve programdaki Siparişler listesinde. Durumu Hazırlanıyor yapmadan da faturayı tek tıkla işaretlersin"
+      }
+    ]
+  },
+  {
     "surum": "1.12.3",
     "tarih": "2026-12-07",
     "notlar": [

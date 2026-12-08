@@ -1,26 +1,26 @@
 {
-  "surum": "1.12.3",
-  "programSurum": "1.12.1",
-  "tarih": "2026-12-07",
+  "surum": "1.13.0",
+  "programSurum": "1.13.0",
+  "tarih": "2026-12-08",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "⚠ Faturalı ama çıktısız: faturası kesilip durumu Hazırlanıyor yapılan ama kargo çıktısı hiç alınmayan sipariş artık kırmızı uyarıyla görünür (Siparişler listesi, IdeaSoft listesi ve sipariş sayfası); faturadan 30 dk sonra bir kez bildirim gelir"
+      "tip": "duzeltme",
+      "metin": "Durum Hazırlanıyor'a hiç geçmeden doğrudan Kargoya Verildi / Teslim Edildi yapılan siparişler yanlışlıkla 'fatura kesildi' sayılıyordu; artık kırmızı '⚠ fatura kesildi mi?' olarak çıkar ve fatura hatırlatmasına girer. Son 14 günün böyle kayıtları da yeniden sorulur"
     },
     {
-      "tip": "iyilesti",
-      "metin": "Siparişler ekranında bu durum için ayrı filtre: '⚠ Faturalı ama çıktısız (N)' — yalnızca böyle sipariş varken görünür"
+      "tip": "yeni",
+      "metin": "🧾 Faturayı kestim düğmesi: IdeaSoft sipariş sayfasındaki eklenti kutusunda ve programdaki Siparişler listesinde. Durumu Hazırlanıyor yapmadan da faturayı tek tıkla işaretlersin"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.12.3.ensar",
-    "sha256": "0be067ab53b93cc6bdf80e364e921b39cd58c6256da0ba9f710f00c0ac5eee35",
-    "boyut": 461339
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.13.0.ensar",
+    "sha256": "b3a0b66a32e867008c4fac0043035e0a82d734cd8a29194b2ac0f8048253e420",
+    "boyut": 463233
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.12.1.exe",
-    "sha256": "3fd465e8e7e2a5558e3fc72780dbbf248a7cab982c8a23c19781223cfbbec79a",
-    "boyut": 74531746,
-    "programSurum": "1.12.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.13.0.exe",
+    "sha256": "c852ea7deee879200a3f36f2de652817b7d420dd8a771c5d31ce64fb8f6c7d06",
+    "boyut": 74517403,
+    "programSurum": "1.13.0"
   }
 }
