@@ -291,7 +291,7 @@
   const CIKTISIZ = (k, durum) => !!(k && k.fatura && !k.iptal && !(k.cikti || []).length && !k.fatura.ilkGorus && !k.fatura.el && !k.kapaliGeldi && /hazırlan|hazirlan/i.test(durum || k.durum || ''));
   const KARGO_BEK = (k, durum) => k && k.fatura && !k.iptal && /hazırlan|hazirlan/i.test(durum || k.durum || '') && gunFarkli(k.fatura.z);
   const ETK = 'display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;font:600 11.5px/1.6 Segoe UI,system-ui,sans-serif;white-space:nowrap;vertical-align:middle;text-decoration:none;';
-  const ACIK_DURUM = s => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade/i.test(s || '');
+  const ACIK_DURUM = s => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade|hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i.test(s || '');
   let listeAnahtar = '', listeZaman = 0, listeKayit = {}, listeOzet = null, listeSon = [];
   function listeEtiketle(L, satirlar) {
     let son = null, nC = 0, nB = 0, nY = 0, nK = 0, nX = 0;
@@ -332,8 +332,12 @@
     });
     listeOzet = { nC, nB, nY, nK, nX, son };
   }
+  // ödemesi tamamlanmamış denemeler (gerçek sipariş değil): bu sayfalarda ve bu durumdaki satırlarda kayıt yok, etiket yok
+  const ODEME_YOK = /hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i;
+  const odemeSayfasi = () => /[?&]paymentStatus=(failed|in_transaction)/i.test(location.search);
   async function listeTara(L) {
-    const satirlar = listeSatirlari(L); if (!satirlar.length) return;
+    if (odemeSayfasi()) { document.querySelectorAll('.ensar-etiket').forEach(e => e.remove()); listeOzet = null; return; }
+    const satirlar = listeSatirlari(L).filter(x => !ODEME_YOK.test(x.o.durum || '')); if (!satirlar.length) return;
     listeSon = satirlar;
     const anahtar = satirlar.map(x => x.o.no + ':' + x.o.durum).join('|');
     const eksik = satirlar.some(({ tr }) => !tr.querySelector('.ensar-etiket')) && Object.keys(listeKayit).length;

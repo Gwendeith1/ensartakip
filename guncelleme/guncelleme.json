@@ -1,34 +1,34 @@
 {
-  "surum": "1.15.0",
-  "programSurum": "1.15.0",
+  "surum": "1.15.1",
+  "programSurum": "1.15.1",
   "tarih": "2026-12-08",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "🧠 Kargo eşle öğreniyor: IdeaSoft'a girdiğin her takip numarası ve 'Doğru/Yanlış' tıklaman örnek olarak saklanır. Program ad eşlerini (yazım farkları, adres yazılmış ad alanları) ve hangi durumlarda yanıldığını öğrenir; 'emin' kararını geçmiş isabete göre verir. Kargo eşle ekranında örnek sayısı ve isabet görünür"
-    },
-    {
-      "tip": "yeni",
-      "metin": "⚠ IdeaSoft'a girilen takip numarası başka bir alıcıya aitse (yanlış yapıştırma) programda, IdeaSoft listesinde ve sipariş sayfasında uyarı çıkar"
-    },
-    {
       "tip": "iyilesti",
-      "metin": "Kargo firmasının ad yazım hataları tolere edilir (KIRBIYIR/KIRBIYIK, ÜSKÜTAR/ÜSTÜKAR gibi). Aynı müşteriye birden çok gönderi varsa 'emin' denmez. Yalnızca sipariş tarihi bilinen eski siparişlerde yakın gün daha olası sayılır; şehir uyumu DHL'ye karşı haksız üstünlük vermez"
+      "metin": "Siparişler artık sipariş tarihine göre gün gün gruplanır (IdeaSoft'taki gibi); 'Bugün' bugün gelen siparişleri gösterir. Her satırda adımlar tarihleriyle: 🛒 sipariş → ⎙ çıktı → 🧾 fatura → 🚚 kargo → 📬 teslim"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Üst kutu: 'Bugün gelen sipariş' ve bugün yapılan işler (kaç çıktı, kaç fatura, kaç kargo). Gün başlıklarında da sipariş / çıktı / fatura / kargo sayıları"
     },
     {
       "tip": "duzeltme",
-      "metin": "Açılışta kargo eşleştirmesi bir kez yenilenir; tarih alanı boş olan kayıtlarda ekran bozulmaz"
+      "metin": "Hatalı ve sonuçlanmamış ödemeler (gerçek sipariş değil) artık kaydedilmez: IdeaSoft'un 'Hatalı Ödemeler' ve 'Sonuçlanmamış Ödemeler' sayfalarında eklenti çalışmaz, 'Tümü' listesindeki bu satırlar da atlanır. Daha önce kaydedilenler temizlenir; 'Yazdırılmayanlar' ve 'Aynı müşteri' sayıları düzelir"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Onay Bekliyor (havale/EFT bekleyen) siparişler '💳 Ödeme bekliyor' olarak görünür, 'Yazdırılmadı' sayılmaz"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.0.ensar",
-    "sha256": "47aeabd2b870c0d6aaae663b60ce806dbe648d95f3c3f462a040dea8365aa1ce",
-    "boyut": 473527
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.1.ensar",
+    "sha256": "a81eba0c286ab890539bab6a4ca8c170db63596f96078996b146afd0894c9f0f",
+    "boyut": 477462
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.15.0.exe",
-    "sha256": "280f2dcbc0d3a6eeaa9f54912ce34e787dc06181586725a32cc733dc2b941625",
-    "boyut": 74506688,
-    "programSurum": "1.15.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.15.1.exe",
+    "sha256": "710970acbb3e71e082ea5e6a67cf1a319840e65efcec16aa9b95e702e438c33d",
+    "boyut": 74549767,
+    "programSurum": "1.15.1"
   }
 }

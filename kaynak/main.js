@@ -306,7 +306,8 @@ function sipYukle() {
   if (siparisler) return siparisler;
   let ham = null;
   try { ham = fs.readFileSync(SIP_YOL(), 'utf8'); } catch (e) {}
-  if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue; if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
+  if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue;
+          if (ODEME_YOK.test(s.durum || '') && !(s.cikti || []).length && !s.fatura) { delete v[k]; continue; } if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
           // eski sürüm: Hazırlanıyor'a hiç geçmeden Kargoya Verildi olanları "fatura kesildi" saymıştı → yeniden sor (son 14 gün)
           if (s.url && !IDEASOFT_HOST.test(hostAl(s.url))) { s.yabanci = true; }
           const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } yabanciTemizle(v); try { mukerrerHesapla(v); } catch (e) {} return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
@@ -336,9 +337,11 @@ function aramaKur(no, o) {
   if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-arama', s);
   return s;
 }
+const ODEME_YOK = /hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i;
 const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i, HAZIR_DURUM = /hazırlan|hazirlan/i;
 function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); }
 function sipIsle(o) {
+  if (o && o.no && ODEME_YOK.test(o.durum || '') && !sipYukle()[String(o.no)] && o.tur !== 'cikti') return null;
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
   const S = sipYukle(), z = Date.now();
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
@@ -398,7 +401,7 @@ function benzerEkle(s) {
 function mukerrerHesapla(S) {
   const gun = s => { const t = KE.siparisTarihi(s.tarih); return t ? t.gun : KE.isoGun(s.ilk || Date.now()); };
   const sinir = KE.isoGun(Date.now() - 12 * 86400000);
-  const ACIK = s => !s.iptal && !IPTAL_DURUM.test(s.durum || '') && !s.kapaliGeldi && !/kargo|teslim|tamamlan|gönderil|gonderil|sevk|onay bekliyor/i.test(s.durum || '');
+  const ACIK = s => !s.iptal && !IPTAL_DURUM.test(s.durum || '') && !s.kapaliGeldi && !/kargo|teslim|tamamlan|gönderil|gonderil|sevk|onay bekliyor|hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i.test(s.durum || '');
   const tumu = Object.values(S).filter(s => s && s.no && gun(s) >= KE.isoGun(Date.now() - 60 * 86400000));
   const telSay = {};
   const telAl = s => { const t = String(s.telefon || '').replace(/\D/g, '').slice(-10); return t.length === 10 ? t : ''; };
@@ -436,6 +439,7 @@ function sipListeIsle(satirlar) {
     const no = String(o && o.no || '').replace(/\D/g, ''); if (!no) return;
     const yeni = !S[no];
     if (yeni && o.durum && IPTAL_DURUM.test(o.durum)) return;
+    if (ODEME_YOK.test(o.durum || '')) return; // hatalı / sonuçlanmamış ödeme: gerçek sipariş değil, kaydetme
     // listede zaten kargoya verilmiş görülen siparişler: son 10 günün olanlarını yalnızca kargo eşleştirmesi için tut (çıktı/fatura sayılmaz)
     if (yeni && o.durum && FATURA_DURUM.test(o.durum)) {
       const st = KE.siparisTarihi(o.tarih); if (!st || st.gun < KE.isoGun(Date.now() - 10 * 86400000)) return;
