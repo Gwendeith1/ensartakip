@@ -185,7 +185,7 @@
     if (aramaForm) return; // form açıkken yeniden çizme
     const a = s.arama, bg = new Date(); const bugunIso = bg.getFullYear() + '-' + String(bg.getMonth() + 1).padStart(2, '0') + '-' + String(bg.getDate()).padStart(2, '0');
     const aramaS = a ? `<span class="ara ${a.bitti ? 'ok' : ''}">${a.bitti ? '✓ Arandı' : '📞 Aranacak: ' + (a.gun !== bugunIso ? a.gun.slice(8, 10) + '.' + a.gun.slice(5, 7) + ' ' : '') + a.saat}${a.konu ? ' · ' + a.konu.replace(/[<>&]/g, '') : ''}</span>` : '';
-    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}${yerelNot}${kargoHtml(s)}${aramaS}</small>${yerel ? '' : `<button class="arb">${a && !a.bitti ? '📞 Aramayı değiştir' : '📞 Müşteriyi arayacağım'}</button>`}`;
+    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}${yerelNot}${(s.benzerDetay || []).length ? `<span class="krg" style="color:#ffd76a">👥 Aynı müşterinin başka siparişi: ${s.benzerDetay.map(x => '#' + x.no + (x.cikti ? ' (çıktı alındı)' : '')).join(', ')}</span>` : ''}${kargoHtml(s)}${aramaS}</small>${yerel ? '' : `<button class="arb">${a && !a.bitti ? '📞 Aramayı değiştir' : '📞 Müşteriyi arayacağım'}</button>`}`;
     kopBagla(m);
     const ab = m.querySelector('.arb'); if (ab) ab.onclick = e => { e.stopPropagation(); aramaFormAc(); };
     if (flas) { r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
@@ -314,6 +314,9 @@
         const gitti = /kargo|teslim|tamamlan/i.test(durum) && ok;
         h += `<span class="ensar-kop" data-t="${kg.takip}" style="${ETK}background:${gitti ? '#EEEEEE;color:#555' : ok ? '#DDF3E5;color:#22633b' : '#FDE3CF;color:#a0501a'};cursor:copy" title="${ok ? '' : 'Emin değilim: ' + String(kg.alici || '').replace(/"/g, '') + ' · '}Tıkla: takip numarasını kopyala">🚚 ${ok ? '' : '? '}${kg.takip} ⧉</span>`;
       }
+      const bz = k && (k.benzer || []).filter(n => !(k.benzerOk || []).includes(n));
+      if (bz && bz.length && !k.iptal) h += `<span style="${ETK}background:#FFF1C2;color:#7a5a00" title="Aynı müşterinin yakın tarihli başka siparişi: tek pakette mi, ayrı mı?">👥 ${bz.map(n => '#' + n).join(' ')}</span>`;
+      if (k && k.kargo && k.kargo.sorun) h += `<span style="${ETK}background:#B3261E;color:#fff" title="${(k.kargo.durumK || '').replace(/"/g, '')}">🚨 ${k.kargo.sorun}</span>`;
       const ETAD = { iptal: 'İptal', iade: 'İade', degisim: 'Değişim', teslimat: 'Teslimat değişikliği', bekle: 'Bekletiliyor', diger: 'Not' };
       if (k && k.etiket && ETAD[k.etiket]) h += `<span style="${ETK}background:#F3E8D8;color:#7a4a20" title="${String(k.not || '').replace(/"/g, '&quot;')}">🏷 ${ETAD[k.etiket]}</span>`;
       if (k && k.arama && !k.arama.bitti) h += `<span style="${ETK}background:#EDE5FA;color:#5b2ea8" title="${(k.arama.konu || '').replace(/"/g, '&quot;')}">📞 ${k.arama.saat}</span>`;
@@ -479,6 +482,19 @@
     if (a) a.removeAttribute('href');
     try { b.click(); } finally { if (a) setTimeout(() => a.setAttribute('href', h), 0); }
   }
+  function benzerUyar(b, s, bd) {
+    if (modalAcik) return; modalAcik = true; rozetKur();
+    const p = document.createElement('div'); p.className = 'perde';
+    p.innerHTML = `<div class="kutu"><div class="kb" style="background:#d49b00">👥 Bu müşterinin başka siparişi de hazırlandı</div><div class="ki">
+      <p><b>#${s.no}</b>${s.musteri ? ' · ' + String(s.musteri).replace(/[<>&]/g, '') : ''}</p>
+      <ul>${bd.slice(0, 4).map(x => `<li><b>#${x.no}</b> — kargo çıktısı ${gunAdi(x.cikti)} alındı · ${String(x.durum || '').replace(/[<>&]/g, '')}</li>`).join('')}</ul>
+      <p style="color:#555">İki ayrı paket mi gidecek, yoksa tek pakette mi birleştireceksin? Birleştireceksen bu çıktıyı almana gerek olmayabilir.</p>
+    </div><div class="ka"><button class="yine">Ayrı paket, yazdır</button><button class="vaz">Vazgeç</button></div></div>`;
+    govde.appendChild(p);
+    const kapat = () => { p.remove(); modalAcik = false; };
+    p.querySelector('.vaz').onclick = kapat;
+    p.querySelector('.yine').onclick = () => { kapat(); izinli = b; dugmeyeBas(b); };
+  }
   function ciftCiktiUyar(b, t, s, onceki) {
     if (modalAcik) return; modalAcik = true; rozetKur();
     const p = document.createElement('div'); p.className = 'perde';
@@ -509,6 +525,8 @@
     else if (sonKayit && sonKayit.no === s.no && baglanti) {
       const onceki = (sonKayit.cikti || []).filter(x => grup(x.b) === grup(t));
       if (onceki.length) { e.preventDefault(); e.stopImmediatePropagation(); ciftCiktiUyar(b, t, sonKayit, onceki); return; }
+      const bd = (sonKayit.benzerDetay || []).filter(x => x.cikti);
+      if (bd.length && grup(t) === 'kargo' && !(sonKayit.cikti || []).length) { e.preventDefault(); e.stopImmediatePropagation(); benzerUyar(b, sonKayit, bd); return; }
     }
     if (Date.now() - sonFlas < 800) return; sonFlas = Date.now();
     gonder(Object.assign({ tur: 'cikti', buton: t }, s), true);

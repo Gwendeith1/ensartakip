@@ -1,5 +1,4 @@
 [
-  {"tip":"duzeltme","metin":"Eklenti başka sitelerdeki sipariş tablolarını (ör. sipariş arama sayfaları) IdeaSoft sanıp aynı numaralı kayıtların durumunu/referansını bozabiliyordu; artık yalnızca IdeaSoft panelinde çalışır, program da IdeaSoft dışından gelen veriyi reddeder. Bozulmuş kayıtlar kendiliğinden onarılır"},
-  {"tip":"duzeltme","metin":"Siparişler satırında düğmeler etiketlerin üstüne biniyordu; düğmeler sığmazsa artık alt satıra geçer. 'Sayfayı aç' → 'Aç ↗', etiket seçici küçüldü"},
-  {"tip":"duzeltme","metin":"'Fatura kesildi mi?' uyarısı yalnızca kargoya verilmiş/teslim edilmiş siparişlerde çıkar"}
+  {"tip":"yeni","metin":"👥 Aynı müşteri uyarısı: aynı telefon ya da ad ile 3 gün içinde birden fazla sipariş varsa programda, IdeaSoft listesinde ve sipariş sayfasında görünür. Diğer siparişin kargo çıktısı alınmışken ikincisini yazdırmak istersen 'tek pakette mi, ayrı mı?' diye sorar. 'Biliyorum ✓' ile susturulur"},
+  {"tip":"yeni","metin":"🚨 Kargoda sorun: DHL'de 'Teslim Edilemedi / Geri Geliyor / Destek Gerekiyor / İptal' ya da Aras'ta 'İade: EVET' görünen siparişler kırmızı işaretlenir; bildirim gelir ve yarım saat sonrasına müşteriyi arama görevi açılır. Kargo eşle ekranında ayrı bölüm"}
 ]

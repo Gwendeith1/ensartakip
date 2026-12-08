@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.14.0",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "👥 Aynı müşteri uyarısı: aynı telefon ya da ad ile 3 gün içinde birden fazla sipariş varsa programda, IdeaSoft listesinde ve sipariş sayfasında görünür. Diğer siparişin kargo çıktısı alınmışken ikincisini yazdırmak istersen 'tek pakette mi, ayrı mı?' diye sorar. 'Biliyorum ✓' ile susturulur"
+      },
+      {
+        "tip": "yeni",
+        "metin": "🚨 Kargoda sorun: DHL'de 'Teslim Edilemedi / Geri Geliyor / Destek Gerekiyor / İptal' ya da Aras'ta 'İade: EVET' görünen siparişler kırmızı işaretlenir; bildirim gelir ve yarım saat sonrasına müşteriyi arama görevi açılır. Kargo eşle ekranında ayrı bölüm"
+      }
+    ]
+  },
+  {
     "surum": "1.13.1",
     "tarih": "2026-12-08",
     "notlar": [

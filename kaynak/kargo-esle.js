@@ -127,4 +127,16 @@ function eksikMi(s, okuma, simdi) {
   return simdi >= +sinir && okuma.z >= +sinir; // liste bu sınırdan sonra okunmuş olmalı
 }
 
-module.exports = { norm, adPuan, gonderiGunu, isGunuEkle, isGunuFark, tarihIso, esle, eksikMi, isoGun, adaylar, siparisTarihi };
+// kargo panelinde sorun: DHL "Son Durum" ya da Aras "İade" sütunu
+function kargoSorun(g) {
+  if (!g || g.teslimTarih) return '';
+  const d = norm(g.durum || '');
+  if (/teslim edilemedi/.test(d)) return 'Teslim edilemedi';
+  if (/geri geliyor|iade/.test(d)) return 'Geri geliyor';
+  if (/destek gerekiyor/.test(d)) return 'Destek gerekiyor';
+  if (/gonderi iptal|iptal/.test(d)) return 'Gönderi iptal';
+  if (/^evet$/.test(norm(g.iade || ''))) return 'İade (geri dönüyor)';
+  return '';
+}
+
+module.exports = { norm, adPuan, gonderiGunu, isGunuEkle, isGunuFark, tarihIso, esle, eksikMi, isoGun, adaylar, siparisTarihi, kelimeler, kargoSorun };

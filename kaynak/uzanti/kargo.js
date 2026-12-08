@@ -22,7 +22,7 @@
   // başlık metni (sadeleştirilmiş) → alan
   const BASLIK = FIRMA === 'dhl'
     ? { 'gonderi no': 'takip', 'alici musteri': 'alici', 'tarih': 'tarih', 'son durum': 'durum', 'teslim alan': 'teslimAlan', 'teslim tarihi': 'teslimTarih' }
-    : { 'kargo takipno': 'takip', 'kargo takip no': 'takip', 'alici adi': 'alici', 'sehir': 'sehir', 'irstarih': 'tarih', 'irs tarih': 'tarih', 'teslim tarihi': 'teslimTarih', 'teslim saati': 'teslimSaat', 'teslim alan': 'teslimAlan', 'adet': 'adet' };
+    : { 'kargo takipno': 'takip', 'kargo takip no': 'takip', 'alici adi': 'alici', 'sehir': 'sehir', 'irstarih': 'tarih', 'irs tarih': 'tarih', 'teslim tarihi': 'teslimTarih', 'teslim saati': 'teslimSaat', 'teslim alan': 'teslimAlan', 'adet': 'adet', 'iade': 'iade' };
   function tablo(belge) {
     const aday = {};
     for (const e of belge.querySelectorAll('td,th,div,span,a,b')) {
@@ -62,7 +62,7 @@
         const k = sutunBul(T, (rr.left + rr.right) / 2); if (k) (m[k] ||= []).push(v);
       }
       const al = k => (m[k] || []).join(' ').trim();
-      const x = { takip: t, alici: al('alici'), sehir: al('sehir'), tarih: al('tarih'), teslimTarih: al('teslimTarih'), teslimSaat: al('teslimSaat'), teslimAlan: al('teslimAlan'), adet: al('adet'), durum: al('durum') };
+      const x = { takip: t, alici: al('alici'), sehir: al('sehir'), tarih: al('tarih'), teslimTarih: al('teslimTarih'), teslimSaat: al('teslimSaat'), teslimAlan: al('teslimAlan'), adet: al('adet'), durum: al('durum'), iade: al('iade') };
       if (FIRMA === 'dhl') { // "01.12.2026 14:21:57" → tarih + saat; yalnızca "Teslim Edildi" ise teslim say
         const m = /(\d{1,2}[./]\d{1,2}[./]\d{4})\s+(\d{1,2}:\d{2})/.exec(x.teslimTarih);
         if (m && /teslim edildi/i.test(x.durum)) { x.teslimTarih = m[1]; x.teslimSaat = m[2]; } else { x.teslimTarih = ''; x.teslimAlan = ''; }
@@ -110,7 +110,7 @@
     const say = a => (a || []).length;
     const ipucu = v.ipucu ? `<small class="ip">💡 ${v.ipucu}</small>` : '';
     m.innerHTML = `<b>🚚 ${FIRMA_AD}: ${v.okunan} gönderi okundu</b>
-      <div class="s">${say(v.girilecek) ? `<span class="p y">✓ ${say(v.girilecek)} takip no girilecek</span>` : ''}${say(v.teslimYap) ? `<span class="p t">📬 ${say(v.teslimYap)} teslim edildi</span>` : ''}${say(v.kontrol) ? `<span class="p k">? ${say(v.kontrol)} kontrol et</span>` : ''}${say(v.eksik) ? `<span class="p x">✗ ${say(v.eksik)} kargoya verilmemiş görünüyor</span>` : ''}${say(v.arasYok) ? `<span class="p k">🔎 ${say(v.arasYok)} Kargoya Verildi ama kargo listesinde yok</span>` : ''}${!say(v.girilecek) && !say(v.teslimYap) && !say(v.kontrol) && !say(v.eksik) && !say(v.arasYok) ? '<span class="p g">Yapılacak bir şey yok</span>' : ''}</div>
+      <div class="s">${say(v.girilecek) ? `<span class="p y">✓ ${say(v.girilecek)} takip no girilecek</span>` : ''}${say(v.teslimYap) ? `<span class="p t">📬 ${say(v.teslimYap)} teslim edildi</span>` : ''}${say(v.kontrol) ? `<span class="p k">? ${say(v.kontrol)} kontrol et</span>` : ''}${say(v.sorunlu) ? `<span class="p x">🚨 ${say(v.sorunlu)} kargoda sorun</span>` : ''}${say(v.eksik) ? `<span class="p x">✗ ${say(v.eksik)} kargoya verilmemiş görünüyor</span>` : ''}${say(v.arasYok) ? `<span class="p k">🔎 ${say(v.arasYok)} Kargoya Verildi ama kargo listesinde yok</span>` : ''}${!say(v.girilecek) && !say(v.teslimYap) && !say(v.kontrol) && !say(v.eksik) && !say(v.arasYok) ? '<span class="p g">Yapılacak bir şey yok</span>' : ''}</div>
       <small>Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>${ipucu}`;
   }
   if (window.top === window) window.addEventListener('message', e => { const v = e.data && e.data.__ensarKargo; if (v && typeof v === 'object') rozet(v); });

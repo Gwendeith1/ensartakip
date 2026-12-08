@@ -309,7 +309,7 @@ function sipYukle() {
   if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue; if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
           // eski sürüm: Hazırlanıyor'a hiç geçmeden Kargoya Verildi olanları "fatura kesildi" saymıştı → yeniden sor (son 14 gün)
           if (s.url && !IDEASOFT_HOST.test(hostAl(s.url))) { s.yabanci = true; }
-          const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } yabanciTemizle(v); return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
+          const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } yabanciTemizle(v); try { mukerrerHesapla(v); } catch (e) {} return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
   // dosya yok ya da bozuk: en yeni yedeği dene
   try {
     const y = fs.readdirSync(klasor('Yedekler')).filter(f => /^siparisler-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse();
@@ -368,6 +368,7 @@ function sipIsle(o) {
       s.durum = d;
     }
   }
+  if (o.musteri || o.telefon || o.alici || !s.benzer) mukerrerHesapla(sipYukle());
   if (takipDegisti && kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); // girilen numara tahminle karşılaştırılsın
   if (!o.toplu) { sipKaydet(); sipYay(s); }
   return s;
@@ -383,6 +384,39 @@ function yabanciTemizle(v) {
     const sonIyi = [...(s.durumlar || [])].reverse().find(x => !/onay bekliyor/i.test(x.d || ''));
     if (/onay bekliyor/i.test(s.durum || '') && sonIyi) s.durum = sonIyi.d;
     if (s.ref && !/^NT/i.test(s.ref)) delete s.ref;
+  }
+}
+// Aynı müşteriden yakın tarihli birden fazla sipariş (telefon ya da ad aynı, 3 gün içinde): iki paket mi, tek paket mi?
+// yanıtlara aynı müşterinin diğer siparişlerinin özeti (kaydedilmez)
+function benzerEkle(s) {
+  if (!s || !s.benzer || !s.benzer.length) return s;
+  const S = sipYukle();
+  return Object.assign({}, s, { benzerDetay: s.benzer.filter(n => S[n] && !(s.benzerOk || []).includes(n)).map(n => { const b = S[n], c = b.cikti || []; return { no: n, durum: b.durum || '', cikti: c.length ? c[c.length - 1].z : 0, fatura: !!b.fatura, musteri: b.musteri || '' }; }) });
+}
+function mukerrerHesapla(S) {
+  const gun = s => { const t = KE.siparisTarihi(s.tarih); return t ? t.gun : KE.isoGun(s.ilk || Date.now()); };
+  const sinir = KE.isoGun(Date.now() - 12 * 86400000);
+  const L = Object.values(S).filter(s => s && s.no && !s.iptal && !IPTAL_DURUM.test(s.durum || '') && gun(s) >= sinir);
+  const gruplar = {};
+  for (const s of L) {
+    const tel = String(s.telefon || '').replace(/\D/g, '').slice(-10);
+    const ad = KE.kelimeler(s.alici || s.musteri || '').sort().join(' ');
+    [tel.length === 10 ? 't' + tel : '', ad.split(' ').length >= 2 ? 'a' + ad : ''].filter(Boolean).forEach(k => (gruplar[k] ||= new Set()).add(s));
+  }
+  const yeni = new Map();
+  for (const g of Object.values(gruplar)) {
+    if (g.size < 2) continue;
+    const l = [...g];
+    for (const a of l) for (const b of l) {
+      if (a === b) continue;
+      const fark = Math.abs((Date.parse(gun(a)) - Date.parse(gun(b))) / 86400000);
+      if (fark <= 3) (yeni.get(a) || yeni.set(a, new Set()).get(a)).add(b.no);
+    }
+  }
+  for (const s of Object.values(S)) {
+    if (!s || !s.no) continue;
+    const b = yeni.get(s); const v = b ? [...b].sort() : null;
+    if (v) s.benzer = v; else delete s.benzer;
   }
 }
 // Eklenti başka sitelerdeki sipariş tablolarını IdeaSoft sanmasın: gönderen sayfanın adresi IdeaSoft değilse reddet
@@ -406,6 +440,7 @@ function sipListeIsle(satirlar) {
     }
     sonuc[no] = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true }));
   });
+  mukerrerHesapla(S);
   if (yeniKapali && Object.keys(kargoYukle().G).length) kargoUygula(); // yeni gelenler hemen eşleşsin (sonuc aynı nesneler)
   sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', sonuc);
   return sonuc;
@@ -422,7 +457,7 @@ let kargoZaman = null;
 function kargoKaydet() { clearTimeout(kargoZaman); kargoZaman = setTimeout(() => { try { atomikYaz(KARGO_YOL(), JSON.stringify(kargolar)); } catch (e) {} }, 300); }
 const KARGO_GITTI = /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i;
 function kargoBilgi(g, extra) {
-  return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: g.teslimAlan || '' } : null }, extra || {});
+  return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, sorun: KE.kargoSorun(g), durumK: g.durum || '', teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: g.teslimAlan || '' } : null }, extra || {});
 }
 function kargoOzet() {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
@@ -433,6 +468,7 @@ function kargoOzet() {
   return {
     okuma: K.okuma,
     gonderi: Object.keys(K.G).length,
+    sorunlu: eslesen.filter(s => s.kargo.sorun && !s.iptal).map(s => s.no),
     dogru: L.filter(s => s.dogrulama && s.dogrulama.dogru).length,
     yanlis: L.filter(s => s.dogrulama && !s.dogrulama.dogru).map(s => s.no),
     // okunan bütün gönderiler (son okuma aralığı önce), hangi siparişle eşleştiği
@@ -483,7 +519,7 @@ function kargoIsle(o) {
     const g = K.G[takip] || (K.G[takip] = { takip, firma, ilk: z });
     g.alici = kes(x.alici, 100); g.sehir = kes(x.sehir, 40); g.tarih = tarih; g.adet = kes(x.adet, 6);
     g.teslimTarih = KE.tarihIso(x.teslimTarih); g.teslimSaat = kes(x.teslimSaat, 8); g.teslimAlan = kes(x.teslimAlan, 100);
-    g.durum = kes(x.durum, 60); g.son = z; n++;
+    g.durum = kes(x.durum, 60); g.iade = kes(x.iade, 10); g.son = z; n++;
   });
   const bas = KE.tarihIso(o.bas), bit = KE.tarihIso(o.bit);
   if (n || (bas && bit)) K.okuma[firma] = { z, bas: bas || '', bit: bit || '', n };
@@ -509,7 +545,7 @@ function sunucuKur() {
     uzantiSon = Date.now();
     const u = new URL(req.url, 'http://127.0.0.1');
     if (req.method === 'GET' && u.pathname === '/durum') return json(200, { ok: true, ad: UYGULAMA_ADI, surum: app.getVersion() });
-    if (req.method === 'GET' && u.pathname === '/siparis') { const no = String(u.searchParams.get('no') || '').replace(/\D/g, ''); return json(200, sipYukle()[no] || null); }
+    if (req.method === 'GET' && u.pathname === '/siparis') { const no = String(u.searchParams.get('no') || '').replace(/\D/g, ''); return json(200, benzerEkle(sipYukle()[no] || null)); }
     if (req.method === 'GET' && u.pathname === '/siparisler') {
       const S = sipYukle(), r = {};
       String(u.searchParams.get('no') || '').split(',').map(x => x.replace(/\D/g, '')).filter(Boolean).slice(0, 200).forEach(no => { if (S[no]) r[no] = S[no]; });
@@ -531,7 +567,7 @@ function sunucuKur() {
     if (req.method === 'POST' && (u.pathname === '/siparis' || u.pathname === '/liste')) {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 262144) req.destroy(); });
-      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); if (!ideasoftMu(o)) return json(200, { ok: false, yok: true }); json(200, u.pathname === '/liste' ? sipListeIsle(o.satirlar) : sipIsle(o)); } catch (e) { json(400, { ok: false }); } });
+      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); if (!ideasoftMu(o)) return json(200, { ok: false, yok: true }); json(200, u.pathname === '/liste' ? sipListeIsle(o.satirlar) : benzerEkle(sipIsle(o))); } catch (e) { json(400, { ok: false }); } });
       return;
     }
     json(404, { ok: false });
@@ -728,6 +764,7 @@ function ipcKur() {
     if (alan === 'fatura') { if (deger) { s.fatura = { z: Date.now(), el: true }; delete s.faturaSor; } else delete s.fatura; }
     if (alan === 'not') s.not = String(deger || '').slice(0, 200);
     if (alan === 'arama') return aramaKur(s.no, deger);
+    if (alan === 'benzerOk') { s.benzerOk = (s.benzer || []).slice(); (s.benzer || []).forEach(n => { const o = sipYukle()[n]; if (o) o.benzerOk = [...new Set([...(o.benzerOk || []), s.no])]; }); sipKaydet(); sipYay(s); return s; }
     if (alan === 'etiket') { if (deger) s.etiket = String(deger).slice(0, 30); else delete s.etiket; sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'kargoOnay' && s.kargo) {
       if (deger) { s.kargo.onay = Date.now(); s.kargo.emin = true; sipKaydet(); kargoUygula(); return s; }

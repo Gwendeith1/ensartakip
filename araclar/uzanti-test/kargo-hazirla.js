@@ -16,6 +16,8 @@ const S = {
   1109: sip('1109', 'Oğuzhan Gülcük', z(D2, '11:00'), 'Hazırlanıyor', { alici: 'PROMEC MEKANIK ARGE MÜHENDİSLİK TEKNOLOJİ SANAYİ VE TİCARET ANONİM ŞİRKETİ', il: 'Ankara' }),
   1110: sip('1110', 'Adem Tek', z(D3, '10:30'), 'Kargoya Verildi'),
   1111: sip('1111', 'Emre Önday', z(D2, '13:00'), 'Hazırlanıyor'),
+  2001: sip('2001', 'Hasan Yıldız', z(D0, '09:00'), 'Onaylandı', { telefon: '+90 (532) 111 22 33' }),
+  2002: { no: '2002', musteri: 'Hasan Yıldız', telefon: '+90 532 111 22 33', durum: 'Onaylandı', kaynak: 'liste', tarih: pad(D0.getDate()) + ' Ara 09:30', cikti: [], durumlar: [], ilk: simdi, son: simdi },
   1107: { no: '1107', musteri: 'Kemal Uçar', durum: 'Kargoya Verildi', kapaliGeldi: true, kaynak: 'liste', tarih: pad(D2.getDate()) + ' Ara 10:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
   1108: { no: '1108', musteri: 'Selin Aksoy', durum: 'Onaylandı', kaynak: 'liste', tarih: pad(D3.getDate()) + ' Ara 11:00', cikti: [], durumlar: [], ilk: simdi, son: simdi },
 };
@@ -43,7 +45,7 @@ ${satirlar.map((r, i) => `<tr><td>${i + 1}</td><td><a href="#">DETAY</a> CC</td>
 fs.writeFileSync(__dirname + '/aras-rapor.html', rapor);
 fs.writeFileSync(__dirname + '/aras.html', `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Aras</title></head><body style="margin:0"><div style="background:#d00;height:60px;color:#fff">aras</div><div style="display:flex"><div style="width:200px">GÖNDERİ TAKİP<br>Gönderilen Kargolar</div><iframe src="/rapor" style="width:1600px;height:700px;border:0"></iframe></div></body></html>`);
 const t2 = d => pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
-const dhl = [['588833423589', 'ADEM TEK', D3, 'Teslim Edildi', t2(D2) + ' 14:21:57', 'ADEM TEK'], ['851890629624', 'EMRE ÖNDAY', D2, 'Alıcı Adresine Yönlendirildi', '-', ''], ['634379940669', 'SAVAŞ SULU', D3, 'Teslim Edildi', t2(D2) + ' 11:51:42', 'SAVAŞ SULU']];
+const dhl = [['588833423589', 'ADEM TEK', D3, 'Teslim Edildi', t2(D2) + ' 14:21:57', 'ADEM TEK'], ['851890629624', 'EMRE ÖNDAY', D2, 'Teslim Edilemedi', '-', ''], ['634379940669', 'SAVAŞ SULU', D3, 'Teslim Edildi', t2(D2) + ' 11:51:42', 'SAVAŞ SULU']];
 const BH = ['Tarih', 'Fatura Seri No', 'Gönderi No', 'Referans No', 'İrsaliye No', 'Çıkış Şubesi', 'Gönderici Müşteri', 'Alıcı Müşteri', 'Adres', 'Adet/KgDesi', 'Son Durum', 'Teslim Alan', 'Son Devir Açıklama', 'Teslim Tarihi', 'İade Teslim Tarihi'];
 const W = [90, 110, 130, 100, 100, 100, 260, 200, 260, 110, 160, 160, 140, 160, 140];
 const col = W.map(w => `<col style="width:${w}px">`).join('');
