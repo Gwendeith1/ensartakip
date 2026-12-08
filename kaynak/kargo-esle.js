@@ -69,7 +69,8 @@ const kesimSonrasi = (gunIso, saat) => { const g = isoDate(gunIso).getDay(); ret
 function gonderiGunu(s) {
   const c = (s.cikti || []);
   const k = c.find(x => /kargo/i.test(x.b || '')) || c[0];
-  const z = k ? k.z : (s.fatura && s.fatura.z) || 0;
+  // ilk görüldüğünde zaten kapalı olan siparişin "fatura" zamanı gerçek olay saati değildir: sipariş tarihine bak
+  const z = k ? k.z : (s.fatura && !s.fatura.ilkGorus && s.fatura.z) || 0;
   if (!z) {
     // çıktısı bizde yok (uzantıdan önce hazırlanmış ya da listede zaten kapalı görülmüş): sipariş tarihinden say
     const st = siparisTarihi(s.tarih); if (!st) return null;
@@ -133,11 +134,13 @@ function puanla(s, g, ogren) {
 // S: siparişler, G: gönderiler {takip: {...}}; mevcut onaylı eşleşmelere dokunulmaz
 function esle(S, G, simdi, ogren) {
   const ad = adaylar(S, simdi), gonderiler = Object.values(G);
-  const kesin = s => s.takipGirili && G[s.takipGirili];
-  const kullanilan = new Set(ad.filter(s => s.kargo && s.kargo.onay).map(s => s.kargo.takip).concat(ad.filter(kesin).map(s => s.takipGirili)));
+  // IdeaSoft'a girilmiş numara kesin bilgidir — ama ad hiç tutmuyorsa (yanlış yapıştırma) değildir
+  const kesin = s => s.takipGirili && G[s.takipGirili] && (adPuan(s.alici || s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.musteri, G[s.takipGirili].alici) > 0);
+  const gecerliOnay = s => s.kargo && s.kargo.onay && !(s.takipGirili && s.kargo.takip === s.takipGirili && !kesin(s));
+  const kullanilan = new Set(ad.filter(gecerliOnay).map(s => s.kargo.takip).concat(ad.filter(kesin).map(s => s.takipGirili)));
   const ciftler = [];
   for (const s of ad) {
-    if ((s.kargo && s.kargo.onay) || kesin(s)) continue;
+    if (gecerliOnay(s) || kesin(s)) continue;
     if (s.takipGirili && /dhl/i.test(s.firmaGirili || '')) continue; // DHL ile gitmiş: Aras gönderisi önerme
     const red = new Set((s.kargoRed || []));
     for (const g of gonderiler) {

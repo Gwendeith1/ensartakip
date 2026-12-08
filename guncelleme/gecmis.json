@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.15.3",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "IdeaSoft'a başka bir siparişin takip numarası girilince program o gönderiyi asıl sahibinden alıp yanlış siparişe bağlayabiliyordu; artık yanlış girilen numara kesin bilgi sayılmaz, asıl sahibi korunur, bu siparişin doğru gönderisi yeniden aranır. Uyarıda numaranın hangi siparişe ait olduğu ve büyük olasılıkla doğru numara yazar"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Listede sipariş notu / ödeme türü hücreleri durumla karışabiliyordu ('… Kargoya Verildi Kred' gibi); artık bilinen durum adı ayıklanır, bozuk kayıtlar düzelir"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Listede ilk görüldüğünde zaten Hazırlanıyor / Kargoya Verildi olan eski siparişler 'Sadece açıldı' görünüyordu; artık faturası önceden kesilmiş sayılır"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft listesindeki etiketler dar sütuna sığar: alt alta dizilir, takip numarasının son 6 hanesi görünür (üstüne gelince tamamı, tıklayınca tamamı kopyalanır), 'teslim' etiketinde tarih yazar"
+      }
+    ]
+  },
+  {
     "surum": "1.15.2",
     "tarih": "2026-12-08",
     "notlar": [

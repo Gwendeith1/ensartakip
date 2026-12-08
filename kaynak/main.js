@@ -307,7 +307,10 @@ function sipYukle() {
   let ham = null;
   try { ham = fs.readFileSync(SIP_YOL(), 'utf8'); } catch (e) {}
   if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue;
-          if (ODEME_YOK.test(s.durum || '') && !(s.cikti || []).length && !s.fatura) { delete v[k]; continue; } if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
+          if (ODEME_YOK.test(s.durum || '') && !(s.cikti || []).length && !s.fatura) { delete v[k]; continue; }
+          if (s.durum && BILINEN_DURUM.test(s.durum) && durumTemiz(s.durum) !== s.durum) s.durum = durumTemiz(s.durum);
+          if (s.kapaliGeldi && !s.fatura && /hazırlan|hazirlan|kargo|teslim|tamamlan/i.test(s.durum || '')) s.fatura = { z: s.ilk || Date.now(), d: s.durum, oto: true, ilkGorus: true };
+          if (s.faturaSor && !/kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(s.durum || '')) delete s.faturaSor; if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
           // eski sürüm: Hazırlanıyor'a hiç geçmeden Kargoya Verildi olanları "fatura kesildi" saymıştı → yeniden sor (son 14 gün)
           if (s.url && !IDEASOFT_HOST.test(hostAl(s.url))) { s.yabanci = true; }
           const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } yabanciTemizle(v); try { mukerrerHesapla(v); } catch (e) {} return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
@@ -338,6 +341,9 @@ function aramaKur(no, o) {
   return s;
 }
 const ODEME_YOK = /hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i;
+// listede komşu hücreler (sipariş notu, ödeme türü) durumla karışabiliyor: bilinen durum adını metnin içinden çek
+const BILINEN_DURUM = /(onay bekliyor|onaylandı|hazırlanıyor|kargoya verildi|teslim edildi|[iİ]ptal edildi|tedarik sürecinde|[iİ]ade (?:edildi|talebi|sürecinde)|kısmi [iİ]ade|kişisel sipariş durumu \d+|hatalı ödeme|sonuçlanmamış ödeme)/i;
+function durumTemiz(t) { const d = String(t || '').replace(/\s+/g, ' ').trim(); const m = BILINEN_DURUM.exec(d); return m ? m[1].replace(/^./, c => c.toLocaleUpperCase('tr')) : d.slice(0, 40); }
 const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i, HAZIR_DURUM = /hazırlan|hazirlan/i;
 function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); }
 function sipIsle(o) {
@@ -357,7 +363,7 @@ function sipIsle(o) {
   if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true, d: 'eklenti' }; delete s.faturaSor; }
   if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
   if (o.durum) {
-    const d = String(o.durum).replace(/\s+/g, ' ').trim().slice(0, 40);
+    const d = durumTemiz(o.durum);
     if (d && d !== s.durum) {
       s.durumlar.push({ z, d }); if (s.durumlar.length > 20) s.durumlar.shift();
       // Fatura işareti "Hazırlanıyor"dur. Onaylandı'dan doğrudan Kargoya Verildi/Teslim'e geçen siparişte fatura kesildiği varsayılmaz:
@@ -443,7 +449,7 @@ function sipListeIsle(satirlar) {
     // listede zaten kargoya verilmiş görülen siparişler: son 10 günün olanlarını yalnızca kargo eşleştirmesi için tut (çıktı/fatura sayılmaz)
     if (yeni && o.durum && FATURA_DURUM.test(o.durum)) {
       const st = KE.siparisTarihi(o.tarih); if (!st || st.gun < KE.isoGun(Date.now() - 10 * 86400000)) return;
-      S[no] = { no, ilk: Date.now(), cikti: [], durumlar: [], kapaliGeldi: true, kaynak: 'liste' }; yeniKapali = true;
+      S[no] = { no, ilk: Date.now(), cikti: [], durumlar: [], kapaliGeldi: true, kaynak: 'liste', fatura: { z: Date.now(), d: durumTemiz(o.durum), oto: true, ilkGorus: true } }; yeniKapali = true;
     }
     sonuc[no] = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true }));
   });
@@ -492,9 +498,9 @@ function kargoOzet() {
     arasYok: L.filter(s => yok(s) && KARGO_GITTI.test(s.durum || '')).map(s => s.no)
   };
 }
-function kargoUygula() {
+function kargoUygula(ic) {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
-  K.ogren ||= {}; let ogrenDegisti = false;
+  K.ogren ||= {}; let ogrenDegisti = false, tekrar = false;
   const sonuc = KE.esle(S, K.G, simdi, K.ogren), degisen = {}, aday = new Set(KE.adaylar(S, simdi).map(s => s.no));
   for (const s of Object.values(S)) {
     if (!s || !s.no || !aday.has(s.no)) continue;
@@ -507,7 +513,8 @@ function kargoUygula() {
     }
     // girilen numara bu siparişin alıcısına mı ait? (yanlış yapıştırma): ad hiç tutmuyorsa uyar, öğrenmeye katma
     const yanlisNo = girili && KE.adPuan(s.alici || s.musteri, girili.alici) === 0 && KE.adPuan(s.musteri, girili.alici) === 0;
-    if (yanlisNo) { if (!s.takipUyari || s.takipUyari.takip !== s.takipGirili) s.takipUyari = { takip: s.takipGirili, alici: girili.alici, tarih: girili.tarih, firma: girili.firma, z: simdi }; }
+    if (yanlisNo) { const sahip = Object.values(S).find(o => o && o !== s && ((o.takipGirili === s.takipGirili && !o.takipUyari) || (o.kargo && o.kargo.takip === s.takipGirili && o.kargo.onay && o.no !== s.no)));
+      s.takipUyari = { takip: s.takipGirili, alici: girili.alici, tarih: girili.tarih, firma: girili.firma, z: (s.takipUyari && s.takipUyari.z) || simdi, sahip: sahip ? sahip.no : '' }; }
     else if (s.takipUyari) delete s.takipUyari;
     // öğrenme: IdeaSoft'a girilen numara kesin cevap → doğru çifti (ve yanlış tahmini) örnek olarak sakla (sipariş başına bir kez)
     if (girili && !yanlisNo && s.ogrenildi !== s.takipGirili) {
@@ -518,7 +525,8 @@ function kargoUygula() {
       if (yt && yt !== s.takipGirili && K.G[yt]) KE.ogrenEkle(K.ogren, KE.ozellik(s, K.G[yt], true), false);
       ogrenDegisti = true;
     }
-    if (girili) s.kargo = kargoBilgi(girili, { emin: true, onay: (s.kargo && s.kargo.onay) || simdi, ideasoft: true });
+    if (girili && !yanlisNo) s.kargo = kargoBilgi(girili, { emin: true, onay: (s.kargo && s.kargo.onay) || simdi, ideasoft: true });
+    else if (girili && yanlisNo && s.kargo && s.kargo.takip === s.takipGirili) { delete s.kargo; tekrar = true; } // başkasının gönderisi: bu siparişe bağlama, doğrusunu yeniden ara
     else if (s.takipGirili && /dhl/i.test(s.firmaGirili || '')) delete s.kargo;
     else if (s.kargo && s.kargo.onay) { const g = K.G[s.kargo.takip]; if (g) s.kargo = kargoBilgi(g, { onay: s.kargo.onay, emin: true, ideasoft: s.kargo.ideasoft }); }
     else if (sonuc[s.no]) { const r = sonuc[s.no], g = K.G[r.takip]; s.kargo = kargoBilgi(g, { emin: r.emin, puan: r.puan, rakip: r.rakip, isabet: r.isabet }); }
@@ -527,6 +535,7 @@ function kargoUygula() {
     if (JSON.stringify(s.kargo || null) !== eski) degisen[s.no] = s;
   }
   if (ogrenDegisti) kargoKaydet();
+  if (tekrar && !ic) return kargoUygula(true);
   if (Object.keys(degisen).length) { sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', degisen); }
   const oz = kargoOzet();
   if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', oz);

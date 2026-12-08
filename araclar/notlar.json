@@ -1,3 +1,6 @@
 [
-  {"tip":"yeni","metin":"⏳ Mesainin son 60 dakikasında Ana Sayfa'daki çubuk canlı geri sayıma dönüşür: büyük dakika:saniye sayacı, her saniye rakamlar 'tık' diye değişir, çubuk saniye saniye azalır. Son 10 dakikada kırmızıya döner, son dakikada nabız gibi atar; bitince 'Mesai bitti' der"}
+  {"tip":"duzeltme","metin":"IdeaSoft'a başka bir siparişin takip numarası girilince program o gönderiyi asıl sahibinden alıp yanlış siparişe bağlayabiliyordu; artık yanlış girilen numara kesin bilgi sayılmaz, asıl sahibi korunur, bu siparişin doğru gönderisi yeniden aranır. Uyarıda numaranın hangi siparişe ait olduğu ve büyük olasılıkla doğru numara yazar"},
+  {"tip":"duzeltme","metin":"Listede sipariş notu / ödeme türü hücreleri durumla karışabiliyordu ('… Kargoya Verildi Kred' gibi); artık bilinen durum adı ayıklanır, bozuk kayıtlar düzelir"},
+  {"tip":"duzeltme","metin":"Listede ilk görüldüğünde zaten Hazırlanıyor / Kargoya Verildi olan eski siparişler 'Sadece açıldı' görünüyordu; artık faturası önceden kesilmiş sayılır"},
+  {"tip":"iyilesti","metin":"IdeaSoft listesindeki etiketler dar sütuna sığar: alt alta dizilir, takip numarasının son 6 hanesi görünür (üstüne gelince tamamı, tıklayınca tamamı kopyalanır), 'teslim' etiketinde tarih yazar"}
 ]
