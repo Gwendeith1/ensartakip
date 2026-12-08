@@ -1,5 +1,3 @@
 [
-  {"tip":"duzeltme","metin":"'Aynı müşteri' uyarısı fazla çıkıyordu; artık yalnızca henüz kargoya verilmemiş siparişlere bakar ve telefon aynıysa adda da ortaklık arar ya da ad soyad birebir aynı olmalı. Çok siparişte görünen sabit numaralar sayılmaz"},
-  {"tip":"duzeltme","metin":"Siparişlerde arama kutusuna yazınca seçili filtre (Aynı müşteri, Fatura bekleyenler vb.) yok sayılır; aranan sipariş her zaman bulunur"},
-  {"tip":"iyilesti","metin":"'Kargo eşle' çipindeki sayı yalnızca yapılacakları sayar (kargoda sorun, takip no girilecek, kontrol et, kargoya verilmemiş)"}
+  {"tip":"duzeltme","metin":"Siparişler'de arama kutusu dolu kalınca bütün listeler boş görünüyordu (kayıtlar silinmiş sanılıyordu). Artık arama açıkken sarı şerit 'Yalnızca … aramasına uyanlar gösteriliyor · Aramayı temizle' der, kutuda × düğmesi var; bir filtre çipine basınca arama kendiliğinden temizlenir"}
 ]

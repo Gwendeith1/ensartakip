@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.14.2",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Siparişler'de arama kutusu dolu kalınca bütün listeler boş görünüyordu (kayıtlar silinmiş sanılıyordu). Artık arama açıkken sarı şerit 'Yalnızca … aramasına uyanlar gösteriliyor · Aramayı temizle' der, kutuda × düğmesi var; bir filtre çipine basınca arama kendiliğinden temizlenir"
+      }
+    ]
+  },
+  {
     "surum": "1.14.1",
     "tarih": "2026-12-08",
     "notlar": [

@@ -1,25 +1,17 @@
 {
-  "surum": "1.14.1",
+  "surum": "1.14.2",
   "programSurum": "1.14.1",
   "tarih": "2026-12-08",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "'Aynı müşteri' uyarısı fazla çıkıyordu; artık yalnızca henüz kargoya verilmemiş siparişlere bakar ve telefon aynıysa adda da ortaklık arar ya da ad soyad birebir aynı olmalı. Çok siparişte görünen sabit numaralar sayılmaz"
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Siparişlerde arama kutusuna yazınca seçili filtre (Aynı müşteri, Fatura bekleyenler vb.) yok sayılır; aranan sipariş her zaman bulunur"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "'Kargo eşle' çipindeki sayı yalnızca yapılacakları sayar (kargoda sorun, takip no girilecek, kontrol et, kargoya verilmemiş)"
+      "metin": "Siparişler'de arama kutusu dolu kalınca bütün listeler boş görünüyordu (kayıtlar silinmiş sanılıyordu). Artık arama açıkken sarı şerit 'Yalnızca … aramasına uyanlar gösteriliyor · Aramayı temizle' der, kutuda × düğmesi var; bir filtre çipine basınca arama kendiliğinden temizlenir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.14.1.ensar",
-    "sha256": "316fa4008e497a0eb47e5dac9c597dff15b08740098cc38533f6d581658aaa4f",
-    "boyut": 470251
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.14.2.ensar",
+    "sha256": "0723ea3daef3cef35d125d8765f948cec5d819f5cbe1be3b84ff26f27f9189f9",
+    "boyut": 471425
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.14.1.exe",
