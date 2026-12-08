@@ -21,15 +21,30 @@ function isGunuFark(a, b) { // b - a, iş günü olarak
 // "04/12/2026", "4.12.2026", "7/12/2026" → 2026-12-04 (gün/ay/yıl)
 function tarihIso(t) { const m = /(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(String(t || '')); return m ? m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]) : ''; }
 
+// harf hatası toleransı: kısa kelimede 1, uzun (7+) kelimede 2 harf farkı (yer değiştirme dahil) aynı sayılır
+function harfFarki(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i].concat(Array(b.length).fill(0)));
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    const m = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + m);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+const ayniKelime = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && harfFarki(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
+const icinde = (k, L) => L.some(x => ayniKelime(k, x));
+
 // iki ad arasındaki benzerlik: 3 = aynı kişi, 2 = büyük olasılık, 1 = yalnızca soyad, 0 = farklı
 function adPuan(a, b) {
   const A = kelimeler(a), B = kelimeler(b);
   if (!A.length || !B.length) return 0;
-  const ortak = A.filter(k => B.includes(k)).length;
+  const ortak = A.filter(k => icinde(k, B)).length;
   if (!ortak) return 0;
   const kisa = A.length <= B.length ? A : B, uzun = kisa === A ? B : A;
-  const soyad = A[A.length - 1] === B[B.length - 1];
-  if (kisa.length >= 2 && kisa.every(k => uzun.includes(k))) return 3; // "Can Akkaya" ⊂ "Abdullah Can Akkaya"
+  const soyad = ayniKelime(A[A.length - 1], B[B.length - 1]);
+  if (kisa.length >= 2 && kisa.every(k => icinde(k, uzun))) return 3; // "Can Akkaya" ⊂ "Abdullah Can Akkaya"
   if (soyad && ortak >= 2) return 3;
   if (ortak >= 2) return 2;
   if (soyad) return 1;
@@ -75,23 +90,48 @@ function adaylar(S, simdi) {
   return Object.values(S).filter(s => s && s.no && !s.iptal && s.etiket !== 'iptal' && !KAPALI.test(s.durum || '') && !/onay bekliyor/i.test(s.durum || '') && ((s.cikti || []).length || s.fatura || s.tarih) && (s.son || s.ilk || 0) > sinir);
 }
 
-function puanla(s, g) {
+// ---- öğrenme ----
+// Doğrulanmış her eşleşme (IdeaSoft'a girilen takip no, Doğru/Yanlış düğmeleri) bir örnek olarak saklanır.
+// 1) Ad eşleri: sipariş adı ↔ kargo alıcı adı (ör. ad alanına adres yazan müşteri, şirket/kişi farkı) → bir dahaki sefere tam eşleşme.
+// 2) Kovalar: benzer durumların (ad puanı, gün farkı, şehir, rakip gönderi) geçmiş isabeti → "emin" kararını veri belirler.
+const adAnahtar = t => kelimeler(t).sort().join(' ');
+function ozellik(s, g, rakip) {
+  const gg = gonderiGunu(s) || {}, fark = gg.gun && g.tarih ? isGunuFark(gg.gun, g.tarih) : 9;
+  const sehir = s.il && g.sehir ? (norm(s.il) === norm(g.sehir) ? 'tutar' : 'tutmaz') : 'yok';
+  return { ad: Math.max(adPuan(s.alici, g.alici), adPuan(s.musteri, g.alici)), fark, tahmini: !!gg.tahmini, sehir, firma: g.firma || '', rakip: rakip ? 1 : 0 };
+}
+const kova = o => [o.ad, o.tahmini ? 't' : 'c', Math.max(-1, Math.min(3, o.fark)), o.sehir, o.rakip ? 'r' : '-'].join('|');
+function ogrenIsabet(ogren, o) {
+  const k = ogren && ogren.kova && ogren.kova[kova(o)]; if (!k) return null;
+  const n = k[0] + k[1]; return n ? { n, oran: (k[0] + 1) / (n + 2) } : null; // Laplace: az örnekte aşırı güvenme
+}
+function ogrenEkle(ogren, o, dogru, ciftAd) {
+  ogren.kova ||= {}; ogren.ad ||= {}; ogren.n = (ogren.n || 0) + 1; ogren.dogru = (ogren.dogru || 0) + (dogru ? 1 : 0);
+  const k = kova(o); (ogren.kova[k] ||= [0, 0])[dogru ? 0 : 1]++;
+  if (dogru && ciftAd && ciftAd[0] && ciftAd[1] && ciftAd[0] !== ciftAd[1]) { const l = (ogren.ad[ciftAd[0]] ||= []); if (!l.includes(ciftAd[1])) { l.push(ciftAd[1]); if (l.length > 5) l.shift(); } }
+}
+
+function puanla(s, g, ogren) {
   const gg = gonderiGunu(s); if (!gg || !g.tarih) return null;
   // kargo etiketinde teslimat adı yazar: biliniyorsa yalnızca ona bak (üye adı başka bir teslimat adresine giden siparişle karışmasın)
-  const ad = s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici);
+  let ad = s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici);
+  // öğrenilmiş ad eşi (daha önce doğrulanmış): tam eşleşme say
+  const es = ogren && ogren.ad && (ogren.ad[adAnahtar(s.alici || s.musteri)] || ogren.ad[adAnahtar(s.musteri)]);
+  if (es && es.includes(adAnahtar(g.alici))) ad = 3;
   if (ad < 2) return null;
   if (g.tarih < gg.cikti) return null; // çıktıdan önce gönderilmiş olamaz
   const fark = isGunuFark(gg.gun, g.tarih);
   if (fark < -1 || fark > (gg.tahmini ? 5 : 3)) return null;
-  // çıktı saati biliniyorsa gün tutması güçlü kanıt; yalnızca sipariş tarihi biliniyorsa zayıf
-  let p = ad * 2 + (gg.tahmini ? (fark >= 0 && fark <= 2 ? 1 : 0) : fark === 0 ? 2 : Math.abs(fark) === 1 ? 1 : 0);
-  if (gg.tahmini) p += 1; // ölçek aynı kalsın (tam ad + gün tutarsa 7)
-  if (s.il && g.sehir) p += norm(s.il) === norm(g.sehir) ? 1 : -4;
+  // gün: çıktı saati biliniyorsa güçlü kanıt; yalnızca sipariş tarihi biliniyorsa kademeli (yakın gün daha olası)
+  const gunP = gg.tahmini ? ({ 0: 2, 1: 1.5, 2: 1 }[fark] || 0) : ({ 0: 2, 1: 1 }[Math.abs(fark)] || 0);
+  let p = ad * 2 + gunP;
+  // şehir: tutmazsa güçlü ret; tutması yalnızca küçük bir artı (DHL'de şehir yok, Aras'a haksız üstünlük vermesin)
+  if (s.il && g.sehir) p += norm(s.il) === norm(g.sehir) ? 0.25 : -4;
   return { p, ad, fark };
 }
 
 // S: siparişler, G: gönderiler {takip: {...}}; mevcut onaylı eşleşmelere dokunulmaz
-function esle(S, G, simdi) {
+function esle(S, G, simdi, ogren) {
   const ad = adaylar(S, simdi), gonderiler = Object.values(G);
   const kesin = s => s.takipGirili && G[s.takipGirili];
   const kullanilan = new Set(ad.filter(s => s.kargo && s.kargo.onay).map(s => s.kargo.takip).concat(ad.filter(kesin).map(s => s.takipGirili)));
@@ -102,18 +142,25 @@ function esle(S, G, simdi) {
     const red = new Set((s.kargoRed || []));
     for (const g of gonderiler) {
       if (kullanilan.has(g.takip) || red.has(g.takip)) continue;
-      const r = puanla(s, g); if (r) ciftler.push({ s, g, ...r, tahmini: !!(gonderiGunu(s) || {}).tahmini });
+      const r = puanla(s, g, ogren); if (r) ciftler.push({ s, g, ...r, tahmini: !!(gonderiGunu(s) || {}).tahmini });
     }
   }
   ciftler.sort((a, b) => b.p - a.p);
-  const sonuc = {}, alinan = new Set(), atanan = new Set();
+  const sonuc = {}, alinan = new Set(), atanan = new Set(), secilen = [];
   for (const c of ciftler) {
     if (alinan.has(c.g.takip) || atanan.has(c.s.no)) continue;
-    // aynı sipariş için eşit puanlı başka gönderi ya da aynı gönderi için eşit puanlı başka sipariş varsa emin değiliz
-    const rakip = ciftler.some(d => d !== c && d.p === c.p && ((d.s === c.s && !alinan.has(d.g.takip)) || (d.g === c.g && !atanan.has(d.s.no))));
-    const emin = c.ad >= 3 && c.fark >= 0 && c.fark <= (c.tahmini ? 2 : 1) && !rakip && c.p >= 7;
-    sonuc[c.s.no] = { takip: c.g.takip, emin, puan: c.p };
-    alinan.add(c.g.takip); atanan.add(c.s.no);
+    secilen.push(c); alinan.add(c.g.takip); atanan.add(c.s.no);
+  }
+  for (const c of secilen) {
+    // rakip: bu sipariş için ad olarak tam tutan ve başka siparişe verilmemiş ikinci bir gönderi (aynı müşteriye birden çok kargo)
+    const rakip = ciftler.some(d => d.s === c.s && d.g !== c.g && d.ad >= 3 && !alinan.has(d.g.takip))
+      || ciftler.some(d => d.g === c.g && d.s !== c.s && d.p === c.p);
+    let emin = c.ad >= 3 && c.fark >= 0 && c.fark <= (c.tahmini ? 2 : 1) && !rakip && c.p >= 7;
+    // öğrenilmiş isabet: bu tür durumda yeterli örnek varsa karar veriye göre
+    const ii = ogrenIsabet(ogren, { ad: c.ad, fark: c.fark, tahmini: c.tahmini, sehir: c.s.il && c.g.sehir ? (norm(c.s.il) === norm(c.g.sehir) ? 'tutar' : 'tutmaz') : 'yok', rakip });
+    if (ii && ii.n >= 5) emin = ii.oran >= 0.9 && c.ad >= 2;
+    else if (ii && ii.n >= 2 && ii.oran < 0.6) emin = false; // az örnek ama çoğu yanlış: temkinli ol
+    sonuc[c.s.no] = { takip: c.g.takip, emin, puan: c.p, rakip, isabet: ii ? Math.round(ii.oran * 100) : null };
   }
   return sonuc;
 }
@@ -139,4 +186,4 @@ function kargoSorun(g) {
   return '';
 }
 
-module.exports = { norm, adPuan, gonderiGunu, isGunuEkle, isGunuFark, tarihIso, esle, eksikMi, isoGun, adaylar, siparisTarihi, kelimeler, kargoSorun };
+module.exports = { norm, adPuan, gonderiGunu, isGunuEkle, isGunuFark, tarihIso, esle, eksikMi, isoGun, adaylar, siparisTarihi, kelimeler, kargoSorun, ozellik, ogrenEkle, adAnahtar, kova };

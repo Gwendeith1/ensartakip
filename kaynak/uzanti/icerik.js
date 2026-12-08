@@ -175,6 +175,11 @@
     }
     const fBtn = `<button class="fkes" style="font:inherit;font-size:12px;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:7px;padding:4px 10px;margin-top:6px;cursor:pointer">🧾 Faturayı kestim</button>`;
     const fBagla = () => { const b = m.querySelector('.fkes'); if (b) b.onclick = async e => { e.stopPropagation(); b.disabled = true; b.textContent = 'Kaydediliyor…'; const x = await gonder(Object.assign({}, oku() || { no: s.no }, { tur: 'fatura' })); if (x && x.ok) { ciz(true); } else { b.disabled = false; b.textContent = 'Kaydedilemedi, tekrar dene'; } }; };
+    if (s.takipUyari && !s.iptal && !kucult) {
+      r.classList.add('uyari');
+      m.innerHTML = `<b>⚠ #${s.no} — girilen takip numarası başka bir alıcıya ait</b><small>${String(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${String(s.takipUyari.alici || '').replace(/[<>&]/g, '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt.</small>`;
+      return;
+    }
     if (s.faturaSor && !s.fatura && !s.iptal && /kargo|teslim|tamamlan|gönderil|sevk/i.test(s.durum || '') && !kucult) {
       r.classList.add('uyari');
       m.innerHTML = `<b>⚠ #${s.no} — ${s.durum || 'kargoya verildi'}, fatura kesildi mi?</b><small>Durum Hazırlanıyor'a hiç geçmedi, bu yüzden fatura işaretlenmedi. Faturayı kestiysen bas; kesmediysen şimdi kes.</small>${fBtn}`;
@@ -316,6 +321,7 @@
       }
       const bz = k && (k.benzer || []).filter(n => !(k.benzerOk || []).includes(n));
       if (bz && bz.length && !k.iptal) h += `<span style="${ETK}background:#FFF1C2;color:#7a5a00" title="Aynı müşterinin yakın tarihli başka siparişi: tek pakette mi, ayrı mı?">👥 ${bz.map(n => '#' + n).join(' ')}</span>`;
+      if (k && k.takipUyari && !k.iptal) h += `<span style="${ETK}background:#B3261E;color:#fff" title="Girilen takip no ${k.takipUyari.takip} kargoda ${String(k.takipUyari.alici || '').replace(/"/g, '')} adına">⚠ takip no başkasının</span>`;
       if (k && k.kargo && k.kargo.sorun) h += `<span style="${ETK}background:#B3261E;color:#fff" title="${(k.kargo.durumK || '').replace(/"/g, '')}">🚨 ${k.kargo.sorun}</span>`;
       const ETAD = { iptal: 'İptal', iade: 'İade', degisim: 'Değişim', teslimat: 'Teslimat değişikliği', bekle: 'Bekletiliyor', diger: 'Not' };
       if (k && k.etiket && ETAD[k.etiket]) h += `<span style="${ETK}background:#F3E8D8;color:#7a4a20" title="${String(k.not || '').replace(/"/g, '&quot;')}">🏷 ${ETAD[k.etiket]}</span>`;

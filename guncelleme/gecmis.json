@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.15.0",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "🧠 Kargo eşle öğreniyor: IdeaSoft'a girdiğin her takip numarası ve 'Doğru/Yanlış' tıklaman örnek olarak saklanır. Program ad eşlerini (yazım farkları, adres yazılmış ad alanları) ve hangi durumlarda yanıldığını öğrenir; 'emin' kararını geçmiş isabete göre verir. Kargo eşle ekranında örnek sayısı ve isabet görünür"
+      },
+      {
+        "tip": "yeni",
+        "metin": "⚠ IdeaSoft'a girilen takip numarası başka bir alıcıya aitse (yanlış yapıştırma) programda, IdeaSoft listesinde ve sipariş sayfasında uyarı çıkar"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo firmasının ad yazım hataları tolere edilir (KIRBIYIR/KIRBIYIK, ÜSKÜTAR/ÜSTÜKAR gibi). Aynı müşteriye birden çok gönderi varsa 'emin' denmez. Yalnızca sipariş tarihi bilinen eski siparişlerde yakın gün daha olası sayılır; şehir uyumu DHL'ye karşı haksız üstünlük vermez"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Açılışta kargo eşleştirmesi bir kez yenilenir; tarih alanı boş olan kayıtlarda ekran bozulmaz"
+      }
+    ]
+  },
+  {
     "surum": "1.14.2",
     "tarih": "2026-12-08",
     "notlar": [

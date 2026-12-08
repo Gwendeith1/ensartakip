@@ -472,6 +472,8 @@ function kargoOzet() {
     okuma: K.okuma,
     gonderi: Object.keys(K.G).length,
     sorunlu: eslesen.filter(s => s.kargo.sorun && !s.iptal).map(s => s.no),
+    takipUyari: L.filter(s => s.takipUyari && !s.iptal).map(s => s.no),
+    ogren: { n: (K.ogren && K.ogren.n) || 0, dogru: (K.ogren && K.ogren.dogru) || 0, ad: Object.keys((K.ogren && K.ogren.ad) || {}).length },
     dogru: L.filter(s => s.dogrulama && s.dogrulama.dogru).length,
     yanlis: L.filter(s => s.dogrulama && !s.dogrulama.dogru).map(s => s.no),
     // okunan bütün gönderiler (son okuma aralığı önce), hangi siparişle eşleştiği
@@ -488,7 +490,8 @@ function kargoOzet() {
 }
 function kargoUygula() {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
-  const sonuc = KE.esle(S, K.G, simdi), degisen = {}, aday = new Set(KE.adaylar(S, simdi).map(s => s.no));
+  K.ogren ||= {}; let ogrenDegisti = false;
+  const sonuc = KE.esle(S, K.G, simdi, K.ogren), degisen = {}, aday = new Set(KE.adaylar(S, simdi).map(s => s.no));
   for (const s of Object.values(S)) {
     if (!s || !s.no || !aday.has(s.no)) continue;
     const eski = JSON.stringify(s.kargo || null);
@@ -498,14 +501,28 @@ function kargoUygula() {
     if (s.takipGirili && tahmin && !s.dogrulama) {
       if (girili || /dhl/i.test(s.firmaGirili || '')) s.dogrulama = tahmin === s.takipGirili ? { dogru: true, z: simdi } : { dogru: false, tahmin, gercek: s.takipGirili, z: simdi };
     }
+    // girilen numara bu siparişin alıcısına mı ait? (yanlış yapıştırma): ad hiç tutmuyorsa uyar, öğrenmeye katma
+    const yanlisNo = girili && KE.adPuan(s.alici || s.musteri, girili.alici) === 0 && KE.adPuan(s.musteri, girili.alici) === 0;
+    if (yanlisNo) { if (!s.takipUyari || s.takipUyari.takip !== s.takipGirili) s.takipUyari = { takip: s.takipGirili, alici: girili.alici, tarih: girili.tarih, firma: girili.firma, z: simdi }; }
+    else if (s.takipUyari) delete s.takipUyari;
+    // öğrenme: IdeaSoft'a girilen numara kesin cevap → doğru çifti (ve yanlış tahmini) örnek olarak sakla (sipariş başına bir kez)
+    if (girili && !yanlisNo && s.ogrenildi !== s.takipGirili) {
+      s.ogrenildi = s.takipGirili;
+      const rk = !!(s.kargo && s.kargo.takip === s.takipGirili && s.kargo.rakip);
+      KE.ogrenEkle(K.ogren, KE.ozellik(s, girili, rk), true, [KE.adAnahtar(s.alici || s.musteri), KE.adAnahtar(girili.alici)]);
+      const yt = tahmin || (s.dogrulama && !s.dogrulama.dogru && s.dogrulama.tahmin) || '';
+      if (yt && yt !== s.takipGirili && K.G[yt]) KE.ogrenEkle(K.ogren, KE.ozellik(s, K.G[yt], true), false);
+      ogrenDegisti = true;
+    }
     if (girili) s.kargo = kargoBilgi(girili, { emin: true, onay: (s.kargo && s.kargo.onay) || simdi, ideasoft: true });
     else if (s.takipGirili && /dhl/i.test(s.firmaGirili || '')) delete s.kargo;
     else if (s.kargo && s.kargo.onay) { const g = K.G[s.kargo.takip]; if (g) s.kargo = kargoBilgi(g, { onay: s.kargo.onay, emin: true, ideasoft: s.kargo.ideasoft }); }
-    else if (sonuc[s.no]) { const r = sonuc[s.no], g = K.G[r.takip]; s.kargo = kargoBilgi(g, { emin: r.emin, puan: r.puan }); }
+    else if (sonuc[s.no]) { const r = sonuc[s.no], g = K.G[r.takip]; s.kargo = kargoBilgi(g, { emin: r.emin, puan: r.puan, rakip: r.rakip, isabet: r.isabet }); }
     else if (s.kargo && K.G[s.kargo.takip] === undefined) { /* gönderi listeden düştü (eski): bilgiyi koru */ }
     else delete s.kargo;
     if (JSON.stringify(s.kargo || null) !== eski) degisen[s.no] = s;
   }
+  if (ogrenDegisti) kargoKaydet();
   if (Object.keys(degisen).length) { sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', degisen); }
   const oz = kargoOzet();
   if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', oz);
@@ -770,6 +787,7 @@ function ipcKur() {
     if (alan === 'benzerOk') { s.benzerOk = (s.benzer || []).slice(); (s.benzer || []).forEach(n => { const o = sipYukle()[n]; if (o) o.benzerOk = [...new Set([...(o.benzerOk || []), s.no])]; }); sipKaydet(); sipYay(s); return s; }
     if (alan === 'etiket') { if (deger) s.etiket = String(deger).slice(0, 30); else delete s.etiket; sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'kargoOnay' && s.kargo) {
+      try { const K = kargoYukle(), g = K.G[s.kargo.takip]; if (g) { K.ogren ||= {}; KE.ogrenEkle(K.ogren, KE.ozellik(s, g, !!s.kargo.rakip), !!deger, [KE.adAnahtar(s.alici || s.musteri), KE.adAnahtar(g.alici)]); kargoKaydet(); } } catch (e) {}
       if (deger) { s.kargo.onay = Date.now(); s.kargo.emin = true; sipKaydet(); kargoUygula(); return s; }
       s.kargoRed = (s.kargoRed || []).concat(s.kargo.takip).slice(-10); delete s.kargo; sipKaydet(); kargoUygula(); return s;
     }
@@ -794,6 +812,8 @@ app.whenReady().then(() => {
   pencereOlustur(gizli);
   if (!TEST) { tepsiOlustur(); baslangicAyarla(); kisayolKontrol(); try { if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOKOL); } catch (e) {} }
   sunucuKur(); uzantiYaz();
+  // açılışta eşleştirmeyi bir kez yenile: öğrenme eski doğrulanmış kayıtlardan başlasın, uyarılar güncellensin
+  setTimeout(() => { try { if (Object.keys(kargoYukle().G).length) kargoUygula(); } catch (e) {} }, 3000);
   panoIlkDurum();
   setInterval(panoKontrol, 1500);
   tusKaydet();
