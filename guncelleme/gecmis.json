@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.14.1",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "'Aynı müşteri' uyarısı fazla çıkıyordu; artık yalnızca henüz kargoya verilmemiş siparişlere bakar ve telefon aynıysa adda da ortaklık arar ya da ad soyad birebir aynı olmalı. Çok siparişte görünen sabit numaralar sayılmaz"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Siparişlerde arama kutusuna yazınca seçili filtre (Aynı müşteri, Fatura bekleyenler vb.) yok sayılır; aranan sipariş her zaman bulunur"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "'Kargo eşle' çipindeki sayı yalnızca yapılacakları sayar (kargoda sorun, takip no girilecek, kontrol et, kargoya verilmemiş)"
+      }
+    ]
+  },
+  {
     "surum": "1.14.0",
     "tarih": "2026-12-08",
     "notlar": [

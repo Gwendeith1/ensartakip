@@ -393,30 +393,33 @@ function benzerEkle(s) {
   const S = sipYukle();
   return Object.assign({}, s, { benzerDetay: s.benzer.filter(n => S[n] && !(s.benzerOk || []).includes(n)).map(n => { const b = S[n], c = b.cikti || []; return { no: n, durum: b.durum || '', cikti: c.length ? c[c.length - 1].z : 0, fatura: !!b.fatura, musteri: b.musteri || '' }; }) });
 }
+// Aynı müşteriden birden fazla AÇIK sipariş (henüz kargoya verilmemiş, 3 gün içinde): tek pakette mi, ayrı mı?
+// Kural sıkı: telefon aynı VE adda ortak kelime var, ya da ad soyad birebir aynı. Çok siparişte görünen telefon (mağaza/sabit numara) sayılmaz.
 function mukerrerHesapla(S) {
   const gun = s => { const t = KE.siparisTarihi(s.tarih); return t ? t.gun : KE.isoGun(s.ilk || Date.now()); };
   const sinir = KE.isoGun(Date.now() - 12 * 86400000);
-  const L = Object.values(S).filter(s => s && s.no && !s.iptal && !IPTAL_DURUM.test(s.durum || '') && gun(s) >= sinir);
-  const gruplar = {};
-  for (const s of L) {
-    const tel = String(s.telefon || '').replace(/\D/g, '').slice(-10);
-    const ad = KE.kelimeler(s.alici || s.musteri || '').sort().join(' ');
-    [tel.length === 10 ? 't' + tel : '', ad.split(' ').length >= 2 ? 'a' + ad : ''].filter(Boolean).forEach(k => (gruplar[k] ||= new Set()).add(s));
-  }
+  const ACIK = s => !s.iptal && !IPTAL_DURUM.test(s.durum || '') && !s.kapaliGeldi && !/kargo|teslim|tamamlan|gönderil|gonderil|sevk|onay bekliyor/i.test(s.durum || '');
+  const tumu = Object.values(S).filter(s => s && s.no && gun(s) >= KE.isoGun(Date.now() - 60 * 86400000));
+  const telSay = {};
+  const telAl = s => { const t = String(s.telefon || '').replace(/\D/g, '').slice(-10); return t.length === 10 ? t : ''; };
+  tumu.forEach(s => { const t = telAl(s); if (t) telSay[t] = (telSay[t] || 0) + 1; });
+  const L = tumu.filter(s => ACIK(s) && gun(s) >= sinir);
+  const adK = s => KE.kelimeler(s.alici || s.musteri || '');
   const yeni = new Map();
-  for (const g of Object.values(gruplar)) {
-    if (g.size < 2) continue;
-    const l = [...g];
-    for (const a of l) for (const b of l) {
-      if (a === b) continue;
-      const fark = Math.abs((Date.parse(gun(a)) - Date.parse(gun(b))) / 86400000);
-      if (fark <= 3) (yeni.get(a) || yeni.set(a, new Set()).get(a)).add(b.no);
-    }
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j];
+    if (Math.abs((Date.parse(gun(a)) - Date.parse(gun(b))) / 86400000) > 3) continue;
+    const ta = telAl(a), tb = telAl(b), ka = adK(a), kb = adK(b);
+    const ortak = ka.filter(k => kb.includes(k)).length;
+    const ayniTel = ta && ta === tb && telSay[ta] <= 4 && ortak >= 1;
+    const ayniAd = ka.length >= 2 && ka.length === kb.length && ka.every(k => kb.includes(k));
+    if (!ayniTel && !ayniAd) continue;
+    (yeni.get(a) || yeni.set(a, new Set()).get(a)).add(b.no);
+    (yeni.get(b) || yeni.set(b, new Set()).get(b)).add(a.no);
   }
   for (const s of Object.values(S)) {
     if (!s || !s.no) continue;
-    const b = yeni.get(s); const v = b ? [...b].sort() : null;
-    if (v) s.benzer = v; else delete s.benzer;
+    const b = yeni.get(s); if (b) s.benzer = [...b].sort(); else delete s.benzer;
   }
 }
 // Eklenti başka sitelerdeki sipariş tablolarını IdeaSoft sanmasın: gönderen sayfanın adresi IdeaSoft değilse reddet
