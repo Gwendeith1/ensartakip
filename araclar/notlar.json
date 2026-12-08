@@ -1,6 +1,3 @@
 [
-  {"tip":"iyilesti","metin":"Siparişler artık sipariş tarihine göre gün gün gruplanır (IdeaSoft'taki gibi); 'Bugün' bugün gelen siparişleri gösterir. Her satırda adımlar tarihleriyle: 🛒 sipariş → ⎙ çıktı → 🧾 fatura → 🚚 kargo → 📬 teslim"},
-  {"tip":"yeni","metin":"Üst kutu: 'Bugün gelen sipariş' ve bugün yapılan işler (kaç çıktı, kaç fatura, kaç kargo). Gün başlıklarında da sipariş / çıktı / fatura / kargo sayıları"},
-  {"tip":"duzeltme","metin":"Hatalı ve sonuçlanmamış ödemeler (gerçek sipariş değil) artık kaydedilmez: IdeaSoft'un 'Hatalı Ödemeler' ve 'Sonuçlanmamış Ödemeler' sayfalarında eklenti çalışmaz, 'Tümü' listesindeki bu satırlar da atlanır. Daha önce kaydedilenler temizlenir; 'Yazdırılmayanlar' ve 'Aynı müşteri' sayıları düzelir"},
-  {"tip":"iyilesti","metin":"Onay Bekliyor (havale/EFT bekleyen) siparişler '💳 Ödeme bekliyor' olarak görünür, 'Yazdırılmadı' sayılmaz"}
+  {"tip":"yeni","metin":"⏳ Mesainin son 60 dakikasında Ana Sayfa'daki çubuk canlı geri sayıma dönüşür: büyük dakika:saniye sayacı, her saniye rakamlar 'tık' diye değişir, çubuk saniye saniye azalır. Son 10 dakikada kırmızıya döner, son dakikada nabız gibi atar; bitince 'Mesai bitti' der"}
 ]

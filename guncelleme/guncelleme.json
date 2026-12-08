@@ -1,29 +1,17 @@
 {
-  "surum": "1.15.1",
+  "surum": "1.15.2",
   "programSurum": "1.15.1",
   "tarih": "2026-12-08",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Siparişler artık sipariş tarihine göre gün gün gruplanır (IdeaSoft'taki gibi); 'Bugün' bugün gelen siparişleri gösterir. Her satırda adımlar tarihleriyle: 🛒 sipariş → ⎙ çıktı → 🧾 fatura → 🚚 kargo → 📬 teslim"
-    },
-    {
       "tip": "yeni",
-      "metin": "Üst kutu: 'Bugün gelen sipariş' ve bugün yapılan işler (kaç çıktı, kaç fatura, kaç kargo). Gün başlıklarında da sipariş / çıktı / fatura / kargo sayıları"
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Hatalı ve sonuçlanmamış ödemeler (gerçek sipariş değil) artık kaydedilmez: IdeaSoft'un 'Hatalı Ödemeler' ve 'Sonuçlanmamış Ödemeler' sayfalarında eklenti çalışmaz, 'Tümü' listesindeki bu satırlar da atlanır. Daha önce kaydedilenler temizlenir; 'Yazdırılmayanlar' ve 'Aynı müşteri' sayıları düzelir"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Onay Bekliyor (havale/EFT bekleyen) siparişler '💳 Ödeme bekliyor' olarak görünür, 'Yazdırılmadı' sayılmaz"
+      "metin": "⏳ Mesainin son 60 dakikasında Ana Sayfa'daki çubuk canlı geri sayıma dönüşür: büyük dakika:saniye sayacı, her saniye rakamlar 'tık' diye değişir, çubuk saniye saniye azalır. Son 10 dakikada kırmızıya döner, son dakikada nabız gibi atar; bitince 'Mesai bitti' der"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.1.ensar",
-    "sha256": "a81eba0c286ab890539bab6a4ca8c170db63596f96078996b146afd0894c9f0f",
-    "boyut": 477462
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.2.ensar",
+    "sha256": "9959b133b3fa81e9f18f4c64b576e17ba73685e05165dfde0d80c60fec8d780e",
+    "boyut": 481031
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.15.1.exe",

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.15.1">
+<meta name="ensar-surum" content="1.15.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -689,6 +689,23 @@
   .ana-bas p{color:#bdbdbd;font-size:13.5px;margin-top:3px}
   .mesai-cubuk{height:6px;background:#3a3a3a;border-radius:4px;margin-top:10px;max-width:420px;overflow:hidden}
   .mesai-cubuk div{height:100%;background:var(--sari);border-radius:4px}
+  /* son 60 dakika: canlı geri sayım */
+  .mesai-geri{margin-top:10px;max-width:420px;animation:mgGir .7s cubic-bezier(.2,.9,.3,1.25)}
+  @keyframes mgGir{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
+  .mg-et{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#bbb;display:flex;align-items:center;gap:6px}
+  .mg-saat{display:flex;align-items:baseline;gap:1px;font:800 46px/1.05 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--sari);margin:2px 0 6px;overflow:hidden}
+  .mg-r{display:inline-block;min-width:.6em;text-align:center}
+  .mg-r.tik{animation:mgTik .38s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes mgTik{0%{transform:translateY(-55%);opacity:0}100%{transform:none;opacity:1}}
+  .mg-iki{animation:mgNabiz 1s steps(1) infinite;padding:0 2px}
+  @keyframes mgNabiz{50%{opacity:.25}}
+  .mesai-geri .mesai-cubuk{margin-top:0}
+  .mesai-geri .mesai-cubuk div{transition:width 1s linear}
+  .mesai-geri.son10 .mg-saat{color:#ff6b5b}
+  .mesai-geri.son10 .mesai-cubuk div{background:#ff6b5b}
+  .mesai-geri.son1 .mg-saat{animation:mgSon 1s ease-in-out infinite}
+  @keyframes mgSon{50%{transform:scale(1.06)}}
+  .mg-bitti{font:800 30px/1.2 'Segoe UI',system-ui,sans-serif;color:var(--sari);animation:mgGir .7s cubic-bezier(.2,.9,.3,1.25)}
   .ana-say{display:flex;gap:8px;flex-wrap:wrap}
   .ana-say button{background:#2b2b2b;color:#fff;border-radius:10px;padding:9px 14px;text-align:left;min-width:96px;border-left:4px solid var(--sari)}
   .ana-say button:hover{background:#353535}
@@ -1585,6 +1602,28 @@ function kanbanCiz(){
   kap.querySelectorAll('.kolon').forEach(k=>birakmaAlani(k, id=>{ const g=bul(id); if(g && g.durum!==k.dataset.durum) durumDegistir(g,k.dataset.durum); }));
 }
 
+// bugünün mesai bitişi (ms); mesai günü değilse 0
+function mesaiBitisZ(){ const d = new Date(); if(!mesaiGunu(d)) return 0; const bt = saatDk(veri.ayar.mesai.bit); d.setHours(Math.floor(bt/60), bt%60, 0, 0); return +d; }
+// son 60 dakikada saniyeli canlı geri sayım (her rakam değiştikçe "tık" animasyonu)
+function mesaiGeriBaslat(){
+  clearInterval(window.__mesaiGeri);
+  const kok = el('mesaiGeri'); if(!kok) return;
+  const bitis = mesaiBitisZ(); let onceki = '';
+  const tik = ()=>{
+    const k = el('mesaiGeri'), sa = el('mgSaat'); if(!k || !sa){ clearInterval(window.__mesaiGeri); return; }
+    const ms = bitis - Date.now();
+    if(ms <= 0){ clearInterval(window.__mesaiGeri); k.innerHTML = '<div class="mg-bitti">🎉 Mesai bitti, iyi akşamlar!</div>'; setTimeout(()=>{ if(gorunum==='ana') render(); }, 60000); return; }
+    const t = Math.ceil(ms/1000), yazi = String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0');
+    if(sa.childElementCount !== yazi.length) sa.innerHTML = [...yazi].map(c=>c===':'?'<span class="mg-iki">:</span>':'<span class="mg-r"></span>').join('');
+    [...yazi].forEach((c,i)=>{ if(c===':') return; const r = sa.children[i]; if(r.textContent !== c){ r.textContent = c; if(onceki){ r.classList.remove('tik'); void r.offsetWidth; r.classList.add('tik'); } } });
+    onceki = yazi;
+    el('mgCubuk').style.width = Math.max(0, Math.min(100, ms/3600e3*100)) + '%';
+    k.classList.toggle('son10', ms <= 600e3); k.classList.toggle('son1', ms <= 60e3);
+  };
+  tik(); window.__mesaiGeri = setInterval(tik, 1000);
+}
+// son 60 dakikaya girildiği an ana sayfa sayaç görünümüne geçsin
+setInterval(()=>{ try{ if(gorunum!=='ana' || el('mesaiGeri')) return; const k = mesaiBitisZ() - Date.now(); if(k > 0 && k <= 3600e3) render(); }catch(e){} }, 15000);
 function anaCiz(){
   const kap = el('gorunum'), b = bugunISO(), d = new Date(), simdiDk = d.getHours()*60+d.getMinutes();
   const q = el('ara').value.trim().toLocaleLowerCase('tr');
@@ -1609,6 +1648,7 @@ function anaCiz(){
   if(mesaiGunu(d)){
     if(simdiDk<bas) mesai = 'Mesai '+m.bas+'\'de başlıyor';
     else if(simdiDk<bit){ mesai = 'Mesai bitimine '+kalanYaz((bit-simdiDk)*60000); yuzde = (simdiDk-bas)/(bit-bas)*100; }
+    if(mesaiBitisZ() - Date.now() > 0 && mesaiBitisZ() - Date.now() <= 3600e3 && simdiDk>=bas) mesai = 'Mesai bitiyor';
     else { mesai = 'Mesai bitti'; yuzde = 100; }
   } else mesai = 'Bugün mesai günü değil';
   const sayac = [
@@ -1632,7 +1672,7 @@ function anaCiz(){
   let yakinHTML = '', sonGun = '';
   yakin.forEach(({g,t})=>{ if(t!==sonGun){ sonGun = t; yakinHTML += `<div class="gun-ayrac">${tarihEtiketi(t)}</div>`; } yakinHTML += kartHTML(g); });
   kap.innerHTML = `<div class="ana-bas">
-      <div class="sel"><h2>${selam}<span>.</span></h2><p>${GUNLER[d.getDay()]}, ${d.getDate()} ${AYLAR[d.getMonth()]} · ${mesai}</p>${yuzde?`<div class="mesai-cubuk"><div style="width:${Math.min(100,yuzde)}%"></div></div>`:''}<button class="gunu-kapat" id="anaOzet" style="margin-right:6px">📈 Haftalık özet</button><button class="gunu-kapat" id="anaGunSonu">${veri.ayar.gunSonu===b?'✓ Gün kapatıldı · tekrar aç':'🌙 Günü kapat'}</button></div>
+      <div class="sel"><h2>${selam}<span>.</span></h2><p>${GUNLER[d.getDay()]}, ${d.getDate()} ${AYLAR[d.getMonth()]} · ${mesai}</p>${mesai==='Mesai bitiyor' ? `<div class="mesai-geri" id="mesaiGeri"><div class="mg-et">⏳ Mesai bitimine kalan</div><div class="mg-saat" id="mgSaat"></div><div class="mesai-cubuk"><div id="mgCubuk"></div></div></div>` : yuzde?`<div class="mesai-cubuk"><div style="width:${Math.min(100,yuzde)}%"></div></div>`:''}<button class="gunu-kapat" id="anaOzet" style="margin-right:6px">📈 Haftalık özet</button><button class="gunu-kapat" id="anaGunSonu">${veri.ayar.gunSonu===b?'✓ Gün kapatıldı · tekrar aç':'🌙 Günü kapat'}</button></div>
       <div class="ana-say">${sayac.map((x,i)=>`<button class="${x.c}" data-say="${i}"><b>${x.n}</b><span>${x.l}</span></button>`).join('')}</div>
     </div>
     ${rutinHTML()}
@@ -1672,6 +1712,7 @@ function anaCiz(){
   });
   kap.querySelectorAll('[data-hv]').forEach(c=>c.onclick=()=>{ gorunum='havale'; render(); });
   el('anaGunSonu').onclick = gunSonuAc;
+  mesaiGeriBaslat();
   el('anaOzet').onclick = ()=>ozetAc(0);
   rutinBagla(kap);
   gorselleriYukle(kap);

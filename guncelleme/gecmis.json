@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.15.2",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "⏳ Mesainin son 60 dakikasında Ana Sayfa'daki çubuk canlı geri sayıma dönüşür: büyük dakika:saniye sayacı, her saniye rakamlar 'tık' diye değişir, çubuk saniye saniye azalır. Son 10 dakikada kırmızıya döner, son dakikada nabız gibi atar; bitince 'Mesai bitti' der"
+      }
+    ]
+  },
+  {
     "surum": "1.15.1",
     "tarih": "2026-12-08",
     "notlar": [
