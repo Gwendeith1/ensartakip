@@ -62,7 +62,7 @@
         const k = sutunBul(T, (rr.left + rr.right) / 2); if (k) (m[k] ||= []).push(v);
       }
       const al = k => (m[k] || []).join(' ').trim();
-      const x = { takip: t, alici: al('alici'), sehir: al('sehir'), tarih: al('tarih'), teslimTarih: al('teslimTarih'), teslimSaat: al('teslimSaat'), teslimAlan: al('teslimAlan'), adet: al('adet'), durum: al('durum'), iade: al('iade') };
+      const x = { takip: t, alici: al('alici'), sehir: al('sehir'), tarih: al('tarih'), teslimTarih: al('teslimTarih'), teslimSaat: al('teslimSaat'), teslimAlan: al('teslimAlan').replace(/^\s*(?:[\d.]+,\d{1,2}\s*(?:TL|₺)?\s*)+/i, ''), adet: al('adet'), durum: al('durum'), iade: al('iade') };
       if (FIRMA === 'dhl') { // "01.12.2026 14:21:57" → tarih + saat; yalnızca "Teslim Edildi" ise teslim say
         const m = /(\d{1,2}[./]\d{1,2}[./]\d{4})\s+(\d{1,2}:\d{2})/.exec(x.teslimTarih);
         if (m && /teslim edildi/i.test(x.durum)) { x.teslimTarih = m[1]; x.teslimSaat = m[2]; } else { x.teslimTarih = ''; x.teslimAlan = ''; }

@@ -1,34 +1,34 @@
 {
-  "surum": "1.15.3",
-  "programSurum": "1.15.3",
+  "surum": "1.15.4",
+  "programSurum": "1.15.4",
   "tarih": "2026-12-08",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "IdeaSoft'a başka bir siparişin takip numarası girilince program o gönderiyi asıl sahibinden alıp yanlış siparişe bağlayabiliyordu; artık yanlış girilen numara kesin bilgi sayılmaz, asıl sahibi korunur, bu siparişin doğru gönderisi yeniden aranır. Uyarıda numaranın hangi siparişe ait olduğu ve büyük olasılıkla doğru numara yazar"
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Listede sipariş notu / ödeme türü hücreleri durumla karışabiliyordu ('… Kargoya Verildi Kred' gibi); artık bilinen durum adı ayıklanır, bozuk kayıtlar düzelir"
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Listede ilk görüldüğünde zaten Hazırlanıyor / Kargoya Verildi olan eski siparişler 'Sadece açıldı' görünüyordu; artık faturası önceden kesilmiş sayılır"
+      "metin": "Aras'tan okunan 'teslim alan' bilgisine yan sütundaki ücret karışıyordu ('161,09 AD SOYAD'); temizlendi, artık 'alan: AD SOYAD' diye yazar"
     },
     {
       "tip": "iyilesti",
-      "metin": "IdeaSoft listesindeki etiketler dar sütuna sığar: alt alta dizilir, takip numarasının son 6 hanesi görünür (üstüne gelince tamamı, tıklayınca tamamı kopyalanır), 'teslim' etiketinde tarih yazar"
+      "metin": "Kargo eşle listesinde takip numarası sütunu genişledi, alıcı adı ikiye bölünmüyor; düğme sütunu daraldı"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Siparişlerde çıktı sütunu genişledi; birden fazla kargo çıktısı uyarısı kısa ve okunur ('⚠ 2× kargo çıktısı')"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Dar ekranda üst bar iki satıra kaymaz, düğmeler simgeye dönüşür; Siparişler ve Kargo eşle satırları dar ekranda da bilgileri gizlemeden sığar"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.3.ensar",
-    "sha256": "a1dfd2251718340e9709e006476b5969b7a859445a42bb886ff827b0cdc2b4e1",
-    "boyut": 481521
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.4.ensar",
+    "sha256": "28b7717e18c4a8321ebaecbe4c19c6b7825b9d908d6d7d44907708bfb4f0d870",
+    "boyut": 482179
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.15.3.exe",
-    "sha256": "5a7ea87d964873844e62350d0f68945fb48d5d35ea2445d89db6394b50bf4463",
-    "boyut": 74514834,
-    "programSurum": "1.15.3"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.15.4.exe",
+    "sha256": "3f0892403ce59dab5264d61d96343a94acb0343885d7dcdeaed22266e72cfff9",
+    "boyut": 74525959,
+    "programSurum": "1.15.4"
   }
 }

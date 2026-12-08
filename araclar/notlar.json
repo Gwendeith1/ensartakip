@@ -1,6 +1,6 @@
 [
-  {"tip":"duzeltme","metin":"IdeaSoft'a başka bir siparişin takip numarası girilince program o gönderiyi asıl sahibinden alıp yanlış siparişe bağlayabiliyordu; artık yanlış girilen numara kesin bilgi sayılmaz, asıl sahibi korunur, bu siparişin doğru gönderisi yeniden aranır. Uyarıda numaranın hangi siparişe ait olduğu ve büyük olasılıkla doğru numara yazar"},
-  {"tip":"duzeltme","metin":"Listede sipariş notu / ödeme türü hücreleri durumla karışabiliyordu ('… Kargoya Verildi Kred' gibi); artık bilinen durum adı ayıklanır, bozuk kayıtlar düzelir"},
-  {"tip":"duzeltme","metin":"Listede ilk görüldüğünde zaten Hazırlanıyor / Kargoya Verildi olan eski siparişler 'Sadece açıldı' görünüyordu; artık faturası önceden kesilmiş sayılır"},
-  {"tip":"iyilesti","metin":"IdeaSoft listesindeki etiketler dar sütuna sığar: alt alta dizilir, takip numarasının son 6 hanesi görünür (üstüne gelince tamamı, tıklayınca tamamı kopyalanır), 'teslim' etiketinde tarih yazar"}
+  {"tip":"duzeltme","metin":"Aras'tan okunan 'teslim alan' bilgisine yan sütundaki ücret karışıyordu ('161,09 AD SOYAD'); temizlendi, artık 'alan: AD SOYAD' diye yazar"},
+  {"tip":"iyilesti","metin":"Kargo eşle listesinde takip numarası sütunu genişledi, alıcı adı ikiye bölünmüyor; düğme sütunu daraldı"},
+  {"tip":"iyilesti","metin":"Siparişlerde çıktı sütunu genişledi; birden fazla kargo çıktısı uyarısı kısa ve okunur ('⚠ 2× kargo çıktısı')"},
+  {"tip":"iyilesti","metin":"Dar ekranda üst bar iki satıra kaymaz, düğmeler simgeye dönüşür; Siparişler ve Kargo eşle satırları dar ekranda da bilgileri gizlemeden sığar"}
 ]

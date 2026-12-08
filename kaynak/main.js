@@ -309,6 +309,7 @@ function sipYukle() {
   if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue;
           if (ODEME_YOK.test(s.durum || '') && !(s.cikti || []).length && !s.fatura) { delete v[k]; continue; }
           if (s.durum && BILINEN_DURUM.test(s.durum) && durumTemiz(s.durum) !== s.durum) s.durum = durumTemiz(s.durum);
+          if (s.kargo && s.kargo.teslim && s.kargo.teslim.alan) s.kargo.teslim.alan = alanTemiz(s.kargo.teslim.alan);
           if (s.kapaliGeldi && !s.fatura && /hazırlan|hazirlan|kargo|teslim|tamamlan/i.test(s.durum || '')) s.fatura = { z: s.ilk || Date.now(), d: s.durum, oto: true, ilkGorus: true };
           if (s.faturaSor && !/kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(s.durum || '')) delete s.faturaSor; if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
           // eski sürüm: Hazırlanıyor'a hiç geçmeden Kargoya Verildi olanları "fatura kesildi" saymıştı → yeniden sor (son 14 gün)
@@ -463,14 +464,16 @@ const KARGO_YOL = () => path.join(klasor(), 'kargolar.json');
 let kargolar = null;
 function kargoYukle() {
   if (kargolar) return kargolar;
-  try { const v = JSON.parse(fs.readFileSync(KARGO_YOL(), 'utf8')); if (v && v.G) return (kargolar = v); } catch (e) {}
+  try { const v = JSON.parse(fs.readFileSync(KARGO_YOL(), 'utf8')); if (v && v.G) { for (const g of Object.values(v.G)) if (g && g.teslimAlan) g.teslimAlan = alanTemiz(g.teslimAlan); return (kargolar = v); } } catch (e) {}
   return (kargolar = { G: {}, okuma: {} });
 }
 let kargoZaman = null;
 function kargoKaydet() { clearTimeout(kargoZaman); kargoZaman = setTimeout(() => { try { atomikYaz(KARGO_YOL(), JSON.stringify(kargolar)); } catch (e) {} }, 300); }
 const KARGO_GITTI = /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i;
+// Aras raporunda 'teslim alan' sütununa yan sütundaki ücret karışabiliyor ("161,09 AD SOYAD")
+const alanTemiz = t => String(t || '').replace(/^\s*(?:[\d.]+,\d{1,2}\s*(?:TL|₺)?\s*)+/i, '').trim();
 function kargoBilgi(g, extra) {
-  return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, sorun: KE.kargoSorun(g), durumK: g.durum || '', teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: g.teslimAlan || '' } : null }, extra || {});
+  return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, sorun: KE.kargoSorun(g), durumK: g.durum || '', teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: alanTemiz(g.teslimAlan) } : null }, extra || {});
 }
 function kargoOzet() {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
@@ -551,7 +554,7 @@ function kargoIsle(o) {
     const tarih = KE.tarihIso(x.tarih); if (!tarih) return;
     const g = K.G[takip] || (K.G[takip] = { takip, firma, ilk: z });
     g.alici = kes(x.alici, 100); g.sehir = kes(x.sehir, 40); g.tarih = tarih; g.adet = kes(x.adet, 6);
-    g.teslimTarih = KE.tarihIso(x.teslimTarih); g.teslimSaat = kes(x.teslimSaat, 8); g.teslimAlan = kes(x.teslimAlan, 100);
+    g.teslimTarih = KE.tarihIso(x.teslimTarih); g.teslimSaat = kes(x.teslimSaat, 8); g.teslimAlan = kes(alanTemiz(x.teslimAlan), 100);
     g.durum = kes(x.durum, 60); g.iade = kes(x.iade, 10); g.son = z; n++;
   });
   const bas = KE.tarihIso(o.bas), bit = KE.tarihIso(o.bit);
