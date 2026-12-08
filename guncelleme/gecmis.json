@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.13.1",
+    "tarih": "2026-12-08",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Eklenti başka sitelerdeki sipariş tablolarını (ör. sipariş arama sayfaları) IdeaSoft sanıp aynı numaralı kayıtların durumunu/referansını bozabiliyordu; artık yalnızca IdeaSoft panelinde çalışır, program da IdeaSoft dışından gelen veriyi reddeder. Bozulmuş kayıtlar kendiliğinden onarılır"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Siparişler satırında düğmeler etiketlerin üstüne biniyordu; düğmeler sığmazsa artık alt satıra geçer. 'Sayfayı aç' → 'Aç ↗', etiket seçici küçüldü"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "'Fatura kesildi mi?' uyarısı yalnızca kargoya verilmiş/teslim edilmiş siparişlerde çıkar"
+      }
+    ]
+  },
+  {
     "surum": "1.13.0",
     "tarih": "2026-12-08",
     "notlar": [

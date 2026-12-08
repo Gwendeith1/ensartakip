@@ -1,4 +1,5 @@
 [
-  {"tip":"duzeltme","metin":"Durum Hazırlanıyor'a hiç geçmeden doğrudan Kargoya Verildi / Teslim Edildi yapılan siparişler yanlışlıkla 'fatura kesildi' sayılıyordu; artık kırmızı '⚠ fatura kesildi mi?' olarak çıkar ve fatura hatırlatmasına girer. Son 14 günün böyle kayıtları da yeniden sorulur"},
-  {"tip":"yeni","metin":"🧾 Faturayı kestim düğmesi: IdeaSoft sipariş sayfasındaki eklenti kutusunda ve programdaki Siparişler listesinde. Durumu Hazırlanıyor yapmadan da faturayı tek tıkla işaretlersin"}
+  {"tip":"duzeltme","metin":"Eklenti başka sitelerdeki sipariş tablolarını (ör. sipariş arama sayfaları) IdeaSoft sanıp aynı numaralı kayıtların durumunu/referansını bozabiliyordu; artık yalnızca IdeaSoft panelinde çalışır, program da IdeaSoft dışından gelen veriyi reddeder. Bozulmuş kayıtlar kendiliğinden onarılır"},
+  {"tip":"duzeltme","metin":"Siparişler satırında düğmeler etiketlerin üstüne biniyordu; düğmeler sığmazsa artık alt satıra geçer. 'Sayfayı aç' → 'Aç ↗', etiket seçici küçüldü"},
+  {"tip":"duzeltme","metin":"'Fatura kesildi mi?' uyarısı yalnızca kargoya verilmiş/teslim edilmiş siparişlerde çıkar"}
 ]

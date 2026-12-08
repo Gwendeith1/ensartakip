@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.13.0">
+<meta name="ensar-surum" content="1.13.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -642,7 +642,7 @@
   .sp-gun h4{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-size:13px;background:#FAFAF8;border-bottom:1px solid var(--cizgi)}
   .sp-gun h4 span{font-weight:600;color:var(--gri);font-size:12.5px}
   .sp-gun h4 span.bek{color:#c0601c}
-  .sp-satir{display:grid;grid-template-columns:120px minmax(0,1fr) 150px 210px 330px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px;border-left:4px solid transparent}
+  .sp-satir{display:grid;grid-template-columns:110px minmax(0,1fr) 80px 220px minmax(330px,auto);gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px;border-left:4px solid transparent}
   .sp-satir:last-child{border-bottom:none}
   .ke-sat{display:grid;grid-template-columns:110px minmax(0,1fr) 110px 210px 360px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--gri-acik);font-size:13.5px}
   .ke-sat:last-child{border-bottom:none}
@@ -669,7 +669,7 @@
   .sp-satir > div:nth-child(4), .ke-sat > div{overflow:hidden}
   .sp-satir .ak, .ke-sat .ak{overflow:visible}
   .sp-hap.bek{background:#FDE3CF;color:#a0501a} .sp-hap.ok{background:#DDF3E5;color:#22633b} .sp-hap.gri{background:var(--gri-acik);color:var(--gri)}
-  .sp-satir .ak{display:flex;gap:4px;justify-content:flex-end}
+  .sp-satir .ak{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
   .sp-satir .ak button{padding:5px 9px;border-radius:7px;font-size:12.5px;font-weight:700;border:1px solid var(--cizgi);background:#fff;white-space:nowrap}
   .sp-satir .ak button:hover{border-color:var(--siyah)}
   .sp-satir .ak button.kes{color:var(--siyah);border-color:#c9c9c4}
@@ -3790,7 +3790,7 @@ const spEtiketHap = x => x.etiket && SP_ETIKET[x.etiket] ? `<span class="sp-hap"
 // not ve arama konusu: ürün satırının altında, tamamı okunur (tıkla: notu düzenle)
 const spNotSatir = x => (x.not ? `<div class="sp-not" data-notduz title="Tıkla: notu düzenle">${x.etiket && SP_ETIKET[x.etiket] ? '🏷 <b>'+SP_ETIKET[x.etiket][0]+'</b> · ' : '📝 '}${esc(x.not)}</div>` : '')
   + (x.arama && x.arama.konu ? `<div class="sp-not mor">📞 <b>${x.arama.bitti ? 'Arandı' : (x.arama.gun!==bugunISO() ? kisaTarih(x.arama.gun)+' ' : '')+esc(x.arama.saat||'')}</b> · ${esc(x.arama.konu)}</div>` : '');
-const spEtiketSec = x => `<select data-et title="Etiket: iptal, iade, değişim…" style="font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:4px 4px;background:#fff;max-width:96px"><option value="">🏷 Etiket</option>${Object.entries(SP_ETIKET).map(([k,v])=>`<option value="${k}" ${x.etiket===k?'selected':''}>${v[0]}</option>`).join('')}${x.etiket?'<option value="-">✕ Kaldır</option>':''}</select>`;
+const spEtiketSec = x => `<select data-et title="Etiket: iptal, iade, değişim…" style="font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:4px 2px;background:#fff;width:${x.etiket?'auto':'46px'};max-width:110px"><option value="">🏷</option>${Object.entries(SP_ETIKET).map(([k,v])=>`<option value="${k}" ${x.etiket===k?'selected':''}>${v[0]}</option>`).join('')}${x.etiket?'<option value="-">✕ Kaldır</option>':''}</select>`;
 async function spEtiketBagla(kap){
   kap.querySelectorAll('[data-notduz]').forEach(n=>{ const r = n.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
     n.onclick = async e=>{ e.stopPropagation(); const v = await soruSor('#'+x.no+' · not', x.not||''); if(v===null) return; const y = await M.siparisIsaret(x.no,'not',v); if(y){ SIP[x.no] = y; siparisCiz(); } }; });
@@ -3837,13 +3837,13 @@ function siparisCiz(){
     const kargoN = c.filter(y=>/kargo/i.test(y.b||'')).length;
     const kargoBek = x.fatura && !x.iptal && /hazırlan|hazirlan/i.test(x.durum||'') && tsGun(x.fatura.z) < b;
     const kargoVar = x.fatura && !x.iptal && /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(x.durum||'');
-    const hap = x.iptal ? '<span class="sp-hap gri">İptal</span>' : (x.faturaSor && !x.fatura) ? `<span class="sp-hap" style="background:#B3261E;color:#fff" title="Durum Hazırlanıyor'a hiç geçmeden ${esc(x.durum||'')} oldu: faturası kesildi mi? Kestiysen 🧾 Faturayı kestim'e bas">⚠ ${esc(x.durum||'Kargoda')} · fatura kesildi mi?</span>` : spCiktisiz(x) ? `<span class="sp-hap" style="background:#B3261E;color:#fff" title="Fatura ${kisaTarih(tsGun(x.fatura.z))} ${saatYaz(x.fatura.z)} kesildi (durum Hazırlanıyor) ama kargo çıktısı hiç alınmadı">⚠ Fatura var · çıktı yok</span>` : kargoBek ? `<span class="sp-hap" style="background:#FBE3D9;color:#9a3412" title="Fatura ${kisaTarih(tsGun(x.fatura.z))} kesildi, hâlâ Hazırlanıyor">📦 Kargoya verilmedi</span>` : kargoVar ? `<span class="sp-hap ok">🚚 ${esc(x.durum)}</span>` : !c.length && !x.fatura && spAcik(x) ? `<span class="sp-hap" style="background:#E6EEFB;color:#2e5aa8">• Yazdırılmadı</span>` : x.fatura ? `<span class="sp-hap ok" title="${x.fatura.el?'Elle işaretlendi':'Durum: '+esc(x.fatura.d||'')}">✓ Fatura kesildi · ${saatYaz(x.fatura.z)}${tsGun(x.fatura.z)!==spGun(x)?' ('+kisaTarih(tsGun(x.fatura.z))+')':''}</span>` : c.length ? `<span class="sp-hap bek">${eski?'⚠ ':''}Fatura bekliyor</span>` : '<span class="sp-hap gri">Sadece açıldı</span>';
+    const hap = x.iptal ? '<span class="sp-hap gri">İptal</span>' : (x.faturaSor && !x.fatura && /kargo|teslim|tamamlan|gönderil|sevk/i.test(x.durum||'')) ? `<span class="sp-hap" style="background:#B3261E;color:#fff" title="Durum Hazırlanıyor'a hiç geçmeden ${esc(x.durum||'')} oldu: faturası kesildi mi? Kestiysen 🧾 Faturayı kestim'e bas">⚠ Fatura kesildi mi?</span>` : spCiktisiz(x) ? `<span class="sp-hap" style="background:#B3261E;color:#fff" title="Fatura ${kisaTarih(tsGun(x.fatura.z))} ${saatYaz(x.fatura.z)} kesildi (durum Hazırlanıyor) ama kargo çıktısı hiç alınmadı">⚠ Fatura var · çıktı yok</span>` : kargoBek ? `<span class="sp-hap" style="background:#FBE3D9;color:#9a3412" title="Fatura ${kisaTarih(tsGun(x.fatura.z))} kesildi, hâlâ Hazırlanıyor">📦 Kargoya verilmedi</span>` : kargoVar ? `<span class="sp-hap ok">🚚 ${esc(x.durum)}</span>` : !c.length && !x.fatura && spAcik(x) ? `<span class="sp-hap" style="background:#E6EEFB;color:#2e5aa8">• Yazdırılmadı</span>` : x.fatura ? `<span class="sp-hap ok" title="${x.fatura.el?'Elle işaretlendi':'Durum: '+esc(x.fatura.d||'')}">✓ Fatura kesildi · ${saatYaz(x.fatura.z)}${tsGun(x.fatura.z)!==spGun(x)?' ('+kisaTarih(tsGun(x.fatura.z))+')':''}</span>` : c.length ? `<span class="sp-hap bek">${eski?'⚠ ':''}Fatura bekliyor</span>` : '<span class="sp-hap gri">Sadece açıldı</span>';
     return `<div class="sp-satir ${bk?'bek':''} ${eski?'eski':''}" data-no="${esc(x.no)}">
       <div class="no" ${x.url?'data-ac':'data-kop'} title="${x.url?'IdeaSoft\'ta sipariş sayfasını aç':'Numarayı kopyala'}">#${esc(x.no)}${x.url?' <span style="font-size:12px">↗</span>':''}<small>${esc(x.ref||'')}</small></div>
       <div class="ur"><div>${x.musteri?`<b>${esc(x.musteri)}</b>${x.urun?' · ':''}`:''}${esc(x.urun||(x.musteri?'':'—'))}</div><small>${x.telefon?'☎ '+esc(x.telefon)+' · ':''}${[x.tutar, x.tarih?'sipariş '+x.tarih.slice(0,16):'' , x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small>${spNotSatir(x)}</div>
       <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}${kargoN>1?`<br><span class="sp-hap" style="background:#B3261E;color:#fff;margin-top:3px;white-space:normal" title="${c.map(y=>kisaTarih(tsGun(y.z))+' '+saatYaz(y.z)+' · '+esc(y.b||'')).join('\n')}">⚠ Kargo ${kargoN} kez yazdırıldı</span>`:''}</div>
       <div>${hap}${x.etiket?'<br>'+spEtiketHap(x).replace('class="sp-hap"','class="sp-hap" style="margin-top:4px;"').replace('" style="background','background'):''}${x.kargo?`<br><span class="sp-hap" data-takip="${esc(x.kargo.takip)}" style="margin-top:4px;cursor:copy;background:${x.kargo.emin||x.kargo.onay?'#DDF3E5;color:#22633b':'#FDE3CF;color:#a0501a'}" title="${x.kargo.emin||x.kargo.onay?'':'Emin değilim · '}Alıcı: ${esc(x.kargo.alici||'')} · gönderi ${kisaTarih(x.kargo.tarih)} — tıkla: kopyala">🚚 ${x.kargo.emin||x.kargo.onay?'':'? '}${esc(x.kargo.takip)} ⧉</span>${x.kargo.teslim?`<br><span class="sp-hap" style="margin-top:4px;background:#DCE8FB;color:#1d4ed8">📬 Teslim ${kisaTarih(x.kargo.teslim.tarih)} ${esc(x.kargo.teslim.saat||'')}</span>`:''}`:''}${x.arama?`<br><span class="sp-hap" style="margin-top:4px;background:${x.arama.bitti?'#DDF3E5;color:#22633b':'#EDE5FA;color:#5b2ea8'}" title="${esc(x.arama.konu||'')}">${x.arama.bitti?'✓ Arandı':'📞 '+(x.arama.gun!==b?kisaTarih(x.arama.gun)+' ':'')+x.arama.saat}</span>`:''}</div>
-      <div class="ak">${x.iptal||(!c.length&&!x.faturaSor)?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Faturayı kestim: programda işaretler (durum Hazırlanıyor'a geçmese de). IdeaSoft sipariş sayfasındaki eklenti kutusunda da aynı düğme var.">🧾 Faturayı kestim</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Sayfayı aç ↗</button>':''}${spEtiketSec(x)}<button data-ara title="Müşteriyi arayacağım: göreve ekle, saatinde hatırlat">📞</button><button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
+      <div class="ak">${x.iptal||(!c.length&&!x.faturaSor)?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Faturayı kestim: programda işaretler (durum Hazırlanıyor'a geçmese de). IdeaSoft sipariş sayfasındaki eklenti kutusunda da aynı düğme var.">🧾 Faturayı kestim</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Aç ↗</button>':''}${spEtiketSec(x)}<button data-ara title="Müşteriyi arayacağım: göreve ekle, saatinde hatırlat">📞</button><button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
     </div>`;
   };
   kap.innerHTML = `<div class="sp-ust">

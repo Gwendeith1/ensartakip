@@ -1,26 +1,30 @@
 {
-  "surum": "1.13.0",
-  "programSurum": "1.13.0",
+  "surum": "1.13.1",
+  "programSurum": "1.13.1",
   "tarih": "2026-12-08",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Durum Hazırlanıyor'a hiç geçmeden doğrudan Kargoya Verildi / Teslim Edildi yapılan siparişler yanlışlıkla 'fatura kesildi' sayılıyordu; artık kırmızı '⚠ fatura kesildi mi?' olarak çıkar ve fatura hatırlatmasına girer. Son 14 günün böyle kayıtları da yeniden sorulur"
+      "metin": "Eklenti başka sitelerdeki sipariş tablolarını (ör. sipariş arama sayfaları) IdeaSoft sanıp aynı numaralı kayıtların durumunu/referansını bozabiliyordu; artık yalnızca IdeaSoft panelinde çalışır, program da IdeaSoft dışından gelen veriyi reddeder. Bozulmuş kayıtlar kendiliğinden onarılır"
     },
     {
-      "tip": "yeni",
-      "metin": "🧾 Faturayı kestim düğmesi: IdeaSoft sipariş sayfasındaki eklenti kutusunda ve programdaki Siparişler listesinde. Durumu Hazırlanıyor yapmadan da faturayı tek tıkla işaretlersin"
+      "tip": "duzeltme",
+      "metin": "Siparişler satırında düğmeler etiketlerin üstüne biniyordu; düğmeler sığmazsa artık alt satıra geçer. 'Sayfayı aç' → 'Aç ↗', etiket seçici küçüldü"
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "'Fatura kesildi mi?' uyarısı yalnızca kargoya verilmiş/teslim edilmiş siparişlerde çıkar"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.13.0.ensar",
-    "sha256": "b3a0b66a32e867008c4fac0043035e0a82d734cd8a29194b2ac0f8048253e420",
-    "boyut": 463233
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.13.1.ensar",
+    "sha256": "e81136cd3c2aacc93a75c851b6dbb9814be5d6fd1a799d1d6252383dba2f73e0",
+    "boyut": 463609
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.13.0.exe",
-    "sha256": "c852ea7deee879200a3f36f2de652817b7d420dd8a771c5d31ce64fb8f6c7d06",
-    "boyut": 74517403,
-    "programSurum": "1.13.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.13.1.exe",
+    "sha256": "1d52fb5eb9f31fa6f3027edb188e2f573d6e4db8cd85dff0a28f75b5348311ed",
+    "boyut": 74517694,
+    "programSurum": "1.13.1"
   }
 }

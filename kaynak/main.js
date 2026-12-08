@@ -308,7 +308,8 @@ function sipYukle() {
   try { ham = fs.readFileSync(SIP_YOL(), 'utf8'); } catch (e) {}
   if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue; if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
           // eski sürüm: Hazırlanıyor'a hiç geçmeden Kargoya Verildi olanları "fatura kesildi" saymıştı → yeniden sor (son 14 gün)
-          const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
+          if (s.url && !IDEASOFT_HOST.test(hostAl(s.url))) { s.yabanci = true; }
+          const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } yabanciTemizle(v); return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
   // dosya yok ya da bozuk: en yeni yedeği dene
   try {
     const y = fs.readdirSync(klasor('Yedekler')).filter(f => /^siparisler-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse();
@@ -362,6 +363,7 @@ function sipIsle(o) {
         if (!s.durum || HAZIR_DURUM.test(d)) s.fatura = { z, d, oto: true, ilkGorus: !s.durum };
         else if (!s.faturaSor) s.faturaSor = z;
       }
+      if (!/kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(d)) delete s.faturaSor;
       if (IPTAL_DURUM.test(d)) s.iptal = z; else delete s.iptal;
       s.durum = d;
     }
@@ -369,6 +371,27 @@ function sipIsle(o) {
   if (takipDegisti && kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); // girilen numara tahminle karşılaştırılsın
   if (!o.toplu) { sipKaydet(); sipYay(s); }
   return s;
+}
+function yabanciTemizle(v) {
+  const iyi = Object.values(v).map(s => s && hostAl(s.url || '')).find(h => h && IDEASOFT_HOST.test(h));
+  for (const k in v) {
+    const s = v[k]; if (!s || !s.yabanci) continue; delete s.yabanci;
+    const gercek = (s.cikti || []).length || s.fatura || s.kargo || (s.durumlar || []).length > 1;
+    if (!gercek) { delete v[k]; continue; } // yalnızca başka siteden gelmiş: sil
+    // gerçek IdeaSoft kaydının üstüne yazılmış: adresi düzelt, durumu bir sonraki IdeaSoft okumasına bırak
+    s.url = iyi ? 'https://' + iyi + '/panel/orders/edit/' + s.no : '';
+    const sonIyi = [...(s.durumlar || [])].reverse().find(x => !/onay bekliyor/i.test(x.d || ''));
+    if (/onay bekliyor/i.test(s.durum || '') && sonIyi) s.durum = sonIyi.d;
+    if (s.ref && !/^NT/i.test(s.ref)) delete s.ref;
+  }
+}
+// Eklenti başka sitelerdeki sipariş tablolarını IdeaSoft sanmasın: gönderen sayfanın adresi IdeaSoft değilse reddet
+const IDEASOFT_HOST = /(^|\.)myideasoft\.com$|^127\.0\.0\.1$|^localhost$/i;
+const hostAl = u => { try { return new URL(u).hostname; } catch (e) { return ''; } };
+function ideasoftMu(o) {
+  if (o.host) return IDEASOFT_HOST.test(o.host);
+  const u = o.url || (Array.isArray(o.satirlar) && (o.satirlar.find(x => x && x.url) || {}).url) || '';
+  return !u || IDEASOFT_HOST.test(hostAl(u));
 }
 function sipListeIsle(satirlar) {
   const S = sipYukle(), sonuc = {}; let yeniKapali = false;
@@ -508,7 +531,7 @@ function sunucuKur() {
     if (req.method === 'POST' && (u.pathname === '/siparis' || u.pathname === '/liste')) {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 262144) req.destroy(); });
-      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); json(200, u.pathname === '/liste' ? sipListeIsle(o.satirlar) : sipIsle(o)); } catch (e) { json(400, { ok: false }); } });
+      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); if (!ideasoftMu(o)) return json(200, { ok: false, yok: true }); json(200, u.pathname === '/liste' ? sipListeIsle(o.satirlar) : sipIsle(o)); } catch (e) { json(400, { ok: false }); } });
       return;
     }
     json(404, { ok: false });

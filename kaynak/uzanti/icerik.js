@@ -175,7 +175,7 @@
     }
     const fBtn = `<button class="fkes" style="font:inherit;font-size:12px;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:7px;padding:4px 10px;margin-top:6px;cursor:pointer">🧾 Faturayı kestim</button>`;
     const fBagla = () => { const b = m.querySelector('.fkes'); if (b) b.onclick = async e => { e.stopPropagation(); b.disabled = true; b.textContent = 'Kaydediliyor…'; const x = await gonder(Object.assign({}, oku() || { no: s.no }, { tur: 'fatura' })); if (x && x.ok) { ciz(true); } else { b.disabled = false; b.textContent = 'Kaydedilemedi, tekrar dene'; } }; };
-    if (s.faturaSor && !s.fatura && !s.iptal && !kucult) {
+    if (s.faturaSor && !s.fatura && !s.iptal && /kargo|teslim|tamamlan|gönderil|sevk/i.test(s.durum || '') && !kucult) {
       r.classList.add('uyari');
       m.innerHTML = `<b>⚠ #${s.no} — ${s.durum || 'kargoya verildi'}, fatura kesildi mi?</b><small>Durum Hazırlanıyor'a hiç geçmedi, bu yüzden fatura işaretlenmedi. Faturayı kestiysen bas; kesmediysen şimdi kes.</small>${fBtn}`;
       fBagla(); return;
@@ -222,7 +222,7 @@
   }
   const SURUM = (() => { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
   async function gonder(o, flas) {
-    o.uz = SURUM;
+    o.uz = SURUM; o.host = location.hostname;
     if (!kok) { rozetKur(); ciz(); }
     const x = await yolla('/siparis', o);
     baglanti = !!x.ok; yerel = !!x.yerel; bekleyen = x.bekleyen || 0; okunamadi = false;
@@ -300,8 +300,8 @@
       const kargoN = c.filter(x => /kargo/i.test(x.b || '')).length;
       if (c.length) {
         nC++;
-        if (k.fatura || (!ACIK_DURUM(durum) && !k.faturaSor)) h += `<span style="${ETK}background:#DDF3E5;color:#22633b" title="Çıktı alındı, fatura kesildi">✓ ${gunSaat(c[c.length - 1].z)}</span>`;
-        else if (k.faturaSor && !k.iptal) { nB++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Hazırlanıyor'a geçmeden ${durum} oldu: faturası kesildi mi? Sipariş sayfasındaki 🧾 Faturayı kestim ile işaretle">⚠ fatura kesildi mi?</span>`; }
+        if (k.fatura || (!ACIK_DURUM(durum) && !(k.faturaSor && /kargo|teslim|tamamlan|gönderil|sevk/i.test(durum)))) h += `<span style="${ETK}background:#DDF3E5;color:#22633b" title="Çıktı alındı, fatura kesildi">✓ ${gunSaat(c[c.length - 1].z)}</span>`;
+        else if (k.faturaSor && !k.iptal && /kargo|teslim|tamamlan|gönderil|sevk/i.test(durum)) { nB++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Hazırlanıyor'a geçmeden ${durum} oldu: faturası kesildi mi? Sipariş sayfasındaki 🧾 Faturayı kestim ile işaretle">⚠ fatura kesildi mi?</span>`; }
         else { nB++; h += `<span style="${ETK}background:#FDE3CF;color:#a0501a" title="Çıktı alındı, fatura bekliyor">⎙ ${gunSaat(c[c.length - 1].z)} fatura?</span>`; }
         if (kargoN > 1) h += `<span style="${ETK}background:#B3261E;color:#fff" title="Kargo bilgisi ${kargoN} kez yazdırıldı">⚠ ${kargoN}×</span>`;
       } else if (CIKTISIZ(k, durum)) { nX++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Faturası kesildi ama kargo çıktısı alınmadı: paket hazırlandı mı?">⚠ çıktı yok</span>`;
@@ -330,7 +330,7 @@
     const eksik = satirlar.some(({ tr }) => !tr.querySelector('.ensar-etiket')) && Object.keys(listeKayit).length;
     if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); return; }
     listeAnahtar = anahtar; listeZaman = Date.now();
-    const x = await yolla('/liste', { satirlar: satirlar.map(y => y.o), uz: SURUM });
+    const x = await yolla('/liste', { satirlar: satirlar.map(y => y.o), uz: SURUM, host: location.hostname });
     baglanti = !!x.ok; listeKayit = x.veri || {};
     listeEtiketle(L, listeSatirlari(L)); rozetKur(); listeCiz();
   }
