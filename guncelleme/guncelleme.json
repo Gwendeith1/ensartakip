@@ -1,25 +1,33 @@
 {
-  "surum": "1.19.4",
+  "surum": "1.19.5",
   "programSurum": "1.19.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
       "tip": "iyilesti",
-      "metin": "Listede \"EN SON\" yerine \"KALDIĞIN YER\": çıktısı alınmış en yeni siparişi gösterir, sonradan yazdırılan eski bir sipariş artık işareti kaydırmaz."
+      "metin": "IdeaSoft'taki kargo takip kutusu yenilendi: firma, eşleşmenin emin olup olmadığı ve takip numarası büyük ve okunaklı."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Kargo kutusu alandaki numarayı canlı denetler: doğruysa yeşil, farklıysa kırmızı uyarı; firma yanlış seçiliyse söyler."
+    },
+    {
+      "tip": "yeni",
+      "metin": "\"Kopyala ve alana yapıştır\": numarayı kopyalar ve imleci takip numarası alanına götürür, yalnızca Ctrl+V kalır."
     },
     {
       "tip": "iyilesti",
-      "metin": "Sipariş detayından listeye dönünce etiketler beklemeden geliyor (son bilinen hâl hemen gösterilir, ardından tazelenir)."
+      "metin": "Çift çıktı ve aynı müşteri uyarı pencereleri yeni tasarımda; aynı müşterinin diğer siparişine tek tıkla gidilir."
     },
     {
-      "tip": "duzeltme",
-      "metin": "Köşe panelindeki mavi grup düğmesinin boydan boya uzaması düzeltildi."
+      "tip": "iyilesti",
+      "metin": "Kargo penceresi açıkken sol alttaki Ensar kutusu üstüne binmesin diye kendiliğinden küçülür."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.4.ensar",
-    "sha256": "1ed6f9a0bf27f204e3a2e837a38c4cb7c1260751d5c26b86d0dbb32bbeb16b8e",
-    "boyut": 782749
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.5.ensar",
+    "sha256": "f917328d28e24c8d496e768c1d771edae303e2fec24c24d1b90bf647a29720d0",
+    "boyut": 788878
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.19.0.exe",

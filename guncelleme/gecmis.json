@@ -1,5 +1,31 @@
 [
   {
+    "surum": "1.19.5",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft'taki kargo takip kutusu yenilendi: firma, eşleşmenin emin olup olmadığı ve takip numarası büyük ve okunaklı."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Kargo kutusu alandaki numarayı canlı denetler: doğruysa yeşil, farklıysa kırmızı uyarı; firma yanlış seçiliyse söyler."
+      },
+      {
+        "tip": "yeni",
+        "metin": "\"Kopyala ve alana yapıştır\": numarayı kopyalar ve imleci takip numarası alanına götürür, yalnızca Ctrl+V kalır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Çift çıktı ve aynı müşteri uyarı pencereleri yeni tasarımda; aynı müşterinin diğer siparişine tek tıkla gidilir."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo penceresi açıkken sol alttaki Ensar kutusu üstüne binmesin diye kendiliğinden küçülür."
+      }
+    ]
+  },
+  {
     "surum": "1.19.4",
     "tarih": "2026-12-09",
     "notlar": [

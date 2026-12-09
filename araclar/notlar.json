@@ -1,5 +1,7 @@
 [
-  {"tip": "iyilesti", "metin": "Listede \"EN SON\" yerine \"KALDIĞIN YER\": çıktısı alınmış en yeni siparişi gösterir, sonradan yazdırılan eski bir sipariş artık işareti kaydırmaz."},
-  {"tip": "iyilesti", "metin": "Sipariş detayından listeye dönünce etiketler beklemeden geliyor (son bilinen hâl hemen gösterilir, ardından tazelenir)."},
-  {"tip": "duzeltme", "metin": "Köşe panelindeki mavi grup düğmesinin boydan boya uzaması düzeltildi."}
+  {"tip": "iyilesti", "metin": "IdeaSoft'taki kargo takip kutusu yenilendi: firma, eşleşmenin emin olup olmadığı ve takip numarası büyük ve okunaklı."},
+  {"tip": "yeni", "metin": "Kargo kutusu alandaki numarayı canlı denetler: doğruysa yeşil, farklıysa kırmızı uyarı; firma yanlış seçiliyse söyler."},
+  {"tip": "yeni", "metin": "\"Kopyala ve alana yapıştır\": numarayı kopyalar ve imleci takip numarası alanına götürür, yalnızca Ctrl+V kalır."},
+  {"tip": "iyilesti", "metin": "Çift çıktı ve aynı müşteri uyarı pencereleri yeni tasarımda; aynı müşterinin diğer siparişine tek tıkla gidilir."},
+  {"tip": "iyilesti", "metin": "Kargo penceresi açıkken sol alttaki Ensar kutusu üstüne binmesin diye kendiliğinden küçülür."}
 ]

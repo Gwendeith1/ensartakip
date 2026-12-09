@@ -89,7 +89,7 @@
   }
 
   // ---------- sayfadaki küçük rozet ----------
-  let kok = null, govde = null, kucult = false, sonKayit = null, baglanti = true, yerel = false, bekleyen = 0, okunamadi = false, sonFlas = 0;
+  let kok = null, govde = null, kucult = false, cakisKucuk = false, sonKayit = null, baglanti = true, yerel = false, bekleyen = 0, okunamadi = false, sonFlas = 0;
   function rozetKur() {
     if (kok) return;
     const k = document.createElement('div'); k.id = 'ensar-asistan-rozet';
@@ -164,10 +164,38 @@
       .kop:hover{background:rgba(255,255,255,.16)!important}
       .git.y{border-color:rgba(255,194,14,.7);color:#FFD866} .git.ar{border-color:rgba(190,160,255,.5);color:#D4C4FF;background:rgba(255,255,255,.06);margin:0}
       .git:disabled{opacity:.6;cursor:default}
+
+      .bl a.sip{color:#FFD866;text-decoration:none;border:1px solid rgba(255,216,102,.4);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap;transition:background .15s}
+      .bl a.sip:hover{background:rgba(255,216,102,.14)}
+      /* uyarı pencereleri: logo, beyaz kart, üstte renkli çizgi */
+      .perde{background:rgba(20,20,19,.5)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:pg .18s}
+      @keyframes pg{from{opacity:0}} @keyframes kg{from{opacity:0;transform:translateY(8px) scale(.98)}}
+      .kutu{border-radius:20px!important;box-shadow:inset 0 4px 0 #FF6B5B,0 30px 70px -20px rgba(0,0,0,.55)!important;animation:kg .22s cubic-bezier(.2,.7,.2,1)}
+      .kutu.sari{box-shadow:inset 0 4px 0 #FFC20E,0 30px 70px -20px rgba(0,0,0,.55)!important}
+      .kb{background:none!important;color:#1A1A19!important;padding:22px 24px 4px!important;font-size:18px!important;font-weight:750!important;gap:12px!important}
+      .kb .ke{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#FFC20E;flex:none} .kb .ke img{width:19px;height:auto;display:block}
+      .ki{padding:8px 24px 6px!important;color:#3a3a37} .ki p{margin:0 0 10px!important}
+      .ki ul{list-style:none;margin:4px 0 12px!important;padding:0!important;display:flex;flex-direction:column;gap:6px}
+      .ki li{background:#F3F3EF;border-radius:10px;padding:8px 12px;color:#2b2b28}
+      .ki .f{border-radius:999px!important;padding:2px 10px!important}
+      .ki .not{color:#6b6b66;font-size:13px}
+      .ka{padding:12px 24px 22px!important}
+      .ka button{border:none!important;border-radius:999px!important;padding:11px 20px!important;font-weight:700!important;transition:transform .12s,background .15s}
+      .ka button:active{transform:scale(.97)}
+      .ka .vaz{background:#1A1A19!important;color:#FFC20E!important} .ka .vaz:hover{background:#333!important}
+      .ka .yine{background:#fff!important;color:#B3261E!important;box-shadow:inset 0 0 0 1.5px #E7B7B2} .ka .yine:hover{background:#FFF1EF!important}
+      .ka .vaz:focus-visible,.ka .yine:focus-visible{outline:3px solid rgba(255,194,14,.6);outline-offset:2px}
+      /* arama formu */
+      .arf input,.arf select{border-radius:10px!important;border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.06)!important;padding:7px 10px!important}
+      .arf input:focus{outline:none;border-color:#FFC20E!important}
+      .arf .sa button{border-radius:999px!important;border:1px solid rgba(255,255,255,.16)!important;background:transparent!important;padding:4px 10px!important;color:#ddd!important}
+      .arf .sa button.s{background:#FFC20E!important;color:#1A1A19!important;border-color:#FFC20E!important}
+      .arf .al button{border-radius:999px!important;padding:7px 14px!important}
+      .arf .vz{background:transparent!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
       .r.uyari{background:rgba(22,22,21,.94)!important;box-shadow:inset 4px 0 0 #FF6B5B,0 22px 44px -14px rgba(0,0,0,.6)!important}
       .r.turuncu{box-shadow:inset 4px 0 0 #F0993E,0 22px 44px -14px rgba(0,0,0,.6)!important}
     </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e"><img src="${ENSAR_E}" alt="E"></div><div class="m"></div></div>`;
-    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes') || n.classList.contains('git')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
+    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes') || n.classList.contains('git') || n.classList.contains('sip')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
     (document.body || document.documentElement).appendChild(k);
     kok = k; govde = g;
   }
@@ -188,7 +216,7 @@
   function ciz(flas) {
     if (!kok) return;
     const r = govde.querySelector('.r'), m = govde.querySelector('.m');
-    r.classList.toggle('k', kucult);
+    r.classList.toggle('k', kucult || cakisKucuk);
     r.classList.remove('uyari', 'turuncu');
     if (okunamadi) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan bu sayfayı okuyamadı</b><small>Sipariş numarası bulunamadı; bu sayfada çift çıktı kilidi çalışmıyor. Ekran görüntüsünü gönder.</small>`; return; }
     if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Yeni sürüm birkaç saniye içinde kendiliğinden yüklenir; bu kutu kalırsa sayfayı yenile (F5)</small>`; return; }
@@ -207,7 +235,7 @@
       const a = s.arama, bg = new Date(), bugunIso = bg.getFullYear() + '-' + String(bg.getMonth() + 1).padStart(2, '0') + '-' + String(bg.getDate()).padStart(2, '0');
       const bilgi = [
         kg ? `<span class="bl">🚚 ${kg.firma === 'dhl' ? 'DHL' : 'Aras'} <b>${kac2(kg.takip)}</b><button class="kop" data-t="${kac2(kg.takip)}">Kopyala</button>${kg.emin || kg.onay ? '' : ` <em>emin değilim: ${kac2(kg.alici || '')} · ${kisaT(kg.tarih)}</em>`}</span>` : '',
-        (s.benzerDetay || []).length ? `<span class="bl s">👥 Aynı müşteri: ${s.benzerDetay.map(x => '#' + kac2(x.no) + (x.cikti ? ' (çıktı alındı)' : '')).join(', ')}</span>` : '',
+        (s.benzerDetay || []).length ? `<span class="bl s">👥 Aynı müşteri: ${s.benzerDetay.map(x => `<a class="sip" href="${location.origin}/panel/orders/edit/${encodeURIComponent(x.no)}" title="Bu siparişe git">#${kac2(x.no)}${x.cikti ? ' · çıktı alındı' : ''}</a>`).join(' ')}</span>` : '',
         a ? `<span class="bl ${a.bitti ? '' : 'ar'}">${a.bitti ? '✓ Arandı' : '📞 Aranacak ' + (a.gun !== bugunIso ? a.gun.slice(8, 10) + '.' + a.gun.slice(5, 7) + ' ' : '') + kac2(a.saat)}${a.konu ? ' · ' + kac2(a.konu) : ''}</span>` : '',
         yerel ? `<span class="bl">💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ')' : ''}</span>` : ''
       ].filter(Boolean).join('');
@@ -340,6 +368,22 @@
     if (document.getElementById('ensar-asistan-stil2')) return;
     const st = document.createElement('style'); st.id = 'ensar-asistan-stil2';
     st.textContent = `
+      div.ensar-doldur{display:block;position:static;box-sizing:border-box;max-width:100%;margin:8px 0 4px;padding:11px 13px 11px 15px;border-radius:14px;background:rgba(22,22,21,.96);color:#fff;font:500 13px/1.45 'Segoe UI',system-ui,sans-serif;text-align:left;letter-spacing:0;text-transform:none;box-shadow:inset 3px 0 0 #FFC20E,0 14px 30px -14px rgba(0,0,0,.5);animation:ensarGir .22s cubic-bezier(.2,.7,.2,1)}
+      @keyframes ensarGir{from{opacity:0;transform:translateY(-4px)}}
+      div.ensar-doldur[data-r=yesil]{box-shadow:inset 3px 0 0 #3DBE7A,0 14px 30px -14px rgba(0,0,0,.5)} div.ensar-doldur[data-r=kirmizi]{box-shadow:inset 3px 0 0 #FF6B5B,0 14px 30px -14px rgba(0,0,0,.5)} div.ensar-doldur[data-r=turuncu]{box-shadow:inset 3px 0 0 #F0993E,0 14px 30px -14px rgba(0,0,0,.5)} div.ensar-doldur[data-r=gri]{box-shadow:inset 3px 0 0 #77776F,0 14px 30px -14px rgba(0,0,0,.5)}
+      div.ensar-doldur .ed-ust{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+      div.ensar-doldur .ed-e{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#FFC20E;flex:none} div.ensar-doldur .ed-e img{width:12px;height:auto;display:block}
+      div.ensar-doldur b{font-weight:700;color:#fff}
+      div.ensar-doldur .ed-f{color:#c9c9c3}
+      div.ensar-doldur .ed-dl{font-size:11.5px;font-weight:700;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:#ddd;line-height:1.7}
+      div.ensar-doldur .ed-dl.y{border-color:rgba(110,210,150,.55);color:#9FE3B8} div.ensar-doldur .ed-dl.t{border-color:rgba(255,160,80,.6);color:#FFC48A}
+      div.ensar-doldur .ed-no{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px}
+      div.ensar-doldur .ed-no span{font:700 17px/1.2 'Segoe UI',system-ui,sans-serif;letter-spacing:.5px;font-variant-numeric:tabular-nums;color:#fff}
+      div.ensar-doldur .ed-b{font:700 12.5px/1 'Segoe UI',system-ui,sans-serif;background:#FFC20E;color:#1A1A19;border:none;border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .12s,background .15s}
+      div.ensar-doldur .ed-b:hover{background:#FFD13F} div.ensar-doldur .ed-b:active{transform:scale(.97)} div.ensar-doldur .ed-b.ok{background:#3DBE7A;color:#fff}
+      div.ensar-doldur .ed-not{margin-top:6px;color:#bdbdb7;font-size:12px}
+      div.ensar-doldur .ed-d{display:block;margin-top:6px;font-size:12.5px;font-weight:600} div.ensar-doldur .ed-d.y{color:#9FE3B8} div.ensar-doldur .ed-d.k{color:#FFB4A8}
+      div.ensar-doldur .ed-alt{margin-top:7px;color:#8f8f89;font-size:11.5px}
       span.ensar-etiket{display:flex!important;flex-direction:column;gap:4px;margin:6px 0 2px;max-width:168px;font:500 11.5px/1.35 'Segoe UI',system-ui,sans-serif!important;color:#1A1A19;text-align:left;cursor:default;letter-spacing:0;text-transform:none}
       span.ensar-etiket .ensar-sey{display:flex;gap:2px;align-items:center}
       span.ensar-etiket .ensar-sey i{display:block;width:22px;height:5px;border-radius:3px;background:#DADBD5;transition:background .2s}
@@ -508,7 +552,7 @@
   function listeCiz() {
     if (!kok) return;
     const r = govde.querySelector('.r'), m = govde.querySelector('.m'); r.classList.remove('uyari', 'turuncu');
-    r.classList.toggle('k', kucult);
+    r.classList.toggle('k', kucult || cakisKucuk);
     if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Yeni sürüm birkaç saniye içinde kendiliğinden yüklenir; bu kutu kalırsa sayfayı yenile (F5)</small>`; return; }
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const o = listeOzet || { nC: 0, nB: 0, nY: 0 };
@@ -569,7 +613,15 @@
     if (o) { tikla(o); await bekle(350); }
     return norm(inp.value) === norm(hedef) || !!o;
   }
+  function cakisma(el) {
+    let c = false;
+    if (el && el.isConnected && kok) { const a = el.getBoundingClientRect(); c = a.width > 0 && a.left < 560 && a.bottom > innerHeight - 260; }
+    if (c !== cakisKucuk) { cakisKucuk = c; try { if (listeOzet) listeCiz(); else ciz(); } catch (e) {} }
+  }
   function doldurucu() {
+    try { doldurucuCiz(); } finally { cakisma(document.querySelector('.ensar-doldur')); }
+  }
+  function doldurucuCiz() {
     if (!document.body || document.body.textContent.indexOf('Takip Numaras') < 0) { const e = document.querySelector('.ensar-doldur'); if (e) e.remove(); return; }
     const tk = alanBul('kargo takip numarasi'); if (!tk) return;
     const fr = alanBul('kargo firmasi');
@@ -583,23 +635,34 @@
     const anahtar = no + '|' + (k && k.kargo ? k.kargo.takip : '') + '|' + (fr ? norm(fr.inp.value) : '') + '|' + tk.inp.value;
     if (el && el.dataset.a === anahtar && el.isConnected) return;
     if (el && el.dataset.dolu && el.dataset.no === no) { el.dataset.a = anahtar; return; } // doldurduktan sonra mesajı koru
+    stilKur();
     if (!el) { el = document.createElement('div'); el.className = 'ensar-etiket ensar-doldur'; }
     if (el.parentElement !== grup || el !== grup.lastElementChild) grup.appendChild(el);
     el.dataset.a = anahtar; el.dataset.no = no; delete el.dataset.dolu;
-    el.style.cssText = 'position:static;display:block;width:auto;max-width:100%;box-sizing:border-box;white-space:normal;margin:8px 0 4px;padding:9px 11px;border-radius:10px;background:#151514;color:#fff;font:600 13px/1.45 Segoe UI,system-ui,sans-serif;border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 28px -12px rgba(0,0,0,.45);border-left:3px solid #FFC20E';
+    el.style.cssText = '';
     const g = k && k.kargo;
-    if (!no) { el.innerHTML = `<span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#FFC20E;vertical-align:-5px;margin-right:4px"><img src="${ENSAR_E}" alt="E" style="width:11px;height:auto;display:block"></span> Ensar Asistan: bu pencerenin hangi siparişe ait olduğunu anlayamadım. Takip numarasını elle gir.`; return; }
-    if (!g) { el.innerHTML = `<span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#FFC20E;vertical-align:-5px;margin-right:4px"><img src="${ENSAR_E}" alt="E" style="width:11px;height:auto;display:block"></span> #${no} için kargo eşleşmesi yok. <small style="color:#ccc;font-weight:500">Aras listesini açtıysan bu sipariş orada bulunamadı; numarayı elle gir.</small>`; return; }
+    const E = `<span class="ed-e"><img src="${ENSAR_E}" alt="E"></span>`;
+    const kacD = t => String(t == null ? '' : t).replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
+    if (!no) { el.dataset.r = 'gri'; el.innerHTML = `<div class="ed-ust">${E}<b>Hangi sipariş?</b></div><div class="ed-not">Bu pencerenin hangi siparişe ait olduğunu anlayamadım. Takip numarasını elle gir.</div>`; return; }
+    if (!g) { el.dataset.r = 'gri'; el.innerHTML = `<div class="ed-ust">${E}<b>#${kacD(no)}</b><span class="ed-dl">Eşleşme yok</span></div><div class="ed-not">Kargo listesinde bu siparişe ait gönderi bulunamadı. Aras/DHL raporunu açtıysan numarayı elle gir.</div>`; return; }
     const hedef = FIRMA_AD[g.firma] || 'Aras Kargo', ok = g.emin || g.onay;
     const yanlisFirma = fr && fr.inp.value && norm(fr.inp.value) !== norm(hedef);
     const dolu = tk.inp.value.replace(/\s/g, '');
-    el.innerHTML = `<div><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#FFC20E;vertical-align:-5px;margin-right:4px"><img src="${ENSAR_E}" alt="E" style="width:11px;height:auto;display:block"></span> #${no} · ${hedef}: <b style="letter-spacing:.3px">${g.takip}</b>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(g.alici || '').replace(/[<>&]/g, '')})</span>`}</div>
-      ${yanlisFirma ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Seçili firma "${fr.inp.value.replace(/[<>&]/g, '')}", gönderinin firması ${hedef}. ${DOLDUR_ACIK ? "Doldur'a basınca düzeltilir." : 'Firmayı ' + hedef + ' olarak değiştir.'}</div>` : ''}
-      ${dolu && dolu !== g.takip ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Yazılı numara eşleşen gönderiyle aynı değil.</div>` : ''}
-      ${DOLDUR_ACIK ? '<button type="button" class="ensar-dbtn" style="margin-top:7px;font:inherit;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:8px;padding:6px 14px;cursor:pointer">⬇ Doldur</button>'
-        : `<button type="button" class="ensar-kbtn" style="margin-top:7px;font:inherit;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:8px;padding:6px 14px;cursor:pointer">⧉ Takip no'yu kopyala</button><span style="color:#aaa;font-weight:500;font-size:12px;margin-left:8px">Otomatik doldurma izleme dönemi bitince açılacak</span>`}`;
+    const durum = dolu === g.takip ? (yanlisFirma ? 'firma' : 'tamam') : dolu ? 'farkli' : 'bos';
+    el.dataset.r = durum === 'tamam' ? 'yesil' : durum === 'bos' ? (ok ? 'sari' : 'turuncu') : 'kirmizi';
+    const satir = {
+      tamam: '<span class="ed-d y">✓ Alandaki numara doğru. Kaydet\'e basabilirsin.</span>',
+      firma: `<span class="ed-d k">Numara doğru ama seçili firma "${kacD(fr && fr.inp.value)}". ${hedef} olarak değiştir.</span>`,
+      farkli: `<span class="ed-d k">Alandaki numara bu gönderiyle aynı değil. Kontrol et.</span>`,
+      bos: ''
+    }[durum];
+    el.innerHTML = `<div class="ed-ust">${E}<b>#${kacD(no)}</b><span class="ed-f">${kacD(hedef)}</span><span class="ed-dl ${ok ? 'y' : 't'}">${ok ? 'Eşleşme emin' : 'Emin değilim'}</span></div>
+      <div class="ed-no"><span>${kacD(g.takip)}</span>${durum === 'tamam' ? '' : DOLDUR_ACIK ? '<button type="button" class="ed-b ensar-dbtn">Doldur</button>' : '<button type="button" class="ed-b ensar-kbtn">Kopyala ve alana yapıştır</button>'}</div>
+      ${ok ? '' : `<div class="ed-not">Alıcı ${kacD(g.alici || '?')} · ${kisaT(g.tarih)} — ad tutuyorsa kullan, tutmuyorsa elle gir.</div>`}
+      ${satir}${yanlisFirma && durum !== 'firma' ? `<span class="ed-d k">Seçili firma "${kacD(fr.inp.value)}", gönderinin firması ${hedef}.</span>` : ''}
+      ${DOLDUR_ACIK || durum === 'tamam' ? '' : '<div class="ed-alt">Otomatik doldurma, eşleşmeler doğrulanınca açılacak.</div>'}`;
     const kb = el.querySelector('.ensar-kbtn');
-    if (kb) kb.onclick = e => { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(g.takip).then(() => { kb.textContent = '✓ Kopyalandı — alana yapıştır (Ctrl+V)'; }, () => { kb.textContent = 'Kopyalanamadı'; }); };
+    if (kb) kb.onclick = e => { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(g.takip).then(() => { kb.textContent = '✓ Kopyalandı · Ctrl+V'; kb.classList.add('ok'); try { tk.inp.focus(); tk.inp.select(); } catch (x) {} }, () => { kb.textContent = 'Kopyalanamadı'; }); };
     if (!DOLDUR_ACIK) return;
     el.querySelector('.ensar-dbtn').onclick = async e => {
       e.preventDefault(); e.stopPropagation();
@@ -608,8 +671,9 @@
       const f2 = alanBul('kargo firmasi'); if (f2) firmaOk = await firmaSec(f2.inp, hedef);
       const t2 = alanBul('kargo takip numarasi'); if (t2) degerYaz(t2.inp, g.takip);
       el.dataset.dolu = '1';
-      el.innerHTML = firmaOk ? `<span style="color:#9fe0b6">✓ Dolduruldu: ${hedef} · ${g.takip}</span><div style="color:#ccc;font-weight:500;font-size:12px">Kontrol et, sonra ${d ? 'üstteki Kaydet\'e' : 'Onayla\'ya'} bas.</div>`
-        : `<span style="color:#ffb4a8">Takip numarası yazıldı ama firmayı seçemedim: Kargo Firması'ndan "${hedef}"i elle seç.</span>`;
+      el.dataset.r = firmaOk ? 'yesil' : 'turuncu';
+      el.innerHTML = firmaOk ? `<div class="ed-ust">${E}<b>Dolduruldu</b><span class="ed-f">${hedef}</span></div><div class="ed-no"><span>${g.takip}</span></div><span class="ed-d y">Kontrol et, sonra ${d ? 'üstteki Kaydet\'e' : 'Onayla\'ya'} bas.</span>`
+        : `<div class="ed-ust">${E}<b>Firmayı seçemedim</b></div><span class="ed-d k">Takip numarası yazıldı; Kargo Firması'ndan "${hedef}"i elle seç.</span>`;
     };
   }
 
@@ -658,10 +722,10 @@
   function benzerUyar(b, s, bd) {
     if (modalAcik) return; modalAcik = true; rozetKur();
     const p = document.createElement('div'); p.className = 'perde';
-    p.innerHTML = `<div class="kutu"><div class="kb" style="background:#d49b00">👥 Bu müşterinin başka siparişi de hazırlandı</div><div class="ki">
+    p.innerHTML = `<div class="kutu sari"><div class="kb"><span class="ke"><img src="${ENSAR_E}" alt="E"></span>Bu müşterinin başka siparişi de hazırlandı</div><div class="ki">
       <p><b>#${s.no}</b>${s.musteri ? ' · ' + String(s.musteri).replace(/[<>&]/g, '') : ''}</p>
-      <ul>${bd.slice(0, 4).map(x => `<li><b>#${x.no}</b> — kargo çıktısı ${gunAdi(x.cikti)} alındı · ${String(x.durum || '').replace(/[<>&]/g, '')}</li>`).join('')}</ul>
-      <p style="color:#555">İki ayrı paket mi gidecek, yoksa tek pakette mi birleştireceksin? Birleştireceksen bu çıktıyı almana gerek olmayabilir.</p>
+      <ul>${bd.slice(0, 4).map(x => `<li><a href="${location.origin}/panel/orders/edit/${encodeURIComponent(x.no)}" target="_blank" style="color:#1A1A19;font-weight:700">#${x.no}</a> — kargo çıktısı ${gunAdi(x.cikti)} alındı · ${String(x.durum || '').replace(/[<>&]/g, '')}</li>`).join('')}</ul>
+      <p class="not">İki ayrı paket mi gidecek, yoksa tek pakette mi birleştireceksin? Birleştireceksen bu çıktıyı almana gerek olmayabilir.</p>
     </div><div class="ka"><button class="yine">Ayrı paket, yazdır</button><button class="vaz">Vazgeç</button></div></div>`;
     govde.appendChild(p);
     const kapat = () => { p.remove(); modalAcik = false; };
@@ -672,11 +736,11 @@
     if (modalAcik) return; modalAcik = true; rozetKur();
     const p = document.createElement('div'); p.className = 'perde';
     const c = s.cikti || [];
-    p.innerHTML = `<div class="kutu"><div class="kb">⚠ Bu siparişin çıktısı zaten alındı</div><div class="ki">
+    p.innerHTML = `<div class="kutu"><div class="kb"><span class="ke"><img src="${ENSAR_E}" alt="E"></span>Bu siparişin çıktısı zaten alındı</div><div class="ki">
       <p><b>#${s.no}</b>${s.urun ? ' · ' + s.urun.replace(/[<>&]/g, '') : ''}</p>
       <ul>${onceki.slice(-4).map(x => `<li>${gunAdi(x.z)} — ${String(x.b || '').replace(/[<>&]/g, '')}</li>`).join('')}</ul>
       <p>Fatura: ${s.fatura ? `<span class="f var">✓ kesildi (${gunAdi(s.fatura.z)})</span>` : '<span class="f yok">kesilmedi — durum: ' + (s.durum || 'Onaylandı') + '</span>'}</p>
-      <p style="color:#555">Aynı ürün iki kez gönderilmesin diye yazdırmayı durdurdum. Bu siparişin paketi hazırlandı mı, kontrol et.</p>
+      <p class="not">Aynı ürün iki kez gönderilmesin diye yazdırmayı durdurdum. Bu siparişin paketi hazırlandı mı, kontrol et.</p>
     </div><div class="ka"><button class="yine">Yine de yazdır</button><button class="vaz">Vazgeç</button></div></div>`;
     govde.appendChild(p);
     const kapat = () => { p.remove(); modalAcik = false; document.removeEventListener('keydown', tus, true); };
