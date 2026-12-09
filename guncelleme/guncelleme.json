@@ -1,38 +1,30 @@
 {
-  "surum": "1.18.1",
-  "programSurum": "1.18.0",
+  "surum": "1.18.2",
+  "programSurum": "1.18.2",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Yeni kabuk: logolu koyu sol menü (sayfalar ve araçlar), ince üst bar (sayfa başlığı, arama kutusu, bildirim zili, Yeni görev). Dar ekranda menü simgelere ve 'e' işaretine iner"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Gün sonu kurumsal PDF: Gün sonu → PDF olarak kaydet. Logolu A4 rapor (özet kutuları, bugün bitenler, kalan işler ve kararlar, sipariş durumu, havaleler, yarının planı, gün notu, sayfa numarası) Belgeler\\Ensar Is Takip\\Raporlar klasörüne kaydedilip açılır"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Gün sonu penceresi yenilendi: günün skoru halkası, kalan işlerde renkli seçim (yarın / pazartesi / bitti / bırak) ve karar özeti, gün notu, sipariş ve havale özeti (tıklayınca ilgili filtreye gider), canlı güncellenen yarın planı. Sol menüde Gün sonu düğmesi"
+      "tip": "iyilesti",
+      "metin": "Masaüstü bildirimleri, görev çubuğu, sistem tepsisi, masaüstü kısayolu ve program simgesi yeni logodaki 'e' işaretiyle; Windows bildirimlerinde logo görünür"
     },
     {
       "tip": "iyilesti",
-      "metin": "Eklenti yeni görünüm: IdeaSoft ve Aras/DHL sayfalarındaki kutu buzlu koyu kart ve logodaki 'e' işaretiyle; açılır pencerede logo; eklenti simgeleri yenilendi"
+      "metin": "Hızlı kopyala (Ctrl+Shift+K), Hızlı not (Ctrl+Shift+Y) ve Hızlı görev (Ctrl+Shift+G) pencereleri yeni logolu başlıkta; Hızlı görevde öncelikler renk noktasıyla"
     },
     {
       "tip": "iyilesti",
-      "metin": "Görev filtresi olmayan sayfalarda (Ana sayfa, Notlar, Havaleler, Siparişler, Kısayollar) ikinci arama satırı gizlendi; kalan emojiler simgeye döndü"
+      "metin": "Kurulum sihirbazı görselleri yeni logoyla"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.1.ensar",
-    "sha256": "0ca82c59aa0fa0daae49f9fffea4096634cd9697e726affec6641cae6df79034",
-    "boyut": 655672
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.2.ensar",
+    "sha256": "fef84209e65b505957c6a75bd5a7769aa60b6b4f56b7b09bfb622a80f7127262",
+    "boyut": 666755
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.0.exe",
-    "sha256": "984fe9586e9f26a03dda1079763cfe41bb3a5863252178d748ec727d73a9875e",
-    "boyut": 74597866,
-    "programSurum": "1.18.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.2.exe",
+    "sha256": "8410feedf862e5d073242880e8151b3f8a3005c3a4cb4dec684b974b695b5978",
+    "boyut": 74660962,
+    "programSurum": "1.18.2"
   }
 }

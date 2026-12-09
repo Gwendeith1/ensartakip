@@ -31,10 +31,21 @@
   .alt .ip{margin-left:auto}
   .alt kbd{background:#2a2a2a;border:1px solid #444;border-radius:4px;padding:0 5px;font-family:inherit;font-size:11px;color:#ddd}
   .tamam{position:fixed;inset:0;background:var(--siyah);display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800;color:var(--sari)}
+
+  /* Ensar Asistan 2 */
+  .bas{background:#151514!important;border-bottom:none!important;box-shadow:inset 0 -2px 0 var(--sari);padding:11px 12px!important;gap:10px!important}
+  .bas .kutu,.ust .e{background:var(--sari)!important;width:28px!important;height:28px!important;border-radius:8px!important;display:grid;place-items:center;box-shadow:0 4px 10px -4px rgba(255,194,14,.7)}
+  .bas .kutu img,.ust .e img{width:15px;height:auto;display:block}
+  .bas b{font-weight:700;letter-spacing:-.1px}
+  .bas button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;padding:0!important}
+  .bas button:hover{background:rgba(255,255,255,.1)}
+  .ust b{letter-spacing:0!important}
+  .pn{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+  .pn-acil{background:#D3362E} .pn-yuksek{background:#E2731C} .pn-orta{background:#FFC20E} .pn-dusuk{background:#4F86E0}
 </style>
 </head>
 <body>
-  <div class="ust"><div class="e">E</div><b>Hızlı görev</b><span id="tus"></span></div>
+  <div class="ust"><div class="e"><img src="data:image/webp;base64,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" alt="E"></div><b>Hızlı görev</b><span id="tus"></span></div>
   <input id="giris" placeholder="Görev yaz… örn: yarın 14:00 Hüseyin Abi'yi ara" autocomplete="off" spellcheck="false" maxlength="400">
   <div class="algi" id="algi"></div>
   <div class="alt">
@@ -113,7 +124,7 @@ function akilliAyristir(metin, yok){
 const giris = document.getElementById('giris'), algi = document.getElementById('algi'), yok = new Set();
 let oncelik = '';
 function oncCiz(){
-  document.getElementById('onc').innerHTML = Object.entries(ONCELIK).map(([k,o])=>`<button data-o="${k}" class="${oncelik===k?'sec':''}">${o.i} ${o.ad}</button>`).join('');
+  document.getElementById('onc').innerHTML = Object.entries(ONCELIK).map(([k,o])=>`<button data-o="${k}" class="${oncelik===k?'sec':''}"><i class="pn pn-${k}"></i>${o.ad}</button>`).join('');
   document.querySelectorAll('[data-o]').forEach(b=>{ b.onmousedown = e=>e.preventDefault(); b.onclick = ()=>{ oncelik = oncelik===b.dataset.o ? '' : b.dataset.o; oncCiz(); }; });
 }
 function ciz(){

@@ -1,7 +1,5 @@
 [
-  {"tip":"yeni","metin":"Yeni kabuk: logolu koyu sol menü (sayfalar ve araçlar), ince üst bar (sayfa başlığı, arama kutusu, bildirim zili, Yeni görev). Dar ekranda menü simgelere ve 'e' işaretine iner"},
-  {"tip":"yeni","metin":"Gün sonu kurumsal PDF: Gün sonu → PDF olarak kaydet. Logolu A4 rapor (özet kutuları, bugün bitenler, kalan işler ve kararlar, sipariş durumu, havaleler, yarının planı, gün notu, sayfa numarası) Belgeler\\Ensar Is Takip\\Raporlar klasörüne kaydedilip açılır"},
-  {"tip":"yeni","metin":"Gün sonu penceresi yenilendi: günün skoru halkası, kalan işlerde renkli seçim (yarın / pazartesi / bitti / bırak) ve karar özeti, gün notu, sipariş ve havale özeti (tıklayınca ilgili filtreye gider), canlı güncellenen yarın planı. Sol menüde Gün sonu düğmesi"},
-  {"tip":"iyilesti","metin":"Eklenti yeni görünüm: IdeaSoft ve Aras/DHL sayfalarındaki kutu buzlu koyu kart ve logodaki 'e' işaretiyle; açılır pencerede logo; eklenti simgeleri yenilendi"},
-  {"tip":"iyilesti","metin":"Görev filtresi olmayan sayfalarda (Ana sayfa, Notlar, Havaleler, Siparişler, Kısayollar) ikinci arama satırı gizlendi; kalan emojiler simgeye döndü"}
+  {"tip":"iyilesti","metin":"Masaüstü bildirimleri, görev çubuğu, sistem tepsisi, masaüstü kısayolu ve program simgesi yeni logodaki 'e' işaretiyle; Windows bildirimlerinde logo görünür"},
+  {"tip":"iyilesti","metin":"Hızlı kopyala (Ctrl+Shift+K), Hızlı not (Ctrl+Shift+Y) ve Hızlı görev (Ctrl+Shift+G) pencereleri yeni logolu başlıkta; Hızlı görevde öncelikler renk noktasıyla"},
+  {"tip":"iyilesti","metin":"Kurulum sihirbazı görselleri yeni logoyla"}
 ]

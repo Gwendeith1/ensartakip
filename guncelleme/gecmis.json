@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.18.2",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Masaüstü bildirimleri, görev çubuğu, sistem tepsisi, masaüstü kısayolu ve program simgesi yeni logodaki 'e' işaretiyle; Windows bildirimlerinde logo görünür"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Hızlı kopyala (Ctrl+Shift+K), Hızlı not (Ctrl+Shift+Y) ve Hızlı görev (Ctrl+Shift+G) pencereleri yeni logolu başlıkta; Hızlı görevde öncelikler renk noktasıyla"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kurulum sihirbazı görselleri yeni logoyla"
+      }
+    ]
+  },
+  {
     "surum": "1.18.1",
     "tarih": "2026-12-09",
     "notlar": [

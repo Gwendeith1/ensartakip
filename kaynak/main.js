@@ -717,6 +717,8 @@ function kisayolKontrol() {
 }
 
 /* ---------------- bildirimler ---------------- */
+// Windows bildiriminde logo (paket dışına açılmış simge dosyası)
+const TOAST_LOGO = (() => { try { return fs.existsSync(IKON) ? `<image placement="appLogoOverride" src="${require('url').pathToFileURL(IKON).href}"/>` : ''; } catch (e) { return ''; } })();
 const acikBildirimler = new Set();
 function bildir({ baslik, metin, gid, kalici, eylemler }) {
   const ey = (Array.isArray(eylemler) ? eylemler : []).filter(x => EYLEM_AD[x]).slice(0, 3);
@@ -725,7 +727,7 @@ function bildir({ baslik, metin, gid, kalici, eylemler }) {
   const secenek = { title: baslik || UYGULAMA_ADI, body: metin || '', icon: IKON, timeoutType: kalici ? 'never' : 'default', urgency: kalici ? 'critical' : 'normal' };
   if (process.platform === 'win32' && ey.length && gid) {
     const id = encodeURIComponent(gid), satirlar = String(metin || '').split('\n').slice(0, 4).join('\n');
-    secenek.toastXml = `<toast activationType="protocol" launch="${PROTOKOL}://ac/${id}"${kalici ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric"><text>${xmlKac(baslik || UYGULAMA_ADI)}</text><text>${xmlKac(satirlar)}</text></binding></visual><actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions></toast>`;
+    secenek.toastXml = `<toast activationType="protocol" launch="${PROTOKOL}://ac/${id}"${kalici ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric">${TOAST_LOGO}<text>${xmlKac(baslik || UYGULAMA_ADI)}</text><text>${xmlKac(satirlar)}</text></binding></visual><actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions></toast>`;
   }
   const n = new Notification(secenek);
   acikBildirimler.add(n);
