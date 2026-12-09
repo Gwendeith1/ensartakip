@@ -1,5 +1,6 @@
 [
-  {"tip":"iyilesti","metin":"Masaüstü bildirimleri, görev çubuğu, sistem tepsisi, masaüstü kısayolu ve program simgesi yeni logodaki 'e' işaretiyle; Windows bildirimlerinde logo görünür"},
-  {"tip":"iyilesti","metin":"Hızlı kopyala (Ctrl+Shift+K), Hızlı not (Ctrl+Shift+Y) ve Hızlı görev (Ctrl+Shift+G) pencereleri yeni logolu başlıkta; Hızlı görevde öncelikler renk noktasıyla"},
-  {"tip":"iyilesti","metin":"Kurulum sihirbazı görselleri yeni logoyla"}
+  {"tip":"duzeltme","metin":"Üstteki arama kutusu (ve Ctrl+F) yanlışlıkla 'Müşteriyi arayacağım' penceresini açıyordu; artık her şeyde arama açılır"},
+  {"tip":"duzeltme","metin":"Notlar, Havaleler ve Kısayollar'daki arama kutusu geri geldi. Notlarda ararken bulunan kelime sarıyla işaretlenir, kaç notta geçtiği yazar; büyük-küçük harf ve Türkçe harf farkı gözetmez"},
+  {"tip":"iyilesti","metin":"Logo yüksek çözünürlüklü asıl dosyadan yeniden üretildi: sol menü, PDF, eklenti, hızlı pencereler, program / masaüstü / görev çubuğu / tepsi simgeleri ve kurulum görselleri"},
+  {"tip":"iyilesti","metin":"Bütün Windows bildirimleri aynı tasarımda: logo, kalın başlık, en fazla 3 satır (uzunsa 'devamı için tıkla'), 'Ensar Asistan' imzası. Program içi bildirimlerde saat görünür"}
 ]

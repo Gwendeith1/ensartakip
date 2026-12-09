@@ -6,7 +6,7 @@ Her yerden açılan pencereler: **Ctrl+Shift+K** hızlı kopyala, **Ctrl+Shift+Y
 
 ## Kurulum
 
-1. [Kurulum dosyasını indir](https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.2.exe)
+1. [Kurulum dosyasını indir](https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.3.exe)
 2. Çift tıkla. Yönetici izni istemez. Windows "bilgisayarınızı korudu" derse **Ek bilgi → Yine de çalıştır**.
 
 Önceki bir sürüm kuruluysa üzerine kurulur; kayıtlar silinmez.

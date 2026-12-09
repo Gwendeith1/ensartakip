@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.18.3",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Üstteki arama kutusu (ve Ctrl+F) yanlışlıkla 'Müşteriyi arayacağım' penceresini açıyordu; artık her şeyde arama açılır"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Notlar, Havaleler ve Kısayollar'daki arama kutusu geri geldi. Notlarda ararken bulunan kelime sarıyla işaretlenir, kaç notta geçtiği yazar; büyük-küçük harf ve Türkçe harf farkı gözetmez"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Logo yüksek çözünürlüklü asıl dosyadan yeniden üretildi: sol menü, PDF, eklenti, hızlı pencereler, program / masaüstü / görev çubuğu / tepsi simgeleri ve kurulum görselleri"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Bütün Windows bildirimleri aynı tasarımda: logo, kalın başlık, en fazla 3 satır (uzunsa 'devamı için tıkla'), 'Ensar Asistan' imzası. Program içi bildirimlerde saat görünür"
+      }
+    ]
+  },
+  {
     "surum": "1.18.2",
     "tarih": "2026-12-09",
     "notlar": [

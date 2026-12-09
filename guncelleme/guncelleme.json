@@ -1,30 +1,34 @@
 {
-  "surum": "1.18.2",
-  "programSurum": "1.18.2",
+  "surum": "1.18.3",
+  "programSurum": "1.18.3",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Masaüstü bildirimleri, görev çubuğu, sistem tepsisi, masaüstü kısayolu ve program simgesi yeni logodaki 'e' işaretiyle; Windows bildirimlerinde logo görünür"
+      "tip": "duzeltme",
+      "metin": "Üstteki arama kutusu (ve Ctrl+F) yanlışlıkla 'Müşteriyi arayacağım' penceresini açıyordu; artık her şeyde arama açılır"
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Notlar, Havaleler ve Kısayollar'daki arama kutusu geri geldi. Notlarda ararken bulunan kelime sarıyla işaretlenir, kaç notta geçtiği yazar; büyük-küçük harf ve Türkçe harf farkı gözetmez"
     },
     {
       "tip": "iyilesti",
-      "metin": "Hızlı kopyala (Ctrl+Shift+K), Hızlı not (Ctrl+Shift+Y) ve Hızlı görev (Ctrl+Shift+G) pencereleri yeni logolu başlıkta; Hızlı görevde öncelikler renk noktasıyla"
+      "metin": "Logo yüksek çözünürlüklü asıl dosyadan yeniden üretildi: sol menü, PDF, eklenti, hızlı pencereler, program / masaüstü / görev çubuğu / tepsi simgeleri ve kurulum görselleri"
     },
     {
       "tip": "iyilesti",
-      "metin": "Kurulum sihirbazı görselleri yeni logoyla"
+      "metin": "Bütün Windows bildirimleri aynı tasarımda: logo, kalın başlık, en fazla 3 satır (uzunsa 'devamı için tıkla'), 'Ensar Asistan' imzası. Program içi bildirimlerde saat görünür"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.2.ensar",
-    "sha256": "fef84209e65b505957c6a75bd5a7769aa60b6b4f56b7b09bfb622a80f7127262",
-    "boyut": 666755
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.3.ensar",
+    "sha256": "351b286267b500451915cce199d19d554e200aa83b46bb5016aaa0a1a1f5a8d8",
+    "boyut": 751237
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.2.exe",
-    "sha256": "8410feedf862e5d073242880e8151b3f8a3005c3a4cb4dec684b974b695b5978",
-    "boyut": 74660962,
-    "programSurum": "1.18.2"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.3.exe",
+    "sha256": "e1b512864f39865ccbb00521ef6b0e176752a258d404e83fc30e3315d0c8af2d",
+    "boyut": 74649239,
+    "programSurum": "1.18.3"
   }
 }

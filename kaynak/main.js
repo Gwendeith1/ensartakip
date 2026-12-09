@@ -718,16 +718,21 @@ function kisayolKontrol() {
 
 /* ---------------- bildirimler ---------------- */
 // Windows bildiriminde logo (paket dışına açılmış simge dosyası)
-const TOAST_LOGO = (() => { try { return fs.existsSync(IKON) ? `<image placement="appLogoOverride" src="${require('url').pathToFileURL(IKON).href}"/>` : ''; } catch (e) { return ''; } })();
+const TOAST_LOGO = (() => { try { return fs.existsSync(IKON) ? `<image placement="appLogoOverride" hint-crop="none" src="${require('url').pathToFileURL(IKON).href}"/>` : ''; } catch (e) { return ''; } })();
 const acikBildirimler = new Set();
 function bildir({ baslik, metin, gid, kalici, eylemler }) {
   const ey = (Array.isArray(eylemler) ? eylemler : []).filter(x => EYLEM_AD[x]).slice(0, 3);
   if (TEST) { console.log('BILDIRIM', baslik, '|', metin, ey.length ? '| ' + ey.join(',') : ''); return; }
   if (!Notification.isSupported()) return;
   const secenek = { title: baslik || UYGULAMA_ADI, body: metin || '', icon: IKON, timeoutType: kalici ? 'never' : 'default', urgency: kalici ? 'critical' : 'normal' };
-  if (process.platform === 'win32' && ey.length && gid) {
-    const id = encodeURIComponent(gid), satirlar = String(metin || '').split('\n').slice(0, 4).join('\n');
-    secenek.toastXml = `<toast activationType="protocol" launch="${PROTOKOL}://ac/${id}"${kalici ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric">${TOAST_LOGO}<text>${xmlKac(baslik || UYGULAMA_ADI)}</text><text>${xmlKac(satirlar)}</text></binding></visual><actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions></toast>`;
+  // Windows: bütün bildirimler aynı tasarımda — logo, kalın başlık, en fazla 3 satır, uzunsa "devamı programda", imza
+  if (process.platform === 'win32') {
+    const id = gid ? encodeURIComponent(gid) : '', tum = String(metin || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const govde = tum.slice(0, 3).join('\n'), fazla = tum.length > 3 ? `+${tum.length - 3} satır daha · açmak için tıkla` : '';
+    const eylemli = ey.length && id;
+    const bas = eylemli || id ? ` activationType="protocol" launch="${PROTOKOL}://ac/${id}"` : '';
+    const eylemler = eylemli ? `<actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions>` : (kalici ? '<actions><action content="Kapat" activationType="system" arguments="dismiss"/></actions>' : '');
+    secenek.toastXml = `<toast${bas}${kalici ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric">${TOAST_LOGO}<text hint-maxLines="2">${xmlKac(baslik || UYGULAMA_ADI)}</text>${govde ? `<text>${xmlKac(govde)}</text>` : ''}${fazla ? `<text>${xmlKac(fazla)}</text>` : ''}<text placement="attribution">Ensar Asistan</text></binding></visual>${eylemler}</toast>`;
   }
   const n = new Notification(secenek);
   acikBildirimler.add(n);
