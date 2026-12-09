@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ensar Asistan – Sipariş Takibi",
-  "version": "1.20.0",
+  "version": "1.20.1",
   "description": "IdeaSoft sipariş sayfasında çıktı alınan ve faturası kesilen siparişleri, kargo panelindeki gönderileri bilgisayardaki Ensar Asistan programına not eder. Veriler bilgisayardan dışarı çıkmaz.",
   "icons": {
     "16": "ikon16.png",

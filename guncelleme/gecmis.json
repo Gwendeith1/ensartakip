@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.20.1",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Ad ve gün tam tutan kargo eşleşmeleri gereksiz yere \"kontrol et\"e düşüyordu (öğrenme, hiç yanılmadığı durumda güveni azaltıyordu); düzeltildi."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Aras/DHL sayfasındaki Ensar kutusu her tazelemede \"okunuyor\" yazısına dönüp büyüyüp küçülmüyor; sonuç yerinde kalıp sessizce güncelleniyor."
+      }
+    ]
+  },
+  {
     "surum": "1.20.0",
     "tarih": "2026-12-09",
     "notlar": [

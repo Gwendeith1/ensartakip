@@ -1,38 +1,26 @@
 {
-  "surum": "1.20.0",
-  "programSurum": "1.20.0",
+  "surum": "1.20.1",
+  "programSurum": "1.20.1",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Uyarıyı kaldır: \"Takip no başkasının\" ve kargo sorunu uyarılarını düzelttiysen IdeaSoft'ta kartın üstünden kaldırabilirsin; aynı uyarı geri gelmez."
+      "tip": "duzeltme",
+      "metin": "Ad ve gün tam tutan kargo eşleşmeleri gereksiz yere \"kontrol et\"e düşüyordu (öğrenme, hiç yanılmadığı durumda güveni azaltıyordu); düzeltildi."
     },
     {
-      "tip": "iyilesti",
-      "metin": "Takip numarası sonradan düzeltilen ve teslim edilen siparişlerde uyarı kendiliğinden kalkıyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kargo eşleştirmesi artık hesap (üye) adına da bakıyor: fatura/teslimat firma adına olup kargo kişi adına gidenler \"kontrol et\"te kalmaz."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Aras/DHL raporu ile IdeaSoft sekmeleri birbirini beklemeden tazeliyor: birinde değişen sayılar diğerine hemen yansır."
-    },
-    {
-      "tip": "yeni",
-      "metin": "IdeaSoft listesinde her siparişin kargo firması (Aras / DHL) takip numarasının yanında yazıyor."
+      "tip": "duzeltme",
+      "metin": "Aras/DHL sayfasındaki Ensar kutusu her tazelemede \"okunuyor\" yazısına dönüp büyüyüp küçülmüyor; sonuç yerinde kalıp sessizce güncelleniyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.0.ensar",
-    "sha256": "ae7bc5e996f0c378232c6d2e6f0552be81781d93f7b368b60d6d6a873c5b38f8",
-    "boyut": 792925
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.1.ensar",
+    "sha256": "76217c3e77b1782d9f4d7bcae1e625f6f5a5ba5dbdbf068990234f642186b7bf",
+    "boyut": 793037
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.20.0.exe",
-    "sha256": "89de1ec4606983ce3a292b025cf485fd0e36089d5c51a5ac53d97428326e4423",
-    "boyut": 74665985,
-    "programSurum": "1.20.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.20.1.exe",
+    "sha256": "007e4559da5cd5eb75e60c8bb1648ec32d01ee8d76366ad527c9bfaff16bcd21",
+    "boyut": 74672408,
+    "programSurum": "1.20.1"
   }
 }

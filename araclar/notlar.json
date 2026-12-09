@@ -1,7 +1,4 @@
 [
-  {"tip": "yeni", "metin": "Uyarıyı kaldır: \"Takip no başkasının\" ve kargo sorunu uyarılarını düzelttiysen IdeaSoft'ta kartın üstünden kaldırabilirsin; aynı uyarı geri gelmez."},
-  {"tip": "iyilesti", "metin": "Takip numarası sonradan düzeltilen ve teslim edilen siparişlerde uyarı kendiliğinden kalkıyor."},
-  {"tip": "iyilesti", "metin": "Kargo eşleştirmesi artık hesap (üye) adına da bakıyor: fatura/teslimat firma adına olup kargo kişi adına gidenler \"kontrol et\"te kalmaz."},
-  {"tip": "iyilesti", "metin": "Aras/DHL raporu ile IdeaSoft sekmeleri birbirini beklemeden tazeliyor: birinde değişen sayılar diğerine hemen yansır."},
-  {"tip": "yeni", "metin": "IdeaSoft listesinde her siparişin kargo firması (Aras / DHL) takip numarasının yanında yazıyor."}
+  {"tip": "duzeltme", "metin": "Ad ve gün tam tutan kargo eşleşmeleri gereksiz yere \"kontrol et\"e düşüyordu (öğrenme, hiç yanılmadığı durumda güveni azaltıyordu); düzeltildi."},
+  {"tip": "duzeltme", "metin": "Aras/DHL sayfasındaki Ensar kutusu her tazelemede \"okunuyor\" yazısına dönüp büyüyüp küçülmüyor; sonuç yerinde kalıp sessizce güncelleniyor."}
 ]

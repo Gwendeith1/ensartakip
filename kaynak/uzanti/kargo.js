@@ -210,8 +210,8 @@
     const anahtar = JSON.stringify([ar, l]);
     if (anahtar === sonAnahtar && Date.now() - sonZ < 2 * 60000) { satirEtiketle(sonV); return; }
     sonAnahtar = anahtar; sonZ = Date.now();
-    rozet({ durum: 'okuyor' });
     const te = TE_SAYFA(document);
+    if (!sonV || !!sonV.teListe !== !!te) rozet({ durum: 'okuyor' }); // tazelemede eski sonuç yerinde kalsın (kutu büyüyüp küçülmesin)
     const x = await yolla('/kargo', { firma: FIRMA, bas: te ? '' : (ar.bas || ''), bit: te ? '' : (ar.bit || ''), gonderiler: l, uz: SURUM, liste: te ? 'teslimEdilmeyen' : '' });
     const v = Object.assign({ n: l.length }, x && x.veri || {}, { ok: !!(x && x.ok && x.veri && x.veri.ok) });
     // "3 gün öncesinden kontrol": başlangıç tarihi yakınsa hatırlat

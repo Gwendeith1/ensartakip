@@ -162,7 +162,9 @@ function esle(S, G, simdi, ogren) {
     let emin = c.ad >= 3 && c.fark >= 0 && c.fark <= (c.tahmini ? 2 : 1) && !rakip && c.p >= 7;
     // öğrenilmiş isabet: bu tür durumda yeterli örnek varsa karar veriye göre
     const ii = ogrenIsabet(ogren, { ad: c.ad, fark: c.fark, tahmini: c.tahmini, sehir: c.s.il && c.g.sehir ? (norm(c.s.il) === norm(c.g.sehir) ? 'tutar' : 'tutmaz') : 'yok', rakip });
-    if (ii && ii.n >= 5) emin = ii.oran >= 0.9 && c.ad >= 2;
+    // yeterli örnekte veri karar verir: kural 'emin' değilse ≥%90 isabetle emin olur; kural 'emin' ise ancak isabet gerçekten düşükse (<%75) geri alınır
+    // (Laplace düzeltmesi 6 doğru/0 yanlışı %88 gösterir: hiç yanılmadığı durumda güveni düşürmesin)
+    if (ii && ii.n >= 5) emin = emin ? ii.oran >= 0.75 : (ii.oran >= 0.9 && c.ad >= 2);
     else if (ii && ii.n >= 2 && ii.oran < 0.6) emin = false; // az örnek ama çoğu yanlış: temkinli ol
     sonuc[c.s.no] = { takip: c.g.takip, emin, puan: c.p, rakip, isabet: ii ? Math.round(ii.oran * 100) : null };
   }
