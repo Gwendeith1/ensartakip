@@ -23,11 +23,14 @@
   const BASLIK = FIRMA === 'dhl'
     ? { 'gonderi no': 'takip', 'alici musteri': 'alici', 'tarih': 'tarih', 'son durum': 'durum', 'teslim alan': 'teslimAlan', 'teslim tarihi': 'teslimTarih' }
     : { 'kargo takipno': 'takip', 'kargo takip no': 'takip', 'alici adi': 'alici', 'sehir': 'sehir', 'irstarih': 'tarih', 'irs tarih': 'tarih', 'teslim tarihi': 'teslimTarih', 'teslim saati': 'teslimSaat', 'teslim alan': 'teslimAlan', 'adet': 'adet', 'iade': 'iade' };
+  // Aras "Teslim Edilmeyen Kargo Listesi": başlıkları farklı olabilir, nedeni de 'durum' olarak okunur
+  const TE_SAYFA = belge => { if (FIRMA !== 'aras') return false; const t = norm(((belge.body && belge.body.innerText) || '').slice(0, 1500)); return /teslim edilme(y|m)en/.test(t) && !/gonderilen kargolar/.test(t); };
+  const TE_EK = { 'teslim edilmeme nedeni': 'durum', 'teslim edilememe nedeni': 'durum', 'teslim edilmeme sebebi': 'durum', 'teslim edilmeme aciklamasi': 'durum', 'neden': 'durum', 'sebep': 'durum', 'aciklama': 'durum', 'durum': 'durum', 'son durum': 'durum', 'son hareket': 'durum', 'kargo durumu': 'durum', 'alici': 'alici', 'alici unvani': 'alici', 'alici adi soyadi': 'alici', 'alici adsoyad': 'alici', 'cikis tarihi': 'tarih', 'gonderi tarihi': 'tarih', 'tarih': 'tarih', 'irsaliye tarihi': 'tarih', 'kabul tarihi': 'tarih', 'takip no': 'takip', 'kargo no': 'takip', 'gonderi no': 'takip' };
   function tablo(belge) {
-    const aday = {};
+    const aday = {}, BASLIK_ = TE_SAYFA(belge) ? Object.assign({}, BASLIK, TE_EK) : BASLIK;
     for (const e of belge.querySelectorAll('td,th,div,span,a,b')) {
       const t = e.innerText; if (!t || t.length > 30 || e.childElementCount > 4) continue;
-      const k = BASLIK[norm(t)]; if (!k) continue;
+      const k = BASLIK_[norm(t)]; if (!k) continue;
       const r = (e.closest('td,th') || e).getBoundingClientRect(); if (!r.width || !r.height) continue;
       if (!aday[k] || r.width * r.height < aday[k].width * aday[k].height) aday[k] = r;
     }
@@ -109,6 +112,7 @@
     if (!v.ok) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Program kapalı olabilir. Programı açıp bu sayfayı yenile. (${v.n || 0} gönderi görüldü)</small>`; return; }
     const say = a => (a || []).length;
     const ipucu = v.ipucu ? `<small class="ip">💡 ${v.ipucu}</small>` : '';
+    if (v.teListe) { m.innerHTML = `<b>🚨 Teslim edilmeyenler: ${v.okunan} gönderi okundu</b><small>${say(v.sorunlu) ? say(v.sorunlu) + ' sipariş için müşteri aranmalı' : 'Siparişlerinle eşleşen teslim sorunu yok'} · Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>`; return; }
     m.innerHTML = `<b>🚚 ${FIRMA_AD}: ${v.okunan} gönderi okundu</b>
       <div class="s">${say(v.girilecek) ? `<span class="p y">✓ ${say(v.girilecek)} takip no girilecek</span>` : ''}${say(v.teslimYap) ? `<span class="p t">📬 ${say(v.teslimYap)} teslim edildi</span>` : ''}${say(v.kontrol) ? `<span class="p k">? ${say(v.kontrol)} kontrol et</span>` : ''}${say(v.sorunlu) ? `<span class="p x">🚨 ${say(v.sorunlu)} kargoda sorun</span>` : ''}${say(v.eksik) ? `<span class="p x">✗ ${say(v.eksik)} kargoya verilmemiş görünüyor</span>` : ''}${say(v.arasYok) ? `<span class="p k">🔎 ${say(v.arasYok)} Kargoya Verildi ama kargo listesinde yok</span>` : ''}${!say(v.girilecek) && !say(v.teslimYap) && !say(v.kontrol) && !say(v.eksik) && !say(v.arasYok) ? '<span class="p g">Yapılacak bir şey yok</span>' : ''}</div>
       <small>Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>${ipucu}`;
@@ -127,12 +131,14 @@
     if (anahtar === sonAnahtar && Date.now() - sonZ < 10 * 60000) return;
     sonAnahtar = anahtar; sonZ = Date.now();
     rozet({ durum: 'okuyor' });
-    const x = await yolla('/kargo', { firma: FIRMA, bas: ar.bas || '', bit: ar.bit || '', gonderiler: l, uz: SURUM });
+    const te = TE_SAYFA(document);
+    const x = await yolla('/kargo', { firma: FIRMA, bas: te ? '' : (ar.bas || ''), bit: te ? '' : (ar.bit || ''), gonderiler: l, uz: SURUM, liste: te ? 'teslimEdilmeyen' : '' });
     const v = Object.assign({ n: l.length }, x && x.veri || {}, { ok: !!(x && x.ok && x.veri && x.veri.ok) });
     // "3 gün öncesinden kontrol": başlangıç tarihi yakınsa hatırlat
     const gun = t => { const m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
     const b = gun(ar.bas), sinir = new Date(); sinir.setHours(0, 0, 0, 0); sinir.setDate(sinir.getDate() - 3);
-    if (b && b > sinir) v.ipucu = 'Geç girilen kargolar kaçmasın: Başlangıç Tarihi\'ni 3 gün öncesine al.';
+    if (te) v.teListe = true;
+    else if (b && b > sinir) v.ipucu = 'Geç girilen kargolar kaçmasın: Başlangıç Tarihi\'ni 3 gün öncesine al.';
     // DHL raporu sayfa sayfa: hepsi okunsun diye "Sayfada 100" seçilmeli
     const sy = /(\d+)\s*kay[ıi]ttan\s*(\d+)\s*-\s*(\d+)\s*aras[ıi]/i.exec(metin);
     if (sy && +sy[3] - +sy[2] + 1 < +sy[1]) v.ipucu = `Rapor ${sy[1]} kayıt, ekranda ${+sy[3] - +sy[2] + 1} tanesi var: aşağıdan "Sayfada 100" seç (ya da sayfaları tek tek aç), hepsi okunsun.`;

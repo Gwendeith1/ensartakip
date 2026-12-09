@@ -1,22 +1,42 @@
 {
-  "surum": "1.15.6",
-  "programSurum": "1.15.4",
+  "surum": "1.16.0",
+  "programSurum": "1.16.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Ana sayfada mesai saatindeyken de 'Mesai bitti' yazıyordu (son saat geri sayımı eklenirken bozulmuştu); düzeldi: gün içinde kalan süre ve ilerleme çubuğu, son 60 dakikada saniyeli sayaç, 18:00'den sonra 'Mesai bitti'"
+      "tip": "yeni",
+      "metin": "Gün sonu sipariş raporu: Siparişler → 📊 Gün sonu raporu (ya da Gün sonu penceresinde 🧾 Sipariş raporu). Gelen sipariş ve tutar, çıktı / fatura / kargo / teslim sayıları ve açıkta kalanlar; önceki günlere geçilebilir, kopyala ya da WhatsApp'ta aç"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Müşteri geçmişi: aynı müşterinin birden fazla siparişi varsa satırda '👤 2. siparişi · toplam 3' yazar, önceki iade / iptal / kargo sorunu kırmızıyla görünür; tıklayınca bütün siparişleri, toplam tutarı ve notları açılır"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Aras 'Teslim Edilmeyen Kargo Listesi' okunur: listeyi açınca eşleşen siparişler 🚨 Teslim edilemedi (nedeniyle) olur, müşteri arama görevi kendiliğinden açılır; teslim edilince işaret kalkar"
+    },
+    {
+      "tip": "yeni",
+      "metin": "İade / değişim dönüş takibi: İade etiketli siparişte ☐ Ürün geri geldi · ☐ Para iade edildi, Değişimde ☐ Ürün geri geldi · ☐ Yenisi gönderildi adımları; tamamlanmayanlar ↩ İade / değişim filtresinde ve gün sonu raporunda"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Teslim süresi uyarısı: kargoya verileli 3+ iş günü olup son kargo okumasında hâlâ teslim edilmemiş görünenler ⏳ Yolda gecikenler filtresinde, Kargo eşle'de ve raporda; tek tıkla arama görevi"
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Eski siparişlerin kargo teslim / sorun bilgisi de güncelleniyor (eskiden yalnızca son günlerin siparişleri)"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.6.ensar",
-    "sha256": "f0d2e012007f7f5e36ee4070f44d6b054dd70e7daa0ef131817381d41f90b204",
-    "boyut": 482195
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.16.0.ensar",
+    "sha256": "0310adf32ccccdeb47dceebd206f49d7fe121ef279f741f807efe18d3ebe0f79",
+    "boyut": 498856
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.15.4.exe",
-    "sha256": "3f0892403ce59dab5264d61d96343a94acb0343885d7dcdeaed22266e72cfff9",
-    "boyut": 74525959,
-    "programSurum": "1.15.4"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.16.0.exe",
+    "sha256": "fea2f3df3227542d5412e34722804d58a8d5fab27983f47312d29fa3ccc6a492",
+    "boyut": 74521206,
+    "programSurum": "1.16.0"
   }
 }

@@ -180,6 +180,7 @@ function eksikMi(s, okuma, simdi) {
 // kargo panelinde sorun: DHL "Son Durum" ya da Aras "İade" sütunu
 function kargoSorun(g) {
   if (!g || g.teslimTarih) return '';
+  if (g.te) return 'Teslim edilemedi';
   const d = norm(g.durum || '');
   if (/teslim edilemedi/.test(d)) return 'Teslim edilemedi';
   if (/geri geliyor|iade/.test(d)) return 'Geri geliyor';

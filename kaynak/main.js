@@ -473,7 +473,7 @@ const KARGO_GITTI = /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i;
 // Aras raporunda 'teslim alan' sütununa yan sütundaki ücret karışabiliyor ("161,09 AD SOYAD")
 const alanTemiz = t => String(t || '').replace(/^\s*(?:[\d.]+,\d{1,2}\s*(?:TL|₺)?\s*)+/i, '').trim();
 function kargoBilgi(g, extra) {
-  return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, sorun: KE.kargoSorun(g), durumK: g.durum || '', teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: alanTemiz(g.teslimAlan) } : null }, extra || {});
+  return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, sorun: KE.kargoSorun(g), durumK: g.te ? 'Teslim edilemedi' + (g.te.neden && !/^teslim edil/i.test(g.te.neden) ? ': ' + g.te.neden : '') : (g.durum || ''), teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: alanTemiz(g.teslimAlan) } : null }, extra || {});
 }
 function kargoOzet() {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
@@ -481,7 +481,7 @@ function kargoOzet() {
   const eslesen = L.filter(s => s.kargo && !s.iptal);
   const ok = s => s.kargo.onay || s.kargo.emin;
   const yok = s => !s.kargo && !s.iptal && !s.etiket && !/[iİ]ptal|[iİ]ade|onay bekliyor/i.test(s.durum || '') && KE.eksikMi(s, K.okuma.aras, simdi);
-  return {
+  const o = {
     okuma: K.okuma,
     gonderi: Object.keys(K.G).length,
     sorunlu: eslesen.filter(s => s.kargo.sorun && !s.iptal).map(s => s.no),
@@ -498,8 +498,17 @@ function kargoOzet() {
     tamam: eslesen.filter(s => ok(s) && KARGO_GITTI.test(s.durum || '') && !(s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || ''))).map(s => s.no),
     // okunan aralıkta Aras'ta adı geçmeyenler: henüz kargoya verilmemiş görünenler / IdeaSoft'ta kargoya verilmiş ama Aras'ta yok (DHL ya da hata)
     eksik: L.filter(s => yok(s) && !KARGO_GITTI.test(s.durum || '')).map(s => s.no),
-    arasYok: L.filter(s => yok(s) && KARGO_GITTI.test(s.durum || '')).map(s => s.no)
+    arasYok: L.filter(s => yok(s) && KARGO_GITTI.test(s.durum || '')).map(s => s.no),
+    // 3+ iş günüdür yolda (teslim yok, sorun yok); guncel: gönderi son okumada da görüldü (durumu taze)
+    yoldaHam: (() => { const bg = KE.isoGun(simdi), r = [];
+      for (const s of eslesen) { const k = s.kargo; if (!k.tarih || k.teslim || k.sorun || /teslim|tamamlan/i.test(s.durum || '') || s.etiket === 'iptal') continue;
+        const gun = KE.isGunuFark(k.tarih, bg); if (gun < 3) continue;
+        const g = K.G[k.takip], o = K.okuma[k.firma || 'aras']; r.push({ no: s.no, gun, guncel: !!(g && o && g.son >= o.z - 120000) }); }
+      return r.sort((a, b) => b.gun - a.gun); })(),
+    teslimEdilmeyen: K.okuma.arasTE || null
   };
+  o.yolda = o.yoldaHam.filter(y => y.guncel); o.yoldaBilinmez = o.yoldaHam.filter(y => !y.guncel).length; delete o.yoldaHam;
+  return o;
 }
 function kargoUygula(ic) {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
@@ -537,6 +546,12 @@ function kargoUygula(ic) {
     else delete s.kargo;
     if (JSON.stringify(s.kargo || null) !== eski) degisen[s.no] = s;
   }
+  // eşleştirme penceresi dışındaki eski siparişler: gönderi hâlâ listedeyse durum / teslim / sorun bilgisini tazele
+  for (const s of Object.values(S)) {
+    if (!s || !s.no || aday.has(s.no) || !s.kargo) continue; const g = K.G[s.kargo.takip]; if (!g) continue;
+    const eski = JSON.stringify(s.kargo), y = kargoBilgi(g); s.kargo.sorun = y.sorun; s.kargo.durumK = y.durumK; s.kargo.teslim = y.teslim;
+    if (JSON.stringify(s.kargo) !== eski) degisen[s.no] = s;
+  }
   if (ogrenDegisti) kargoKaydet();
   if (tekrar && !ic) return kargoUygula(true);
   if (Object.keys(degisen).length) { sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', degisen); }
@@ -549,6 +564,22 @@ function kargoIsle(o) {
   const K = kargoYukle(), z = Date.now();
   const kes = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
   let n = 0;
+  if (o.liste === 'teslimEdilmeyen' && firma === 'aras') {
+    // Aras "Teslim Edilmeyen Kargo Listesi": anlık durum. Listede olanlar sorunlu, önceden işaretli olup artık listede olmayanların işareti kalkar
+    const gor = new Set();
+    (Array.isArray(o.gonderiler) ? o.gonderiler : []).slice(0, 2000).forEach(x => {
+      const takip = kes(x && x.takip, 30).replace(/\s/g, ''); if (!/^[A-Za-z0-9-]{6,30}$/.test(takip)) return;
+      let g = K.G[takip];
+      if (!g) { const tarih = KE.tarihIso(x.tarih); if (!tarih) return; g = K.G[takip] = { takip, firma, ilk: z, alici: kes(x.alici, 100), sehir: kes(x.sehir, 40), tarih }; }
+      if (g.teslimTarih) return;
+      g.te = { neden: kes(x.durum, 80), z }; gor.add(takip); n++;
+    });
+    for (const t in K.G) if (K.G[t].te && !gor.has(t)) delete K.G[t].te;
+    K.okuma.arasTE = { z, n };
+    kargoKaydet();
+    const oz = kargoUygula(true) || {};
+    return Object.assign({ ok: true, okunan: n, liste: 'teslimEdilmeyen' }, oz, kargoOzet());
+  }
   (Array.isArray(o.gonderiler) ? o.gonderiler : []).slice(0, 2000).forEach(x => {
     const takip = kes(x && x.takip, 30).replace(/\s/g, ''); if (!/^[A-Za-z0-9-]{6,30}$/.test(takip)) return;
     const tarih = KE.tarihIso(x.tarih); if (!tarih) return;
@@ -801,6 +832,7 @@ function ipcKur() {
     if (alan === 'not') s.not = String(deger || '').slice(0, 200);
     if (alan === 'arama') return aramaKur(s.no, deger);
     if (alan === 'benzerOk') { s.benzerOk = (s.benzer || []).slice(); (s.benzer || []).forEach(n => { const o = sipYukle()[n]; if (o) o.benzerOk = [...new Set([...(o.benzerOk || []), s.no])]; }); sipKaydet(); sipYay(s); return s; }
+    if (alan === 'iade' && deger && /^(geldi|para|gonder)$/.test(deger.adim)) { s.iade ||= {}; if (deger.v) s.iade[deger.adim] = Date.now(); else delete s.iade[deger.adim]; if (!Object.keys(s.iade).length) delete s.iade; sipKaydet(); sipYay(s); return s; }
     if (alan === 'etiket') { if (deger) s.etiket = String(deger).slice(0, 30); else delete s.etiket; sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'kargoOnay' && s.kargo) {
       try { const K = kargoYukle(), g = K.G[s.kargo.takip]; if (g) { K.ogren ||= {}; KE.ogrenEkle(K.ogren, KE.ozellik(s, g, !!s.kargo.rakip), !!deger, [KE.adAnahtar(s.alici || s.musteri), KE.adAnahtar(g.alici)]); kargoKaydet(); } } catch (e) {}
