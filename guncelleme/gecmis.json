@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.18.4",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Yeni sürüm yayınlandıktan sonraki ilk dakikalarda 'Güncellemeleri denetle' eski sürümü görüp 'Program güncel' diyebiliyordu (GitHub önbelleği); artık sürüm bilgisi önbelleksiz kanaldan okunur"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "1.18.3: üstteki arama kutusu doğru pencereyi açar; Notlar / Havaleler / Kısayollar araması geri geldi, notlarda bulunan kelime işaretlenir"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "1.18.3: yüksek çözünürlüklü logo her yerde (simgeler, bildirimler, eklenti, kurulum); bütün Windows bildirimleri tek tasarımda"
+      }
+    ]
+  },
+  {
     "surum": "1.18.3",
     "tarih": "2026-12-09",
     "notlar": [

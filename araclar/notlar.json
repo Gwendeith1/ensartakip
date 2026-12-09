@@ -1,6 +1,5 @@
 [
-  {"tip":"duzeltme","metin":"Üstteki arama kutusu (ve Ctrl+F) yanlışlıkla 'Müşteriyi arayacağım' penceresini açıyordu; artık her şeyde arama açılır"},
-  {"tip":"duzeltme","metin":"Notlar, Havaleler ve Kısayollar'daki arama kutusu geri geldi. Notlarda ararken bulunan kelime sarıyla işaretlenir, kaç notta geçtiği yazar; büyük-küçük harf ve Türkçe harf farkı gözetmez"},
-  {"tip":"iyilesti","metin":"Logo yüksek çözünürlüklü asıl dosyadan yeniden üretildi: sol menü, PDF, eklenti, hızlı pencereler, program / masaüstü / görev çubuğu / tepsi simgeleri ve kurulum görselleri"},
-  {"tip":"iyilesti","metin":"Bütün Windows bildirimleri aynı tasarımda: logo, kalın başlık, en fazla 3 satır (uzunsa 'devamı için tıkla'), 'Ensar Asistan' imzası. Program içi bildirimlerde saat görünür"}
+  {"tip":"duzeltme","metin":"Yeni sürüm yayınlandıktan sonraki ilk dakikalarda 'Güncellemeleri denetle' eski sürümü görüp 'Program güncel' diyebiliyordu (GitHub önbelleği); artık sürüm bilgisi önbelleksiz kanaldan okunur"},
+  {"tip":"duzeltme","metin":"1.18.3: üstteki arama kutusu doğru pencereyi açar; Notlar / Havaleler / Kısayollar araması geri geldi, notlarda bulunan kelime işaretlenir"},
+  {"tip":"iyilesti","metin":"1.18.3: yüksek çözünürlüklü logo her yerde (simgeler, bildirimler, eklenti, kurulum); bütün Windows bildirimleri tek tasarımda"}
 ]

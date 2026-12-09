@@ -106,6 +106,17 @@ async function getir(url) {
   if (!r.ok) throw new Error('Sunucu yanıtı: ' + r.status);
   return r;
 }
+// sürüm bilgisi: önce GitHub API (önbelleksiz, yayından hemen sonra doğru), olmazsa raw (5 dk önbellekli; ?t= işaretini yok sayar)
+const GUNCELLEME_API = 'https://api.github.com/repos/Gwendeith1/ensartakip/contents/guncelleme/guncelleme.json?ref=main';
+async function guncellemeBilgi() {
+  if (!process.env.ENSAR_GUNCELLEME_URL) {
+    try {
+      const r = await net.fetch(GUNCELLEME_API, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw+json', 'User-Agent': 'Ensar-Asistan', 'Cache-Control': 'no-cache' } });
+      if (r.ok) { const b = await r.json(); if (b && b.surum) return b; }
+    } catch (e) {}
+  }
+  return (await getir(GUNCELLEME_URL)).json();
+}
 async function indir(url, hedef, boyut, ilerle) {
   const r = await getir(url);
   const toplam = +r.headers.get('content-length') || boyut || 0;
@@ -126,7 +137,7 @@ async function guncellemeKontrol(elle) {
   gKontrolde = true;
   gYay({ durum: 'kontrol', hata: '' });
   try {
-    const bilgi = await (await getir(GUNCELLEME_URL)).json();
+    const bilgi = await guncellemeBilgi();
     const mevcut = arayuz().surum;
     if (!bilgi.surum || surumKarsilastir(bilgi.surum, mevcut) <= 0) { gYay({ durum: 'guncel', surum: mevcut, kontrol: Date.now() }); return gDurum; }
     const tam = surumKarsilastir(bilgi.programSurum || '0', app.getVersion()) > 0;
