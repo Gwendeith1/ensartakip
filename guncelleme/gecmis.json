@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.19.3",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft sipariş sayfasındaki Ensar kutusu yenilendi: listedeki gibi Çıktı / Fatura / Kargo / Teslim şeridi, saatleriyle."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kutudaki renkler ve düğmeler liste görünümüyle aynı; mor düğme ve gri etiket kalktı, uyarılar sol çizgiyle gösteriliyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Sipariş detayından listeye dönünce en üstteki yeni siparişlerin etiketsiz kalması düzeltildi."
+      }
+    ]
+  },
+  {
     "surum": "1.19.2",
     "tarih": "2026-12-09",
     "notlar": [

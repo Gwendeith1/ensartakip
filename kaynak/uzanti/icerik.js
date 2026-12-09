@@ -142,6 +142,30 @@
       .r.turuncu{box-shadow:0 22px 44px -14px rgba(0,0,0,.6),inset 0 -3px 0 #E8833A!important}
       .kutu{border-radius:18px!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)!important}
       .ka button{border-radius:11px!important}
+
+      /* detay kartı */
+      .m{min-width:300px;max-width:440px}
+      .ust2{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+      .ust2 b{font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+      .dl2{font:700 11.5px/1.6 'Segoe UI',system-ui,sans-serif;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e9e9e6}
+      .dl2.yesil{border-color:rgba(110,210,150,.55);color:#9FE3B8} .dl2.turuncu{border-color:rgba(255,160,80,.6);color:#FFC48A} .dl2.kirmizi{border-color:rgba(255,107,91,.65);color:#FFB4A8} .dl2.mavi{border-color:rgba(130,170,255,.55);color:#B8CCFF}
+      .dr2{font-size:11.5px;color:#9e9e98}
+      .sey4{display:grid;grid-template-columns:repeat(4,minmax(62px,1fr));gap:5px;margin:9px 0 6px}
+      .sey4 > div{background:none!important;color:inherit!important;padding:0!important}
+      .sey4 i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.16);margin-bottom:5px}
+      .sey4 .ok i{background:#3DBE7A} .sey4 .bek i{background:#F0993E} .sey4 .hata i{background:#FF6B5B} .sey4 .mavi i{background:#6E9BFF}
+      .sey4 .simdi i{animation:nb 1.6s ease-in-out infinite} @keyframes nb{50%{opacity:.45}}
+      .sey4 span{display:block;font-size:11.5px;font-weight:700;color:#e9e9e6} .sey4 small{display:block;font-size:11px;color:#9e9e98!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .sey4 > div:not(.ok):not(.bek):not(.hata):not(.mavi) span{color:#8a8a85}
+      .ac2{display:block;margin-top:2px;line-height:1.45}
+      .bl-l{display:flex;flex-direction:column;gap:4px;margin-top:7px}
+      .bl{font-size:12px;color:#d9d9d4} .bl b{color:#fff;letter-spacing:.3px;font-variant-numeric:tabular-nums} .bl em{font-style:normal;color:#FFC48A} .bl.s{color:#FFD866} .bl.ar{color:#C9B6FF}
+      .kop{font:600 11px/1 'Segoe UI',system-ui,sans-serif!important;background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important;padding:3px 9px!important;margin-left:6px!important}
+      .kop:hover{background:rgba(255,255,255,.16)!important}
+      .git.y{border-color:rgba(255,194,14,.7);color:#FFD866} .git.ar{border-color:rgba(190,160,255,.5);color:#D4C4FF;background:rgba(255,255,255,.06);margin:0}
+      .git:disabled{opacity:.6;cursor:default}
+      .r.uyari{background:rgba(22,22,21,.94)!important;box-shadow:inset 4px 0 0 #FF6B5B,0 22px 44px -14px rgba(0,0,0,.6)!important}
+      .r.turuncu{box-shadow:inset 4px 0 0 #F0993E,0 22px 44px -14px rgba(0,0,0,.6)!important}
     </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e"><img src="${ENSAR_E}" alt="E"></div><div class="m"></div></div>`;
     g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes') || n.classList.contains('git')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
     (document.body || document.documentElement).appendChild(k);
@@ -171,44 +195,39 @@
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const s = sonKayit; if (!s) { m.innerHTML = '<b>Ensar Asistan</b><small>Sipariş okunuyor…</small>'; return; }
     const c = s.cikti || [];
-    let durum;
-    if (s.iptal) durum = '<span class="p gri">İptal</span>';
-    else if (s.fatura) durum = `<span class="p ok">✓ Fatura kesildi ${gunSaat(s.fatura.z)}</span>`;
-    else if (s.faturaSor) durum = '<span class="p bek">Fatura kesildi mi?</span>';
-    else if (c.length) durum = '<span class="p bek">Fatura bekliyor</span>';
-    else durum = '<span class="p gri">Çıktı alınmadı</span>';
-    const eskiBek = c.length && !s.fatura && !s.iptal && new Date(c[0].z).toDateString() !== new Date().toDateString();
-    r.classList.toggle('uyari', !!eskiBek && !kucult);
-    r.classList.toggle('turuncu', !!(c.length && !s.fatura && !s.iptal && !eskiBek));
-    if (CIKTISIZ(s) && !kucult) {
-      r.classList.add('uyari');
-      m.innerHTML = `<b>⚠ #${s.no} — fatura kesildi, kargo çıktısı alınmadı</b><small>Durum "${s.durum}" (${gunAdi(s.fatura.z)}), ama bu siparişin kargo bilgisi hiç yazdırılmadı. Paket hazırlandı mı kontrol et; etiketi yazdırınca bu uyarı kalkar.</small>`;
-      return;
-    }
-    if (KARGO_BEK(s) && !kucult) {
-      r.classList.add('turuncu');
-      m.innerHTML = `<b>📦 #${s.no} — kargoya verilmedi</b><small>Faturası ${gunAdi(s.fatura.z)} kesildi, durum hâlâ "${s.durum}". ${s.kargo ? 'Takip numarası hazır: durumu Kargoya Verildi yap, numarayı yapıştır.' : 'Kargo takip bilgisini girip durumu Kargoya Verildi yap.'}${kargoHtml(s)}</small>`;
-      kopBagla(m);
-      return;
-    }
-    const fBtn = `<button class="fkes" style="font:inherit;font-size:12px;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:7px;padding:4px 10px;margin-top:6px;cursor:pointer">🧾 Faturayı kestim</button>`;
+    // tek kart düzeni: başlık + durum etiketi, 4 adımlı şerit (adı ve saatiyle), açıklama, bilgiler, düğmeler
+    const d = satirDurum(s, { durum: s.durum || '' }), kg = s.kargo;
+    const zam = [c.length ? gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' · ' + c.length + ' kez' : '') : '', s.fatura && !s.fatura.ilkGorus ? gunSaat(s.fatura.z) : (d.s[1] === 'ok' ? 'kesildi' : ''), kg && kg.tarih ? kisaT(kg.tarih) : (d.s[2] === 'ok' ? 'verildi' : ''), kg && kg.teslim ? kisaT(kg.teslim.tarih) + ' ' + (kg.teslim.saat || '') : (d.s[3] === 'ok' ? 'edildi' : '')];
+    const sey = `<div class="sey4">${['Çıktı', 'Fatura', 'Kargo', 'Teslim'].map((a, k) => `<div class="${d.s[k] || ''}${k === d.simdi ? ' simdi' : ''}"><i></i><span>${a}</span><small>${zam[k] || '—'}</small></div>`).join('')}</div>`;
+    const fBtn = `<button class="git y fkes">Faturayı kestim</button>`;
     const fBagla = () => { const b = m.querySelector('.fkes'); if (b) b.onclick = async e => { e.stopPropagation(); b.disabled = true; b.textContent = 'Kaydediliyor…'; const x = await gonder(Object.assign({}, oku() || { no: s.no }, { tur: 'fatura' })); if (x && x.ok) { ciz(true); } else { b.disabled = false; b.textContent = 'Kaydedilemedi, tekrar dene'; } }; };
-    if (s.takipUyari && !s.iptal && !kucult) {
-      r.classList.add('uyari');
-      m.innerHTML = `<b>⚠ #${s.no} — girilen takip numarası başka bir alıcıya ait</b><small>${String(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${String(s.takipUyari.alici || '').replace(/[<>&]/g, '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt.</small>`;
-      return;
-    }
-    if (s.faturaSor && !s.fatura && !s.iptal && /kargo|teslim|tamamlan|gönderil|sevk/i.test(s.durum || '') && !kucult) {
-      r.classList.add('uyari');
-      m.innerHTML = `<b>⚠ #${s.no} — ${s.durum || 'kargoya verildi'}, fatura kesildi mi?</b><small>Durum Hazırlanıyor'a hiç geçmedi, bu yüzden fatura işaretlenmedi. Faturayı kestiysen bas; kesmediysen şimdi kes.</small>${fBtn}`;
-      fBagla(); return;
-    }
-    if (eskiBek) { m.innerHTML = `<b>⚠ #${s.no} — çıktısı ${gunAdi(c[0].z)} alındı, fatura kesilmedi</b><small>Durumu hâlâ "${s.durum || 'Onaylandı'}". Bu sipariş hazırlandıysa tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap ya da aşağıdan işaretle.</small>${fBtn}`; fBagla(); return; }
-    const yerelNot = yerel ? `<br>💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ' kayıt)' : ''}, program açılınca aktarılacak` : '';
+    const kac2 = t => String(t == null ? '' : t).replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
+    const kart = (renk, etiket, aciklama, dugmeler) => {
+      r.classList.toggle('uyari', renk === 'kirmizi' && !kucult); r.classList.toggle('turuncu', renk === 'turuncu' && !kucult);
+      const a = s.arama, bg = new Date(), bugunIso = bg.getFullYear() + '-' + String(bg.getMonth() + 1).padStart(2, '0') + '-' + String(bg.getDate()).padStart(2, '0');
+      const bilgi = [
+        kg ? `<span class="bl">🚚 ${kg.firma === 'dhl' ? 'DHL' : 'Aras'} <b>${kac2(kg.takip)}</b><button class="kop" data-t="${kac2(kg.takip)}">Kopyala</button>${kg.emin || kg.onay ? '' : ` <em>emin değilim: ${kac2(kg.alici || '')} · ${kisaT(kg.tarih)}</em>`}</span>` : '',
+        (s.benzerDetay || []).length ? `<span class="bl s">👥 Aynı müşteri: ${s.benzerDetay.map(x => '#' + kac2(x.no) + (x.cikti ? ' (çıktı alındı)' : '')).join(', ')}</span>` : '',
+        a ? `<span class="bl ${a.bitti ? '' : 'ar'}">${a.bitti ? '✓ Arandı' : '📞 Aranacak ' + (a.gun !== bugunIso ? a.gun.slice(8, 10) + '.' + a.gun.slice(5, 7) + ' ' : '') + kac2(a.saat)}${a.konu ? ' · ' + kac2(a.konu) : ''}</span>` : '',
+        yerel ? `<span class="bl">💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ')' : ''}</span>` : ''
+      ].filter(Boolean).join('');
+      m.innerHTML = `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
+      kopBagla(m); fBagla();
+    };
+    const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
+    const fVar = c.length && !s.fatura && !s.iptal;
+    const eskiBek = fVar && new Date(c[0].z).toDateString() !== new Date().toDateString();
     if (aramaForm) return; // form açıkken yeniden çizme
-    const a = s.arama, bg = new Date(); const bugunIso = bg.getFullYear() + '-' + String(bg.getMonth() + 1).padStart(2, '0') + '-' + String(bg.getDate()).padStart(2, '0');
-    const aramaS = a ? `<span class="ara ${a.bitti ? 'ok' : ''}">${a.bitti ? '✓ Arandı' : '📞 Aranacak: ' + (a.gun !== bugunIso ? a.gun.slice(8, 10) + '.' + a.gun.slice(5, 7) + ' ' : '') + a.saat}${a.konu ? ' · ' + a.konu.replace(/[<>&]/g, '') : ''}</span>` : '';
-    m.innerHTML = `<b>#${s.no}</b>${durum}<small>${c.length ? '⎙ Çıktı: ' + gunSaat(c[c.length - 1].z) + (c.length > 1 ? ' (' + c.length + ' kez)' : '') + (!s.fatura && !s.iptal ? ' · faturayı kesince durumu Hazırlanıyor yap' : '') : 'Yazdır düğmesine basınca not alınır'}${s.durum ? ' · ' + s.durum : ''}${yerelNot}${(s.benzerDetay || []).length ? `<span class="krg" style="color:#ffd76a">👥 Aynı müşterinin başka siparişi: ${s.benzerDetay.map(x => '#' + x.no + (x.cikti ? ' (çıktı alındı)' : '')).join(', ')}</span>` : ''}${kargoHtml(s)}${aramaS}</small>${yerel ? '' : `<button class="arb">${a && !a.bitti ? '📞 Aramayı değiştir' : '📞 Müşteriyi arayacağım'}</button>`}`;
+    if (s.iptal) kart('gri', 'İptal', '', '');
+    else if (s.takipUyari) kart('kirmizi', 'Takip no başkasının', `${kac2(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${kac2(s.takipUyari.alici || '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt.`, araBtn);
+    else if (CIKTISIZ(s)) kart('kirmizi', 'Faturalı, çıktı yok', `Durum "${kac2(s.durum)}" (${gunAdi(s.fatura.z)}), ama kargo bilgisi hiç yazdırılmadı. Paket hazırlandı mı kontrol et; etiketi yazdırınca uyarı kalkar.`, araBtn);
+    else if (s.faturaSor && !s.fatura && /kargo|teslim|tamamlan|gönderil|sevk/i.test(s.durum || '')) kart('kirmizi', 'Fatura kesildi mi?', `Durum Hazırlanıyor'a hiç geçmedi, bu yüzden fatura işaretlenmedi. Faturayı kestiysen bas; kesmediysen şimdi kes.`, fBtn + araBtn);
+    else if (eskiBek) kart('kirmizi', 'Fatura kesilmedi', `Çıktısı ${gunAdi(c[0].z)} alındı, durum hâlâ "${kac2(s.durum || 'Onaylandı')}". Tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap ya da işaretle.`, fBtn + araBtn);
+    else if (KARGO_BEK(s)) kart('turuncu', 'Kargoya verilmedi', `Faturası ${gunAdi(s.fatura.z)} kesildi, durum hâlâ "${kac2(s.durum)}". ${kg ? 'Takip numarası hazır: durumu Kargoya Verildi yap, numarayı yapıştır.' : 'Kargo takip bilgisini girip durumu Kargoya Verildi yap.'}`, araBtn);
+    else if (fVar) kart('turuncu', 'Fatura bekliyor', 'Faturayı kesince durumu Hazırlanıyor yap ya da buradan işaretle.', fBtn + araBtn);
+    else if (kg && kg.sorun) kart('kirmizi', kg.sorun, kac2(kg.durumK || ''), araBtn);
+    else if (kg && kg.teslim && !/teslim|tamamlan/i.test(s.durum || '')) kart('mavi', 'Teslim edildi', 'Kargo teslim edildi: durumu Teslim Edildi yap.', araBtn);
+    else kart(d.r === 'kirmizi' ? 'kirmizi' : d.r === 'turuncu' ? 'turuncu' : d.r, d.dl || (c.length ? 'Çıktı alındı' : 'Çıktı alınmadı'), c.length ? '' : 'Yazdır düğmesine basınca çıktı kaydedilir.', araBtn);
     kopBagla(m);
     const ab = m.querySelector('.arb'); if (ab) ab.onclick = e => { e.stopPropagation(); aramaFormAc(); };
     if (flas) { r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
@@ -465,6 +484,7 @@
   // ödemesi tamamlanmamış denemeler (gerçek sipariş değil): bu sayfalarda ve bu durumdaki satırlarda kayıt yok, etiket yok
   const ODEME_YOK = /hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i;
   const odemeSayfasi = () => /[?&]paymentStatus=(failed|in_transaction)/i.test(location.search);
+  let listeSira = 0;
   async function listeTara(L) {
     if (odemeSayfasi()) { document.querySelectorAll('.ensar-etiket').forEach(e => e.remove()); listeOzet = null; return; }
     const satirlar = listeSatirlari(L).filter(x => !ODEME_YOK.test(x.o.durum || '')); if (!satirlar.length) return;
@@ -474,9 +494,15 @@
     if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); return; }
     listeAnahtar = anahtar; listeZaman = Date.now();
     if (eksik) listeEtiketle(L, satirlar); // sayfa değişti: önce eldeki bilgiyle hemen göster, sonra tazele
+    const sira = ++listeSira;
     const x = await yolla('/liste', { satirlar: satirlar.map(y => y.o), uz: SURUM, host: location.hostname });
-    baglanti = !!x.ok; listeKayit = x.veri || {};
-    listeEtiketle(L, listeSatirlari(L)); rozetKur(); listeCiz();
+    if (sira !== listeSira) return; // bu arada daha yeni bir tarama başladı: eski (eksik satırlı) cevap üstüne yazmasın
+    baglanti = !!x.ok; if (x.ok) listeKayit = Object.assign({}, listeKayit, x.veri || {});
+    const simdi = listeSatirlari(L).filter(y => !ODEME_YOK.test(y.o.durum || ''));
+    listeEtiketle(L, simdi); rozetKur(); listeCiz();
+    // sayfa satırları geç çizdiyse (detaydan dönüş) cevapta olmayan satır kalır: beklemeden bir daha sor
+    const soruldu = new Set(satirlar.map(y => y.o.no));
+    if (x.ok && simdi.some(y => !soruldu.has(y.o.no))) { listeZaman = 0; degisti = true; hemen(); }
   }
   function listeCiz() {
     if (!kok) return;

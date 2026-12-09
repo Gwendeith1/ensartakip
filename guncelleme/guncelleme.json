@@ -1,25 +1,25 @@
 {
-  "surum": "1.19.2",
+  "surum": "1.19.3",
   "programSurum": "1.19.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Aras / DHL kutusundaki sayılar artık ekranda açık rapora göre: seçtiğin tarih aralığındaki satırlardan sayılır ('27 gönderi okundu · 24 siparişle eşleşti'); önceden programdaki bütün siparişlerin toplamını gösterdiği için ekranda olmayan sorun / teslim sayıları çıkıyordu"
+      "tip": "iyilesti",
+      "metin": "IdeaSoft sipariş sayfasındaki Ensar kutusu yenilendi: listedeki gibi Çıktı / Fatura / Kargo / Teslim şeridi, saatleriyle."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Kutudaki renkler ve düğmeler liste görünümüyle aynı; mor düğme ve gri etiket kalktı, uyarılar sol çizgiyle gösteriliyor."
     },
     {
       "tip": "duzeltme",
-      "metin": "'Kargoya verilmemiş görünüyor' ve 'listede yok' grupları Aras okumasına göre hesaplandığı için yalnızca Aras sayfasında gösterilir"
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Ana sayfadaki 'Mesai bitimine …' yazısı ve ilerleme çubuğu donuk kalabiliyordu (yalnızca bir şeye tıklayınca güncelleniyordu); artık dakikada bir ve pencereye dönünce kendiliğinden güncellenir"
+      "metin": "Sipariş detayından listeye dönünce en üstteki yeni siparişlerin etiketsiz kalması düzeltildi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.2.ensar",
-    "sha256": "41a52a0077ae9aedf0e449d61115b37b8e324863c4ef9ae9fccb0043bb2b4e57",
-    "boyut": 778259
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.3.ensar",
+    "sha256": "7b9acb5242fb0d168cab580484eb53838b3cdb8554f6b71a82eb9276c7d95ec8",
+    "boyut": 782193
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.19.0.exe",
