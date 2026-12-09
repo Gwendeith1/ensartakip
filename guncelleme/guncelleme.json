@@ -1,29 +1,37 @@
 {
-  "surum": "1.16.1",
+  "surum": "1.17.0",
   "programSurum": "1.16.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Eklenti daha hızlı: sayfa değişince 1,5 sn beklemeden çeyrek saniyede tepki verir; Kargoya Verildi penceresi açılınca kutu hemen gelir; liste sayfasında etiketler programın yanıtı beklenmeden önce eldeki bilgiyle çıkar"
+      "tip": "yeni",
+      "metin": "Yeni görünüm: sakin gri zemin, ince çizgiler, tek tip düğmeler; emojiler yerine çizgi simgeler; büyük harfli etiketler kalktı; gölge yalnızca öne çıkan şeyde. Sarı yalnızca önemli yerde: birincil düğme, seçili sekme, odak, sürükleme hedefi"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Kartlar her yerinden tutulup sürüklenir (yazının, etiketlerin, düğmelerin üstünden de). Tutunca bırakılabilecek yerler belirginleşir, kart imleci izler; Esc ile iptal. Durumlar, Ana sayfa, Haftalık plan ve Liste'de çalışır"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Liste gruplanmışken kartı başka gruba bırakmak o özelliği değiştirir: öncelik, durum, kategori ya da plan günü (Bugün / Yarın / Gelecek hafta / Tarihsiz). Manuel sıralamada araya giriş çizgisi gösterilir"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Bildirim zili: yeni bildirim sağ altta kısaca görünür (başlık + düğme), sonra üst bardaki zile geçer; zil tıklanınca hepsi tam metniyle açılır. Bildirimler artık sayfanın üstünü kapatmaz"
     },
     {
       "tip": "iyilesti",
-      "metin": "Eklenti sayfayı daha az yorar: IdeaSoft listesi ve Aras/DHL raporu taranırken gereksiz ölçümler elendi (yaklaşık 3 kat hızlı); rapor değişmediyse Aras/DHL sayfası her 2 saniyede yeniden taranmaz"
+      "metin": "Kart düğmeleri yalnızca simge, üzerine gelince belirir; Durumlar/Ana sayfa sütunlarında başlığın üstüne binmesin diye tek ⋯ düğmesi. Onay dairesinin tıklama alanı büyüdü. Klavyeyle gezinirken odak halkası görünür"
     },
     {
       "tip": "duzeltme",
-      "metin": "Liste sayfasında siparişler tarayıcı deposuna satır satır yazıldığı için etiketler gecikiyordu; artık tek seferde yazılır. Eski kayıt temizliği dakikada bir değil günde birkaç kez çalışır"
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Liste sayfasının adresi programa iletilmiyordu; 'yalnızca IdeaSoft'tan gelen veriyi kabul et' koruması artık liste sayfasında da tam çalışır"
+      "metin": "Dar ekranda Haftalık plan yana taşmıyor; sayaç kutularında ve sipariş kutularında dört kenarı renkli çerçeve görünümü düzeldi"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.16.1.ensar",
-    "sha256": "2112b2d9566f00b25bef2cef0ffac29e1370e4f7a0ded1756e779450bd11a40a",
-    "boyut": 501801
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.17.0.ensar",
+    "sha256": "b0334b5193e7a56ce0daf71826eb8d7ddac678ab69d78e4e3fc8ce1d72714bb7",
+    "boyut": 534341
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.16.0.exe",
