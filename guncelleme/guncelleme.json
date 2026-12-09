@@ -1,37 +1,25 @@
 {
-  "surum": "1.19.0",
+  "surum": "1.19.1",
   "programSurum": "1.19.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "IdeaSoft listesinde her siparişte ilerleme şeridi (çıktı → fatura → kargo → teslim) ve durum yazısı; sıradaki adım yanıp söner. Takip numarası, aynı müşteri, etiket ve arama çipleri altında"
+      "metin": "Aras / DHL raporunda her eşleşen satırda, alıcı adının altında sipariş etiketi: '#22905 · takip no girilecek', '#22870 · Teslim Edildi yap', '#22813 · kontrol et', '#22909 · kargoda sorun' ya da '#22850 ✓'"
     },
     {
       "tip": "yeni",
-      "metin": "Liste satırının üzerine gelince ayrıntı kartı: adım adım tarihler, kargo (takip / firma / alıcı / teslim), not; 'Takip no kopyala', 'Faturayı kestim', 'Siparişi aç' düğmeleri"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Köşedeki panel tıklanabilir: '17 kargoya verilmedi' gibi bir gruba basınca o siparişler vurgulanır ve sırayla kaydırılır (1/17, 2/17…)"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Rapor ve Sipariş raporu da kurumsal PDF olarak kaydedilir (logolu, özet kutulu, sayfa numaralı; Raporlar klasörü)"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Sol menü elle daraltılabilir: menünün altındaki 'Menüyü daralt' düğmesi ya da Ctrl+B; tercih hatırlanır"
+      "metin": "Kargo kutusundaki gruplar tıklanabilir: '30 takip no girilecek' gibi bir gruba basınca rapordaki o satırlar vurgulanır ve sırayla kaydırılır (1/30, 2/30…)"
     },
     {
       "tip": "iyilesti",
-      "metin": "Windows bildirimleri bildirim merkezinde konuya göre gruplanır (Siparişler, Görevler, Havaleler, Program); eklentideki kopyalama kutusu yeni görünümde"
+      "metin": "Kargo kutusu IdeaSoft paneliyle aynı görünümde: ince çerçeveli renkli düğmeler; rapor satırlarında olmayan gruplar (kargoya verilmemiş görünen, listede olmayan) kesik çizgili"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.0.ensar",
-    "sha256": "5a02d2138585135dbdf67e29bb20e064e8297711f8a18165788adf09da333a20",
-    "boyut": 771081
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.1.ensar",
+    "sha256": "e0e7ea0437ff723d143722a3575b3be654676e970e31c66cdd5f440750222084",
+    "boyut": 776863
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.19.0.exe",

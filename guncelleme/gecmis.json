@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.19.1",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Aras / DHL raporunda her eşleşen satırda, alıcı adının altında sipariş etiketi: '#22905 · takip no girilecek', '#22870 · Teslim Edildi yap', '#22813 · kontrol et', '#22909 · kargoda sorun' ya da '#22850 ✓'"
+      },
+      {
+        "tip": "yeni",
+        "metin": "Kargo kutusundaki gruplar tıklanabilir: '30 takip no girilecek' gibi bir gruba basınca rapordaki o satırlar vurgulanır ve sırayla kaydırılır (1/30, 2/30…)"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo kutusu IdeaSoft paneliyle aynı görünümde: ince çerçeveli renkli düğmeler; rapor satırlarında olmayan gruplar (kargoya verilmemiş görünen, listede olmayan) kesik çizgili"
+      }
+    ]
+  },
+  {
     "surum": "1.19.0",
     "tarih": "2026-12-09",
     "notlar": [

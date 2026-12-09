@@ -48,10 +48,11 @@
     let en = null, ed = 1e9; for (const k in T.sutun) { const r = T.sutun[k], d = Math.abs((r.left + r.right) / 2 - x); if (d < ed) { ed = d; en = k; } }
     return ed < 60 ? en : null;
   }
+  const SATIR = new Map(); // takip → {satir, e}: rapordaki satır öğeleri (etiket ve vurgulama için)
   function satirlar(belge, T) {
-    const tk = T.sutun.takip, sonuc = [], gorulen = new Set();
+    const tk = T.sutun.takip, sonuc = [], gorulen = new Set(); SATIR.clear();
     for (const e of belge.querySelectorAll('td,div,span,a,nobr')) {
-      if (e.childElementCount > 2) continue;
+      if (e.childElementCount > 2 || (e.closest && e.closest('.ensar-kt'))) continue;
       const tc = e.textContent; if (!tc || tc.length > 40 || !/^\s*\d{9,16}\s*$/.test(tc)) continue; // ucuz ön eleme
       const t = temiz(e.innerText); if (!/^\d{9,16}$/.test(t)) continue;
       if ([...e.children].some(c => temiz(c.innerText) === t)) continue;
@@ -64,7 +65,7 @@
       const m = {};
       const yuru = belge.createTreeWalker(satir, NodeFilter.SHOW_TEXT); let n;
       while ((n = yuru.nextNode())) {
-        const v = temiz(n.nodeValue); if (!v) continue;
+        const v = temiz(n.nodeValue); if (!v || (n.parentElement && n.parentElement.closest('.ensar-kt'))) continue;
         const rg = belge.createRange(); rg.selectNodeContents(n); const rr = rg.getBoundingClientRect(); if (!rr.width) continue;
         const k = sutunBul(T, (rr.left + rr.right) / 2); if (k) (m[k] ||= []).push(v);
       }
@@ -74,7 +75,8 @@
         const m = /(\d{1,2}[./]\d{1,2}[./]\d{4})\s+(\d{1,2}:\d{2})/.exec(x.teslimTarih);
         if (m && /teslim edildi/i.test(x.durum)) { x.teslimTarih = m[1]; x.teslimSaat = m[2]; } else { x.teslimTarih = ''; x.teslimAlan = ''; }
       }
-      sonuc.push(x);
+      const A = T.sutun.alici, ac = A ? [...satir.querySelectorAll('td,th')].find(c => { const q = c.getBoundingClientRect(), mx = (q.left + q.right) / 2; return mx >= A.left - 5 && mx <= A.right + 5; }) : null;
+      sonuc.push(x); SATIR.set(t, { satir, e, ac });
     }
     return sonuc.filter(x => x.alici && /\d{1,2}[./]\d{1,2}[./]\d{4}/.test(x.tarih));
   }
@@ -109,6 +111,12 @@
         .ip{color:#ffd54f}
 
       /* Ensar Asistan 2: buzlu koyu kart, logo işareti */
+      .git-l{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 5px;max-width:520px}
+      .git{font:600 12px/1 'Segoe UI',system-ui,sans-serif;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:6px 11px;transition:background .15s,border-color .15s}
+      button.git{cursor:pointer} button.git:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
+      .git.k{border-color:rgba(255,107,91,.6);color:#FFB4A8} .git.t{border-color:rgba(255,160,80,.6);color:#FFC48A} .git.y{border-color:rgba(110,210,150,.55);color:#9FE3B8} .git.m{border-color:rgba(130,170,255,.5);color:#B8CCFF}
+      .git.yok{border-style:dashed;color:#c9c9c4;cursor:help}
+      .git em{font-style:normal;opacity:.75;margin-left:3px;font-variant-numeric:tabular-nums}
       .r{background:rgba(22,22,21,.93)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.09)!important;border-bottom:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important;box-shadow:0 22px 44px -14px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.2)!important;padding:10px 14px 10px 10px!important;gap:11px!important;transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s}
       .r:hover{transform:translateY(-1px)}
       .e{background:#FFC20E!important;width:32px!important;height:32px!important;border-radius:10px!important;box-shadow:0 6px 14px -6px rgba(255,194,14,.7)}
@@ -120,7 +128,7 @@
       .kutu{border-radius:18px!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)!important}
       .ka button{border-radius:11px!important}
       </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e"><img src="${ENSAR_E}" alt="E"></div><div class="m"></div></div>`;
-      govde.querySelector('.r').onclick = () => { kucult = !kucult; govde.querySelector('.r').classList.toggle('kk', kucult); };
+      govde.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && n.classList.contains('git'))) return; kucult = !kucult; govde.querySelector('.r').classList.toggle('kk', kucult); };
       document.documentElement.appendChild(kok);
     }
     const m = govde.querySelector('.m');
@@ -129,15 +137,19 @@
     const say = a => (a || []).length;
     const ipucu = v.ipucu ? `<small class="ip">💡 ${v.ipucu}</small>` : '';
     if (v.teListe) { m.innerHTML = `<b>🚨 Teslim edilmeyenler: ${v.okunan} gönderi okundu</b><small>${say(v.sorunlu) ? say(v.sorunlu) + ' sipariş için müşteri aranmalı' : 'Siparişlerinle eşleşen teslim sorunu yok'} · Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>`; return; }
-    m.innerHTML = `<b>🚚 ${FIRMA_AD}: ${v.okunan} gönderi okundu</b>
-      <div class="s">${say(v.girilecek) ? `<span class="p y">✓ ${say(v.girilecek)} takip no girilecek</span>` : ''}${say(v.teslimYap) ? `<span class="p t">📬 ${say(v.teslimYap)} teslim edildi</span>` : ''}${say(v.kontrol) ? `<span class="p k">? ${say(v.kontrol)} kontrol et</span>` : ''}${say(v.sorunlu) ? `<span class="p x">🚨 ${say(v.sorunlu)} kargoda sorun</span>` : ''}${say(v.eksik) ? `<span class="p x">✗ ${say(v.eksik)} kargoya verilmemiş görünüyor</span>` : ''}${say(v.arasYok) ? `<span class="p k">🔎 ${say(v.arasYok)} Kargoya Verildi ama kargo listesinde yok</span>` : ''}${!say(v.girilecek) && !say(v.teslimYap) && !say(v.kontrol) && !say(v.eksik) && !say(v.arasYok) ? '<span class="p g">Yapılacak bir şey yok</span>' : ''}</div>
-      <small>Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>${ipucu}`;
+    const G = [['sorun', say(v.sorunlu), 'kargoda sorun', 'k'], ['gir', say(v.girilecek), 'takip no girilecek', 'y'], ['teslim', say(v.teslimYap), 'teslim edildi', 'm'], ['kontrol', say(v.kontrol), 'kontrol et', 't']].filter(x => x[1]);
+    const Y = [[say(v.eksik), 'kargoya verilmemiş görünüyor'], [say(v.arasYok), 'Kargoya Verildi ama listede yok']].filter(x => x[0]);
+    m.innerHTML = `<b>${FIRMA_AD}: ${v.okunan} gönderi okundu</b>
+      ${G.length || Y.length ? `<div class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: rapordaki bu satırlara sırayla git">${n} ${ad}${GIT_SAY[g] ? ` <em>${GIT_SAY[g]}</em>` : ''}</button>`).join('')}${Y.map(([n, ad]) => `<span class="git yok" title="Bu siparişler rapordaki satırlarda yok; programda Siparişler → Kargo eşle'de listelenir">${n} ${ad}</span>`).join('')}</div>` : `<small>${say(v.tamam) ? say(v.tamam) + ' sipariş eşleşti, yapılacak iş yok' : 'Siparişlerle eşleşen gönderi yok'}</small>`}
+      <small>Satırlardaki etiketler hangi siparişe ait olduğunu gösterir · ayrıntı: programda Siparişler → Kargo eşle</small>${ipucu}`;
+    m.querySelectorAll('button.git').forEach(b => b.onclick = e => { e.stopPropagation(); const her = w => { try { w.postMessage({ __ensarGit: { g: b.dataset.g } }, '*'); } catch (x) {} for (let i = 0; i < w.frames.length; i++) her(w.frames[i]); }; her(window); });
   }
-  if (window.top === window) window.addEventListener('message', e => { const v = e.data && e.data.__ensarKargo; if (v && typeof v === 'object') rozet(v); });
+  const GIT_SAY = {}; let sonRozetV = null;
+  if (window.top === window) window.addEventListener('message', e => { const v = e.data && e.data.__ensarKargo; if (v && typeof v === 'object') { sonRozetV = v; rozet(v); } const r = e.data && e.data.__ensarGitSonuc; if (r && r.g) { GIT_SAY[r.g] = r.i + '/' + r.n; if (sonRozetV) rozet(sonRozetV); } });
 
   // ---------- izleme ----------
   let sonAnahtar = '', sonZ = 0, degisti = true, sonTam = 0, calisiyor = false, hemenZ = null;
-  const bizim = n => n.nodeType === 1 && (n.id === 'ensar-asistan-kargo' || n.id === 'ensar-asistan-yazdir');
+  const bizim = n => n.nodeType === 1 && (n.id === 'ensar-asistan-kargo' || n.id === 'ensar-asistan-yazdir' || n.id === 'ensar-kt-stil' || (n.classList && n.classList.contains('ensar-kt')));
   try { new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; clearTimeout(hemenZ); hemenZ = setTimeout(() => { tara().catch(() => {}); }, 400); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
   async function tara() {
@@ -147,12 +159,50 @@
     degisti = false; sonTam = Date.now(); calisiyor = true;
     try { await tara2(); } finally { calisiyor = false; }
   }
+  // ---------- rapor satırlarına sipariş etiketi ----------
+  let sonV = null;
+  const GRUP_AD = { sorun: 'kargoda sorun', gir: 'takip no girilecek', teslim: 'Teslim Edildi yap', kontrol: 'kontrol et', tamam: '' };
+  function satirStil() {
+    if (document.getElementById('ensar-kt-stil')) return;
+    const st = document.createElement('style'); st.id = 'ensar-kt-stil';
+    st.textContent = `.ensar-kt{display:inline-flex!important;align-items:center;gap:3px;margin:0 0 0 6px;padding:0 7px;border-radius:999px;font:600 11px/1.7 'Segoe UI',system-ui,sans-serif!important;white-space:nowrap;vertical-align:middle;border:1px solid transparent;letter-spacing:0;text-transform:none;cursor:default}
+      .ensar-kt.alt{display:flex!important;width:max-content;max-width:100%;margin:4px 0 1px;white-space:normal}
+      .ensar-kt.g-gir{background:#E3F2E9;color:#1B6B3F;border-color:#9FD4B2} .ensar-kt.g-teslim{background:#E5EDFB;color:#1F4E9C;border-color:#B5CBF2} .ensar-kt.g-kontrol{background:#FDEBDB;color:#9A4A0C;border-color:#F0C9A6} .ensar-kt.g-sorun{background:#FCE7E5;color:#A3241E;border-color:#F1B8B2} .ensar-kt.g-tamam{background:#F1F2EE;color:#62645F}
+      .ensar-kt-vurgu,.ensar-kt-vurgu > td{background:rgba(255,194,14,.18)!important} .ensar-kt-simdi,.ensar-kt-simdi > td{background:rgba(255,194,14,.42)!important;outline:2px solid #FFC20E;outline-offset:-2px}
+      @media print{.ensar-kt{display:none!important}}`;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function satirEtiketle(v) {
+    if (!v || !v.ok || v.teListe) return; satirStil();
+    const no = {}; (v.gonderiler || []).forEach(g => { if (g.no) no[g.takip] = g.no; });
+    const set = k => new Set(v[k] || []), S = { sorun: set('sorunlu'), gir: set('girilecek'), teslim: set('teslimYap'), kontrol: set('kontrol'), tamam: set('tamam') };
+    for (const [t, { satir, e, ac }] of SATIR) {
+      satir.querySelectorAll('.ensar-kt').forEach(x => x.remove()); delete satir.dataset.ensarG;
+      const n = no[t]; if (!n || !satir.isConnected) continue;
+      const g = ['sorun', 'gir', 'teslim', 'kontrol', 'tamam'].find(k => S[k].has(n)) || 'tamam';
+      const sp = document.createElement('span'); sp.className = 'ensar-kt g-' + g; sp.title = 'Ensar Asistan: sipariş #' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' · tamam');
+      sp.textContent = '#' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' ✓');
+      if (ac && ac.isConnected) { sp.classList.add('alt'); ac.appendChild(sp); } else if (/^(TD|TH)$/.test(e.tagName)) e.appendChild(sp); else e.insertAdjacentElement('afterend', sp);
+      satir.dataset.ensarG = g;
+    }
+  }
+  const GIT = {};
+  window.addEventListener('message', ev => {
+    const m = ev.data && ev.data.__ensarGit; if (!m || !m.g) return;
+    const l = [...document.querySelectorAll('[data-ensar-g="' + m.g + '"]')]; if (!l.length) return;
+    GIT[m.g] = ((GIT[m.g] ?? -1) + 1) % l.length;
+    document.querySelectorAll('.ensar-kt-vurgu,.ensar-kt-simdi').forEach(x => x.classList.remove('ensar-kt-vurgu', 'ensar-kt-simdi'));
+    l.forEach(x => x.classList.add('ensar-kt-vurgu')); l[GIT[m.g]].classList.add('ensar-kt-simdi');
+    l[GIT[m.g]].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    clearTimeout(GIT.z); GIT.z = setTimeout(() => document.querySelectorAll('.ensar-kt-vurgu,.ensar-kt-simdi').forEach(x => x.classList.remove('ensar-kt-vurgu', 'ensar-kt-simdi')), 8000);
+    try { window.top.postMessage({ __ensarGitSonuc: { g: m.g, i: GIT[m.g] + 1, n: l.length } }, '*'); } catch (e) {}
+  });
   async function tara2() {
     const T = tablo(document); if (!T) return;
     const l = satirlar(document, T); if (!l.length) return;
     const metin = document.body.innerText || '', ar = aralik(metin, l);
     const anahtar = JSON.stringify([ar, l]);
-    if (anahtar === sonAnahtar && Date.now() - sonZ < 10 * 60000) return;
+    if (anahtar === sonAnahtar && Date.now() - sonZ < 10 * 60000) { satirEtiketle(sonV); return; }
     sonAnahtar = anahtar; sonZ = Date.now();
     rozet({ durum: 'okuyor' });
     const te = TE_SAYFA(document);
@@ -166,6 +216,7 @@
     // DHL raporu sayfa sayfa: hepsi okunsun diye "Sayfada 100" seçilmeli
     const sy = /(\d+)\s*kay[ıi]ttan\s*(\d+)\s*-\s*(\d+)\s*aras[ıi]/i.exec(metin);
     if (sy && +sy[3] - +sy[2] + 1 < +sy[1]) v.ipucu = `Rapor ${sy[1]} kayıt, ekranda ${+sy[3] - +sy[2] + 1} tanesi var: aşağıdan "Sayfada 100" seç (ya da sayfaları tek tek aç), hepsi okunsun.`;
+    sonV = v; satirEtiketle(v);
     rozet(v);
   }
   const zaman = setInterval(() => { tara().catch(() => {}); }, 2000);
