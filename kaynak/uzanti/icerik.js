@@ -130,7 +130,7 @@
       .git-l{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px;max-width:440px}
       .git{font:600 12px/1 'Segoe UI',system-ui,sans-serif;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;transition:background .15s,border-color .15s}
       .git:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
-      .git.k{border-color:rgba(255,107,91,.6);color:#FFB4A8} .git.t{border-color:rgba(255,194,14,.55);color:#FFD866} .git.m{border-color:rgba(130,170,255,.5);color:#B8CCFF}
+      .git.k{border-color:rgba(255,107,91,.6);color:#FFB4A8} .git.t{border-color:rgba(255,194,14,.55);color:#FFD866} .git.mv{border-color:rgba(130,170,255,.5);color:#B8CCFF}
       .git em{font-style:normal;opacity:.75;margin-left:3px;font-variant-numeric:tabular-nums}
       .r{background:rgba(22,22,21,.93)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.09)!important;border-bottom:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important;box-shadow:0 22px 44px -14px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.2)!important;padding:10px 14px 10px 10px!important;gap:11px!important;transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s}
       .r:hover{transform:translateY(-1px)}
@@ -333,6 +333,7 @@
   const ETK = 'display:inline-block;padding:0 7px;border-radius:9px;font:600 11px/1.65 Segoe UI,system-ui,sans-serif;white-space:nowrap;vertical-align:middle;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;';
   const ACIK_DURUM = s => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade|hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i.test(s || '');
   let listeAnahtar = '', listeZaman = 0, listeKayit = {}, listeOzet = null, listeSon = [];
+  try { listeKayit = JSON.parse(sessionStorage.getItem('ensarListeKayit') || '{}') || {}; } catch (e) { listeKayit = {}; } // sayfa baştan yüklense de son bilinen hâl hemen görünsün
   // ---------- liste: satır başına ilerleme şeridi + durum + çipler; üzerine gelince ayrıntı kartı ----------
   const kac = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function stilKur() {
@@ -439,7 +440,7 @@
   function listeEtiketle(L, satirlar) {
     stilKur();
     let son = null, nC = 0, nB = 0, nY = 0, nK = 0, nX = 0; listeGrup = {};
-    satirlar.forEach(({ o }) => { const k = listeKayit[o.no]; const c = k && k.cikti || []; if (c.length && (!son || c[c.length - 1].z > son.z)) son = { no: o.no, z: c[c.length - 1].z }; });
+    satirlar.forEach(({ o }) => { const k = listeKayit[o.no]; const c = k && k.cikti || []; if (c.length && (!son || Number(o.no) > Number(son.no))) son = { no: o.no, z: c[c.length - 1].z }; }); // kaldığın yer: çıktısı alınmış en yeni sipariş (saatçe sonra yazdırılan eski sipariş değil)
     satirlar.forEach(x => {
       const { tr, hucre, o } = x;
       tr.querySelectorAll('.ensar-etiket').forEach(e => e.remove());
@@ -459,7 +460,7 @@
       const ETAD = { iptal: 'İptal', iade: 'İade', degisim: 'Değişim', teslimat: 'Teslimat değişikliği', bekle: 'Bekletiliyor', diger: 'Not' };
       if (k && k.etiket && ETAD[k.etiket]) cip.push(`<span class="e" title="${kac(k.not || '')}">🏷 ${ETAD[k.etiket]}</span>`);
       if (k && k.arama && !k.arama.bitti) cip.push(`<span class="m" title="${kac(k.arama.konu || '')}">📞 ${kac(k.arama.saat)}</span>`);
-      if (son && son.no === o.no) { cip.push(`<span class="son" title="En son çıktı aldığın sipariş">EN SON</span>`); tr.style.boxShadow = 'inset 4px 0 0 #FFC20E'; }
+      if (son && son.no === o.no) { cip.push(`<span class="son" title="Kaldığın yer: çıktısı alınmış en yeni sipariş. Üstündekiler henüz yazdırılmadı.">KALDIĞIN YER</span>`); tr.style.boxShadow = 'inset 4px 0 0 #FFC20E'; }
       const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.dataset.no = o.no;
       sp.innerHTML = `<span class="ensar-sey">${d.s.map((v, i) => `<i class="${v}${i === d.simdi ? ' simdi' : ''}"></i>`).join('')}</span>${d.dl ? `<span class="ensar-dl ${d.r}">${kac(d.dl)}${d.alt ? `<small>${kac(d.alt)}</small>` : ''}</span>` : ''}${cip.length ? `<span class="ensar-cip">${cip.join('')}</span>` : ''}`;
       hucre.insertAdjacentElement('afterend', sp);
@@ -497,7 +498,7 @@
     const sira = ++listeSira;
     const x = await yolla('/liste', { satirlar: satirlar.map(y => y.o), uz: SURUM, host: location.hostname });
     if (sira !== listeSira) return; // bu arada daha yeni bir tarama başladı: eski (eksik satırlı) cevap üstüne yazmasın
-    baglanti = !!x.ok; if (x.ok) listeKayit = Object.assign({}, listeKayit, x.veri || {});
+    baglanti = !!x.ok; if (x.ok) { listeKayit = Object.assign({}, listeKayit, x.veri || {}); try { sessionStorage.setItem('ensarListeKayit', JSON.stringify(listeKayit)); } catch (e) {} }
     const simdi = listeSatirlari(L).filter(y => !ODEME_YOK.test(y.o.durum || ''));
     listeEtiketle(L, simdi); rozetKur(); listeCiz();
     // sayfa satırları geç çizdiyse (detaydan dönüş) cevapta olmayan satır kalır: beklemeden bir daha sor
@@ -512,8 +513,8 @@
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const o = listeOzet || { nC: 0, nB: 0, nY: 0 };
     if (o.nX) r.classList.add('uyari'); else if (o.nB) r.classList.add('turuncu');
-    const G = [['ciktisiz', o.nX, 'faturalı, çıktısız', 'k'], ['uyari', (listeGrup.uyari || []).length, 'uyarı', 'k'], ['kargo', o.nK, 'kargoya verilmedi', 't'], ['fatura', o.nB, 'fatura bekliyor', 't'], ['teslim', (listeGrup.teslim || []).length, 'Teslim Edildi yapılacak', 'm'], ['yaz', o.nY, 'yazdırılmadı', 'm']].filter(x => x[1]);
-    m.innerHTML = `<b>Bu sayfada</b>${G.length ? `<span class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: bu siparişlere sırayla git">${n} ${ad}${GIT_SIRA[g] != null && (listeGrup[g] || []).length ? ` <em>${GIT_SIRA[g] + 1}/${(listeGrup[g] || []).length}</em>` : ''}</button>`).join('')}</span>` : '<small>Bu sayfada yapılacak iş yok</small>'}<small>${o.nC} çıktı alındı${o.son ? ' · en son #' + o.son.no + ' (' + gunSaat(o.son.z) + ')' : ''}</small>`;
+    const G = [['ciktisiz', o.nX, 'faturalı, çıktısız', 'k'], ['uyari', (listeGrup.uyari || []).length, 'uyarı', 'k'], ['kargo', o.nK, 'kargoya verilmedi', 't'], ['fatura', o.nB, 'fatura bekliyor', 't'], ['teslim', (listeGrup.teslim || []).length, 'Teslim Edildi yapılacak', 'mv'], ['yaz', o.nY, 'yazdırılmadı', 'mv']].filter(x => x[1]);
+    m.innerHTML = `<b>Bu sayfada</b>${G.length ? `<span class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: bu siparişlere sırayla git">${n} ${ad}${GIT_SIRA[g] != null && (listeGrup[g] || []).length ? ` <em>${GIT_SIRA[g] + 1}/${(listeGrup[g] || []).length}</em>` : ''}</button>`).join('')}</span>` : '<small>Bu sayfada yapılacak iş yok</small>'}<small>${o.nC} çıktı alındı${o.son ? ' · kaldığın yer #' + o.son.no + ' (çıktı ' + gunSaat(o.son.z) + ')' : ''}</small>`;
     m.querySelectorAll('.git').forEach(b => b.onclick = e => { e.stopPropagation(); grubaGit(b.dataset.g); });
   }
 
@@ -629,7 +630,7 @@
     degisti = false; sonTam = Date.now();
     const L = listeTablosu();
     if (L) { okunamadi = false; sonKayit = null; sonAnahtar = ''; listeTara(L); return; }
-    if (listeAnahtar) { listeAnahtar = ''; listeKayit = {}; listeOzet = null; }
+    if (listeAnahtar) { listeAnahtar = ''; listeOzet = null; } // listeKayit kalır: listeye dönünce etiketler beklemeden gelsin, sonra tazelenir
     const s = oku();
     if (!s) {
       // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin

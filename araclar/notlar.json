@@ -1,5 +1,5 @@
 [
-  {"tip": "iyilesti", "metin": "IdeaSoft sipariş sayfasındaki Ensar kutusu yenilendi: listedeki gibi Çıktı / Fatura / Kargo / Teslim şeridi, saatleriyle."},
-  {"tip": "iyilesti", "metin": "Kutudaki renkler ve düğmeler liste görünümüyle aynı; mor düğme ve gri etiket kalktı, uyarılar sol çizgiyle gösteriliyor."},
-  {"tip": "duzeltme", "metin": "Sipariş detayından listeye dönünce en üstteki yeni siparişlerin etiketsiz kalması düzeltildi."}
+  {"tip": "iyilesti", "metin": "Listede \"EN SON\" yerine \"KALDIĞIN YER\": çıktısı alınmış en yeni siparişi gösterir, sonradan yazdırılan eski bir sipariş artık işareti kaydırmaz."},
+  {"tip": "iyilesti", "metin": "Sipariş detayından listeye dönünce etiketler beklemeden geliyor (son bilinen hâl hemen gösterilir, ardından tazelenir)."},
+  {"tip": "duzeltme", "metin": "Köşe panelindeki mavi grup düğmesinin boydan boya uzaması düzeltildi."}
 ]

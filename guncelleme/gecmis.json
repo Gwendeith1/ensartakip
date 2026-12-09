@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.19.4",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Listede \"EN SON\" yerine \"KALDIĞIN YER\": çıktısı alınmış en yeni siparişi gösterir, sonradan yazdırılan eski bir sipariş artık işareti kaydırmaz."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Sipariş detayından listeye dönünce etiketler beklemeden geliyor (son bilinen hâl hemen gösterilir, ardından tazelenir)."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Köşe panelindeki mavi grup düğmesinin boydan boya uzaması düzeltildi."
+      }
+    ]
+  },
+  {
     "surum": "1.19.3",
     "tarih": "2026-12-09",
     "notlar": [

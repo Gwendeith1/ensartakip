@@ -1,25 +1,25 @@
 {
-  "surum": "1.19.3",
+  "surum": "1.19.4",
   "programSurum": "1.19.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
       "tip": "iyilesti",
-      "metin": "IdeaSoft sipariş sayfasındaki Ensar kutusu yenilendi: listedeki gibi Çıktı / Fatura / Kargo / Teslim şeridi, saatleriyle."
+      "metin": "Listede \"EN SON\" yerine \"KALDIĞIN YER\": çıktısı alınmış en yeni siparişi gösterir, sonradan yazdırılan eski bir sipariş artık işareti kaydırmaz."
     },
     {
       "tip": "iyilesti",
-      "metin": "Kutudaki renkler ve düğmeler liste görünümüyle aynı; mor düğme ve gri etiket kalktı, uyarılar sol çizgiyle gösteriliyor."
+      "metin": "Sipariş detayından listeye dönünce etiketler beklemeden geliyor (son bilinen hâl hemen gösterilir, ardından tazelenir)."
     },
     {
       "tip": "duzeltme",
-      "metin": "Sipariş detayından listeye dönünce en üstteki yeni siparişlerin etiketsiz kalması düzeltildi."
+      "metin": "Köşe panelindeki mavi grup düğmesinin boydan boya uzaması düzeltildi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.3.ensar",
-    "sha256": "7b9acb5242fb0d168cab580484eb53838b3cdb8554f6b71a82eb9276c7d95ec8",
-    "boyut": 782193
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.4.ensar",
+    "sha256": "1ed6f9a0bf27f204e3a2e837a38c4cb7c1260751d5c26b86d0dbb32bbeb16b8e",
+    "boyut": 782749
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.19.0.exe",
