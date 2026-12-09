@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.19.1">
+<meta name="ensar-surum" content="1.19.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -2043,6 +2043,14 @@ function mesaiGeriBaslat(){
   };
   tik(); window.__mesaiGeri = setInterval(tik, 1000);
 }
+// ana sayfadaki "Mesai bitimine …" yazısı, ilerleme çubuğu ve tarih yalnızca çizimde güncelleniyordu (dokunulmazsa donuk kalıyordu): dakikada bir tazele
+setInterval(()=>{ try{
+  if(gorunum!=='ana' || document.hidden || SK || document.querySelector('.perde.acik')) return;
+  const a = document.activeElement; if(a && (a.matches('input,textarea,select,[contenteditable="true"]'))) return;
+  if(el('mesaiGeri')) return; // son 60 dk sayacı kendi saniyesinde çalışıyor
+  const y = scrollY; render(); scrollTo(0, y);
+}catch(e){} }, 60000);
+document.addEventListener('visibilitychange', ()=>{ try{ if(!document.hidden && gorunum==='ana' && !document.querySelector('.perde.acik')){ const y = scrollY; render(); scrollTo(0, y); } }catch(e){} });
 // son 60 dakikaya girildiği an ana sayfa sayaç görünümüne geçsin
 setInterval(()=>{ try{ if(gorunum!=='ana' || el('mesaiGeri')) return; const k = mesaiBitisZ() - Date.now(); if(k > 0 && k <= 3600e3) render(); }catch(e){} }, 15000);
 function anaCiz(){

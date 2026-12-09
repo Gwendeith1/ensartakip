@@ -112,6 +112,7 @@
 
       /* Ensar Asistan 2: buzlu koyu kart, logo işareti */
       .git-l{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 5px;max-width:520px}
+      .m b .es{font-weight:500;color:#b9b9b3}
       .git{font:600 12px/1 'Segoe UI',system-ui,sans-serif;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:6px 11px;transition:background .15s,border-color .15s}
       button.git{cursor:pointer} button.git:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32)}
       .git.k{border-color:rgba(255,107,91,.6);color:#FFB4A8} .git.t{border-color:rgba(255,160,80,.6);color:#FFC48A} .git.y{border-color:rgba(110,210,150,.55);color:#9FE3B8} .git.m{border-color:rgba(130,170,255,.5);color:#B8CCFF}
@@ -137,10 +138,13 @@
     const say = a => (a || []).length;
     const ipucu = v.ipucu ? `<small class="ip">💡 ${v.ipucu}</small>` : '';
     if (v.teListe) { m.innerHTML = `<b>🚨 Teslim edilmeyenler: ${v.okunan} gönderi okundu</b><small>${say(v.sorunlu) ? say(v.sorunlu) + ' sipariş için müşteri aranmalı' : 'Siparişlerinle eşleşen teslim sorunu yok'} · Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>`; return; }
-    const G = [['sorun', say(v.sorunlu), 'kargoda sorun', 'k'], ['gir', say(v.girilecek), 'takip no girilecek', 'y'], ['teslim', say(v.teslimYap), 'teslim edildi', 'm'], ['kontrol', say(v.kontrol), 'kontrol et', 't']].filter(x => x[1]);
-    const Y = [[say(v.eksik), 'kargoya verilmemiş görünüyor'], [say(v.arasYok), 'Kargoya Verildi ama listede yok']].filter(x => x[0]);
-    m.innerHTML = `<b>${FIRMA_AD}: ${v.okunan} gönderi okundu</b>
-      ${G.length || Y.length ? `<div class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: rapordaki bu satırlara sırayla git">${n} ${ad}${GIT_SAY[g] ? ` <em>${GIT_SAY[g]}</em>` : ''}</button>`).join('')}${Y.map(([n, ad]) => `<span class="git yok" title="Bu siparişler rapordaki satırlarda yok; programda Siparişler → Kargo eşle'de listelenir">${n} ${ad}</span>`).join('')}</div>` : `<small>${say(v.tamam) ? say(v.tamam) + ' sipariş eşleşti, yapılacak iş yok' : 'Siparişlerle eşleşen gönderi yok'}</small>`}
+    // sayılar: ekranda açık rapor satırlarından (seçilen tarih aralığı); program geneli değil
+    const yl = v.yerel || {};
+    const G = [['sorun', yl.sorun || 0, 'kargoda sorun', 'k'], ['gir', yl.gir || 0, 'takip no girilecek', 'y'], ['teslim', yl.teslim || 0, 'Teslim Edildi yapılacak', 'm'], ['kontrol', yl.kontrol || 0, 'kontrol et', 't']].filter(x => x[1]);
+    // Aras'ta adı geçmeyenler Aras okuma aralığına göre hesaplanır: yalnızca Aras sayfasında
+    const Y = FIRMA === 'aras' ? [[say(v.eksik), 'kargoya verilmemiş görünüyor'], [say(v.arasYok), 'Kargoya Verildi ama listede yok']].filter(x => x[0]) : [];
+    m.innerHTML = `<b>${FIRMA_AD}: ${yl.satir != null ? yl.satir : v.okunan} gönderi okundu${yl.eslesen != null ? ` <span class="es">· ${yl.eslesen} siparişle eşleşti${yl.tamam ? ', ' + yl.tamam + ' tamam' : ''}</span>` : ''}</b>
+      ${G.length || Y.length ? `<div class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: rapordaki bu satırlara sırayla git">${n} ${ad}${GIT_SAY[g] ? ` <em>${GIT_SAY[g]}</em>` : ''}</button>`).join('')}${Y.map(([n, ad]) => `<span class="git yok" title="Bu siparişler rapordaki satırlarda yok; programda Siparişler → Kargo eşle'de listelenir">${n} ${ad}</span>`).join('')}</div>` : `<small>${yl.eslesen ? 'Bu aralıkta yapılacak iş yok' : 'Bu aralıkta siparişlerle eşleşen gönderi yok'}</small>`}
       <small>Satırlardaki etiketler hangi siparişe ait olduğunu gösterir · ayrıntı: programda Siparişler → Kargo eşle</small>${ipucu}`;
     m.querySelectorAll('button.git').forEach(b => b.onclick = e => { e.stopPropagation(); const her = w => { try { w.postMessage({ __ensarGit: { g: b.dataset.g } }, '*'); } catch (x) {} for (let i = 0; i < w.frames.length; i++) her(w.frames[i]); }; her(window); });
   }
@@ -176,6 +180,7 @@
     if (!v || !v.ok || v.teListe) return; satirStil();
     const no = {}; (v.gonderiler || []).forEach(g => { if (g.no) no[g.takip] = g.no; });
     const set = k => new Set(v[k] || []), S = { sorun: set('sorunlu'), gir: set('girilecek'), teslim: set('teslimYap'), kontrol: set('kontrol'), tamam: set('tamam') };
+    const yerel = { sorun: 0, gir: 0, teslim: 0, kontrol: 0, tamam: 0, eslesen: 0, satir: SATIR.size };
     for (const [t, { satir, e, ac }] of SATIR) {
       satir.querySelectorAll('.ensar-kt').forEach(x => x.remove()); delete satir.dataset.ensarG;
       const n = no[t]; if (!n || !satir.isConnected) continue;
@@ -183,8 +188,9 @@
       const sp = document.createElement('span'); sp.className = 'ensar-kt g-' + g; sp.title = 'Ensar Asistan: sipariş #' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' · tamam');
       sp.textContent = '#' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' ✓');
       if (ac && ac.isConnected) { sp.classList.add('alt'); ac.appendChild(sp); } else if (/^(TD|TH)$/.test(e.tagName)) e.appendChild(sp); else e.insertAdjacentElement('afterend', sp);
-      satir.dataset.ensarG = g;
+      satir.dataset.ensarG = g; yerel[g]++; yerel.eslesen++;
     }
+    v.yerel = yerel;
   }
   const GIT = {};
   window.addEventListener('message', ev => {

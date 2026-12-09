@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.19.2",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Aras / DHL kutusundaki sayılar artık ekranda açık rapora göre: seçtiğin tarih aralığındaki satırlardan sayılır ('27 gönderi okundu · 24 siparişle eşleşti'); önceden programdaki bütün siparişlerin toplamını gösterdiği için ekranda olmayan sorun / teslim sayıları çıkıyordu"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "'Kargoya verilmemiş görünüyor' ve 'listede yok' grupları Aras okumasına göre hesaplandığı için yalnızca Aras sayfasında gösterilir"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Ana sayfadaki 'Mesai bitimine …' yazısı ve ilerleme çubuğu donuk kalabiliyordu (yalnızca bir şeye tıklayınca güncelleniyordu); artık dakikada bir ve pencereye dönünce kendiliğinden güncellenir"
+      }
+    ]
+  },
+  {
     "surum": "1.19.1",
     "tarih": "2026-12-09",
     "notlar": [

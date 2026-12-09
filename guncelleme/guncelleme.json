@@ -1,25 +1,25 @@
 {
-  "surum": "1.19.1",
+  "surum": "1.19.2",
   "programSurum": "1.19.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Aras / DHL raporunda her eşleşen satırda, alıcı adının altında sipariş etiketi: '#22905 · takip no girilecek', '#22870 · Teslim Edildi yap', '#22813 · kontrol et', '#22909 · kargoda sorun' ya da '#22850 ✓'"
+      "tip": "duzeltme",
+      "metin": "Aras / DHL kutusundaki sayılar artık ekranda açık rapora göre: seçtiğin tarih aralığındaki satırlardan sayılır ('27 gönderi okundu · 24 siparişle eşleşti'); önceden programdaki bütün siparişlerin toplamını gösterdiği için ekranda olmayan sorun / teslim sayıları çıkıyordu"
     },
     {
-      "tip": "yeni",
-      "metin": "Kargo kutusundaki gruplar tıklanabilir: '30 takip no girilecek' gibi bir gruba basınca rapordaki o satırlar vurgulanır ve sırayla kaydırılır (1/30, 2/30…)"
+      "tip": "duzeltme",
+      "metin": "'Kargoya verilmemiş görünüyor' ve 'listede yok' grupları Aras okumasına göre hesaplandığı için yalnızca Aras sayfasında gösterilir"
     },
     {
-      "tip": "iyilesti",
-      "metin": "Kargo kutusu IdeaSoft paneliyle aynı görünümde: ince çerçeveli renkli düğmeler; rapor satırlarında olmayan gruplar (kargoya verilmemiş görünen, listede olmayan) kesik çizgili"
+      "tip": "duzeltme",
+      "metin": "Ana sayfadaki 'Mesai bitimine …' yazısı ve ilerleme çubuğu donuk kalabiliyordu (yalnızca bir şeye tıklayınca güncelleniyordu); artık dakikada bir ve pencereye dönünce kendiliğinden güncellenir"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.1.ensar",
-    "sha256": "e0e7ea0437ff723d143722a3575b3be654676e970e31c66cdd5f440750222084",
-    "boyut": 776863
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.2.ensar",
+    "sha256": "41a52a0077ae9aedf0e449d61115b37b8e324863c4ef9ae9fccb0043bb2b4e57",
+    "boyut": 778259
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.19.0.exe",
