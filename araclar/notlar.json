@@ -1,3 +1,3 @@
 [
-  {"tip":"duzeltme","metin":"IdeaSoft listesinde kesik görünen etiketler kısaldı: '⎙ fatura? 8.12' (saati üstüne gelince), '⚠ 2 kez çıktı' (eskiden yalnızca '⚠ 2×'), takip numarası '🚚 535888 ⧉' — hepsi sütuna tam sığar"}
+  {"tip":"duzeltme","metin":"Ana sayfada mesai saatindeyken de 'Mesai bitti' yazıyordu (son saat geri sayımı eklenirken bozulmuştu); düzeldi: gün içinde kalan süre ve ilerleme çubuğu, son 60 dakikada saniyeli sayaç, 18:00'den sonra 'Mesai bitti'"}
 ]

@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.15.6",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Ana sayfada mesai saatindeyken de 'Mesai bitti' yazıyordu (son saat geri sayımı eklenirken bozulmuştu); düzeldi: gün içinde kalan süre ve ilerleme çubuğu, son 60 dakikada saniyeli sayaç, 18:00'den sonra 'Mesai bitti'"
+      }
+    ]
+  },
+  {
     "surum": "1.15.5",
     "tarih": "2026-12-09",
     "notlar": [
