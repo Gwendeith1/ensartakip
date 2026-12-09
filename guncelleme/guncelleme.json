@@ -1,36 +1,32 @@
 {
-  "surum": "1.18.0",
+  "surum": "1.18.1",
   "programSurum": "1.18.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Yeni görünüm: sakin gri zemin, ince çizgiler, tek tip düğmeler; emojiler yerine çizgi simgeler; büyük harfli etiketler kalktı; gölge yalnızca öne çıkan şeyde. Sarı yalnızca önemli yerde: birincil düğme, seçili sekme, odak, sürükleme hedefi"
+      "metin": "Yeni kabuk: logolu koyu sol menü (sayfalar ve araçlar), ince üst bar (sayfa başlığı, arama kutusu, bildirim zili, Yeni görev). Dar ekranda menü simgelere ve 'e' işaretine iner"
     },
     {
       "tip": "yeni",
-      "metin": "Kartlar her yerinden tutulup sürüklenir (yazının, etiketlerin, düğmelerin üstünden de). Tutunca bırakılabilecek yerler belirginleşir, kart imleci izler; Esc ile iptal. Durumlar, Ana sayfa, Haftalık plan ve Liste'de çalışır"
+      "metin": "Gün sonu kurumsal PDF: Gün sonu → PDF olarak kaydet. Logolu A4 rapor (özet kutuları, bugün bitenler, kalan işler ve kararlar, sipariş durumu, havaleler, yarının planı, gün notu, sayfa numarası) Belgeler\\Ensar Is Takip\\Raporlar klasörüne kaydedilip açılır"
     },
     {
       "tip": "yeni",
-      "metin": "Liste gruplanmışken kartı başka gruba bırakmak o özelliği değiştirir: öncelik, durum, kategori ya da plan günü (Bugün / Yarın / Gelecek hafta / Tarihsiz). Manuel sıralamada araya giriş çizgisi gösterilir"
-    },
-    {
-      "tip": "yeni",
-      "metin": "Bildirim zili: yeni bildirim sağ altta kısaca görünür (başlık + düğme), sonra üst bardaki zile geçer; zil tıklanınca hepsi tam metniyle açılır. Bildirimler artık sayfanın üstünü kapatmaz"
+      "metin": "Gün sonu penceresi yenilendi: günün skoru halkası, kalan işlerde renkli seçim (yarın / pazartesi / bitti / bırak) ve karar özeti, gün notu, sipariş ve havale özeti (tıklayınca ilgili filtreye gider), canlı güncellenen yarın planı. Sol menüde Gün sonu düğmesi"
     },
     {
       "tip": "iyilesti",
-      "metin": "Kart düğmeleri yalnızca simge, üzerine gelince belirir; Durumlar/Ana sayfa sütunlarında başlığın üstüne binmesin diye tek ⋯ düğmesi. Onay dairesinin tıklama alanı büyüdü. Klavyeyle gezinirken odak halkası görünür"
+      "metin": "Eklenti yeni görünüm: IdeaSoft ve Aras/DHL sayfalarındaki kutu buzlu koyu kart ve logodaki 'e' işaretiyle; açılır pencerede logo; eklenti simgeleri yenilendi"
     },
     {
-      "tip": "duzeltme",
-      "metin": "Dar ekranda Haftalık plan yana taşmıyor; sayaç kutularında ve sipariş kutularında dört kenarı renkli çerçeve görünümü düzeldi"
+      "tip": "iyilesti",
+      "metin": "Görev filtresi olmayan sayfalarda (Ana sayfa, Notlar, Havaleler, Siparişler, Kısayollar) ikinci arama satırı gizlendi; kalan emojiler simgeye döndü"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.0.ensar",
-    "sha256": "a2951881a7df00eec07598b766c8f23d62ed63dc9b5f6b81798ffdfb5c9782b4",
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.1.ensar",
+    "sha256": "0ca82c59aa0fa0daae49f9fffea4096634cd9697e726affec6641cae6df79034",
     "boyut": 655672
   },
   "kurulum": {
