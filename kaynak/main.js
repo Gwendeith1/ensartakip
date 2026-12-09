@@ -743,7 +743,11 @@ function bildir({ baslik, metin, gid, kalici, eylemler }) {
     const eylemli = ey.length && id;
     const bas = eylemli || id ? ` activationType="protocol" launch="${PROTOKOL}://ac/${id}"` : '';
     const eylemler = eylemli ? `<actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions>` : (kalici ? '<actions><action content="Kapat" activationType="system" arguments="dismiss"/></actions>' : '');
-    secenek.toastXml = `<toast${bas}${kalici ? ' scenario="reminder"' : ''}><visual><binding template="ToastGeneric">${TOAST_LOGO}<text hint-maxLines="2">${xmlKac(baslik || UYGULAMA_ADI)}</text>${govde ? `<text>${xmlKac(govde)}</text>` : ''}${fazla ? `<text>${xmlKac(fazla)}</text>` : ''}<text placement="attribution">Ensar Asistan</text></binding></visual>${eylemler}</toast>`;
+    // bildirim merkezinde konuya göre grupla
+    const metinH = (baslik || '') + ' ' + (metin || '');
+    const kat = /güncelleme|sürüm hazır|yeni sürüm/i.test(metinH) ? ['program', 'Program'] : /havale|ödeme geldi/i.test(metinH) ? ['havale', 'Havaleler'] : /sipariş|fatura|kargo|takip|teslim|çıktı/i.test(metinH) ? ['siparis', 'Siparişler'] : ['gorev', 'Görevler'];
+    const grup = `<header id="${kat[0]}" title="${kat[1]}" arguments="${PROTOKOL}://ac/" activationType="protocol"/>`;
+    secenek.toastXml = `<toast${bas}${kalici ? ' scenario="reminder"' : ''}>${grup}<visual><binding template="ToastGeneric">${TOAST_LOGO}<text hint-maxLines="2">${xmlKac(baslik || UYGULAMA_ADI)}</text>${govde ? `<text>${xmlKac(govde)}</text>` : ''}${fazla ? `<text>${xmlKac(fazla)}</text>` : ''}<text placement="attribution">Ensar Asistan</text></binding></visual>${eylemler}</toast>`;
   }
   const n = new Notification(secenek);
   acikBildirimler.add(n);

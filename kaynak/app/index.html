@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.18.4">
+<meta name="ensar-surum" content="1.19.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1113,11 +1113,25 @@
   .not-zil{white-space:nowrap;display:inline-block}
   .not-ust > span:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
 
+  /* elle daraltılmış menü (Ctrl+B ya da menünün altındaki düğme) */
+  body.yan-dar .kabuk{grid-template-columns:72px minmax(0,1fr)}
+  body.yan-dar .yan{padding:16px 10px}
+  body.yan-dar .yan-logo{padding:2px 0 18px} body.yan-dar .yan-logo img.tam{display:none} body.yan-dar .yan-logo img.kisa{display:block}
+  body.yan-dar .yan .sekme span,body.yan-dar .yan-btn span,body.yan-dar .yan .kayit span{display:none}
+  body.yan-dar .yan .sekme,body.yan-dar .yan-btn,body.yan-dar .yan .kayit{justify-content:center;padding:0}
+  body.yan-dar #yanDaralt .ik{transform:scaleX(-1)}
+  .kabuk{transition:grid-template-columns 220ms var(--egri)}
+  #yanDaralt{color:#7d7d77}
+  @media (max-width:1180px){ #yanDaralt{display:none} }
+
+  @media (max-height:860px){ .yan{padding-top:14px;padding-bottom:10px} .yan-logo{padding-bottom:14px} .yan .sekme{height:36px} .yan-btn{height:34px} .yan-ayrac{margin:8px 10px} .yan .kayit{height:32px} .yan-alt{padding-top:8px;gap:6px} }
+  @media (max-height:700px){ .yan .sekme{height:32px} .yan-btn{height:30px} }
+
 </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol><symbol id="i-pano" viewBox="0 0 24 24"><rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3.5h5v3h-5zM9 11h6M9 15h4"/></symbol><symbol id="i-ozet" viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="m5 15 4-4 3 3 6-6"/><path d="M14.5 8H18v3.5"/></symbol><symbol id="i-rapor" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/></symbol><symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-ana" viewBox="0 0 24 24"><path d="m4 11 8-6.5 8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/></symbol><symbol id="i-liste" viewBox="0 0 24 24"><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/><path d="M5 7h.01M5 12h.01M5 17h.01" stroke-width="2.6"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="4" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="10" y="4.5" width="4.5" height="10" rx="1.2"/><rect x="16" y="4.5" width="4" height="7" rx="1.2"/></symbol><symbol id="i-takvim" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol><symbol id="i-arsiv" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5 9v9.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol><symbol id="i-not" viewBox="0 0 24 24"><path d="M5 4.5h14v10l-5 5H5z"/><path d="M14 19.5v-5h5"/></symbol><symbol id="i-havale" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01" stroke-width="2.4"/></symbol><symbol id="i-siparis" viewBox="0 0 24 24"><path d="M12 3.5 20 7.5v9l-8 4-8-4v-9z"/><path d="m4 7.5 8 4 8-4M12 11.5v9"/></symbol><symbol id="i-oynat" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol><symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3.5h4"/></symbol><symbol id="i-kalem" viewBox="0 0 24 24"><path d="M15.5 5.5 18.5 8.5 8 19H5v-3z"/><path d="m13.5 7.5 3 3"/></symbol><symbol id="i-nokta" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.8"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-zil" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol><symbol id="i-ay" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol><symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol><symbol id="i-asagi" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol><symbol id="i-pano" viewBox="0 0 24 24"><rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3.5h5v3h-5zM9 11h6M9 15h4"/></symbol><symbol id="i-ozet" viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="m5 15 4-4 3 3 6-6"/><path d="M14.5 8H18v3.5"/></symbol><symbol id="i-rapor" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/></symbol><symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-ana" viewBox="0 0 24 24"><path d="m4 11 8-6.5 8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10 19.5v-5h4v5"/></symbol><symbol id="i-liste" viewBox="0 0 24 24"><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/><path d="M5 7h.01M5 12h.01M5 17h.01" stroke-width="2.6"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="4" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="10" y="4.5" width="4.5" height="10" rx="1.2"/><rect x="16" y="4.5" width="4" height="7" rx="1.2"/></symbol><symbol id="i-takvim" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol><symbol id="i-arsiv" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="4" rx="1"/><path d="M5 9v9.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol><symbol id="i-not" viewBox="0 0 24 24"><path d="M5 4.5h14v10l-5 5H5z"/><path d="M14 19.5v-5h5"/></symbol><symbol id="i-havale" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01" stroke-width="2.4"/></symbol><symbol id="i-siparis" viewBox="0 0 24 24"><path d="M12 3.5 20 7.5v9l-8 4-8-4v-9z"/><path d="m4 7.5 8 4 8-4M12 11.5v9"/></symbol><symbol id="i-oynat" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol><symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3.5h4"/></symbol><symbol id="i-kalem" viewBox="0 0 24 24"><path d="M15.5 5.5 18.5 8.5 8 19H5v-3z"/><path d="m13.5 7.5 3 3"/></symbol><symbol id="i-nokta" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.8"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol><symbol id="i-zil" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol><symbol id="i-ay" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol><symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol><symbol id="i-daralt" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/><path d="m15.5 10-2 2 2 2"/></symbol><symbol id="i-asagi" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol></svg>
 <div class="kabuk">
 <aside class="yan" id="yan">
   <div class="yan-logo" id="logo" title="Ana sayfa" role="button"><img id="yanLogo" class="tam" alt="Ensar Asistan"><img id="yanE" class="kisa" alt="Ensar Asistan"></div>
@@ -1141,6 +1155,7 @@
     <button class="yan-btn" id="ayarBtn" title="Ayarlar"><svg class="ik" aria-hidden="true"><use href="#i-ayar"/></svg><span>Ayarlar</span></button>
   </nav>
   <div class="yan-alt">
+    <button class="yan-btn" id="yanDaralt" title="Menüyü daralt / genişlet (Ctrl+B)"><svg class="ik" aria-hidden="true"><use href="#i-daralt"/></svg><span>Menüyü daralt</span></button>
     <button class="guncel-btn" id="guncelBtn" hidden></button>
     <button class="kayit" id="kayitGosterge"><i></i><span>Kaydedildi</span></button>
   </div>
@@ -1235,7 +1250,7 @@
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button class="btn btn-cizgi" id="spRaporOnce" title="Önceki gün">‹</button><b id="spRaporTarih" style="flex:1;text-align:center"></b><button class="btn btn-cizgi" id="spRaporSon" title="Sonraki gün">›</button></div>
       <textarea id="spRaporMetin" style="width:100%;height:340px;font:13px/1.5 Consolas,monospace;border:1px solid var(--cizgi);border-radius:8px;padding:10px;resize:vertical"></textarea>
     </div>
-    <div class="modal-alt"><div></div><div><button class="btn btn-cizgi" id="spRaporKopyala">⧉ Kopyala</button><button class="btn btn-sari" id="spRaporWp">WhatsApp'ta aç</button></div></div>
+    <div class="modal-alt"><div><button class="btn btn-koyu2" id="spRaporPdf"><svg class="ik" aria-hidden="true"><use href="#i-indir"/></svg>PDF olarak kaydet</button></div><div><button class="btn btn-cizgi" id="spRaporKopyala">Kopyala</button><button class="btn btn-sari" id="spRaporWp">WhatsApp'ta aç</button></div></div>
   </div>
 </div>
 <div class="perde" id="gunsonuPerde">
@@ -1376,7 +1391,7 @@
       <textarea id="raporMetin" class="btn-cizgi" style="padding:12px;border-radius:8px;resize:vertical;outline:none"></textarea>
       <div class="satir arali">
         <span style="color:var(--gri);font-size:12.5px" id="raporOzet"></span>
-        <div class="satir"><button class="btn btn-cizgi" id="raporKopyala">⧉ Kopyala</button><button class="btn btn-sari" id="raporWp">WhatsApp'ta aç</button></div>
+        <div class="satir"><button class="btn btn-koyu2" id="raporPdf"><svg class="ik" aria-hidden="true"><use href="#i-indir"/></svg>PDF olarak kaydet</button><button class="btn btn-cizgi" id="raporKopyala">Kopyala</button><button class="btn btn-sari" id="raporWp">WhatsApp'ta aç</button></div>
       </div>
     </div>
   </div>
@@ -1836,6 +1851,7 @@ function render(){
   tarihCiz(); statCiz(); seceneklerCiz();
   document.querySelectorAll('.sekme').forEach(b=>b.classList.toggle('aktif',b.dataset.g===gorunum));
   document.body.dataset.gor = gorunum;
+  document.body.classList.toggle('yan-dar', !!veri.ayar.yanDar);
   try{ el('ara').placeholder = ({liste:'Görevlerde ara…', kanban:'Görevlerde ara…', plan:'Görevlerde ara…', arsiv:'Arşivde ara…', notlar:'Notlarda ara… (metin notlar, resim adları, kopyalananlar)', havale:'Havalelerde ara… (kişi, tutar, açıklama)', kisayol:'Kısayollarda ara…'})[gorunum] || 'Ara…'; }catch(e){}
   try{ const ak = document.querySelector('.sekme.aktif span'); el('sayfaBaslik').textContent = ak ? ak.textContent : 'Ensar Asistan'; }catch(e){}
   const goster = (id,v) => el(id).style.display = v ? '' : 'none';
@@ -2709,6 +2725,51 @@ async function panoyaKopyala(t){
   catch(e){ const x=el('raporMetin'); x.select(); try{ return document.execCommand('copy'); }catch(_){ return false; } }
 }
 el('raporKopyala').onclick = async()=>{ toast(await panoyaKopyala(el('raporMetin').value) ? 'Rapor kopyalandı' : 'Kopyalanamadı, metni seçip kopyala'); };
+// ---------- metin raporu → kurumsal PDF (Rapor ve Sipariş raporu pencereleri) ----------
+function metinPdfHtml(metin, varsayilan){
+  const emo = t => String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}]️?/gu,'').replace(/️/g,'').trim();
+  const kalin = t => esc(t).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+  const satir = metin.split('\n'); let i = 0;
+  while(i<satir.length && !satir[i].trim()) i++;
+  const ilk = emo(satir[i]||'').replace(/^\*|\*$/g,''); i++;
+  const [bas, ...alt] = ilk.split(' – '); const baslik = bas || varsayilan, tarih = alt.join(' – ');
+  let html = '', liste = false, oge = null;
+  const kapat = () => { if(oge!==null){ html += oge + '</li>'; oge = null; } if(liste){ html += '</ul>'; liste = false; } };
+  const ozetKutu = t => { const p = t.split(/ · /).map(x=>/^(.+?):\s*(.+)$/.exec(x)).filter(Boolean); return p.length>=2 ? `<div class="ozet">${p.map(m=>`<div class="k"><b>${esc(m[2])}</b><span>${esc(m[1])}</span></div>`).join('')}</div>` : null; };
+  for(; i<satir.length; i++){
+    const ham = satir[i], t = ham.trim(); if(!t){ continue; }
+    const h = /^\*([^*]+)\*\s*$/.exec(emo(t));
+    if(h){ kapat(); const m = /^(.*?)\s*\((\d+)\)\s*$/.exec(h[1]); html += `<h2>${esc(m?m[1]:h[1])}${m?` <small>${m[2]}</small>`:''}</h2>`; continue; }
+    if(/^[•\-]\s/.test(t)){
+      if(oge!==null) html += oge + '</li>'; if(!liste){ html += '<ul>'; liste = true; }
+      const ac = /🔴/.test(t) ? 'acil' : /🟠/.test(t) ? 'yuksek' : '';
+      oge = `<li>${ac?`<span class="o ${ac}"></span>`:''}${kalin(emo(t.replace(/^[•\-]\s*/,'')))}`; continue;
+    }
+    if(/^\s{2,}/.test(ham) && oge!==null){ oge += `<div class="meta">${kalin(emo(t))}</div>`; continue; }
+    kapat();
+    const oz = ozetKutu(emo(t)); html += oz || `<p>${kalin(emo(t))}</p>`;
+  }
+  kapat();
+  return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>${esc(baslik)}</title><style>
+  *{box-sizing:border-box;margin:0;padding:0} body{font:10.5pt/1.5 "Segoe UI",Arial,sans-serif;color:#1A1A19;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bas{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:3px solid #FFC20E;margin-bottom:16px}
+  .bas img{height:46px;display:block} .bas .sag{text-align:right} .bas h1{font-size:19pt;font-weight:700;letter-spacing:-.3px} .bas .t{color:#62645F;font-size:10pt;margin-top:2px} .kim{font-size:8.5pt;color:#8a8a85;margin-top:3px}
+  h2{font-size:12pt;margin:16px 0 6px;display:flex;align-items:center;gap:8px;break-after:avoid} h2::before{content:'';width:10px;height:10px;border-radius:3px;background:#FFC20E} h2 small{font-weight:500;color:#8a8a85;font-size:9pt}
+  .ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:4px 0 6px} .k{border:1px solid #DEDFDA;border-left:3px solid #FFC20E;border-radius:8px;padding:7px 10px;break-inside:avoid} .k b{display:block;font-size:14pt;line-height:1.2} .k span{font-size:8.5pt;color:#62645F}
+  ul{list-style:none} li{padding:5px 0 5px 14px;border-bottom:1px solid #ECEDE9;position:relative;break-inside:avoid} li::before{content:'';position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:#B9BAB4}
+  li b{font-weight:600} .meta{color:#62645F;font-size:9pt;margin-top:1px} p{margin:3px 0;color:#3d3f3a}
+  .o{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px} .o.acil{background:#D3362E} .o.yuksek{background:#E2731C}
+  </style></head><body><div class="bas"><img src="${LOGO.acik}" alt="Ensar Asistan"><div class="sag"><h1>${esc(baslik)}</h1><div class="t">${esc(tarih)}</div><div class="kim">Ensar Makina · ${kisaTarih(bugunISO())} ${saatYaz(Date.now())}</div></div></div>${html}</body></html>`;
+}
+async function metinPdfKaydet(btn, metin, ad, baslik){
+  const html = metinPdfHtml(metin, baslik); btn.disabled = true; const eski = btn.innerHTML; btn.textContent = 'PDF hazırlanıyor…';
+  try{
+    if(M && M.pdfKaydet){ const r = await M.pdfKaydet({html, ad, alt:'Ensar Asistan · '+baslik}); toast(r && r.ok ? 'PDF kaydedildi: Raporlar klasörü' : 'PDF kaydedilemedi'+(r&&r.hata?': '+r.hata:'')); }
+    else { const w = window.open('', '_blank'); if(w){ w.document.write(html); w.document.close(); setTimeout(()=>w.print(), 400); } }
+  } finally { btn.disabled = false; btn.innerHTML = eski; }
+}
+el('raporPdf').onclick = ()=>{ const [b,s] = raporAraligi(); metinPdfKaydet(el('raporPdf'), el('raporMetin').value, `Rapor-${b}${s!==b?'_'+s:''}.pdf`, 'Rapor'); };
+el('spRaporPdf').onclick = ()=>metinPdfKaydet(el('spRaporPdf'), el('spRaporMetin').value, `Siparis-raporu-${spRaporGun}.pdf`, 'Sipariş raporu');
 el('raporWp').onclick = ()=>window.open('https://wa.me/?text='+encodeURIComponent(el('raporMetin').value),'_blank','noopener');
 
 /* ================= AYARLAR ================= */
@@ -4155,6 +4216,11 @@ setInterval(odakTik, 1000);
 /* ================= GÜN SONU ================= */
 let gsSecim = {}, gsKalan = [];
 el('gunSonuBtn').onclick = ()=>gunSonuAc();
+function yanDaraltUygula(){ document.body.classList.toggle('yan-dar', !!veri.ayar.yanDar); const b = el('yanDaralt'); if(b) b.querySelector('span').textContent = veri.ayar.yanDar ? 'Menüyü genişlet' : 'Menüyü daralt'; }
+el('yanDaralt').onclick = ()=>{ veri.ayar.yanDar = !veri.ayar.yanDar; yanDaraltUygula(); kaydet(true); };
+document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && (e.key==='b'||e.key==='B') && !e.target.closest('input,textarea,[contenteditable]')){ e.preventDefault(); el('yanDaralt').click(); } });
+document.querySelectorAll('#sekmeler .sekme, .yan-btn').forEach(b=>{ if(!b.title){ const t = b.querySelector('span'); if(t) b.title = t.textContent; } });
+setTimeout(yanDaraltUygula, 0);
 function gunSonuAc(){
   const b = bugunISO();
   gsKalan = sirala(veri.gorevler.filter(g=>g.durum!=='bitti' && ((g.plan && g.plan<=b) || (g.sonTarih && g.sonTarih<=b))),'akilli');

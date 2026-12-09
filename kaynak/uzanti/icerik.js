@@ -4,7 +4,7 @@
   const ENSAR_E = 'data:image/webp;base64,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';
   if (window.__ensarSiparis) return; window.__ensarSiparis = true;
   // uzantı güncellenince eski betiğin bıraktığı kutu/etiketler: temizle (yenisi çizecek)
-  document.querySelectorAll('#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir').forEach(e => e.remove());
+  document.querySelectorAll('#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir,#ensar-asistan-kart,#ensar-asistan-stil2').forEach(e => e.remove());
   const canli = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
   // yazdırırken (kargo çıktısı, fatura vb.) eklentinin hiçbir şeyi kâğıda çıkmasın
   try { const st = document.createElement('style'); st.id = 'ensar-asistan-yazdir'; st.textContent = '@media print{#ensar-asistan-rozet,#ensar-asistan-kargo,.ensar-etiket,.ensar-doldur{display:none!important;visibility:hidden!important}}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
@@ -127,6 +127,11 @@
       .arf .al{display:flex;gap:6px} .arf .al button{font:inherit;font-weight:800;font-size:12.5px;border:none;border-radius:7px;padding:5px 12px;cursor:pointer} .arf .kay{background:#FFC20E;color:#1E1E1E} .arf .vz{background:#444;color:#fff}
 
       /* Ensar Asistan 2: buzlu koyu kart, logo işareti */
+      .git-l{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 4px;max-width:440px}
+      .git{font:600 12px/1 'Segoe UI',system-ui,sans-serif;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;transition:background .15s,border-color .15s}
+      .git:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+      .git.k{border-color:rgba(255,107,91,.6);color:#FFB4A8} .git.t{border-color:rgba(255,194,14,.55);color:#FFD866} .git.m{border-color:rgba(130,170,255,.5);color:#B8CCFF}
+      .git em{font-style:normal;opacity:.75;margin-left:3px;font-variant-numeric:tabular-nums}
       .r{background:rgba(22,22,21,.93)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.09)!important;border-bottom:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important;box-shadow:0 22px 44px -14px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.2)!important;padding:10px 14px 10px 10px!important;gap:11px!important;transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s}
       .r:hover{transform:translateY(-1px)}
       .e{background:#FFC20E!important;width:32px!important;height:32px!important;border-radius:10px!important;box-shadow:0 6px 14px -6px rgba(255,194,14,.7)}
@@ -138,7 +143,7 @@
       .kutu{border-radius:18px!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)!important}
       .ka button{border-radius:11px!important}
     </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e"><img src="${ENSAR_E}" alt="E"></div><div class="m"></div></div>`;
-    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
+    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes') || n.classList.contains('git')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
     (document.body || document.documentElement).appendChild(k);
     kok = k; govde = g;
   }
@@ -309,44 +314,153 @@
   const ETK = 'display:inline-block;padding:0 7px;border-radius:9px;font:600 11px/1.65 Segoe UI,system-ui,sans-serif;white-space:nowrap;vertical-align:middle;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;';
   const ACIK_DURUM = s => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade|hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i.test(s || '');
   let listeAnahtar = '', listeZaman = 0, listeKayit = {}, listeOzet = null, listeSon = [];
+  // ---------- liste: satır başına ilerleme şeridi + durum + çipler; üzerine gelince ayrıntı kartı ----------
+  const kac = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function stilKur() {
+    if (document.getElementById('ensar-asistan-stil2')) return;
+    const st = document.createElement('style'); st.id = 'ensar-asistan-stil2';
+    st.textContent = `
+      span.ensar-etiket{display:flex!important;flex-direction:column;gap:4px;margin:6px 0 2px;max-width:168px;font:500 11.5px/1.35 'Segoe UI',system-ui,sans-serif!important;color:#1A1A19;text-align:left;cursor:default;letter-spacing:0;text-transform:none}
+      span.ensar-etiket .ensar-sey{display:flex;gap:2px;align-items:center}
+      span.ensar-etiket .ensar-sey i{display:block;width:22px;height:5px;border-radius:3px;background:#DADBD5;transition:background .2s}
+      span.ensar-etiket .ensar-sey i.ok{background:#22844E} span.ensar-etiket .ensar-sey i.bek{background:#E2731C} span.ensar-etiket .ensar-sey i.hata{background:#D3362E} span.ensar-etiket .ensar-sey i.mavi{background:#2E6BD1}
+      span.ensar-etiket .ensar-sey i.simdi{box-shadow:0 0 0 2px rgba(226,115,28,.25);animation:ensarNabiz 1.6s ease-in-out infinite}
+      span.ensar-etiket .ensar-sey i.hata.simdi{box-shadow:0 0 0 2px rgba(211,54,46,.25)}
+      @keyframes ensarNabiz{50%{opacity:.55}}
+      span.ensar-etiket .ensar-dl{font-weight:700;font-size:11.5px;white-space:normal}
+      span.ensar-etiket .ensar-dl.yesil{color:#1B6B3F} span.ensar-etiket .ensar-dl.turuncu{color:#9A4A0C} span.ensar-etiket .ensar-dl.kirmizi{color:#B3261E} span.ensar-etiket .ensar-dl.mavi{color:#1F4E9C} span.ensar-etiket .ensar-dl.gri{color:#62645F}
+      span.ensar-etiket .ensar-dl small{font-weight:500;color:#62645F;margin-left:4px}
+      span.ensar-etiket .ensar-cip{display:flex;flex-wrap:wrap;gap:3px}
+      span.ensar-etiket .ensar-cip > span{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font:600 11px/1.6 'Segoe UI',system-ui,sans-serif;white-space:nowrap;background:#EEEFEB;color:#3d3f3a;border:1px solid transparent}
+      span.ensar-etiket .ensar-cip .ensar-kop{cursor:copy;background:#fff;border-color:#CBCDC6;font-variant-numeric:tabular-nums}
+      span.ensar-etiket .ensar-cip .ensar-kop:hover{border-color:#1A1A19}
+      span.ensar-etiket .ensar-cip .ensar-kop.emin{border-color:#9FD4B2;color:#1B6B3F} span.ensar-etiket .ensar-cip .ensar-kop.belirsiz{border-color:#F0C9A6;color:#9A4A0C;background:#FFF8F1}
+      span.ensar-etiket .ensar-cip .k{background:#FCE7E5;color:#A3241E} span.ensar-etiket .ensar-cip .s{background:#FFF1C4;color:#6E5200} span.ensar-etiket .ensar-cip .m{background:#EEE7F7;color:#5b2ea8} span.ensar-etiket .ensar-cip .e{background:#F3E8D8;color:#7a4a20}
+      span.ensar-etiket .ensar-cip .son{background:#FFC20E;color:#1A1A19;font-weight:800}
+      .ensar-vurgu{outline:3px solid #FFC20E!important;outline-offset:-3px;background:rgba(255,194,14,.12)!important;transition:outline-color .3s,background .3s}
+      @media print{span.ensar-etiket,#ensar-asistan-kart{display:none!important}}
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  // ayrıntı kartı (sayfanın CSS'inden etkilenmesin diye gölge DOM)
+  let kart = null, kartG = null, kartZ = null, kartNo = '';
+  function kartKur() {
+    if (kart) return;
+    kart = document.createElement('div'); kart.id = 'ensar-asistan-kart'; kart.style.cssText = 'position:fixed;z-index:2147483645;left:0;top:0;display:none';
+    kartG = kart.attachShadow({ mode: 'open' });
+    kartG.innerHTML = `<style>
+      @media print{:host{display:none!important}}
+      .k{width:300px;background:#fff;color:#1A1A19;border:1px solid #DEDFDA;border-radius:16px;box-shadow:0 24px 50px -16px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.08);font:13px/1.45 'Segoe UI',system-ui,sans-serif;overflow:hidden;animation:g .16s cubic-bezier(.2,.7,.2,1)}
+      @keyframes g{from{opacity:0;transform:translateY(4px) scale(.98)}}
+      .b{background:#151514;color:#fff;padding:11px 14px;display:flex;align-items:center;gap:10px}
+      .b .e{width:26px;height:26px;border-radius:8px;background:#FFC20E;display:grid;place-items:center;flex:none} .b .e img{width:14px}
+      .b b{font-size:14px} .b small{display:block;color:#b9b9b3;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+      .i{padding:10px 14px 4px}
+      .a{display:grid;grid-template-columns:16px 1fr;gap:2px 8px;align-items:start;margin-bottom:6px}
+      .a i{width:10px;height:10px;border-radius:50%;margin-top:4px;background:#DADBD5;box-shadow:0 0 0 3px #F3F4F1} .a i.ok{background:#22844E} .a i.bek{background:#E2731C} .a i.hata{background:#D3362E} .a i.mavi{background:#2E6BD1}
+      .a b{font-weight:600} .a span{color:#62645F;font-size:12px;display:block}
+      .n{background:#FFF8DB;border-radius:10px;padding:7px 10px;margin:4px 0 8px;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+      .u{background:#FCE7E5;color:#7a1712;border-radius:10px;padding:7px 10px;margin:4px 0 8px;font-size:12.5px;font-weight:600}
+      .d{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 12px;border-top:1px solid #EEEFEB;background:#FAFAF8}
+      .d button{font:600 12.5px/1 'Segoe UI',system-ui,sans-serif;border-radius:9px;padding:0 11px;height:32px;cursor:pointer;border:1px solid #CBCDC6;background:#fff;color:#1A1A19}
+      .d button:hover{border-color:#1A1A19} .d button.sari{background:#FFC20E;border-color:#FFC20E} .d button:disabled{opacity:.6}
+    </style><div class="k"></div>`;
+    kart.addEventListener('mouseenter', () => clearTimeout(kartZ));
+    kart.addEventListener('mouseleave', () => kartGizle(250));
+    document.documentElement.appendChild(kart);
+  }
+  function kartGizle(ms) { clearTimeout(kartZ); kartZ = setTimeout(() => { if (kart) kart.style.display = 'none'; kartNo = ''; }, ms || 0); }
+  function kartGoster(et, x) {
+    kartKur(); clearTimeout(kartZ);
+    const no = x.o.no, k = listeKayit[no] || {}, d = x.d, c = k.cikti || [], kg = k.kargo;
+    const adim = (s, ad, alt) => `<div class="a"><i class="${s}"></i><div><b>${ad}</b>${alt ? `<span>${alt}</span>` : ''}</div></div>`;
+    const kg2 = kg ? `${kac(kg.takip)} · ${kg.firma === 'dhl' ? 'DHL' : 'Aras'} · ${kac(kg.alici || '')}${kg.emin || kg.onay ? '' : ' (emin değilim)'}` : '';
+    kartG.querySelector('.k').innerHTML = `<div class="b"><div class="e"><img src="${ENSAR_E}" alt=""></div><div><b>#${kac(no)}</b><small>${kac(x.o.musteri || k.musteri || '')}</small></div></div>
+      <div class="i">
+        ${d.uyari ? `<div class="u">${kac(d.uyari)}</div>` : ''}
+        ${adim(d.s[0], 'Kargo çıktısı', c.length ? c.slice(-3).map(y => gunSaat(y.z)).join(' · ') + (c.length > 3 ? ' · +' + (c.length - 3) : '') : 'alınmadı')}
+        ${adim(d.s[1], 'Fatura', k.fatura && !k.fatura.ilkGorus ? gunSaat(k.fatura.z) + (k.fatura.el ? ' · elle işaretlendi' : '') : d.s[1] === 'ok' ? 'kesilmiş (durum: ' + kac(d.durum) + ')' : d.s[1] === 'bek' ? 'kesilmedi' : '—')}
+        ${adim(d.s[2], 'Kargo', kg2 || (d.s[2] === 'ok' ? kac(d.durum) : d.s[2] === 'bek' ? 'kargoya verilmedi' : '—'))}
+        ${adim(d.s[3], 'Teslim', kg && kg.teslim ? kisaT(kg.teslim.tarih) + ' ' + kac(kg.teslim.saat || '') + (kg.teslim.alan ? ' · ' + kac(kg.teslim.alan) : '') : d.s[3] === 'ok' ? 'teslim edildi' : '—')}
+        ${k.not ? `<div class="n">${kac(k.not)}</div>` : ''}
+      </div>
+      <div class="d">${kg ? '<button class="kop">Takip no kopyala</button>' : ''}${c.length && !k.fatura && !k.iptal ? '<button class="sari fat">Faturayı kestim</button>' : ''}<button class="ac">Siparişi aç</button></div>`;
+    const kb = kartG.querySelector('.kop'); if (kb) kb.onclick = () => navigator.clipboard.writeText(kg.takip).then(() => { kb.textContent = '✓ Kopyalandı'; });
+    const fb = kartG.querySelector('.fat'); if (fb) fb.onclick = async () => { fb.disabled = true; fb.textContent = 'Kaydediliyor…'; const r = await yolla('/siparis', { tur: 'fatura', no, uz: SURUM, host: location.hostname }); if (r && r.ok && r.veri) { listeKayit[no] = r.veri; fb.textContent = '✓ İşaretlendi'; const L2 = listeTablosu(); if (L2) listeEtiketle(L2, listeSatirlari(L2)); listeCiz(); } else fb.textContent = 'Olmadı, tekrar dene'; };
+    kartG.querySelector('.ac').onclick = () => { const a = x.tr.querySelector('a[href*="order"],a[href]'); if (a) a.click(); };
+    kart.style.display = 'block';
+    const r = et.getBoundingClientRect(), w = 300, h = kartG.querySelector('.k').offsetHeight || 280;
+    let L = r.right + 12, T = r.top - 8; if (L + w > innerWidth - 8) L = Math.max(8, r.left - w - 12); if (T + h > innerHeight - 8) T = Math.max(8, innerHeight - h - 8);
+    kart.style.left = L + 'px'; kart.style.top = T + 'px'; kartNo = no;
+  }
+  let listeGrup = {};
+  function satirDurum(k, o, enSon) {
+    k = k || {}; const c = k.cikti || [], durum = o.durum || k.durum || '', kg = k.kargo;
+    const kargoda = /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(durum), teslimde = /teslim|tamamlan/i.test(durum);
+    const faturaOk = !!k.fatura || (!ACIK_DURUM(durum) && !(k.faturaSor && kargoda));
+    const s = [c.length ? 'ok' : CIKTISIZ(k, durum) ? 'hata' : (faturaOk ? 'ok' : ''), faturaOk ? 'ok' : (k.faturaSor && kargoda ? 'hata' : c.length ? 'bek' : ''),
+      kargoda ? 'ok' : KARGO_BEK(k, durum) ? 'bek' : '', teslimde ? 'ok' : (kg && kg.teslim) ? 'mavi' : ''];
+    let dl = '', r = 'gri', alt = '', uyari = '', simdi = -1, grup = '';
+    if (k.iptal || /[iİ]ptal/i.test(durum)) { dl = 'İptal'; }
+    else if (k.takipUyari) { dl = 'Takip no başkasının'; r = 'kirmizi'; uyari = `Girilen ${k.takipUyari.takip} kargoda ${k.takipUyari.alici || ''} adına`; grup = 'uyari'; }
+    else if (kg && kg.sorun) { dl = kg.sorun; r = 'kirmizi'; uyari = kg.durumK || kg.sorun; grup = 'uyari'; simdi = 3; s[3] = 'hata'; }
+    else if (CIKTISIZ(k, durum)) { dl = 'Faturalı, çıktı yok'; r = 'kirmizi'; uyari = 'Faturası kesildi ama kargo çıktısı alınmadı: paket hazırlandı mı?'; grup = 'ciktisiz'; simdi = 0; }
+    else if (k.faturaSor && kargoda && !k.fatura) { dl = 'Fatura kesildi mi?'; r = 'kirmizi'; uyari = `Hazırlanıyor'a geçmeden ${durum} oldu`; grup = 'fatura'; simdi = 1; }
+    else if (c.length && !faturaOk) { dl = 'Fatura bekliyor'; r = 'turuncu'; alt = gunSaat(c[c.length - 1].z); grup = 'fatura'; simdi = 1; }
+    else if (KARGO_BEK(k, durum)) { dl = 'Kargoya verilmedi'; r = 'turuncu'; alt = 'fatura ' + gunSaat(k.fatura.z).split(' ')[0]; grup = 'kargo'; simdi = 2; }
+    else if (kg && kg.teslim && !teslimde) { dl = 'Teslim edildi'; r = 'mavi'; alt = '· Teslim Edildi yap'; grup = 'teslim'; simdi = 3; }
+    else if (teslimde) { dl = 'Teslim edildi'; r = 'yesil'; alt = kg && kg.teslim ? kisaT(kg.teslim.tarih) : ''; }
+    else if (kargoda) { dl = 'Kargoda'; r = 'yesil'; alt = kg && kg.tarih ? kisaT(kg.tarih) : ''; }
+    else if (faturaOk && c.length) { dl = 'Hazır'; r = 'yesil'; alt = 'çıktı ' + gunSaat(c[c.length - 1].z); }
+    else if (faturaOk) { dl = 'Faturalı'; r = 'yesil'; alt = durum ? '· ' + durum.toLocaleLowerCase('tr') : ''; }
+    else if (/onay bekliyor/i.test(durum)) { dl = 'Ödeme bekleniyor'; }
+    else if (ACIK_DURUM(durum)) { dl = 'Yazdırılmadı'; r = 'mavi'; grup = 'yaz'; simdi = 0; }
+    return { s, dl, r, alt, uyari, simdi, grup, durum };
+  }
   function listeEtiketle(L, satirlar) {
-    let son = null, nC = 0, nB = 0, nY = 0, nK = 0, nX = 0;
-    satirlar.forEach(({ tr, o }) => { const k = listeKayit[o.no]; const c = k && k.cikti || []; if (c.length && (!son || c[c.length - 1].z > son.z)) son = { no: o.no, z: c[c.length - 1].z }; });
-    satirlar.forEach(({ tr, hucre, o }) => {
-      tr.querySelectorAll('.ensar-etiket').forEach(x => x.remove());
+    stilKur();
+    let son = null, nC = 0, nB = 0, nY = 0, nK = 0, nX = 0; listeGrup = {};
+    satirlar.forEach(({ o }) => { const k = listeKayit[o.no]; const c = k && k.cikti || []; if (c.length && (!son || c[c.length - 1].z > son.z)) son = { no: o.no, z: c[c.length - 1].z }; });
+    satirlar.forEach(x => {
+      const { tr, hucre, o } = x;
+      tr.querySelectorAll('.ensar-etiket').forEach(e => e.remove());
       tr.style.boxShadow = '';
-      const k = listeKayit[o.no], c = k && k.cikti || [];
-      const durum = o.durum || (k && k.durum) || '';
-      let h = '';
-      const kargoN = c.filter(x => /kargo/i.test(x.b || '')).length;
-      if (c.length) {
-        nC++;
-        if (k.fatura || (!ACIK_DURUM(durum) && !(k.faturaSor && /kargo|teslim|tamamlan|gönderil|sevk/i.test(durum)))) h += `<span style="${ETK}background:#DDF3E5;color:#22633b" title="Çıktı alındı, fatura kesildi">✓ ${gunSaat(c[c.length - 1].z)}</span>`;
-        else if (k.faturaSor && !k.iptal && /kargo|teslim|tamamlan|gönderil|sevk/i.test(durum)) { nB++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Hazırlanıyor'a geçmeden ${durum} oldu: faturası kesildi mi? Sipariş sayfasındaki 🧾 Faturayı kestim ile işaretle">⚠ fatura kesildi mi?</span>`; }
-        else { nB++; h += `<span style="${ETK}background:#FDE3CF;color:#a0501a" title="Çıktı alındı (${gunSaat(c[c.length - 1].z)}), fatura bekliyor">⎙ fatura? ${gunSaat(c[c.length - 1].z).split(' ')[0]}</span>`; }
-        if (kargoN > 1) h += `<span style="${ETK}background:#B3261E;color:#fff" title="Kargo bilgisi ${kargoN} kez yazdırıldı: aynı paket iki kez hazırlanmasın">⚠ ${kargoN} kez çıktı</span>`;
-      } else if (CIKTISIZ(k, durum)) { nX++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Faturası kesildi ama kargo çıktısı alınmadı: paket hazırlandı mı?">⚠ çıktı yok</span>`;
-      } else if (ACIK_DURUM(durum) && !/onay bekliyor/i.test(durum)) { nY++; h += `<span style="${ETK}background:#E6EEFB;color:#2e5aa8" title="Bu sipariş hiç yazdırılmadı">yazdırılmadı</span>`; }
-      if (KARGO_BEK(k, durum)) nK++;
-      if (KARGO_BEK(k, durum)) h += `<span style="${ETK}background:#FBE3D9;color:#9a3412" title="Faturası kesildi, hâlâ Hazırlanıyor: kargo takip bilgisini gir, durumu Kargoya Verildi yap">📦 kargo?</span>`;
-      if (k && k.kargo) {
-        const kg = k.kargo, ok = kg.emin || kg.onay, tYap = kg.teslim && !/teslim|tamamlan/i.test(durum);
-        if (tYap) h += `<span style="${ETK}background:#DCE8FB;color:#1d4ed8" title="Kargo ${kisaT(kg.teslim.tarih)} ${kg.teslim.saat || ''} teslim edildi${kg.teslim.alan ? ' (' + kg.teslim.alan.replace(/"/g, '') + ')' : ''}: durumu Teslim Edildi yap">📬 teslim ${kisaT(kg.teslim.tarih)}</span>`;
-        const gitti = /kargo|teslim|tamamlan/i.test(durum) && ok;
-        h += `<span class="ensar-kop" data-t="${kg.takip}" style="${ETK}background:${gitti ? '#EEEEEE;color:#555' : ok ? '#DDF3E5;color:#22633b' : '#FDE3CF;color:#a0501a'};cursor:copy" title="${ok ? '' : 'Emin değilim: ' + String(kg.alici || '').replace(/"/g, '') + ' · '}${kg.takip} · Tıkla: takip numarasını kopyala">🚚${ok ? '' : '?'} ${String(kg.takip).slice(-6)} ⧉</span>`;
-      }
+      const k = listeKayit[o.no], c = k && k.cikti || [], durum = o.durum || (k && k.durum) || '';
+      if (c.length) nC++;
+      const d = satirDurum(k, o); x.d = d;
+      if (d.grup === 'fatura') nB++; if (d.grup === 'yaz') nY++; if (d.grup === 'kargo') nK++; if (d.grup === 'ciktisiz') nX++;
+      if (d.grup) (listeGrup[d.grup] ||= []).push(tr);
+      if (!k && !d.dl) return;
+      const cip = [];
+      if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala">🚚${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
+      const kargoN = c.filter(y => /kargo/i.test(y.b || '')).length;
+      if (kargoN > 1) cip.push(`<span class="k" title="Kargo bilgisi ${kargoN} kez yazdırıldı: aynı paket iki kez hazırlanmasın">${kargoN} kez çıktı</span>`);
       const bz = k && (k.benzer || []).filter(n => !(k.benzerOk || []).includes(n));
-      if (bz && bz.length && !k.iptal) h += `<span style="${ETK}background:#FFF1C2;color:#7a5a00" title="Aynı müşterinin yakın tarihli başka siparişi: tek pakette mi, ayrı mı?">👥 ${bz.map(n => '#' + n).join(' ')}</span>`;
-      if (k && k.takipUyari && !k.iptal) h += `<span style="${ETK}background:#B3261E;color:#fff" title="Girilen takip no ${k.takipUyari.takip} kargoda ${String(k.takipUyari.alici || '').replace(/"/g, '')} adına">⚠ takip no başkasının</span>`;
-      if (k && k.kargo && k.kargo.sorun) h += `<span style="${ETK}background:#B3261E;color:#fff" title="${(k.kargo.durumK || '').replace(/"/g, '')}">🚨 ${k.kargo.sorun}</span>`;
+      if (bz && bz.length && !k.iptal) cip.push(`<span class="s" title="Aynı müşterinin yakın tarihli başka siparişi: tek pakette mi, ayrı mı?">👥 ${bz.map(n => '#' + kac(n)).join(' ')}</span>`);
       const ETAD = { iptal: 'İptal', iade: 'İade', degisim: 'Değişim', teslimat: 'Teslimat değişikliği', bekle: 'Bekletiliyor', diger: 'Not' };
-      if (k && k.etiket && ETAD[k.etiket]) h += `<span style="${ETK}background:#F3E8D8;color:#7a4a20" title="${String(k.not || '').replace(/"/g, '&quot;')}">🏷 ${ETAD[k.etiket]}</span>`;
-      if (k && k.arama && !k.arama.bitti) h += `<span style="${ETK}background:#EDE5FA;color:#5b2ea8" title="${(k.arama.konu || '').replace(/"/g, '&quot;')}">📞 ${k.arama.saat}</span>`;
-      if (son && son.no === o.no) { h += `<span style="${ETK}background:#FFC20E;color:#1E1E1E;font-weight:800" title="En son çıktı aldığın sipariş">EN SON</span>`; tr.style.boxShadow = 'inset 5px 0 0 #FFC20E'; }
-      if (h) { const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 0;max-width:150px'; sp.innerHTML = h; hucre.insertAdjacentElement('afterend', sp);
-        sp.querySelectorAll('.ensar-kop').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const t0 = b.textContent; navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = '✓ kopyalandı'; setTimeout(() => { b.textContent = t0; }, 1500); }); }, true)); }
+      if (k && k.etiket && ETAD[k.etiket]) cip.push(`<span class="e" title="${kac(k.not || '')}">🏷 ${ETAD[k.etiket]}</span>`);
+      if (k && k.arama && !k.arama.bitti) cip.push(`<span class="m" title="${kac(k.arama.konu || '')}">📞 ${kac(k.arama.saat)}</span>`);
+      if (son && son.no === o.no) { cip.push(`<span class="son" title="En son çıktı aldığın sipariş">EN SON</span>`); tr.style.boxShadow = 'inset 4px 0 0 #FFC20E'; }
+      const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.dataset.no = o.no;
+      sp.innerHTML = `<span class="ensar-sey">${d.s.map((v, i) => `<i class="${v}${i === d.simdi ? ' simdi' : ''}"></i>`).join('')}</span>${d.dl ? `<span class="ensar-dl ${d.r}">${kac(d.dl)}${d.alt ? `<small>${kac(d.alt)}</small>` : ''}</span>` : ''}${cip.length ? `<span class="ensar-cip">${cip.join('')}</span>` : ''}`;
+      hucre.insertAdjacentElement('afterend', sp);
+      sp.querySelectorAll('.ensar-kop').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const t0 = b.innerHTML; navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = '✓ kopyalandı'; setTimeout(() => { b.innerHTML = t0; }, 1500); }); }, true));
+      sp.addEventListener('mouseenter', () => { clearTimeout(kartZ); kartZ = setTimeout(() => kartGoster(sp, x), 280); });
+      sp.addEventListener('mouseleave', () => kartGizle(220));
+      sp.addEventListener('click', e => { if (!e.target.closest('.ensar-kop')) { e.stopPropagation(); } }, true);
     });
     listeOzet = { nC, nB, nY, nK, nX, son };
+  }
+  // köşedeki panelden bir gruba tıklayınca o satırlara sırayla git
+  const GIT_SIRA = {};
+  function grubaGit(g) {
+    const l = (listeGrup[g] || []).filter(tr => tr.isConnected); if (!l.length) return;
+    GIT_SIRA[g] = ((GIT_SIRA[g] ?? -1) + 1) % l.length;
+    document.querySelectorAll('.ensar-vurgu').forEach(e => e.classList.remove('ensar-vurgu'));
+    l.forEach(tr => tr.classList.add('ensar-vurgu'));
+    l[GIT_SIRA[g]].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    clearTimeout(grubaGit.z); grubaGit.z = setTimeout(() => document.querySelectorAll('.ensar-vurgu').forEach(e => e.classList.remove('ensar-vurgu')), 6000);
+    listeCiz();
   }
   // ödemesi tamamlanmamış denemeler (gerçek sipariş değil): bu sayfalarda ve bu durumdaki satırlarda kayıt yok, etiket yok
   const ODEME_YOK = /hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i;
@@ -372,7 +486,9 @@
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const o = listeOzet || { nC: 0, nB: 0, nY: 0 };
     if (o.nX) r.classList.add('uyari'); else if (o.nB) r.classList.add('turuncu');
-    m.innerHTML = `<b>Bu sayfada</b><small>${o.nX ? '⚠ ' + o.nX + ' faturalı ama çıktısız · ' : ''}${o.nK ? '📦 ' + o.nK + ' kargoya verilmedi · ' : ''}${o.nY ? '• ' + o.nY + ' yazdırılmadı · ' : ''}${o.nB ? '⎙ ' + o.nB + ' fatura bekliyor · ' : ''}${o.nC} çıktı alındı${o.son ? ' · en son #' + o.son.no + ' (' + gunSaat(o.son.z) + ')' : ''}</small>`;
+    const G = [['ciktisiz', o.nX, 'faturalı, çıktısız', 'k'], ['uyari', (listeGrup.uyari || []).length, 'uyarı', 'k'], ['kargo', o.nK, 'kargoya verilmedi', 't'], ['fatura', o.nB, 'fatura bekliyor', 't'], ['teslim', (listeGrup.teslim || []).length, 'Teslim Edildi yapılacak', 'm'], ['yaz', o.nY, 'yazdırılmadı', 'm']].filter(x => x[1]);
+    m.innerHTML = `<b>Bu sayfada</b>${G.length ? `<span class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: bu siparişlere sırayla git">${n} ${ad}${GIT_SIRA[g] != null && (listeGrup[g] || []).length ? ` <em>${GIT_SIRA[g] + 1}/${(listeGrup[g] || []).length}</em>` : ''}</button>`).join('')}</span>` : '<small>Bu sayfada yapılacak iş yok</small>'}<small>${o.nC} çıktı alındı${o.son ? ' · en son #' + o.son.no + ' (' + gunSaat(o.son.z) + ')' : ''}</small>`;
+    m.querySelectorAll('.git').forEach(b => b.onclick = e => { e.stopPropagation(); grubaGit(b.dataset.g); });
   }
 
 
@@ -443,14 +559,14 @@
     if (!el) { el = document.createElement('div'); el.className = 'ensar-etiket ensar-doldur'; }
     if (el.parentElement !== grup || el !== grup.lastElementChild) grup.appendChild(el);
     el.dataset.a = anahtar; el.dataset.no = no; delete el.dataset.dolu;
-    el.style.cssText = 'position:static;display:block;width:auto;max-width:100%;box-sizing:border-box;white-space:normal;margin:8px 0 4px;padding:9px 11px;border-radius:10px;background:#1E1E1E;color:#fff;font:600 13px/1.45 Segoe UI,system-ui,sans-serif;border-bottom:3px solid #FFC20E';
+    el.style.cssText = 'position:static;display:block;width:auto;max-width:100%;box-sizing:border-box;white-space:normal;margin:8px 0 4px;padding:9px 11px;border-radius:10px;background:#151514;color:#fff;font:600 13px/1.45 Segoe UI,system-ui,sans-serif;border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 28px -12px rgba(0,0,0,.45);border-left:3px solid #FFC20E';
     const g = k && k.kargo;
-    if (!no) { el.innerHTML = '<span style="color:#FFC20E">E</span> Ensar Asistan: bu pencerenin hangi siparişe ait olduğunu anlayamadım. Takip numarasını elle gir.'; return; }
-    if (!g) { el.innerHTML = `<span style="color:#FFC20E">E</span> #${no} için kargo eşleşmesi yok. <small style="color:#ccc;font-weight:500">Aras listesini açtıysan bu sipariş orada bulunamadı; numarayı elle gir.</small>`; return; }
+    if (!no) { el.innerHTML = `<span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#FFC20E;vertical-align:-5px;margin-right:4px"><img src="${ENSAR_E}" alt="E" style="width:11px;height:auto;display:block"></span> Ensar Asistan: bu pencerenin hangi siparişe ait olduğunu anlayamadım. Takip numarasını elle gir.`; return; }
+    if (!g) { el.innerHTML = `<span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#FFC20E;vertical-align:-5px;margin-right:4px"><img src="${ENSAR_E}" alt="E" style="width:11px;height:auto;display:block"></span> #${no} için kargo eşleşmesi yok. <small style="color:#ccc;font-weight:500">Aras listesini açtıysan bu sipariş orada bulunamadı; numarayı elle gir.</small>`; return; }
     const hedef = FIRMA_AD[g.firma] || 'Aras Kargo', ok = g.emin || g.onay;
     const yanlisFirma = fr && fr.inp.value && norm(fr.inp.value) !== norm(hedef);
     const dolu = tk.inp.value.replace(/\s/g, '');
-    el.innerHTML = `<div><span style="color:#FFC20E">E</span> #${no} · ${hedef}: <b style="letter-spacing:.3px">${g.takip}</b>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(g.alici || '').replace(/[<>&]/g, '')})</span>`}</div>
+    el.innerHTML = `<div><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#FFC20E;vertical-align:-5px;margin-right:4px"><img src="${ENSAR_E}" alt="E" style="width:11px;height:auto;display:block"></span> #${no} · ${hedef}: <b style="letter-spacing:.3px">${g.takip}</b>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(g.alici || '').replace(/[<>&]/g, '')})</span>`}</div>
       ${yanlisFirma ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Seçili firma "${fr.inp.value.replace(/[<>&]/g, '')}", gönderinin firması ${hedef}. ${DOLDUR_ACIK ? "Doldur'a basınca düzeltilir." : 'Firmayı ' + hedef + ' olarak değiştir.'}</div>` : ''}
       ${dolu && dolu !== g.takip ? `<div style="color:#ffb4a8;margin-top:3px">⚠ Yazılı numara eşleşen gönderiyle aynı değil.</div>` : ''}
       ${DOLDUR_ACIK ? '<button type="button" class="ensar-dbtn" style="margin-top:7px;font:inherit;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:8px;padding:6px 14px;cursor:pointer">⬇ Doldur</button>'
@@ -473,9 +589,9 @@
   // ---------- izleme ----------
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
-  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet');
+  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-asistan-stil2');
   let hemenZ = null; const hemen = () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, 250); };
-  const gozcu = new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; hemen(); } })
+  const gozcu = new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet,#ensar-asistan-kart')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; hemen(); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   document.addEventListener('click', () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, 350); }, true); // tıklayınca açılan pencere için beklemeden bak
   document.addEventListener('input', e => { if (!(e.target && e.target.closest && e.target.closest('.ensar-etiket'))) { degisti = true; hemen(); } }, true);

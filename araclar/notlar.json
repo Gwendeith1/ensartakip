@@ -1,5 +1,8 @@
 [
-  {"tip":"duzeltme","metin":"Yeni sürüm yayınlandıktan sonraki ilk dakikalarda 'Güncellemeleri denetle' eski sürümü görüp 'Program güncel' diyebiliyordu (GitHub önbelleği); artık sürüm bilgisi önbelleksiz kanaldan okunur"},
-  {"tip":"duzeltme","metin":"1.18.3: üstteki arama kutusu doğru pencereyi açar; Notlar / Havaleler / Kısayollar araması geri geldi, notlarda bulunan kelime işaretlenir"},
-  {"tip":"iyilesti","metin":"1.18.3: yüksek çözünürlüklü logo her yerde (simgeler, bildirimler, eklenti, kurulum); bütün Windows bildirimleri tek tasarımda"}
+  {"tip":"yeni","metin":"IdeaSoft listesinde her siparişte ilerleme şeridi (çıktı → fatura → kargo → teslim) ve durum yazısı; sıradaki adım yanıp söner. Takip numarası, aynı müşteri, etiket ve arama çipleri altında"},
+  {"tip":"yeni","metin":"Liste satırının üzerine gelince ayrıntı kartı: adım adım tarihler, kargo (takip / firma / alıcı / teslim), not; 'Takip no kopyala', 'Faturayı kestim', 'Siparişi aç' düğmeleri"},
+  {"tip":"yeni","metin":"Köşedeki panel tıklanabilir: '17 kargoya verilmedi' gibi bir gruba basınca o siparişler vurgulanır ve sırayla kaydırılır (1/17, 2/17…)"},
+  {"tip":"yeni","metin":"Rapor ve Sipariş raporu da kurumsal PDF olarak kaydedilir (logolu, özet kutulu, sayfa numaralı; Raporlar klasörü)"},
+  {"tip":"yeni","metin":"Sol menü elle daraltılabilir: menünün altındaki 'Menüyü daralt' düğmesi ya da Ctrl+B; tercih hatırlanır"},
+  {"tip":"iyilesti","metin":"Windows bildirimleri bildirim merkezinde konuya göre gruplanır (Siparişler, Görevler, Havaleler, Program); eklentideki kopyalama kutusu yeni görünümde"}
 ]

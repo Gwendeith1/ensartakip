@@ -1,30 +1,42 @@
 {
-  "surum": "1.18.4",
-  "programSurum": "1.18.4",
+  "surum": "1.19.0",
+  "programSurum": "1.19.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Yeni sürüm yayınlandıktan sonraki ilk dakikalarda 'Güncellemeleri denetle' eski sürümü görüp 'Program güncel' diyebiliyordu (GitHub önbelleği); artık sürüm bilgisi önbelleksiz kanaldan okunur"
+      "tip": "yeni",
+      "metin": "IdeaSoft listesinde her siparişte ilerleme şeridi (çıktı → fatura → kargo → teslim) ve durum yazısı; sıradaki adım yanıp söner. Takip numarası, aynı müşteri, etiket ve arama çipleri altında"
     },
     {
-      "tip": "duzeltme",
-      "metin": "1.18.3: üstteki arama kutusu doğru pencereyi açar; Notlar / Havaleler / Kısayollar araması geri geldi, notlarda bulunan kelime işaretlenir"
+      "tip": "yeni",
+      "metin": "Liste satırının üzerine gelince ayrıntı kartı: adım adım tarihler, kargo (takip / firma / alıcı / teslim), not; 'Takip no kopyala', 'Faturayı kestim', 'Siparişi aç' düğmeleri"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Köşedeki panel tıklanabilir: '17 kargoya verilmedi' gibi bir gruba basınca o siparişler vurgulanır ve sırayla kaydırılır (1/17, 2/17…)"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Rapor ve Sipariş raporu da kurumsal PDF olarak kaydedilir (logolu, özet kutulu, sayfa numaralı; Raporlar klasörü)"
+    },
+    {
+      "tip": "yeni",
+      "metin": "Sol menü elle daraltılabilir: menünün altındaki 'Menüyü daralt' düğmesi ya da Ctrl+B; tercih hatırlanır"
     },
     {
       "tip": "iyilesti",
-      "metin": "1.18.3: yüksek çözünürlüklü logo her yerde (simgeler, bildirimler, eklenti, kurulum); bütün Windows bildirimleri tek tasarımda"
+      "metin": "Windows bildirimleri bildirim merkezinde konuya göre gruplanır (Siparişler, Görevler, Havaleler, Program); eklentideki kopyalama kutusu yeni görünümde"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.4.ensar",
-    "sha256": "b6263694aa00046e1819edc4c0375426da037bbc0a3326bc4e5d88b9c79d21d8",
-    "boyut": 751237
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.19.0.ensar",
+    "sha256": "5a02d2138585135dbdf67e29bb20e064e8297711f8a18165788adf09da333a20",
+    "boyut": 771081
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.4.exe",
-    "sha256": "5098025f22485b5b5172e905c4ec14e1d1fe3b63edf306078942c93caa8203dd",
-    "boyut": 74668906,
-    "programSurum": "1.18.4"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.19.0.exe",
+    "sha256": "b303f5ed8fb18df8ebe82032bfcfd38c5ae177a8e8b4ad3fcc41669f9976f39c",
+    "boyut": 74660861,
+    "programSurum": "1.19.0"
   }
 }
