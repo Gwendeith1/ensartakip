@@ -1,29 +1,17 @@
 {
-  "surum": "1.15.4",
+  "surum": "1.15.5",
   "programSurum": "1.15.4",
-  "tarih": "2026-12-08",
+  "tarih": "2026-12-09",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Aras'tan okunan 'teslim alan' bilgisine yan sütundaki ücret karışıyordu ('161,09 AD SOYAD'); temizlendi, artık 'alan: AD SOYAD' diye yazar"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kargo eşle listesinde takip numarası sütunu genişledi, alıcı adı ikiye bölünmüyor; düğme sütunu daraldı"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Siparişlerde çıktı sütunu genişledi; birden fazla kargo çıktısı uyarısı kısa ve okunur ('⚠ 2× kargo çıktısı')"
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Dar ekranda üst bar iki satıra kaymaz, düğmeler simgeye dönüşür; Siparişler ve Kargo eşle satırları dar ekranda da bilgileri gizlemeden sığar"
+      "metin": "IdeaSoft listesinde kesik görünen etiketler kısaldı: '⎙ fatura? 8.12' (saati üstüne gelince), '⚠ 2 kez çıktı' (eskiden yalnızca '⚠ 2×'), takip numarası '🚚 535888 ⧉' — hepsi sütuna tam sığar"
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.4.ensar",
-    "sha256": "28b7717e18c4a8321ebaecbe4c19c6b7825b9d908d6d7d44907708bfb4f0d870",
-    "boyut": 482179
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.15.5.ensar",
+    "sha256": "1475391fa37db38e8cdb773546e7ace1ac94ad317f1c1bd909ed3865cef555b0",
+    "boyut": 482269
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.15.4.exe",

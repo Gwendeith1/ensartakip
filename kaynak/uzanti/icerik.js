@@ -307,8 +307,8 @@
         nC++;
         if (k.fatura || (!ACIK_DURUM(durum) && !(k.faturaSor && /kargo|teslim|tamamlan|gönderil|sevk/i.test(durum)))) h += `<span style="${ETK}background:#DDF3E5;color:#22633b" title="Çıktı alındı, fatura kesildi">✓ ${gunSaat(c[c.length - 1].z)}</span>`;
         else if (k.faturaSor && !k.iptal && /kargo|teslim|tamamlan|gönderil|sevk/i.test(durum)) { nB++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Hazırlanıyor'a geçmeden ${durum} oldu: faturası kesildi mi? Sipariş sayfasındaki 🧾 Faturayı kestim ile işaretle">⚠ fatura kesildi mi?</span>`; }
-        else { nB++; h += `<span style="${ETK}background:#FDE3CF;color:#a0501a" title="Çıktı alındı, fatura bekliyor">⎙ ${gunSaat(c[c.length - 1].z)} fatura?</span>`; }
-        if (kargoN > 1) h += `<span style="${ETK}background:#B3261E;color:#fff" title="Kargo bilgisi ${kargoN} kez yazdırıldı">⚠ ${kargoN}×</span>`;
+        else { nB++; h += `<span style="${ETK}background:#FDE3CF;color:#a0501a" title="Çıktı alındı (${gunSaat(c[c.length - 1].z)}), fatura bekliyor">⎙ fatura? ${gunSaat(c[c.length - 1].z).split(' ')[0]}</span>`; }
+        if (kargoN > 1) h += `<span style="${ETK}background:#B3261E;color:#fff" title="Kargo bilgisi ${kargoN} kez yazdırıldı: aynı paket iki kez hazırlanmasın">⚠ ${kargoN} kez çıktı</span>`;
       } else if (CIKTISIZ(k, durum)) { nX++; h += `<span style="${ETK}background:#B3261E;color:#fff" title="Faturası kesildi ama kargo çıktısı alınmadı: paket hazırlandı mı?">⚠ çıktı yok</span>`;
       } else if (ACIK_DURUM(durum) && !/onay bekliyor/i.test(durum)) { nY++; h += `<span style="${ETK}background:#E6EEFB;color:#2e5aa8" title="Bu sipariş hiç yazdırılmadı">yazdırılmadı</span>`; }
       if (KARGO_BEK(k, durum)) nK++;
@@ -317,7 +317,7 @@
         const kg = k.kargo, ok = kg.emin || kg.onay, tYap = kg.teslim && !/teslim|tamamlan/i.test(durum);
         if (tYap) h += `<span style="${ETK}background:#DCE8FB;color:#1d4ed8" title="Kargo ${kisaT(kg.teslim.tarih)} ${kg.teslim.saat || ''} teslim edildi${kg.teslim.alan ? ' (' + kg.teslim.alan.replace(/"/g, '') + ')' : ''}: durumu Teslim Edildi yap">📬 teslim ${kisaT(kg.teslim.tarih)}</span>`;
         const gitti = /kargo|teslim|tamamlan/i.test(durum) && ok;
-        h += `<span class="ensar-kop" data-t="${kg.takip}" style="${ETK}background:${gitti ? '#EEEEEE;color:#555' : ok ? '#DDF3E5;color:#22633b' : '#FDE3CF;color:#a0501a'};cursor:copy" title="${ok ? '' : 'Emin değilim: ' + String(kg.alici || '').replace(/"/g, '') + ' · '}${kg.takip} · Tıkla: takip numarasını kopyala">🚚 ${ok ? '' : '? '}…${String(kg.takip).slice(-6)} ⧉</span>`;
+        h += `<span class="ensar-kop" data-t="${kg.takip}" style="${ETK}background:${gitti ? '#EEEEEE;color:#555' : ok ? '#DDF3E5;color:#22633b' : '#FDE3CF;color:#a0501a'};cursor:copy" title="${ok ? '' : 'Emin değilim: ' + String(kg.alici || '').replace(/"/g, '') + ' · '}${kg.takip} · Tıkla: takip numarasını kopyala">🚚${ok ? '' : '?'} ${String(kg.takip).slice(-6)} ⧉</span>`;
       }
       const bz = k && (k.benzer || []).filter(n => !(k.benzerOk || []).includes(n));
       if (bz && bz.length && !k.iptal) h += `<span style="${ETK}background:#FFF1C2;color:#7a5a00" title="Aynı müşterinin yakın tarihli başka siparişi: tek pakette mi, ayrı mı?">👥 ${bz.map(n => '#' + n).join(' ')}</span>`;
@@ -327,7 +327,7 @@
       if (k && k.etiket && ETAD[k.etiket]) h += `<span style="${ETK}background:#F3E8D8;color:#7a4a20" title="${String(k.not || '').replace(/"/g, '&quot;')}">🏷 ${ETAD[k.etiket]}</span>`;
       if (k && k.arama && !k.arama.bitti) h += `<span style="${ETK}background:#EDE5FA;color:#5b2ea8" title="${(k.arama.konu || '').replace(/"/g, '&quot;')}">📞 ${k.arama.saat}</span>`;
       if (son && son.no === o.no) { h += `<span style="${ETK}background:#FFC20E;color:#1E1E1E;font-weight:800" title="En son çıktı aldığın sipariş">EN SON</span>`; tr.style.boxShadow = 'inset 5px 0 0 #FFC20E'; }
-      if (h) { const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 0;max-width:140px'; sp.innerHTML = h; hucre.insertAdjacentElement('afterend', sp);
+      if (h) { const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 0;max-width:150px'; sp.innerHTML = h; hucre.insertAdjacentElement('afterend', sp);
         sp.querySelectorAll('.ensar-kop').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const t0 = b.textContent; navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = '✓ kopyalandı'; setTimeout(() => { b.textContent = t0; }, 1500); }); }, true)); }
     });
     listeOzet = { nC, nB, nY, nK, nX, son };
