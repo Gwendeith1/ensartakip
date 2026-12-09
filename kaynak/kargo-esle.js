@@ -99,7 +99,7 @@ const adAnahtar = t => kelimeler(t).sort().join(' ');
 function ozellik(s, g, rakip) {
   const gg = gonderiGunu(s) || {}, fark = gg.gun && g.tarih ? isGunuFark(gg.gun, g.tarih) : 9;
   const sehir = s.il && g.sehir ? (norm(s.il) === norm(g.sehir) ? 'tutar' : 'tutmaz') : 'yok';
-  return { ad: Math.max(adPuan(s.alici, g.alici), adPuan(s.musteri, g.alici)), fark, tahmini: !!gg.tahmini, sehir, firma: g.firma || '', rakip: rakip ? 1 : 0 };
+  return { ad: Math.max(adPuan(s.alici, g.alici), adPuan(s.musteri, g.alici), adPuan(s.hesap, g.alici)), fark, tahmini: !!gg.tahmini, sehir, firma: g.firma || '', rakip: rakip ? 1 : 0 };
 }
 const kova = o => [o.ad, o.tahmini ? 't' : 'c', Math.max(-1, Math.min(3, o.fark)), o.sehir, o.rakip ? 'r' : '-'].join('|');
 function ogrenIsabet(ogren, o) {
@@ -115,9 +115,10 @@ function ogrenEkle(ogren, o, dogru, ciftAd) {
 function puanla(s, g, ogren) {
   const gg = gonderiGunu(s); if (!gg || !g.tarih) return null;
   // kargo etiketinde teslimat adı yazar: biliniyorsa yalnızca ona bak (üye adı başka bir teslimat adresine giden siparişle karışmasın)
-  let ad = s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici);
+  // hesap (üye) adı da sayılır: fatura/teslimat firma adına, kargo hesap sahibine kesilmiş olabilir
+  let ad = Math.max(s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici), adPuan(s.hesap, g.alici));
   // öğrenilmiş ad eşi (daha önce doğrulanmış): tam eşleşme say
-  const es = ogren && ogren.ad && (ogren.ad[adAnahtar(s.alici || s.musteri)] || ogren.ad[adAnahtar(s.musteri)]);
+  const es = ogren && ogren.ad && (ogren.ad[adAnahtar(s.alici || s.musteri)] || ogren.ad[adAnahtar(s.musteri)] || (s.hesap && ogren.ad[adAnahtar(s.hesap)]));
   if (es && es.includes(adAnahtar(g.alici))) ad = 3;
   if (ad < 2) return null;
   if (g.tarih < gg.cikti) return null; // çıktıdan önce gönderilmiş olamaz
@@ -135,7 +136,7 @@ function puanla(s, g, ogren) {
 function esle(S, G, simdi, ogren) {
   const ad = adaylar(S, simdi), gonderiler = Object.values(G);
   // IdeaSoft'a girilmiş numara kesin bilgidir — ama ad hiç tutmuyorsa (yanlış yapıştırma) değildir
-  const kesin = s => s.takipGirili && G[s.takipGirili] && (adPuan(s.alici || s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.musteri, G[s.takipGirili].alici) > 0);
+  const kesin = s => s.takipGirili && G[s.takipGirili] && (adPuan(s.alici || s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.hesap, G[s.takipGirili].alici) > 0);
   const gecerliOnay = s => s.kargo && s.kargo.onay && !(s.takipGirili && s.kargo.takip === s.takipGirili && !kesin(s));
   const kullanilan = new Set(ad.filter(gecerliOnay).map(s => s.kargo.takip).concat(ad.filter(kesin).map(s => s.takipGirili)));
   const ciftler = [];

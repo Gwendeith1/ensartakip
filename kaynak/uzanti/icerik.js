@@ -163,7 +163,7 @@
       .kop{font:600 11px/1 'Segoe UI',system-ui,sans-serif!important;background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important;padding:3px 9px!important;margin-left:6px!important}
       .kop:hover{background:rgba(255,255,255,.16)!important}
       .git.y{border-color:rgba(255,194,14,.7);color:#FFD866} .git.ar{border-color:rgba(190,160,255,.5);color:#D4C4FF;background:rgba(255,255,255,.06);margin:0}
-      .git:disabled{opacity:.6;cursor:default}
+      .git:disabled{opacity:.6;cursor:default} .git.ukap{border-color:rgba(255,107,91,.55);color:#FFB4A8} .git.ukap:hover{background:rgba(255,107,91,.14)}
 
       .bl a.sip{color:#FFD866;text-decoration:none;border:1px solid rgba(255,216,102,.4);border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap;transition:background .15s}
       .bl a.sip:hover{background:rgba(255,216,102,.14)}
@@ -195,7 +195,7 @@
       .r.uyari{background:rgba(22,22,21,.94)!important;box-shadow:inset 4px 0 0 #FF6B5B,0 22px 44px -14px rgba(0,0,0,.6)!important}
       .r.turuncu{box-shadow:inset 4px 0 0 #F0993E,0 22px 44px -14px rgba(0,0,0,.6)!important}
     </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e"><img src="${ENSAR_E}" alt="E"></div><div class="m"></div></div>`;
-    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes') || n.classList.contains('git') || n.classList.contains('sip')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
+    g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes') || n.classList.contains('git') || n.classList.contains('sip') || n.classList.contains('ukap')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
     (document.body || document.documentElement).appendChild(k);
     kok = k; govde = g;
   }
@@ -240,20 +240,22 @@
         yerel ? `<span class="bl">💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ')' : ''}</span>` : ''
       ].filter(Boolean).join('');
       m.innerHTML = `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
-      kopBagla(m); fBagla();
+      kopBagla(m); fBagla(); ukBagla();
     };
     const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
     const fVar = c.length && !s.fatura && !s.iptal;
     const eskiBek = fVar && new Date(c[0].z).toDateString() !== new Date().toDateString();
     if (aramaForm) return; // form açıkken yeniden çizme
+    const ukBtn = `<button class="git ukap">Düzelttim, uyarıyı kaldır</button>`;
+    const ukBagla = () => { const b = m.querySelector('.ukap'); if (b) b.onclick = async e => { e.stopPropagation(); b.disabled = true; b.textContent = 'Kaldırılıyor…'; const x = await gonder({ no: s.no, tur: 'uyariKapat' }); if (x && x.ok) ciz(true); else { b.disabled = false; b.textContent = 'Olmadı, tekrar dene'; } }; };
     if (s.iptal) kart('gri', 'İptal', '', '');
-    else if (s.takipUyari) kart('kirmizi', 'Takip no başkasının', `${kac2(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${kac2(s.takipUyari.alici || '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt.`, araBtn);
+    else if (s.takipUyari) kart('kirmizi', 'Takip no başkasının', `${kac2(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${kac2(s.takipUyari.alici || '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt. Düzelttiysen uyarıyı kaldır.`, ukBtn + araBtn);
     else if (CIKTISIZ(s)) kart('kirmizi', 'Faturalı, çıktı yok', `Durum "${kac2(s.durum)}" (${gunAdi(s.fatura.z)}), ama kargo bilgisi hiç yazdırılmadı. Paket hazırlandı mı kontrol et; etiketi yazdırınca uyarı kalkar.`, araBtn);
     else if (s.faturaSor && !s.fatura && /kargo|teslim|tamamlan|gönderil|sevk/i.test(s.durum || '')) kart('kirmizi', 'Fatura kesildi mi?', `Durum Hazırlanıyor'a hiç geçmedi, bu yüzden fatura işaretlenmedi. Faturayı kestiysen bas; kesmediysen şimdi kes.`, fBtn + araBtn);
     else if (eskiBek) kart('kirmizi', 'Fatura kesilmedi', `Çıktısı ${gunAdi(c[0].z)} alındı, durum hâlâ "${kac2(s.durum || 'Onaylandı')}". Tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap ya da işaretle.`, fBtn + araBtn);
     else if (KARGO_BEK(s)) kart('turuncu', 'Kargoya verilmedi', `Faturası ${gunAdi(s.fatura.z)} kesildi, durum hâlâ "${kac2(s.durum)}". ${kg ? 'Takip numarası hazır: durumu Kargoya Verildi yap, numarayı yapıştır.' : 'Kargo takip bilgisini girip durumu Kargoya Verildi yap.'}`, araBtn);
     else if (fVar) kart('turuncu', 'Fatura bekliyor', 'Faturayı kesince durumu Hazırlanıyor yap ya da buradan işaretle.', fBtn + araBtn);
-    else if (kg && kg.sorun) kart('kirmizi', kg.sorun, kac2(kg.durumK || ''), araBtn);
+    else if (kg && kg.sorun) kart('kirmizi', kg.sorun, kac2(kg.durumK || '') + ' · Çözüldüyse uyarıyı kaldır.', ukBtn + araBtn);
     else if (kg && kg.teslim && !/teslim|tamamlan/i.test(s.durum || '')) kart('mavi', 'Teslim edildi', 'Kargo teslim edildi: durumu Teslim Edildi yap.', araBtn);
     else kart(d.r === 'kirmizi' ? 'kirmizi' : d.r === 'turuncu' ? 'turuncu' : d.r, d.dl || (c.length ? 'Çıktı alındı' : 'Çıktı alınmadı'), c.length ? '' : 'Yazdır düğmesine basınca çıktı kaydedilir.', araBtn);
     kopBagla(m);
@@ -396,6 +398,9 @@
       span.ensar-etiket .ensar-dl small{font-weight:500;color:#62645F;margin-left:4px}
       span.ensar-etiket .ensar-cip{display:flex;flex-wrap:wrap;gap:3px}
       span.ensar-etiket .ensar-cip > span{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font:600 11px/1.6 'Segoe UI',system-ui,sans-serif;white-space:nowrap;background:#EEEFEB;color:#3d3f3a;border:1px solid transparent}
+      span.ensar-etiket b.fr{font-weight:800;font-size:10px;letter-spacing:.2px;padding:0 5px;border-radius:5px;margin-right:2px;line-height:1.5}
+      span.ensar-etiket b.fr.aras{background:#1F4E9C;color:#fff} span.ensar-etiket b.fr.dhl{background:#FFCC00;color:#D40511}
+      span.ensar-etiket .ensar-cip .ensar-fr{background:transparent!important;border:none!important;padding:0!important}
       span.ensar-etiket .ensar-cip .ensar-kop{cursor:copy;background:#fff;border-color:#CBCDC6;font-variant-numeric:tabular-nums}
       span.ensar-etiket .ensar-cip .ensar-kop:hover{border-color:#1A1A19}
       span.ensar-etiket .ensar-cip .ensar-kop.emin{border-color:#9FD4B2;color:#1B6B3F} span.ensar-etiket .ensar-cip .ensar-kop.belirsiz{border-color:#F0C9A6;color:#9A4A0C;background:#FFF8F1}
@@ -427,6 +432,7 @@
       .u{background:#FCE7E5;color:#7a1712;border-radius:10px;padding:7px 10px;margin:4px 0 8px;font-size:12.5px;font-weight:600}
       .d{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 12px;border-top:1px solid #EEEFEB;background:#FAFAF8}
       .d button{font:600 12.5px/1 'Segoe UI',system-ui,sans-serif;border-radius:9px;padding:0 11px;height:32px;cursor:pointer;border:1px solid #CBCDC6;background:#fff;color:#1A1A19}
+      .d{flex-wrap:wrap} .d button.ukap{color:#A3241E;border-color:#F1B8B2} .d button.ukap:hover{background:#FCE7E5;border-color:#A3241E}
       .d button:hover{border-color:#1A1A19} .d button.sari{background:#FFC20E;border-color:#FFC20E} .d button:disabled{opacity:.6}
     </style><div class="k"></div>`;
     kart.addEventListener('mouseenter', () => clearTimeout(kartZ));
@@ -448,9 +454,10 @@
         ${adim(d.s[3], 'Teslim', kg && kg.teslim ? kisaT(kg.teslim.tarih) + ' ' + kac(kg.teslim.saat || '') + (kg.teslim.alan ? ' · ' + kac(kg.teslim.alan) : '') : d.s[3] === 'ok' ? 'teslim edildi' : '—')}
         ${k.not ? `<div class="n">${kac(k.not)}</div>` : ''}
       </div>
-      <div class="d">${kg ? '<button class="kop">Takip no kopyala</button>' : ''}${c.length && !k.fatura && !k.iptal ? '<button class="sari fat">Faturayı kestim</button>' : ''}<button class="ac">Siparişi aç</button></div>`;
+      <div class="d">${d.grup === 'uyari' ? '<button class="ukap" title="Uyarıyı düzelttiysen kaldır; aynı uyarı geri gelmez">Düzelttim, kaldır</button>' : ''}${kg ? '<button class="kop">Takip no kopyala</button>' : ''}${c.length && !k.fatura && !k.iptal ? '<button class="sari fat">Faturayı kestim</button>' : ''}<button class="ac">Siparişi aç</button></div>`;
     const kb = kartG.querySelector('.kop'); if (kb) kb.onclick = () => navigator.clipboard.writeText(kg.takip).then(() => { kb.textContent = '✓ Kopyalandı'; });
     const fb = kartG.querySelector('.fat'); if (fb) fb.onclick = async () => { fb.disabled = true; fb.textContent = 'Kaydediliyor…'; const r = await yolla('/siparis', { tur: 'fatura', no, uz: SURUM, host: location.hostname }); if (r && r.ok && r.veri) { listeKayit[no] = r.veri; fb.textContent = '✓ İşaretlendi'; const L2 = listeTablosu(); if (L2) listeEtiketle(L2, listeSatirlari(L2)); listeCiz(); } else fb.textContent = 'Olmadı, tekrar dene'; };
+    const ub = kartG.querySelector('.ukap'); if (ub) ub.onclick = async () => { ub.disabled = true; ub.textContent = 'Kaldırılıyor…'; const r = await yolla('/siparis', { tur: 'uyariKapat', no, uz: SURUM, host: location.hostname }); if (r && r.ok && r.veri) { listeKayit[no] = r.veri; ub.textContent = '✓ Kaldırıldı'; const L2 = listeTablosu(); if (L2) listeEtiketle(L2, listeSatirlari(L2)); listeCiz(); setTimeout(() => kartGizle(0), 700); } else { ub.disabled = false; ub.textContent = 'Olmadı, tekrar dene'; } };
     kartG.querySelector('.ac').onclick = () => { const a = x.tr.querySelector('a[href*="order"],a[href]'); if (a) a.click(); };
     kart.style.display = 'block';
     const r = et.getBoundingClientRect(), w = 300, h = kartG.querySelector('.k').offsetHeight || 280;
@@ -496,7 +503,8 @@
       if (d.grup) (listeGrup[d.grup] ||= []).push(tr);
       if (!k && !d.dl) return;
       const cip = [];
-      if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala">🚚${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
+      if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${kg.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo'} · ${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala"><b class="fr ${kg.firma === 'dhl' ? 'dhl' : 'aras'}">${kg.firma === 'dhl' ? 'DHL' : 'Aras'}</b>${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
+      else if (k && k.firmaGirili) cip.push(`<span class="ensar-fr" title="Siparişe girilen kargo firması"><b class="fr ${/dhl/i.test(k.firmaGirili) ? 'dhl' : 'aras'}">${/dhl/i.test(k.firmaGirili) ? 'DHL' : /aras/i.test(k.firmaGirili) ? 'Aras' : kac(k.firmaGirili.slice(0, 10))}</b></span>`);
       const kargoN = c.filter(y => /kargo/i.test(y.b || '')).length;
       if (kargoN > 1) cip.push(`<span class="k" title="Kargo bilgisi ${kargoN} kez yazdırıldı: aynı paket iki kez hazırlanmasın">${kargoN} kez çıktı</span>`);
       const bz = k && (k.benzer || []).filter(n => !(k.benzerOk || []).includes(n));
@@ -768,6 +776,7 @@
     if (Date.now() - sonFlas < 800) return; sonFlas = Date.now();
     gonder(Object.assign({ tur: 'cikti', buton: t }, s), true);
   }, true);
+  try { chrome.runtime.onMessage.addListener(m => { if (m && m.ensarTazele === 'ideasoft' && canli()) { listeZaman = 0; listeAnahtar = ''; sonAnahtar = ''; degisti = true; hemen(); } }); } catch (e) {}
   const zaman = setInterval(() => { try { tara(); } catch (e) {} }, 1500);
   setTimeout(() => { try { tara(); } catch (e) {} }, 600);
 })();

@@ -72,15 +72,23 @@ function kuyrukAktar() {
   return aktariliyor;
 }
 
+// bir sekmede kayıt değişince diğer sekmeler beklemeden tazelensin (Aras/DHL raporu ↔ IdeaSoft listesi)
+const DUYUR_SON = {}, LISTE_DURUM = {};
+function duyur(hedef, haric) { clearTimeout(DUYUR_SON[hedef]); DUYUR_SON[hedef] = setTimeout(() => duyur2(hedef, haric), 500); } // art arda gelenler birleşir, hiçbiri düşmez
+async function duyur2(hedef, haric) {
+  const url = hedef === 'ideasoft' ? ['https://*.myideasoft.com/*', 'https://127.0.0.1:8443/*'] : ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'];
+  let l = []; try { l = await chrome.tabs.query({ url }); } catch (e) {}
+  for (const t of l) if (t.id !== haric) { try { chrome.tabs.sendMessage(t.id, { ensarTazele: hedef }, () => void chrome.runtime.lastError); } catch (e) {} }
+}
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     const yol = String(m && m.yol || '');
     if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet)(\?|$)/.test(yol)) return cevap({ ok: false });
-    if (yol === '/kargo') { try { const v = await sunucu('/kargo', m.govde || {}); cevap({ ok: true, veri: v }); } catch (e) { cevap({ ok: false, hata: String(e.message || 'baglanti') }); } return; }
+    if (yol === '/kargo') { try { const v = await sunucu('/kargo', m.govde || {}); cevap({ ok: true, veri: v }); duyur('ideasoft', gonderen && gonderen.tab && gonderen.tab.id); } catch (e) { cevap({ ok: false, hata: String(e.message || 'baglanti') }); } return; }
     if (yol === '/arama') { try { const v = await sunucu('/arama', m.govde || {}); await sakla(v); cevap({ ok: !!v, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     if (yol === '/liste') {
       const satirlar = (m.govde && m.govde.satirlar || []).filter(x => x && x.no);
-      try { await kuyrukAktar(); const v = await sunucu('/liste', { satirlar, uz: m.govde.uz || '', host: String(m.govde.host || (gonderen && gonderen.url ? new URL(gonderen.url).hostname : '')) }); if (!v || v.yok) return cevap({ ok: true, veri: {} }); cevap({ ok: true, veri: v }); toptanSakla(v).catch(() => {}); return; }
+      try { await kuyrukAktar(); const v = await sunucu('/liste', { satirlar, uz: m.govde.uz || '', host: String(m.govde.host || (gonderen && gonderen.url ? new URL(gonderen.url).hostname : '')) }); if (!v || v.yok) return cevap({ ok: true, veri: {} }); cevap({ ok: true, veri: v }); if (satirlar.some(x => LISTE_DURUM[x.no] !== undefined && LISTE_DURUM[x.no] !== x.durum)) duyur('kargo'); satirlar.forEach(x => { LISTE_DURUM[x.no] = x.durum; }); toptanSakla(v).catch(() => {}); return; }
       catch (e) { /* program kapalı: yalnızca tarayıcıdaki kayıtlarla etiketle */ }
       const anahtarlar = satirlar.map(x => 's:' + String(x.no).replace(/\D/g, ''));
       const yerel = await chrome.storage.local.get(anahtarlar), sonuc = {};
@@ -94,8 +102,11 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
     try {
       const kalan = await kuyrukAktar();
       if (kalan) throw new Error('kuyruk dolu');
+      const once = await al('s:' + no);
       const v = await sunucu(yol, o); await sakla(v);
       cevap({ ok: true, veri: v });
+      // yalnızca gerçekten bir şey değiştiyse duyur (görüş tekrarları sekmeler arasında döngü kurmasın)
+      if (v && ((o.tur && o.tur !== 'gorus') || !once || once.durum !== v.durum || once.takipGirili !== v.takipGirili)) duyur('kargo', gonderen && gonderen.tab && gonderen.tab.id);
     } catch (e) {
       const s = yerelIsle(await al('s:' + no), o); await sakla(s);
       const q = (await al('kuyruk')) || [];

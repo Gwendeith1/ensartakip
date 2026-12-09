@@ -1,7 +1,7 @@
 [
-  {"tip": "iyilesti", "metin": "IdeaSoft'taki kargo takip kutusu yenilendi: firma, eşleşmenin emin olup olmadığı ve takip numarası büyük ve okunaklı."},
-  {"tip": "yeni", "metin": "Kargo kutusu alandaki numarayı canlı denetler: doğruysa yeşil, farklıysa kırmızı uyarı; firma yanlış seçiliyse söyler."},
-  {"tip": "yeni", "metin": "\"Kopyala ve alana yapıştır\": numarayı kopyalar ve imleci takip numarası alanına götürür, yalnızca Ctrl+V kalır."},
-  {"tip": "iyilesti", "metin": "Çift çıktı ve aynı müşteri uyarı pencereleri yeni tasarımda; aynı müşterinin diğer siparişine tek tıkla gidilir."},
-  {"tip": "iyilesti", "metin": "Kargo penceresi açıkken sol alttaki Ensar kutusu üstüne binmesin diye kendiliğinden küçülür."}
+  {"tip": "yeni", "metin": "Uyarıyı kaldır: \"Takip no başkasının\" ve kargo sorunu uyarılarını düzelttiysen IdeaSoft'ta kartın üstünden kaldırabilirsin; aynı uyarı geri gelmez."},
+  {"tip": "iyilesti", "metin": "Takip numarası sonradan düzeltilen ve teslim edilen siparişlerde uyarı kendiliğinden kalkıyor."},
+  {"tip": "iyilesti", "metin": "Kargo eşleştirmesi artık hesap (üye) adına da bakıyor: fatura/teslimat firma adına olup kargo kişi adına gidenler \"kontrol et\"te kalmaz."},
+  {"tip": "iyilesti", "metin": "Aras/DHL raporu ile IdeaSoft sekmeleri birbirini beklemeden tazeliyor: birinde değişen sayılar diğerine hemen yansır."},
+  {"tip": "yeni", "metin": "IdeaSoft listesinde her siparişin kargo firması (Aras / DHL) takip numarasının yanında yazıyor."}
 ]

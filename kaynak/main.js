@@ -364,7 +364,7 @@ function sipIsle(o) {
   const S = sipYukle(), z = Date.now();
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
-  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40);
+  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80);
   let takipDegisti = false;
   if (o.takipGirili !== undefined) { const t = String(o.takipGirili || '').replace(/\s/g, '').slice(0, 30); if (/^[A-Za-z0-9-]{8,30}$/.test(t) && t !== s.takipGirili) { s.takipGirili = t; takipDegisti = true; } }
   if (o.firmaGirili && o.firmaGirili !== s.firmaGirili) { s.firmaGirili = String(o.firmaGirili).slice(0, 40); takipDegisti = true; }
@@ -372,6 +372,7 @@ function sipIsle(o) {
   s.son = z;
   if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
   if (o.tur === 'liste' && !s.kaynak) s.kaynak = 'liste';
+  if (o.tur === 'uyariKapat') { uyariKapat(s); try { const oz = kargoOzet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', oz); } catch (e) {} }
   if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true, d: 'eklenti' }; delete s.faturaSor; }
   if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
   if (o.durum) {
@@ -390,6 +391,7 @@ function sipIsle(o) {
     }
   }
   if (o.musteri || o.telefon || o.alici || !s.benzer) mukerrerHesapla(sipYukle());
+  if (takipDegisti) uyariTemizle(s);
   if (takipDegisti && kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); // girilen numara tahminle karşılaştırılsın
   if (!o.toplu) { sipKaydet(); sipYay(s); }
   return s;
@@ -463,7 +465,7 @@ function sipListeIsle(satirlar) {
       const st = KE.siparisTarihi(o.tarih); if (!st || st.gun < KE.isoGun(Date.now() - 10 * 86400000)) return;
       S[no] = { no, ilk: Date.now(), cikti: [], durumlar: [], kapaliGeldi: true, kaynak: 'liste', fatura: { z: Date.now(), d: durumTemiz(o.durum), oto: true, ilkGorus: true } }; yeniKapali = true;
     }
-    sonuc[no] = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true }));
+    sonuc[no] = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true, hesap: o.musteri })); // listedeki ad = hesap (üye) adı
   });
   mukerrerHesapla(S);
   if (yeniKapali && Object.keys(kargoYukle().G).length) kargoUygula(); // yeni gelenler hemen eşleşsin (sonuc aynı nesneler)
@@ -521,6 +523,19 @@ function kargoOzet() {
   o.yolda = o.yoldaHam.filter(y => y.guncel); o.yoldaBilinmez = o.yoldaHam.filter(y => !y.guncel).length; delete o.yoldaHam;
   return o;
 }
+// "uyarıyı kaldır": takip uyarısı ve kargo sorunu kullanıcı tarafından kapatılabilir; aynı numara/sorun geri gelmez
+function uyariKapat(s) {
+  let d = false;
+  if (s.takipUyari) { s.uyariKapat = s.takipUyari.takip; delete s.takipUyari; d = true; }
+  if (s.kargo && s.kargo.sorun) { s.sorunKapat = s.kargo.takip + '|' + s.kargo.sorun; s.kargo.sorun = ''; d = true; }
+  return d;
+}
+function uyariTemizle(s) {
+  let d = false;
+  if (s.takipUyari && (s.uyariKapat === s.takipUyari.takip || (s.hesap && KE.adPuan(s.hesap, s.takipUyari.alici) > 0) || (s.takipGirili && s.takipGirili !== s.takipUyari.takip) || (s.kargo && s.kargo.takip !== s.takipUyari.takip && (s.kargo.teslim || s.kargo.onay) && /teslim|tamamlan/i.test(s.durum || '')))) { delete s.takipUyari; d = true; }
+  if (s.kargo && s.kargo.sorun && s.sorunKapat === s.kargo.takip + '|' + s.kargo.sorun) { s.kargo.sorun = ''; d = true; }
+  return d;
+}
 function kargoUygula(ic) {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
   K.ogren ||= {}; let ogrenDegisti = false, tekrar = false;
@@ -535,8 +550,8 @@ function kargoUygula(ic) {
       if (girili || /dhl/i.test(s.firmaGirili || '')) s.dogrulama = tahmin === s.takipGirili ? { dogru: true, z: simdi } : { dogru: false, tahmin, gercek: s.takipGirili, z: simdi };
     }
     // girilen numara bu siparişin alıcısına mı ait? (yanlış yapıştırma): ad hiç tutmuyorsa uyar, öğrenmeye katma
-    const yanlisNo = girili && KE.adPuan(s.alici || s.musteri, girili.alici) === 0 && KE.adPuan(s.musteri, girili.alici) === 0;
-    if (yanlisNo) { const sahip = Object.values(S).find(o => o && o !== s && ((o.takipGirili === s.takipGirili && !o.takipUyari) || (o.kargo && o.kargo.takip === s.takipGirili && o.kargo.onay && o.no !== s.no)));
+    const yanlisNo = girili && KE.adPuan(s.alici || s.musteri, girili.alici) === 0 && KE.adPuan(s.musteri, girili.alici) === 0 && KE.adPuan(s.hesap, girili.alici) === 0;
+    if (yanlisNo && s.uyariKapat !== s.takipGirili) { const sahip = Object.values(S).find(o => o && o !== s && ((o.takipGirili === s.takipGirili && !o.takipUyari) || (o.kargo && o.kargo.takip === s.takipGirili && o.kargo.onay && o.no !== s.no)));
       s.takipUyari = { takip: s.takipGirili, alici: girili.alici, tarih: girili.tarih, firma: girili.firma, z: (s.takipUyari && s.takipUyari.z) || simdi, sahip: sahip ? sahip.no : '' }; }
     else if (s.takipUyari) delete s.takipUyari;
     // öğrenme: IdeaSoft'a girilen numara kesin cevap → doğru çifti (ve yanlış tahmini) örnek olarak sakla (sipariş başına bir kez)
@@ -562,6 +577,11 @@ function kargoUygula(ic) {
     if (!s || !s.no || aday.has(s.no) || !s.kargo) continue; const g = K.G[s.kargo.takip]; if (!g) continue;
     const eski = JSON.stringify(s.kargo), y = kargoBilgi(g); s.kargo.sorun = y.sorun; s.kargo.durumK = y.durumK; s.kargo.teslim = y.teslim;
     if (JSON.stringify(s.kargo) !== eski) degisen[s.no] = s;
+  }
+  // kullanıcının "düzelttim" dediği uyarılar ve yanlışlığı sonradan giderilmiş takip uyarıları
+  for (const s of Object.values(S)) {
+    if (!s || !s.no) continue;
+    if (uyariTemizle(s)) degisen[s.no] = s;
   }
   if (ogrenDegisti) kargoKaydet();
   if (tekrar && !ic) return kargoUygula(true);
@@ -879,6 +899,7 @@ function ipcKur() {
       if (deger) { s.kargo.onay = Date.now(); s.kargo.emin = true; sipKaydet(); kargoUygula(); return s; }
       s.kargoRed = (s.kargoRed || []).concat(s.kargo.takip).slice(-10); delete s.kargo; sipKaydet(); kargoUygula(); return s;
     }
+    if (alan === 'uyariKapat') { uyariKapat(s); sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'aramaBitti' && s.arama) { if (deger) s.arama.bitti = Date.now(); else delete s.arama.bitti; sipYay(s); }
     sipKaydet(); return s;
   });

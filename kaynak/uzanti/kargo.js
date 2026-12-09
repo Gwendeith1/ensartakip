@@ -208,7 +208,7 @@
     const l = satirlar(document, T); if (!l.length) return;
     const metin = document.body.innerText || '', ar = aralik(metin, l);
     const anahtar = JSON.stringify([ar, l]);
-    if (anahtar === sonAnahtar && Date.now() - sonZ < 10 * 60000) { satirEtiketle(sonV); return; }
+    if (anahtar === sonAnahtar && Date.now() - sonZ < 2 * 60000) { satirEtiketle(sonV); return; }
     sonAnahtar = anahtar; sonZ = Date.now();
     rozet({ durum: 'okuyor' });
     const te = TE_SAYFA(document);
@@ -225,6 +225,7 @@
     sonV = v; satirEtiketle(v);
     rozet(v);
   }
+  try { chrome.runtime.onMessage.addListener(m => { if (m && m.ensarTazele === 'kargo' && canli()) { sonAnahtar = ''; degisti = true; tara().catch(() => {}); } }); } catch (e) {}
   const zaman = setInterval(() => { tara().catch(() => {}); }, 2000);
   setTimeout(() => { tara().catch(() => {}); }, 800);
 })();
