@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.16.1",
+    "tarih": "2026-12-09",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Eklenti daha hızlı: sayfa değişince 1,5 sn beklemeden çeyrek saniyede tepki verir; Kargoya Verildi penceresi açılınca kutu hemen gelir; liste sayfasında etiketler programın yanıtı beklenmeden önce eldeki bilgiyle çıkar"
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Eklenti sayfayı daha az yorar: IdeaSoft listesi ve Aras/DHL raporu taranırken gereksiz ölçümler elendi (yaklaşık 3 kat hızlı); rapor değişmediyse Aras/DHL sayfası her 2 saniyede yeniden taranmaz"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Liste sayfasında siparişler tarayıcı deposuna satır satır yazıldığı için etiketler gecikiyordu; artık tek seferde yazılır. Eski kayıt temizliği dakikada bir değil günde birkaç kez çalışır"
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Liste sayfasının adresi programa iletilmiyordu; 'yalnızca IdeaSoft'tan gelen veriyi kabul et' koruması artık liste sayfasında da tam çalışır"
+      }
+    ]
+  },
+  {
     "surum": "1.16.0",
     "tarih": "2026-12-09",
     "notlar": [

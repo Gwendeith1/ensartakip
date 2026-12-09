@@ -149,7 +149,7 @@
     r.classList.toggle('k', kucult);
     r.classList.remove('uyari', 'turuncu');
     if (okunamadi) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan bu sayfayı okuyamadı</b><small>Sipariş numarası bulunamadı; bu sayfada çift çıktı kilidi çalışmıyor. Ekran görüntüsünü gönder.</small>`; return; }
-    if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Bu sayfayı yenile (F5), sonra devam et</small>`; return; }
+    if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Yeni sürüm birkaç saniye içinde kendiliğinden yüklenir; bu kutu kalırsa sayfayı yenile (F5)</small>`; return; }
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const s = sonKayit; if (!s) { m.innerHTML = '<b>Ensar Asistan</b><small>Sipariş okunuyor…</small>'; return; }
     const c = s.cikti || [];
@@ -241,10 +241,12 @@
   const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
   const norm = t => kucuk(temiz(t)).replace(/[çğıöşüâîû]/g, c => TR[c]).replace(/[^\p{L} ]/gu, '').replace(/\s+/g, ' ').trim();
   const BASLIK = { id: 'id', ref: 'ref no', ad: 'adi soyadi', du: 'siparis durumu', tar: 'siparis tarihi', top: 'toplam', not: 'siparis notu', od: 'odeme turu' };
+  const BASLIK_ILK = /^\s*(ID|Ref|Ad|Sipari|Toplam|Ödeme|Odeme)/i;
   function listeTablosu() {
     const aday = {};
     for (const e of document.querySelectorAll('th,td,div,span,p,label,button,a,b,strong')) {
       if (e.childElementCount > 3) continue;
+      const tc = e.textContent; if (!tc || tc.length > 60 || !BASLIK_ILK.test(tc)) continue; // ucuz ön eleme (innerText sayfayı yeniden ölçtürür)
       const t = e.innerText; if (!t || t.length > 30) continue;
       const n = norm(t);
       for (const k in BASLIK) if (n === BASLIK[k]) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0) (aday[k] ||= []).push({ e, r }); }
@@ -263,7 +265,8 @@
   function listeSatirlari(L) {
     const idR = L.sutun.id, sonuc = [], gorulen = new Set();
     for (const e of document.querySelectorAll('a,span,div,td,p,b,strong')) {
-      if (e.childElementCount > 1 || e.closest('.ensar-etiket')) continue;
+      if (e.childElementCount > 1) continue;
+      const tc = e.textContent; if (!tc || tc.length > 40 || !/^\s*#?\s*\d{4,9}\s*$/.test(tc) || e.closest('.ensar-etiket')) continue; // ucuz ön eleme
       const t = temiz(e.innerText); if (!/^\d{4,9}$/.test(t)) continue;
       if ([...e.children].some(c => temiz(c.innerText) === t)) continue; // en içteki öğeyi al
       const r = e.getBoundingClientRect(); if (!r.width || r.top < L.alt - 2) continue;
@@ -343,6 +346,7 @@
     const eksik = satirlar.some(({ tr }) => !tr.querySelector('.ensar-etiket')) && Object.keys(listeKayit).length;
     if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); return; }
     listeAnahtar = anahtar; listeZaman = Date.now();
+    if (eksik) listeEtiketle(L, satirlar); // sayfa değişti: önce eldeki bilgiyle hemen göster, sonra tazele
     const x = await yolla('/liste', { satirlar: satirlar.map(y => y.o), uz: SURUM, host: location.hostname });
     baglanti = !!x.ok; listeKayit = x.veri || {};
     listeEtiketle(L, listeSatirlari(L)); rozetKur(); listeCiz();
@@ -351,7 +355,7 @@
     if (!kok) return;
     const r = govde.querySelector('.r'), m = govde.querySelector('.m'); r.classList.remove('uyari', 'turuncu');
     r.classList.toggle('k', kucult);
-    if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Bu sayfayı yenile (F5), sonra devam et</small>`; return; }
+    if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Yeni sürüm birkaç saniye içinde kendiliğinden yüklenir; bu kutu kalırsa sayfayı yenile (F5)</small>`; return; }
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const o = listeOzet || { nC: 0, nB: 0, nY: 0 };
     if (o.nX) r.classList.add('uyari'); else if (o.nB) r.classList.add('turuncu');
@@ -372,7 +376,8 @@
   function alanBul(baslik) {
     let en = null;
     for (const e of document.querySelectorAll('label,div,span,p,h1,h2,h3,h4,h5')) {
-      if (e.childElementCount > 2 || e.closest('.ensar-etiket')) continue;
+      if (e.childElementCount > 2) continue;
+      const tc = e.textContent; if (!tc || tc.length > 60 || norm(tc).indexOf(baslik) < 0 || e.closest('.ensar-etiket')) continue; // ucuz ön eleme
       if (norm(e.innerText) !== baslik || !gorunur(e)) continue;
       let k = e.parentElement;
       for (let i = 0; i < 4 && k; i++, k = k.parentElement) {
@@ -456,13 +461,15 @@
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
   const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet');
-  const gozcu = new MutationObserver(kay => { if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) degisti = true; })
+  let hemenZ = null; const hemen = () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, 250); };
+  const gozcu = new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; hemen(); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  document.addEventListener('input', e => { if (!(e.target && e.target.closest && e.target.closest('.ensar-etiket'))) degisti = true; }, true);
+  document.addEventListener('click', () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, 350); }, true); // tıklayınca açılan pencere için beklemeden bak
+  document.addEventListener('input', e => { if (!(e.target && e.target.closest && e.target.closest('.ensar-etiket'))) { degisti = true; hemen(); } }, true);
   function tara() {
     // uzantı güncellendi/yeniden yüklendi: bu kopya artık çalışmasın (yenisi sekmeye takılır)
     if (!canli()) { clearInterval(zaman); try { gozcu.disconnect(); } catch (e) {} koptu = true; try { if (listeOzet) listeCiz(); else ciz(); } catch (e) {} return; }
-    try { doldurucu(); } catch (e) {}
+    try { doldurucu(); } catch (e) {} // pencere yalnızca görünürlüğü değişerek açılabilir: her turda bak (ön elemeli, hafif)
     if (!degisti && Date.now() - sonTam < 20000) return;
     degisti = false; sonTam = Date.now();
     const L = listeTablosu();

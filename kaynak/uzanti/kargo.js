@@ -29,7 +29,9 @@
   function tablo(belge) {
     const aday = {}, BASLIK_ = TE_SAYFA(belge) ? Object.assign({}, BASLIK, TE_EK) : BASLIK;
     for (const e of belge.querySelectorAll('td,th,div,span,a,b')) {
-      const t = e.innerText; if (!t || t.length > 30 || e.childElementCount > 4) continue;
+      if (e.childElementCount > 4) continue;
+      const tc = e.textContent; if (!tc || tc.length > 60) continue; // ucuz ön eleme
+      const t = e.innerText; if (!t || t.length > 30) continue;
       const k = BASLIK_[norm(t)]; if (!k) continue;
       const r = (e.closest('td,th') || e).getBoundingClientRect(); if (!r.width || !r.height) continue;
       if (!aday[k] || r.width * r.height < aday[k].width * aday[k].height) aday[k] = r;
@@ -49,6 +51,7 @@
     const tk = T.sutun.takip, sonuc = [], gorulen = new Set();
     for (const e of belge.querySelectorAll('td,div,span,a,nobr')) {
       if (e.childElementCount > 2) continue;
+      const tc = e.textContent; if (!tc || tc.length > 40 || !/^\s*\d{9,16}\s*$/.test(tc)) continue; // ucuz ön eleme
       const t = temiz(e.innerText); if (!/^\d{9,16}$/.test(t)) continue;
       if ([...e.children].some(c => temiz(c.innerText) === t)) continue;
       const r = e.getBoundingClientRect(); if (!r.width || r.top < T.alt - 2) continue;
@@ -120,10 +123,18 @@
   if (window.top === window) window.addEventListener('message', e => { const v = e.data && e.data.__ensarKargo; if (v && typeof v === 'object') rozet(v); });
 
   // ---------- izleme ----------
-  let sonAnahtar = '', sonZ = 0;
+  let sonAnahtar = '', sonZ = 0, degisti = true, sonTam = 0, calisiyor = false, hemenZ = null;
+  const bizim = n => n.nodeType === 1 && (n.id === 'ensar-asistan-kargo' || n.id === 'ensar-asistan-yazdir');
+  try { new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; clearTimeout(hemenZ); hemenZ = setTimeout(() => { tara().catch(() => {}); }, 400); } })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
   async function tara() {
     if (!canli()) { clearInterval(zaman); return; }
-    if (!document.body) return;
+    if (!document.body || calisiyor) return;
+    if (!degisti && Date.now() - sonTam < 60000) return; // rapor değişmedi: yeniden ölçme
+    degisti = false; sonTam = Date.now(); calisiyor = true;
+    try { await tara2(); } finally { calisiyor = false; }
+  }
+  async function tara2() {
     const T = tablo(document); if (!T) return;
     const l = satirlar(document, T); if (!l.length) return;
     const metin = document.body.innerText || '', ar = aralik(metin, l);

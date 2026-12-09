@@ -32,6 +32,8 @@ function simgeGuncelle() {
   }, 300);
 }
 async function sakla(s) { if (s && s.no) { await chrome.storage.local.set({ ['s:' + s.no]: s }); simgeGuncelle(); } }
+// çok kaydı tek seferde yaz (liste sayfası: satır satır yazmak etiketleri geciktiriyordu)
+async function toptanSakla(v) { const o = {}; for (const k in v) if (v[k] && v[k].no) o['s:' + v[k].no] = v[k]; if (Object.keys(o).length) { await chrome.storage.local.set(o); simgeGuncelle(); } }
 chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(simgeGuncelle);
 chrome.runtime.onInstalled && chrome.runtime.onInstalled.addListener(simgeGuncelle);
 
@@ -78,7 +80,7 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
     if (yol === '/arama') { try { const v = await sunucu('/arama', m.govde || {}); await sakla(v); cevap({ ok: !!v, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     if (yol === '/liste') {
       const satirlar = (m.govde && m.govde.satirlar || []).filter(x => x && x.no);
-      try { await kuyrukAktar(); const v = await sunucu('/liste', { satirlar, uz: m.govde.uz || '' }); for (const k in v) await sakla(v[k]); }
+      try { await kuyrukAktar(); const v = await sunucu('/liste', { satirlar, uz: m.govde.uz || '', host: String(m.govde.host || (gonderen && gonderen.url ? new URL(gonderen.url).hostname : '')) }); if (!v || v.yok) return cevap({ ok: true, veri: {} }); cevap({ ok: true, veri: v }); toptanSakla(v).catch(() => {}); return; }
       catch (e) { /* program kapalı: yalnızca tarayıcıdaki kayıtlarla etiketle */ }
       const anahtarlar = satirlar.map(x => 's:' + String(x.no).replace(/\D/g, ''));
       const yerel = await chrome.storage.local.get(anahtarlar), sonuc = {};
@@ -130,6 +132,8 @@ chrome.alarms && chrome.alarms.onAlarm.addListener(async a => {
   if (a.name !== 'aktar') return;
   await surumDenetle();
   await kuyrukAktar();
+  if (Date.now() - ((await al('sonTemizlik')) || 0) < 6 * 3600000) return; // eski kayıt temizliği günde birkaç kez yeter
+  await chrome.storage.local.set({ sonTemizlik: Date.now() });
   const hepsi = await chrome.storage.local.get(null), sinir = Date.now() - 60 * 86400000;
   const sil = Object.keys(hepsi).filter(k => k.startsWith('s:') && (hepsi[k].son || 0) < sinir);
   if (sil.length) await chrome.storage.local.remove(sil);
