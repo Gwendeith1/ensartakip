@@ -825,6 +825,24 @@ function ipcKur() {
   ipcMain.handle('gorev-kapat', () => { if (gorevPencere && !gorevPencere.isDestroyed()) gorevPencere.hide(); return true; });
   ipcMain.handle('gorev-tus', (e, acc) => { const eski = ayar.gorevTus; ayar.gorevTus = acc || ''; const r = tusKaydet(); if (!r.gorev) { ayar.gorevTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.gorev }; });
   ipcMain.handle('siparisler', () => sipYukle());
+  // kurumsal PDF: arayüzün hazırladığı HTML gizli pencerede A4 PDF'e çevrilir, Raporlar klasörüne yazılır ve açılır
+  ipcMain.handle('pdf-kaydet', async (e, o) => {
+    let w = null;
+    try {
+      if (!o || typeof o.html !== 'string' || o.html.length > 4e6) return { ok: false, hata: 'gecersiz' };
+      w = new BrowserWindow({ show: false, width: 900, height: 1200, webPreferences: { javascript: false, sandbox: true } });
+      await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(o.html));
+      const pdf = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.45, bottom: 0.6, left: 0.45, right: 0.45 },
+        displayHeaderFooter: true, headerTemplate: '<span></span>',
+        footerTemplate: `<div style="width:100%;font:8px 'Segoe UI',Arial,sans-serif;color:#8a8a85;padding:0 34px;display:flex;justify-content:space-between"><span>${String(o.alt || 'Ensar Asistan').replace(/[<>&]/g, '')}</span><span>Sayfa <span class="pageNumber"></span> / <span class="totalPages"></span></span></div>` });
+      const ad = String(o.ad || 'rapor.pdf').replace(/[\\/:*?"<>|]/g, '-').slice(0, 120);
+      const yol = path.join(klasor('Raporlar'), ad.endsWith('.pdf') ? ad : ad + '.pdf');
+      fs.writeFileSync(yol, pdf);
+      if (!TEST) shell.openPath(yol);
+      return { ok: true, yol };
+    } catch (err) { return { ok: false, hata: String(err && err.message || err) }; }
+    finally { try { if (w && !w.isDestroyed()) w.destroy(); } catch (x) {} }
+  });
   ipcMain.handle('siparis-isaret', (e, no, alan, deger) => {
     const S = sipYukle(), s = S[String(no)]; if (!s) return null;
     if (alan === 'sil') { delete S[s.no]; sipKaydet(); return { silindi: s.no }; }

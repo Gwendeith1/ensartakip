@@ -1,6 +1,7 @@
 // Ensar Asistan — IdeaSoft sipariş sayfası okuyucu.
 // Yalnızca sayfada hem "Ref No:" hem "Sipariş Durumu" yazıyorsa çalışır; başka sitelerde hiçbir şey yapmaz.
 (() => {
+  const ENSAR_E = 'data:image/webp;base64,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';
   if (window.__ensarSiparis) return; window.__ensarSiparis = true;
   // uzantı güncellenince eski betiğin bıraktığı kutu/etiketler: temizle (yenisi çizecek)
   document.querySelectorAll('#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir').forEach(e => e.remove());
@@ -124,7 +125,19 @@
       .krg{display:block;margin-top:5px;color:#bfe3ff} .krg b{color:#fff;letter-spacing:.3px} .krg .tsl{color:#9fe0b6}
       .kop{font:inherit;font-size:11.5px;font-weight:800;background:#FFC20E;color:#1E1E1E;border:none;border-radius:6px;padding:1px 8px;margin-left:4px;cursor:pointer}
       .arf .al{display:flex;gap:6px} .arf .al button{font:inherit;font-weight:800;font-size:12.5px;border:none;border-radius:7px;padding:5px 12px;cursor:pointer} .arf .kay{background:#FFC20E;color:#1E1E1E} .arf .vz{background:#444;color:#fff}
-    </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e">E</div><div class="m"></div></div>`;
+
+      /* Ensar Asistan 2: buzlu koyu kart, logo işareti */
+      .r{background:rgba(22,22,21,.93)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.09)!important;border-bottom:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important;box-shadow:0 22px 44px -14px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.2)!important;padding:10px 14px 10px 10px!important;gap:11px!important;transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s}
+      .r:hover{transform:translateY(-1px)}
+      .e{background:#FFC20E!important;width:32px!important;height:32px!important;border-radius:10px!important;box-shadow:0 6px 14px -6px rgba(255,194,14,.7)}
+      .e img{width:18px;height:auto;display:block}
+      .m b{color:#fff!important;font-weight:700} .m small{color:#b9b9b3!important}
+      .r.k{padding:5px!important}
+      .r.uyari{background:rgba(160,30,24,.95)!important}
+      .r.turuncu{box-shadow:0 22px 44px -14px rgba(0,0,0,.6),inset 0 -3px 0 #E8833A!important}
+      .kutu{border-radius:18px!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)!important}
+      .ka button{border-radius:11px!important}
+    </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e"><img src="${ENSAR_E}" alt="E"></div><div class="m"></div></div>`;
     g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
     (document.body || document.documentElement).appendChild(k);
     kok = k; govde = g;

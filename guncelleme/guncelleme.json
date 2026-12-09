@@ -1,6 +1,6 @@
 {
-  "surum": "1.17.0",
-  "programSurum": "1.16.0",
+  "surum": "1.18.0",
+  "programSurum": "1.18.0",
   "tarih": "2026-12-09",
   "notlar": [
     {
@@ -29,14 +29,14 @@
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.17.0.ensar",
-    "sha256": "b0334b5193e7a56ce0daf71826eb8d7ddac678ab69d78e4e3fc8ce1d72714bb7",
-    "boyut": 534341
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.18.0.ensar",
+    "sha256": "a2951881a7df00eec07598b766c8f23d62ed63dc9b5f6b81798ffdfb5c9782b4",
+    "boyut": 655672
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.16.0.exe",
-    "sha256": "fea2f3df3227542d5412e34722804d58a8d5fab27983f47312d29fa3ccc6a492",
-    "boyut": 74521206,
-    "programSurum": "1.16.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.18.0.exe",
+    "sha256": "984fe9586e9f26a03dda1079763cfe41bb3a5863252178d748ec727d73a9875e",
+    "boyut": 74597866,
+    "programSurum": "1.18.0"
   }
 }
