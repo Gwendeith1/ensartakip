@@ -192,8 +192,8 @@
       .arf .sa button.s{background:#FFC20E!important;color:#1A1A19!important;border-color:#FFC20E!important}
       .arf .al button{border-radius:999px!important;padding:7px 14px!important}
       .arf .vz{background:transparent!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-      .r.uyari{background:rgba(22,22,21,.94)!important;box-shadow:inset 4px 0 0 #FF6B5B,0 22px 44px -14px rgba(0,0,0,.6)!important}
-      .r.turuncu{box-shadow:inset 4px 0 0 #F0993E,0 22px 44px -14px rgba(0,0,0,.6)!important}
+      .r.uyari{background:linear-gradient(rgba(255,107,91,.10),rgba(255,107,91,.10)),rgba(22,22,21,.95)!important;border-color:rgba(255,107,91,.55)!important}
+      .r.turuncu{background:linear-gradient(rgba(240,153,62,.09),rgba(240,153,62,.09)),rgba(22,22,21,.95)!important;border-color:rgba(240,153,62,.5)!important}
     </style><div class="r" title="Ensar Asistan · tıkla: küçült/büyüt"><div class="e"><img src="${ENSAR_E}" alt="E"></div><div class="m"></div></div>`;
     g.querySelector('.r').onclick = e => { if (e.composedPath().some(n => n.classList && (n.classList.contains('arf') || n.classList.contains('arb') || n.classList.contains('kop') || n.classList.contains('fkes') || n.classList.contains('git') || n.classList.contains('sip') || n.classList.contains('ukap')))) return; kucult = !kucult; if (listeOzet) listeCiz(); else ciz(); };
     (document.body || document.documentElement).appendChild(k);
@@ -370,9 +370,10 @@
     if (document.getElementById('ensar-asistan-stil2')) return;
     const st = document.createElement('style'); st.id = 'ensar-asistan-stil2';
     st.textContent = `
-      div.ensar-doldur{display:block;position:static;box-sizing:border-box;max-width:100%;margin:8px 0 4px;padding:11px 13px 11px 15px;border-radius:14px;background:rgba(22,22,21,.96);color:#fff;font:500 13px/1.45 'Segoe UI',system-ui,sans-serif;text-align:left;letter-spacing:0;text-transform:none;box-shadow:inset 3px 0 0 #FFC20E,0 14px 30px -14px rgba(0,0,0,.5);animation:ensarGir .22s cubic-bezier(.2,.7,.2,1)}
+      div.ensar-doldur{display:block;position:static;box-sizing:border-box;max-width:100%;margin:8px 0 4px;padding:11px 14px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(22,22,21,.96);color:#fff;font:500 13px/1.45 'Segoe UI',system-ui,sans-serif;text-align:left;letter-spacing:0;text-transform:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.5);animation:ensarGir .22s cubic-bezier(.2,.7,.2,1)}
       @keyframes ensarGir{from{opacity:0;transform:translateY(-4px)}}
-      div.ensar-doldur[data-r=yesil]{box-shadow:inset 3px 0 0 #3DBE7A,0 14px 30px -14px rgba(0,0,0,.5)} div.ensar-doldur[data-r=kirmizi]{box-shadow:inset 3px 0 0 #FF6B5B,0 14px 30px -14px rgba(0,0,0,.5)} div.ensar-doldur[data-r=turuncu]{box-shadow:inset 3px 0 0 #F0993E,0 14px 30px -14px rgba(0,0,0,.5)} div.ensar-doldur[data-r=gri]{box-shadow:inset 3px 0 0 #77776F,0 14px 30px -14px rgba(0,0,0,.5)}
+      div.ensar-doldur[data-r=yesil]{border-color:rgba(61,190,122,.55);background:linear-gradient(rgba(61,190,122,.10),rgba(61,190,122,.10)),rgba(22,22,21,.96)} div.ensar-doldur[data-r=kirmizi]{border-color:rgba(255,107,91,.6);background:linear-gradient(rgba(255,107,91,.10),rgba(255,107,91,.10)),rgba(22,22,21,.96)} div.ensar-doldur[data-r=turuncu]{border-color:rgba(240,153,62,.5)}
+      tr.ensar-son-satir > td{background:rgba(255,194,14,.10)!important}
       div.ensar-doldur .ed-ust{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
       div.ensar-doldur .ed-e{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#FFC20E;flex:none} div.ensar-doldur .ed-e img{width:12px;height:auto;display:block}
       div.ensar-doldur b{font-weight:700;color:#fff}
@@ -494,11 +495,11 @@
     document.querySelectorAll('span.ensar-etiket').forEach(e => {
       if (e.classList.contains('ensar-doldur')) return;
       const no = e.dataset.no; if (!no) return;
-      if (!simdiNo.has(no)) { const t = e.closest('tr'); if (t) t.style.boxShadow = ''; e.remove(); return; } // artık listede sayılmayan satırın eski etiketi
+      if (!simdiNo.has(no)) { const t = e.closest('tr'); if (t) t.classList.remove('ensar-son-satir'); e.remove(); return; } // artık listede sayılmayan satırın eski etiketi
       if (gorulen.has(no) && gorulen.get(no) !== e) { const eski = gorulen.get(no); if (!eski.isConnected || !eski.closest('body')) { gorulen.set(no, e); return; } e.remove(); return; }
       gorulen.set(no, e);
       const sn = e.querySelector('.son');
-      if (sn && (!son || son.no !== no)) { sn.remove(); const satir = (satirlar.find(x => x.o.no === no) || {}).tr || e.closest('tr'); if (satir) satir.style.boxShadow = ''; }
+      if (sn && (!son || son.no !== no)) { sn.remove(); const satir = (satirlar.find(x => x.o.no === no) || {}).tr || e.closest('tr'); if (satir) satir.classList.remove('ensar-son-satir'); }
     });
   }
   function listeEtiketle(L, satirlar) {
@@ -508,7 +509,7 @@
     satirlar.forEach(x => {
       const { tr, hucre, o } = x;
       tr.querySelectorAll('.ensar-etiket').forEach(e => e.remove());
-      tr.style.boxShadow = '';
+      tr.classList.remove('ensar-son-satir');
       const k = listeKayit[o.no], c = k && k.cikti || [], durum = o.durum || (k && k.durum) || '';
       if (c.length) nC++;
       const d = satirDurum(k, o); x.d = d;
@@ -525,7 +526,7 @@
       const ETAD = { iptal: 'İptal', iade: 'İade', degisim: 'Değişim', teslimat: 'Teslimat değişikliği', bekle: 'Bekletiliyor', diger: 'Not' };
       if (k && k.etiket && ETAD[k.etiket]) cip.push(`<span class="e" title="${kac(k.not || '')}">🏷 ${ETAD[k.etiket]}</span>`);
       if (k && k.arama && !k.arama.bitti) cip.push(`<span class="m" title="${kac(k.arama.konu || '')}">📞 ${kac(k.arama.saat)}</span>`);
-      if (son && son.no === o.no) { cip.push(`<span class="son" title="Kaldığın yer: çıktısı alınmış en yeni sipariş. Üstündekiler henüz yazdırılmadı.">KALDIĞIN YER</span>`); tr.style.boxShadow = 'inset 4px 0 0 #FFC20E'; }
+      if (son && son.no === o.no) { cip.push(`<span class="son" title="Kaldığın yer: çıktısı alınmış en yeni sipariş. Üstündekiler henüz yazdırılmadı.">KALDIĞIN YER</span>`); tr.classList.add('ensar-son-satir'); }
       const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.dataset.no = o.no;
       sp.innerHTML = `<span class="ensar-sey">${d.s.map((v, i) => `<i class="${v}${i === d.simdi ? ' simdi' : ''}"></i>`).join('')}</span>${d.dl ? `<span class="ensar-dl ${d.r}">${kac(d.dl)}${d.alt ? `<small>${kac(d.alt)}</small>` : ''}</span>` : ''}${cip.length ? `<span class="ensar-cip">${cip.join('')}</span>` : ''}`;
       hucre.insertAdjacentElement('afterend', sp);

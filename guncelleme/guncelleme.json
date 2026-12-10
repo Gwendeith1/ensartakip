@@ -1,22 +1,30 @@
 {
-  "surum": "1.20.2",
-  "programSurum": "1.20.1",
+  "surum": "1.20.3",
+  "programSurum": "1.20.3",
   "tarih": "2026-12-10",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "IdeaSoft listesinde iki tane \"KALDIĞIN YER\" görünmesi düzeltildi: eski çizimden kalan işaret ve etiketler artık her taramada temizleniyor."
+      "tip": "yeni",
+      "metin": "Güncelleme hazır olunca Windows bildirimi geliyor; bildirimdeki \"Şimdi güncelle\" düğmesiyle Ayarlar'a girmeden güncelleyebilirsin."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "\"Sonra hatırlat\" dersen 4 saat sonra bildirim yeniden gelir."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Eklentideki kutularda eski tasarımdan kalan soldaki renkli şeritler kaldırıldı; durum ince çerçeve rengiyle, \"Kaldığın yer\" satırı hafif sarı zeminle gösteriliyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.2.ensar",
-    "sha256": "edc5b0f77c502fee0722e3cd737679b1a92e7bad40935019957c2e28ad2d69fc",
-    "boyut": 794207
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.3.ensar",
+    "sha256": "80410e87e3eb9ea1a3e0a9b4990c8abf8f33d08286cf8df79fe7e408f20c0ff4",
+    "boyut": 794635
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.20.1.exe",
-    "sha256": "007e4559da5cd5eb75e60c8bb1648ec32d01ee8d76366ad527c9bfaff16bcd21",
-    "boyut": 74672408,
-    "programSurum": "1.20.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.20.3.exe",
+    "sha256": "f462bcf10003750034edf00c2877e1dc124c83cced1050f4f4596189a204d492",
+    "boyut": 74673400,
+    "programSurum": "1.20.3"
   }
 }

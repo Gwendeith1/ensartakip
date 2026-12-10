@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.20.3",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Güncelleme hazır olunca Windows bildirimi geliyor; bildirimdeki \"Şimdi güncelle\" düğmesiyle Ayarlar'a girmeden güncelleyebilirsin."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "\"Sonra hatırlat\" dersen 4 saat sonra bildirim yeniden gelir."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Eklentideki kutularda eski tasarımdan kalan soldaki renkli şeritler kaldırıldı; durum ince çerçeve rengiyle, \"Kaldığın yer\" satırı hafif sarı zeminle gösteriliyor."
+      }
+    ]
+  },
+  {
     "surum": "1.20.2",
     "tarih": "2026-12-10",
     "notlar": [

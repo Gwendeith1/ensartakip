@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.20.2">
+<meta name="ensar-surum" content="1.20.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -3106,6 +3106,7 @@ function aksamUyarisi(zorla){
 function isGunuFarki(ts){ let d = new Date(ts); d.setHours(12,0,0,0); const son = new Date(); son.setHours(12,0,0,0); let n = 0;
   while(d < son){ d.setDate(d.getDate()+1); if(veri.ayar.mesai.gunler.includes(d.getDay())) n++; } return n; }
 function eylemUygula(eylem, id){
+  if(eylem==='guncelle'){ guncellemeSimdi(); return; } // Windows bildirimindeki "Şimdi güncelle"
   const g = bul(id);
   document.querySelectorAll('#bildirimler .bld').forEach(x=>{ if(x.dataset.gid===id && x._kapat) x._kapat(); });
   if(!g) return;
@@ -3824,8 +3825,12 @@ function guncellemeCiz(){
       <button class="btn btn-sari" id="gSimdi" ${hazir&&!kuruluyor?'':'disabled style="opacity:.55;cursor:default"'}>${kuruluyor?'Güncelleniyor…':'⟳ Şimdi güncelle'}</button>
     </div></div>`;
   el('gSonra').onclick = ()=>{ el('guncellemePerde').classList.remove('acik'); M.guncellemeErtele(); };
-  el('gSimdi').onclick = async ()=>{
+  el('gSimdi').onclick = ()=>guncellemeSimdi();
+}
+async function guncellemeSimdi(){
+  {
     if(gDurum.durum!=='hazir' || gUyguluyor) return;
+    if(!el('guncellemePerde').classList.contains('acik')) guncellemePenceresiAc();
     gUyguluyor = true; if(bekleyenJson){ clearTimeout(derinZaman); await derinKaydet(); }
     guncellemeCiz();
     const r = await M.guncellemeUygula();

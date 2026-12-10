@@ -1,3 +1,5 @@
 [
-  {"tip": "duzeltme", "metin": "IdeaSoft listesinde iki tane \"KALDIĞIN YER\" görünmesi düzeltildi: eski çizimden kalan işaret ve etiketler artık her taramada temizleniyor."}
+  {"tip": "yeni", "metin": "Güncelleme hazır olunca Windows bildirimi geliyor; bildirimdeki \"Şimdi güncelle\" düğmesiyle Ayarlar'a girmeden güncelleyebilirsin."},
+  {"tip": "iyilesti", "metin": "\"Sonra hatırlat\" dersen 4 saat sonra bildirim yeniden gelir."},
+  {"tip": "iyilesti", "metin": "Eklentideki kutularda eski tasarımdan kalan soldaki renkli şeritler kaldırıldı; durum ince çerçeve rengiyle, \"Kaldığın yer\" satırı hafif sarı zeminle gösteriliyor."}
 ]

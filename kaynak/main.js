@@ -131,9 +131,15 @@ async function indir(url, hedef, boyut, ilerle) {
   fs.writeFileSync(hedef, tampon);
   return tampon;
 }
+// "Yeni sürüm hazır" Windows bildirimi: "Şimdi güncelle" düğmesi doğrudan kurar (arayüz önce kayıtları yazar), gövdeye tıklamak ayrıntıyı açar
+function guncellemeBildir() {
+  if (gDurum.durum !== 'hazir') return;
+  const tam = gDurum.tur === 'tam';
+  bildir({ baslik: 'Yeni sürüm hazır: ' + (gDurum.surum || ''), metin: [(gDurum.notlar || []).slice(0, 2).map(n => '• ' + n.metin).join('\n'), tam ? 'Program kapanıp yeni sürümle açılır; kayıtların etkilenmez.' : 'Birkaç saniye sürer; kayıtların etkilenmez.'].filter(Boolean).join('\n'), gid: 'guncelleme', kalici: true, eylemler: ['guncelle'] });
+}
 async function guncellemeKontrol(elle) {
   if (gKontrolde) return gDurum;
-  if (gDurum.durum === 'hazir') { if (elle || Date.now() - (gDurum.ertelendi || 0) > 4 * 3600e3) gYay({ goster: Date.now() }); return gDurum; }
+  if (gDurum.durum === 'hazir') { if (elle || Date.now() - (gDurum.ertelendi || 0) > 4 * 3600e3) { gYay({ goster: Date.now() }); if (!elle) guncellemeBildir(); } return gDurum; }
   gKontrolde = true;
   gYay({ durum: 'kontrol', hata: '' });
   try {
@@ -150,7 +156,7 @@ async function guncellemeKontrol(elle) {
     if (paket.sha256 && ozet !== String(paket.sha256).toLowerCase()) throw new Error('İndirilen dosya doğrulanamadı, daha sonra tekrar denenecek');
     gDosya = hedef;
     gYay({ durum: 'hazir', yuzde: 100, goster: Date.now() });
-    if (!pencere || !pencere.isVisible() || !pencere.isFocused()) bildir({ baslik: 'Yeni sürüm hazır: ' + bilgi.surum, metin: (bilgi.notlar || []).slice(0, 3).map(n => '• ' + n.metin).join('\n') || 'Güncellemek için tıkla', gid: 'guncelleme', kalici: true });
+    guncellemeBildir();
   } catch (e) {
     gYay({ durum: 'hata', hata: String(e && e.message || e), kontrol: Date.now() });
   } finally { gKontrolde = false; }
@@ -703,13 +709,14 @@ function uzantiYaz() {
 
 /* ---------------- bildirim düğmeleri (ensarasistan:// protokolü) ---------------- */
 const PROTOKOL = 'ensarasistan';
-const EYLEM_AD = { bitti: '✓ Bitti', ertele: '⏰ 1 saat sonra', sordum: 'Sordum', geldi: 'Geldi, devam' };
+const EYLEM_AD = { bitti: '✓ Bitti', ertele: '⏰ 1 saat sonra', sordum: 'Sordum', geldi: 'Geldi, devam', guncelle: '⟳ Şimdi güncelle' };
 function protokolIsle(argv) {
   const u = (argv || []).find(a => typeof a === 'string' && a.toLowerCase().startsWith(PROTOKOL + '://'));
   if (!u) return false;
   const m = /^[a-z]+:\/\/([a-z]+)\/?([^/?#]*)/i.exec(u); if (!m) return false;
   const eylem = m[1].toLowerCase(), id = decodeURIComponent(m[2] || '');
   if (eylem === 'ac') { pencereGoster(); if (pencere && id) pencere.webContents.send('bildirim-tik', id); return true; }
+  if (eylem === 'guncelle') pencereGoster(); // ilerleme görünsün
   if (EYLEM_AD[eylem] && pencere) pencere.webContents.send('bildirim-eylem', { eylem, id });
   return true;
 }
