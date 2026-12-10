@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.21.6",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "\"Logo'yu oku (deneme)\": tabloyu ekran okuyucu kanalından okuyan yeni yöntem denemesi."
+      }
+    ]
+  },
+  {
     "surum": "1.21.5",
     "tarih": "2026-12-10",
     "notlar": [

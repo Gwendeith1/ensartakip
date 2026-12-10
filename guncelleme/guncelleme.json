@@ -1,21 +1,17 @@
 {
-  "surum": "1.21.5",
+  "surum": "1.21.6",
   "programSurum": "1.21.5",
   "tarih": "2026-12-10",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "\"Logo'yu oku (deneme)\" düğmesindeki betik hatası düzeltildi."
-    },
-    {
       "tip": "iyilesti",
-      "metin": "Logo okuma betiği artık arayüz dosyalarıyla geliyor; sonraki ayarlamalar kurulum gerektirmeden küçük güncellemeyle gelecek."
+      "metin": "\"Logo'yu oku (deneme)\": tabloyu ekran okuyucu kanalından okuyan yeni yöntem denemesi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.5.ensar",
-    "sha256": "3278a611557dce90b7d9903f2499f2b761889c88afe09d7cc182f6c4a26aff4d",
-    "boyut": 812771
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.6.ensar",
+    "sha256": "a85bc2dcd605f0b61b782601cd9a08bae5bdbc74133185dda5243dd326f99541",
+    "boyut": 816374
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.5.exe",
