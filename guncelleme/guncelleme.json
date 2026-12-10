@@ -1,29 +1,21 @@
 {
-  "surum": "1.21.1",
+  "surum": "1.21.2",
   "programSurum": "1.21.1",
   "tarih": "2026-12-10",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "\"Kargoya verilmedi\" sayısı listede olmayan eski siparişleri de sayıyordu; artık sayı ile liste aynı."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Programı kullanmaya başlamadan önceki (5 Aralık öncesi) siparişler kargoya verilmedi, kargo eşle, fatura bekleyen ve yazdırılmadı listelerine girmiyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kargoda eşleşmesi bulunan sipariş, IdeaSoft durumu eski kalsa bile \"kargoya verilmedi\"de durmuyor."
-    },
-    {
       "tip": "yeni",
-      "metin": "Siparişler'de satırdaki menüden \"Kargoya verildi\" ya da \"Teslim edildi\" seçerek siparişi elle işaretleyip listeden çıkarabilirsin."
+      "metin": "Havaleler'de \"IdeaSoft'ta onaylanmış, burada kaydı olmayan havaleler\" bölümü: ödemesi gelmiş havale siparişlerini \"Geldi olarak kaydet\" ile tek tıkla kayda geçirebilirsin (tutar hazır gelir, teyit edeni yazarsın)."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Takip edilmesini istemediğin havale siparişini \"Yoksay\" ile bu bölümden çıkarabilirsin."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.1.ensar",
-    "sha256": "eb17a91cb17e3e19b21cf7fcfa388107c52d535931af6a71b8949df932bd64d6",
-    "boyut": 806529
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.2.ensar",
+    "sha256": "f513e683593dabe139d2d87def933581c7f3638d3378cef2d3591620baaf4a2f",
+    "boyut": 809308
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.1.exe",

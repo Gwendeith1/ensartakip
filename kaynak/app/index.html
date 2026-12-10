@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.21.1">
+<meta name="ensar-surum" content="1.21.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -3559,7 +3559,9 @@ function havaleCiz(){
       <div class="grup">${[['bekleyen','Bekleyenler',bek.length],['geciken','Günü geçenler',gec.length],['gelen','Gelenler',H.filter(h=>havaleDurum(h)==='geldi').length],['tumu','Tümü',H.length]].map(([v,a,n])=>`<button class="chip ${havaleFiltre===v?'sec':''}" data-hf="${v}">${a} · ${n}</button>`).join('')}</div>
       ${H.length?'<button class="btn btn-cizgi btn-kucuk" id="hCsv">⬇ Excel için CSV</button>':''}
     </div>
+    <div id="havaleKayitsiz"></div>
     <div id="havaleListe"></div>`;
+  havaleKayitsizCiz();
   tarihChipleri(el('hBeklenen'),{etiket:'Beklenen gün',kisa:true,baslik:'Ne zaman gelmesi bekleniyor?',al:()=>({t:hForm.beklenen}),ver:t=>{ hForm.beklenen=t; }});
   ['hKimden','hTutar','hAciklama'].forEach(i=>{ el(i).oninput = ()=>{ hForm[{hKimden:'kimden',hTutar:'tutar',hAciklama:'aciklama'}[i]] = el(i).value; }; el(i).onkeydown = e=>{ if(e.key==='Enter') havaleEkle(); }; });
   el('hHesap').onchange = ()=>{ hForm.hesap = el('hHesap').value; };
@@ -3595,6 +3597,35 @@ function havaleSiparistenEkle(o){
   veri.havaleler.unshift(h); kaydet();
   if(gorunum==='havale') havaleCiz(); else render();
   toast('#'+o.no+' havale siparişi Havaleler\'e eklendi');
+}
+// IdeaSoft'ta havale ile ödenmiş, onaylanmış ama Havaleler'de kaydı olmayan siparişler: tek tıkla "Geldi" kaydı
+function havaleKayitsizListe(){
+  const yok = new Set(veri.ayar.havaleYoksay||[]);
+  return Object.values(SIP).filter(x=>x && x.havale && x.havale.durum==='geldi' && x.havale.oto && !x.iptal && !spEski(x) && !yok.has(x.no) && !veri.havaleler.some(h=>h.sipNo===x.no)).sort((a,c)=>(c.no>a.no?1:-1)).slice(0,30);
+}
+function havaleKayitsizCiz(){
+  const k = el('havaleKayitsiz'); if(!k) return;
+  const L = havaleKayitsizListe();
+  if(!L.length){ k.innerHTML = ''; return; }
+  k.innerHTML = `<div class="kart" style="padding:12px 14px;margin:0 0 12px;border:1px solid #F1DFA6;background:#FFFBEA;border-radius:14px">
+    <div style="font-weight:700;margin-bottom:2px">IdeaSoft'ta onaylanmış, burada kaydı olmayan havaleler · ${L.length}</div>
+    <div style="color:var(--gri-koyu);font-size:13px;margin-bottom:8px">Ödemesi gelmiş görünüyor. Kayda geçirmek için "Geldi olarak kaydet"e bas; teyit edeni yazıp kaydet.</div>
+    ${L.map(x=>`<div class="hk-sat" data-no="${esc(x.no)}" style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #F3E7BE">
+      <b style="min-width:62px">#${esc(x.no)}</b><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.hesap||x.musteri||'')} · ${esc(x.tutar||'')} · ${esc(x.durum||'')}</span>
+      <button class="btn btn-sari btn-kucuk" data-hk="kaydet">✓ Geldi olarak kaydet</button><button class="btn btn-cizgi btn-kucuk" data-hk="yoksay" title="Bu sipariş havale takibine girmesin">Yoksay</button></div>`).join('')}
+  </div>`;
+  k.querySelectorAll('.hk-sat').forEach(r=>{
+    const x = SIP[r.dataset.no]; if(!x) return;
+    r.querySelector('[data-hk=kaydet]').onclick = ()=>{
+      const tutar = sayiOku(String(x.tutar||'').replace(/tl/i,'')) || 0;
+      const iban = x.banka && x.banka.iban ? x.banka.iban : '';
+      const hesap = iban ? (hesaplar().find(kk=>String(kk.metin||'').replace(/\s/g,'').toUpperCase().includes(iban)) || {}).id || '' : (veri.ayar.sonHesap || '');
+      const h = {id:yeniId(), kimden:x.hesap||x.musteri||('Sipariş #'+x.no), tutar, aciklama:'EnsarShop siparişi', hesap, beklenen:spGun(x), not:'', odemeler:[], iptal:false, olusturma:Date.now(), gecmis:[], sipNo:String(x.no), sipUrl:x.url||''};
+      log(h, 'IdeaSoft havale siparişinden eklendi: '+TL(tutar));
+      veri.havaleler.unshift(h); kaydet(); havaleCiz(); havaleGeldiAc(h);
+    };
+    r.querySelector('[data-hk=yoksay]').onclick = ()=>{ (veri.ayar.havaleYoksay ||= []).push(x.no); kaydet(); havaleKayitsizCiz(); };
+  });
 }
 function havaleSatir(h){
   const d = havaleDurum(h), gelen = havaleGelen(h), kalan = havaleKalan(h);

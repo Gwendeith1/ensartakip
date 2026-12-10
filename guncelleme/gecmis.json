@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.21.2",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Havaleler'de \"IdeaSoft'ta onaylanmış, burada kaydı olmayan havaleler\" bölümü: ödemesi gelmiş havale siparişlerini \"Geldi olarak kaydet\" ile tek tıkla kayda geçirebilirsin (tutar hazır gelir, teyit edeni yazarsın)."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Takip edilmesini istemediğin havale siparişini \"Yoksay\" ile bu bölümden çıkarabilirsin."
+      }
+    ]
+  },
+  {
     "surum": "1.21.1",
     "tarih": "2026-12-10",
     "notlar": [
