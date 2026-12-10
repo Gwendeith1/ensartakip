@@ -6,13 +6,16 @@ const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 
 const norm = t => String(t || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, c => TR[c]).replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 // şirket adlarındaki genel kelimeler eşleşme kanıtı sayılmaz
 const GENEL = new Set('ve san sanayi tic ticaret ltd sti sirketi sirket as anonim limited ins insaat muh muhendislik teknoloji elektrik elektronik hirdavat makina makine otomotiv gida pazarlama paz dis ithalat ihracat tekstil enerji yapi malzeme malzemeleri ticaretlimited sanayii ltdsti co ve mahallesi mahalle mah sokak sokagi sk cadde caddesi cad bulvari bulvar blok kat daire no sitesi site apt apartmani turkiye merkez koy'.split(' '));
-const kelimeler = t => norm(t).split(' ').filter(k => k.length >= 2 && !GENEL.has(k));
+const KELIME_ON = new Map();
+const kelimeler = t => { const a = String(t || ''); let v = KELIME_ON.get(a); if (!v) { if (KELIME_ON.size > 20000) KELIME_ON.clear(); v = norm(a).split(' ').filter(k => k.length >= 2 && !GENEL.has(k)); KELIME_ON.set(a, v); } return v; };
 const pad = n => String(n).padStart(2, '0');
 const isoGun = z => { const d = new Date(z); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const isoDate = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 // Pazar çalışılmıyor
 function isGunuEkle(iso, n) { const d = isoDate(iso); let k = Math.abs(n); const y = n < 0 ? -1 : 1; while (k > 0) { d.setDate(d.getDate() + y); if (d.getDay() !== 0) k--; } return isoGun(d); }
-function isGunuFark(a, b) { // b - a, iş günü olarak
+const FARK_ON = new Map();
+function isGunuFark(a, b) { const an = a + '|' + b; let v = FARK_ON.get(an); if (v === undefined) { if (FARK_ON.size > 20000) FARK_ON.clear(); v = isGunuFark0(a, b); FARK_ON.set(an, v); } return v; }
+function isGunuFark0(a, b) { // b - a, iş günü olarak
   if (a === b) return 0;
   const y = a < b ? 1 : -1; let n = 0, g = a;
   while (g !== b && Math.abs(n) < 60) { g = isGunuEkle(g, y); n += y; }
@@ -33,11 +36,25 @@ function harfFarki(a, b) {
   }
   return d[a.length][b.length];
 }
-const ayniKelime = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && harfFarki(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1));
+const KEL_ON = new Map();
+const ayniKelime = (a, b) => {
+  if (a === b) return true;
+  const m = Math.min(a.length, b.length); if (m < 4 || Math.abs(a.length - b.length) > 2) return false;
+  const an = a < b ? a + '|' + b : b + '|' + a; let v = KEL_ON.get(an);
+  if (v === undefined) { if (KEL_ON.size > 50000) KEL_ON.clear(); v = harfFarki(a, b) <= (m >= 7 ? 2 : 1); KEL_ON.set(an, v); }
+  return v;
+};
 const icinde = (k, L) => L.some(x => ayniKelime(k, x));
 
 // iki ad arasındaki benzerlik: 3 = aynı kişi, 2 = büyük olasılık, 1 = yalnızca soyad, 0 = farklı
+const AD_ON = new Map();
 function adPuan(a, b) {
+  if (!a || !b) return 0;
+  const an = String(a) + '\u0001' + String(b); let v = AD_ON.get(an);
+  if (v === undefined) { if (AD_ON.size > 50000) AD_ON.clear(); v = adPuan0(a, b); AD_ON.set(an, v); }
+  return v;
+}
+function adPuan0(a, b) {
   const A = kelimeler(a), B = kelimeler(b);
   if (!A.length || !B.length) return 0;
   const ortak = A.filter(k => icinde(k, B)).length;
@@ -112,8 +129,14 @@ function ogrenEkle(ogren, o, dogru, ciftAd) {
   if (dogru && ciftAd && ciftAd[0] && ciftAd[1] && ciftAd[0] !== ciftAd[1]) { const l = (ogren.ad[ciftAd[0]] ||= []); if (!l.includes(ciftAd[1])) { l.push(ciftAd[1]); if (l.length > 5) l.shift(); } }
 }
 
+let GG_ON = new WeakMap();
+const gonderiGunuOn = s => { let v = GG_ON.get(s); if (v === undefined) { v = gonderiGunu(s); GG_ON.set(s, v); } return v; };
 function puanla(s, g, ogren) {
-  const gg = gonderiGunu(s); if (!gg || !g.tarih) return null;
+  const gg = gonderiGunuOn(s); if (!gg || !g.tarih) return null;
+  // önce ucuz tarih elemesi: pencerenin dışındaki gönderiler için ad karşılaştırmasına hiç girme
+  if (g.tarih < gg.cikti) return null;
+  const fark0 = isGunuFark(gg.gun, g.tarih);
+  if (fark0 < -1 || fark0 > (gg.tahmini ? 5 : 3)) return null;
   // kargo etiketinde teslimat adı yazar: biliniyorsa yalnızca ona bak (üye adı başka bir teslimat adresine giden siparişle karışmasın)
   // hesap (üye) adı da sayılır: fatura/teslimat firma adına, kargo hesap sahibine kesilmiş olabilir
   let ad = Math.max(s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici), adPuan(s.hesap, g.alici));
@@ -134,6 +157,7 @@ function puanla(s, g, ogren) {
 
 // S: siparişler, G: gönderiler {takip: {...}}; mevcut onaylı eşleşmelere dokunulmaz
 function esle(S, G, simdi, ogren) {
+  GG_ON = new WeakMap(); // sipariş çıktısı/tarihi çağrılar arasında değişebilir
   const ad = adaylar(S, simdi), gonderiler = Object.values(G);
   // IdeaSoft'a girilmiş numara kesin bilgidir — ama ad hiç tutmuyorsa (yanlış yapıştırma) değildir
   const kesin = s => s.takipGirili && G[s.takipGirili] && (adPuan(s.alici || s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.hesap, G[s.takipGirili].alici) > 0);

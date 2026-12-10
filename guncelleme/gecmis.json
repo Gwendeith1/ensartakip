@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.20.5",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Eklenti çok daha hızlı: IdeaSoft listesinin program tarafındaki işlenmesi 100–950 ms'den 10–20 ms'ye indi."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Aras/DHL raporunun işlenmesi ve kargo eşleştirmesi yaklaşık 20 kat hızlandı (750 ms → 40 ms); eşleşme sonuçları aynı."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Aynı müşteri kontrolü listedeki her satır için ayrı ayrı değil, liste başına bir kez yapılıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.20.4",
     "tarih": "2026-12-10",
     "notlar": [

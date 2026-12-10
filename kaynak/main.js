@@ -396,7 +396,7 @@ function sipIsle(o) {
       s.durum = d;
     }
   }
-  if (o.musteri || o.telefon || o.alici || !s.benzer) mukerrerHesapla(sipYukle());
+  if (!o.toplu && (o.musteri || o.telefon || o.alici || !s.benzer)) mukerrerHesapla(sipYukle()); // toplu (liste) işlemde en sonda bir kez hesaplanır
   if (takipDegisti) uyariTemizle(s);
   if (takipDegisti && kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); // girilen numara tahminle karşılaştırılsın
   if (!o.toplu) { sipKaydet(); sipYay(s); }

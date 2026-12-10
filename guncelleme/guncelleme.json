@@ -1,34 +1,30 @@
 {
-  "surum": "1.20.4",
-  "programSurum": "1.20.3",
+  "surum": "1.20.5",
+  "programSurum": "1.20.5",
   "tarih": "2026-12-10",
   "notlar": [
     {
       "tip": "iyilesti",
-      "metin": "Programdaki eski tasarım kalıntıları temizlendi: görev kartlarında, sayı kutularında, havale ve sipariş satırlarında, bildirimlerde ve gün sonunda soldaki kalın renkli şeritler kalktı."
+      "metin": "Eklenti çok daha hızlı: IdeaSoft listesinin program tarafındaki işlenmesi 100–950 ms'den 10–20 ms'ye indi."
     },
     {
       "tip": "iyilesti",
-      "metin": "Görev önceliği artık başlığın yanında küçük renkli bir noktayla gösteriliyor; uyarılar ince çerçeve rengi ve hafif zemin tonuyla."
+      "metin": "Aras/DHL raporunun işlenmesi ve kargo eşleştirmesi yaklaşık 20 kat hızlandı (750 ms → 40 ms); eşleşme sonuçları aynı."
     },
     {
       "tip": "iyilesti",
-      "metin": "Haftalık plan sütunları, notlar ve kısayol kartlarındaki kalın üst çizgiler kaldırıldı; küçük başlıklar büyük harf yerine normal yazıyla."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Siparişler → Kargo eşle ekranında \"takip no başkasının\" ve kargo sorunu uyarılarını \"Düzelttim, kaldır\" / \"Çözüldü, kaldır\" ile kapatabilirsin."
+      "metin": "Aynı müşteri kontrolü listedeki her satır için ayrı ayrı değil, liste başına bir kez yapılıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.4.ensar",
-    "sha256": "e60d89df6b2f407581016952d5db785468a422c8fc95c2d52ebbd9408fd93537",
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.5.ensar",
+    "sha256": "65163273e25415887b404a4322def4c5fbfb80bc1124c0a2f0f9f398de97d337",
     "boyut": 798704
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.20.3.exe",
-    "sha256": "f462bcf10003750034edf00c2877e1dc124c83cced1050f4f4596189a204d492",
-    "boyut": 74673400,
-    "programSurum": "1.20.3"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.20.5.exe",
+    "sha256": "b9f4935f5c1b22f4584d7f364a638266fa7d8c14f18e2e73dee60a47472561ff",
+    "boyut": 74672174,
+    "programSurum": "1.20.5"
   }
 }
