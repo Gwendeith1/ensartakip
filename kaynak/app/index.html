@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.20.5">
+<meta name="ensar-surum" content="1.21.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -3580,6 +3580,22 @@ function havaleEkle(){
   if(havaleFiltre==='gelen') havaleFiltre='bekleyen';
   kaydet(); havaleCiz(); toast('Havale eklendi'); el('hKimden').focus();
 }
+// IdeaSoft'tan gelen havale siparişi ("Onay Bekliyor") → Havaleler'e kendiliğinden düşer
+function havaleSiparistenEkle(o){
+  if(!o || !o.no || !veri || !veri.havaleler) return;
+  const iban = o.banka && o.banka.iban ? String(o.banka.iban).replace(/\s/g,'').toUpperCase() : '';
+  const hesap = iban ? (hesaplar().find(k=>String(k.metin||'').replace(/\s/g,'').toUpperCase().includes(iban)) || {}).id || '' : '';
+  const bankaYazi = o.banka && (o.banka.ad || iban) ? [o.banka.ad, iban && !hesap ? iban : ''].filter(Boolean).join(' · ') : '';
+  const var0 = veri.havaleler.find(h=>h.sipNo===String(o.no));
+  if(o.iptal){ if(var0 && !var0.iptal && havaleDurum(var0)!=='geldi'){ var0.iptal = true; log(var0, 'Sipariş IdeaSoft\'ta iptal edildi'); kaydet(); if(gorunum==='havale') havaleCiz(); } return; }
+  if(var0){ let d = false; if(hesap && !var0.hesap){ var0.hesap = hesap; d = true; } if(bankaYazi && !var0.banka){ var0.banka = bankaYazi; d = true; } if(d){ kaydet(); if(gorunum==='havale') havaleCiz(); } return; }
+  const tutar = sayiOku(String(o.tutar||'').replace(/tl/i,'')) || 0;
+  const h = {id:yeniId(), kimden:o.musteri || ('Sipariş #'+o.no), tutar, aciklama:'EnsarShop siparişi', hesap, beklenen:bugunISO(), not:'', odemeler:[], iptal:false, olusturma:Date.now(), gecmis:[], sipNo:String(o.no), sipUrl:o.url||'', banka:bankaYazi};
+  log(h, 'IdeaSoft havale siparişinden eklendi: '+TL(tutar));
+  veri.havaleler.unshift(h); kaydet();
+  if(gorunum==='havale') havaleCiz(); else render();
+  toast('#'+o.no+' havale siparişi Havaleler\'e eklendi');
+}
 function havaleSatir(h){
   const d = havaleDurum(h), gelen = havaleGelen(h), kalan = havaleKalan(h);
   const hesap = veri.kisayollar.find(k=>k.id===h.hesap);
@@ -3593,7 +3609,7 @@ function havaleSatir(h){
   return `<div class="havale-satir d-${d} ${havaleGecikti(h)?'gecikti':''}" data-id="${h.id}">
     <div class="h-sol">
       <div class="h-kimden">${esc(h.kimden)}</div>
-      <div class="etiketler">${rozet}${h.aciklama?`<span class="etiket">${esc(h.aciklama)}</span>`:''}${hesap?`<span class="etiket e-kat">🏦 ${esc(hesap.baslik)}</span>`:''}<span class="etiket e-sure">Eklendi ${zamanYaz(h.olusturma)}</span></div>
+      <div class="etiketler">${rozet}${h.aciklama?`<span class="etiket">${esc(h.aciklama)}</span>`:''}${hesap?`<span class="etiket e-kat">🏦 ${esc(hesap.baslik)}</span>`:''}${!hesap&&h.banka?`<span class="etiket e-kat">🏦 ${esc(h.banka)}</span>`:''}${h.sipNo&&h.sipUrl?`<a class="etiket" href="${esc(h.sipUrl)}" target="_blank" title="Siparişi IdeaSoft'ta aç">#${esc(h.sipNo)} ↗</a>`:''}<span class="etiket e-sure">Eklendi ${zamanYaz(h.olusturma)}</span></div>
       ${odm?`<div class="odemeler">${odm}</div>`:''}
       ${h.not?`<div class="notlar">${esc(h.not)}</div>`:''}
     </div>
@@ -3669,6 +3685,7 @@ function havaleGeldiKaydet(){
   veri.ayar.sonTeyit = teyit;
   log(h, `Geldi: ${TL(tutar)} · teyit: ${teyit}`);
   perdeKapat('havaleGeldiPerde'); kaydet();
+  if(h.sipNo && M && M.siparisIsaret) M.siparisIsaret(h.sipNo, 'havaleGeldi', havaleDurum(h)==='geldi').then(x=>{ if(x) SIP[x.no] = x; });
   toast(havaleDurum(h)==='geldi' ? 'Havale geldi olarak işaretlendi ✓' : `Kısmi ödeme kaydedildi · ${TL(havaleKalan(h))} kaldı`);
   if(gorunum==='havale') havaleCiz(); else render();
 }
@@ -4656,7 +4673,7 @@ function spRaporMetin(g){
 }
 function spRaporAc(g){ spRaporGun = g || bugunISO(); el('spRaporTarih').textContent = uzunTarih(spRaporGun); el('spRaporMetin').value = spRaporMetin(spRaporGun); el('spRaporSon').disabled = spRaporGun>=bugunISO(); acPerde('spRaporPerde'); }
 const spDuzelt = x => { if(x && !x.iptal && /[iİ]ptal|[iİ]ade/i.test(x.durum||'')) x.iptal = 1; return x; };
-async function spYukle(){ if(!M || !M.siparisler) return; try{ SIP = await M.siparisler() || {}; Object.values(SIP).forEach(spDuzelt); spUzanti = await M.uzantiDurum() || {son:0}; if(M.kargoOzet) KOZ = await M.kargoOzet(); }catch(e){} el('sekmeSiparis').hidden = false; if(gorunum==='siparis' || gorunum==='ana') render(); }
+async function spYukle(){ if(!M || !M.siparisler) return; try{ SIP = await M.siparisler() || {}; Object.values(SIP).forEach(spDuzelt); Object.values(SIP).forEach(x=>{ if(x && x.havale && x.havale.durum==='bekliyor' && !x.iptal) havaleSiparistenEkle({no:x.no, musteri:x.hesap||x.musteri, tutar:x.tutar, banka:x.banka, url:x.url}); }); spUzanti = await M.uzantiDurum() || {son:0}; if(M.kargoOzet) KOZ = await M.kargoOzet(); }catch(e){} el('sekmeSiparis').hidden = false; if(gorunum==='siparis' || gorunum==='ana') render(); }
 function siparisCiz(){
   const kap = el('gorunum'), b = bugunISO(), L = Object.values(SIP);
   musKur();
@@ -4780,6 +4797,8 @@ document.querySelectorAll('#uzantiPerde [data-kopya]').forEach(c=>c.onclick=()=>
 if(M && M.siparisler){
   let uzTaze = null; const uzTazele = ()=>{ clearTimeout(uzTaze); uzTaze = setTimeout(async ()=>{ try{ spUzanti = await M.uzantiDurum() || spUzanti; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); }catch(e){} }, 1500); };
   M.on('siparis-guncel', uzTazele); M.on('siparis-toplu', uzTazele);
+  M.on('siparis-havale', havaleSiparistenEkle);
+  M.on('havale-ac', no=>{ const h = veri.havaleler.find(x=>x.sipNo===String(no)); gorunum = 'havale'; veri.ayar.gorunum = 'havale'; render(); if(h && havaleDurum(h)!=='geldi') setTimeout(()=>havaleGeldiAc(h), 150); });
   M.on('kargo-guncel', o=>{ if(!o) return; KOZ = o; kargoSorunlariIsle(); if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
   M.on('siparis-arama', s=>{ if(s && s.no){ SIP[s.no] = s; aramaGorevi(s); } });
   M.on('siparis-toplu', m=>{ if(!m) return; spUzanti.son = Date.now(); Object.values(m).forEach(spDuzelt); Object.assign(SIP, m); el('sekmeSiparis').hidden = false; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });

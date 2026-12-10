@@ -370,7 +370,8 @@ function sipIsle(o) {
   const S = sipYukle(), z = Date.now();
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
-  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80);
+  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40);
+  if (o.banka && typeof o.banka === 'object') s.banka = { ad: String(o.banka.ad || '').slice(0, 60), iban: String(o.banka.iban || '').replace(/\s/g, '').slice(0, 34) };
   let takipDegisti = false;
   if (o.takipGirili !== undefined) { const t = String(o.takipGirili || '').replace(/\s/g, '').slice(0, 30); if (/^[A-Za-z0-9-]{8,30}$/.test(t) && t !== s.takipGirili) { s.takipGirili = t; takipDegisti = true; } }
   if (o.firmaGirili && o.firmaGirili !== s.firmaGirili) { s.firmaGirili = String(o.firmaGirili).slice(0, 40); takipDegisti = true; }
@@ -396,12 +397,30 @@ function sipIsle(o) {
       s.durum = d;
     }
   }
+  havaleKontrol(s);
+  if (o.tur === 'havaleAc') { pencereGoster(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('havale-ac', s.no); }
   if (!o.toplu && (o.musteri || o.telefon || o.alici || !s.benzer)) mukerrerHesapla(sipYukle()); // toplu (liste) işlemde en sonda bir kez hesaplanır
   if (takipDegisti) uyariTemizle(s);
   if (takipDegisti && kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); // girilen numara tahminle karşılaştırılsın
   if (!o.toplu) { sipKaydet(); sipYay(s); }
   return s;
 }
+// Havale/EFT siparişi: IdeaSoft'ta "Onay Bekliyor" görülürse programın Havaleler bölümüne düşer; kullanıcı "Geldi" diyene kadar bekliyor sayılır.
+// İlk görüldüğünde zaten onaylanmış/ilerlemiş olan havale siparişleri ödenmiş sayılır (listeye düşmez).
+const HAVALE_ODEME = /havale|eft/i;
+function havaleKontrol(s) {
+  if (!s || !HAVALE_ODEME.test(s.odeme || '')) return;
+  if (!s.havale) {
+    if (s.iptal) return;
+    if (/onay bekliyor/i.test(s.durum || '')) { s.havale = { durum: 'bekliyor', z: Date.now() }; havaleYay(s); }
+    else if (s.durum) s.havale = { durum: 'geldi', z: Date.now(), oto: true };
+    return;
+  }
+  if (s.iptal && s.havale.durum === 'bekliyor') { s.havale.durum = 'iptal'; if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-havale', { no: s.no, iptal: true }); return; }
+  // banka bilgisi sonradan (sipariş sayfası açılınca) geldiyse programdaki kayda da ekle
+  if (s.havale.durum === 'bekliyor' && s.banka && !s.havale.banka) { s.havale.banka = true; havaleYay(s); }
+}
+function havaleYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-havale', { no: s.no, musteri: s.hesap || s.musteri || '', tutar: s.tutar || '', banka: s.banka || null, url: s.url || '' }); }
 function yabanciTemizle(v) {
   const iyi = Object.values(v).map(s => s && hostAl(s.url || '')).find(h => h && IDEASOFT_HOST.test(h));
   for (const k in v) {
@@ -906,6 +925,7 @@ function ipcKur() {
       if (deger) { s.kargo.onay = Date.now(); s.kargo.emin = true; sipKaydet(); kargoUygula(); return s; }
       s.kargoRed = (s.kargoRed || []).concat(s.kargo.takip).slice(-10); delete s.kargo; sipKaydet(); kargoUygula(); return s;
     }
+    if (alan === 'havaleGeldi') { s.havale = Object.assign({}, s.havale || {}, { durum: deger ? 'geldi' : 'bekliyor', z: Date.now() }); sipKaydet(); sipYay(s); return s; }
     if (alan === 'uyariKapat') { uyariKapat(s); sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'aramaBitti' && s.arama) { if (deger) s.arama.bitti = Date.now(); else delete s.arama.bitti; sipYay(s); }
     sipKaydet(); return s;

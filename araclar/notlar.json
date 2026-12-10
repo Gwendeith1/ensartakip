@@ -1,5 +1,6 @@
 [
-  {"tip": "iyilesti", "metin": "Eklenti çok daha hızlı: IdeaSoft listesinin program tarafındaki işlenmesi 100–950 ms'den 10–20 ms'ye indi."},
-  {"tip": "iyilesti", "metin": "Aras/DHL raporunun işlenmesi ve kargo eşleştirmesi yaklaşık 20 kat hızlandı (750 ms → 40 ms); eşleşme sonuçları aynı."},
-  {"tip": "iyilesti", "metin": "Aynı müşteri kontrolü listedeki her satır için ayrı ayrı değil, liste başına bir kez yapılıyor."}
+  {"tip": "yeni", "metin": "Havale siparişleri IdeaSoft'ta \"Onay Bekliyor\" görülünce programın Havaleler bölümüne kendiliğinden düşer: müşteri, tutar, sipariş no ve banka (IBAN kayıtlı hesabınla eşleşir)."},
+  {"tip": "yeni", "metin": "Programda \"Geldi\" deyip teyit edene kadar eklenti o siparişte fatura/Hazırlanıyor yönlendirmesi yapmaz, \"Havale bekleniyor\" der; kargo çıktısı alırken uyarır."},
+  {"tip": "yeni", "metin": "Ödeme programda onaylanmadan IdeaSoft'ta Onaylandı yapılırsa sipariş kutusu kırmızı uyarı verir; \"Havaleyi programda aç\" düğmesi doğrudan Geldi penceresini açar."},
+  {"tip": "iyilesti", "metin": "Sipariş sayfasına girince Ensar kutusu beklemeden geliyor; siparişten siparişe geçerken eskisini göstermiyor."}
 ]
