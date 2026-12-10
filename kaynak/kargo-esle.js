@@ -54,8 +54,15 @@ function adPuan(a, b) {
   if (v === undefined) { if (AD_ON.size > 50000) AD_ON.clear(); v = adPuan0(a, b); AD_ON.set(an, v); }
   return v;
 }
+// iki kelimelik kişi adında genel kelime soyad olabilir ("Fahreddin Şan": san ≠ sanayi): o zaman kelimeyi atma
+const kelimelerAd = t => { const k = kelimeler(t); if (k.length !== 1) return k; const h = norm(t).split(' ').filter(x => x.length >= 2); return h.length === 2 ? h : k; };
 function adPuan0(a, b) {
-  const A = kelimeler(a), B = kelimeler(b);
+  const p = adPuan1(kelimeler(a), kelimeler(b));
+  if (p >= 3) return p;
+  const A = kelimelerAd(a), B = kelimelerAd(b);
+  return A.length === kelimeler(a).length && B.length === kelimeler(b).length ? p : Math.max(p, adPuan1(A, B));
+}
+function adPuan1(A, B) {
   if (!A.length || !B.length) return 0;
   const ortak = A.filter(k => icinde(k, B)).length;
   if (!ortak) return 0;
@@ -152,6 +159,8 @@ function puanla(s, g, ogren) {
   let p = ad * 2 + gunP;
   // şehir: tutmazsa güçlü ret; tutması yalnızca küçük bir artı (DHL'de şehir yok, Aras'a haksız üstünlük vermesin)
   if (s.il && g.sehir) p += norm(s.il) === norm(g.sehir) ? 0.25 : -4;
+  // aynı müşteriye aynı gün birden çok gönderi: adı harfi harfine tutan öne geçsin (yalnızca sıralama; 'emin' kararını değiştirmez)
+  if (norm(s.alici || s.musteri) === norm(g.alici) || (s.hesap && norm(s.hesap) === norm(g.alici))) p += 0.1;
   return { p, ad, fark };
 }
 
@@ -182,8 +191,8 @@ function esle(S, G, simdi, ogren) {
   for (const c of secilen) {
     // rakip: bu sipariş için ad olarak tam tutan ve başka siparişe verilmemiş ikinci bir gönderi (aynı müşteriye birden çok kargo)
     const rakip = ciftler.some(d => d.s === c.s && d.g !== c.g && d.ad >= 3 && !alinan.has(d.g.takip))
-      || ciftler.some(d => d.g === c.g && d.s !== c.s && d.p === c.p);
-    let emin = c.ad >= 3 && c.fark >= 0 && c.fark <= (c.tahmini ? 2 : 1) && !rakip && c.p >= 7;
+      || ciftler.some(d => d.g === c.g && d.s !== c.s && Math.abs(d.p - c.p) < 0.2);
+    let emin = c.ad >= 3 && c.fark >= 0 && c.fark <= (c.tahmini ? 2 : 1) && !rakip && c.p >= 6.9;
     // öğrenilmiş isabet: bu tür durumda yeterli örnek varsa karar veriye göre
     const ii = ogrenIsabet(ogren, { ad: c.ad, fark: c.fark, tahmini: c.tahmini, sehir: c.s.il && c.g.sehir ? (norm(c.s.il) === norm(c.g.sehir) ? 'tutar' : 'tutmaz') : 'yok', rakip });
     // yeterli örnekte veri karar verir: kural 'emin' değilse ≥%90 isabetle emin olur; kural 'emin' ise ancak isabet gerçekten düşükse (<%75) geri alınır

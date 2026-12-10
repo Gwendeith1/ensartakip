@@ -17,3 +17,9 @@ const ok = { z: simdi, bas: '2026-12-04', bit: '2026-12-07' };
 console.log('eksik', Object.values(S).filter(s => KE.eksikMi(s, ok, simdi)).map(s => s.no));
 console.log(KE.adPuan('Can Akkaya', 'ABDULLAH CAN AKKAYA'), KE.adPuan('İbrahim Işık', 'IBRAHIM ISIK'), KE.adPuan('Ahmet Kaya', 'MEHMET KAYA'));
 console.log(KE.isGunuEkle('2026-12-05', 1), KE.isGunuFark('2026-12-05', '2026-12-07'));
+// soyadı genel kelimeyle çakışan kişi adı (san = sanayi) tam eşleşmeli; şirket adındaki genel kelime ise kanıt sayılmamalı
+const assert = require('assert');
+assert.strictEqual(KE.adPuan('Fahreddin Şan', 'FAHREDDİN ŞAN'), 3);
+assert.ok(KE.adPuan('Ali San', 'VELİ SAN') < 2);
+assert.ok(KE.adPuan('Kaya San Tic Ltd', 'DEMİR SAN TİC LTD') < 2);
+console.log('ad testleri tamam');

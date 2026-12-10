@@ -1,4 +1,4 @@
 [
-  {"tip": "yeni", "metin": "Havaleler'de \"IdeaSoft'ta onaylanmış, burada kaydı olmayan havaleler\" bölümü: ödemesi gelmiş havale siparişlerini \"Geldi olarak kaydet\" ile tek tıkla kayda geçirebilirsin (tutar hazır gelir, teyit edeni yazarsın)."},
-  {"tip": "iyilesti", "metin": "Takip edilmesini istemediğin havale siparişini \"Yoksay\" ile bu bölümden çıkarabilirsin."}
+  {"tip": "duzeltme", "metin": "Kargo eşleştirme: soyadı \"Şan\" gibi şirket kısaltmalarına benzeyen müşterilerin kargoları artık bulunuyor."},
+  {"tip": "iyilesti", "metin": "Aynı müşteriye aynı gün birden çok kargo gittiğinde, adı birebir tutan gönderi öne alınıyor."}
 ]

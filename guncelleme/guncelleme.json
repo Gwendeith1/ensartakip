@@ -1,26 +1,26 @@
 {
-  "surum": "1.21.2",
-  "programSurum": "1.21.1",
+  "surum": "1.21.3",
+  "programSurum": "1.21.3",
   "tarih": "2026-12-10",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Havaleler'de \"IdeaSoft'ta onaylanmış, burada kaydı olmayan havaleler\" bölümü: ödemesi gelmiş havale siparişlerini \"Geldi olarak kaydet\" ile tek tıkla kayda geçirebilirsin (tutar hazır gelir, teyit edeni yazarsın)."
+      "tip": "duzeltme",
+      "metin": "Kargo eşleştirme: soyadı \"Şan\" gibi şirket kısaltmalarına benzeyen müşterilerin kargoları artık bulunuyor."
     },
     {
       "tip": "iyilesti",
-      "metin": "Takip edilmesini istemediğin havale siparişini \"Yoksay\" ile bu bölümden çıkarabilirsin."
+      "metin": "Aynı müşteriye aynı gün birden çok kargo gittiğinde, adı birebir tutan gönderi öne alınıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.2.ensar",
-    "sha256": "f513e683593dabe139d2d87def933581c7f3638d3378cef2d3591620baaf4a2f",
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.3.ensar",
+    "sha256": "03bceadba893e3257a10a679f684d8944d3a1396dee24a31f265cae598f74fc1",
     "boyut": 809308
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.1.exe",
-    "sha256": "ae0c459da17f1f10b210df787945915235a7cd079dfd93602deb22e02630578e",
-    "boyut": 74688049,
-    "programSurum": "1.21.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.3.exe",
+    "sha256": "180ebfcaac4ac5dce78d238d76cb020e55588437d15b477a8f35500b02607a35",
+    "boyut": 74681653,
+    "programSurum": "1.21.3"
   }
 }
