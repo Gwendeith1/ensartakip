@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.22.0",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Logo kontrol: her iş günü sabah 08:30'dan sonra Logo Asistan açıksa önceki günün WEB faturalarını kontrol eder; fatura toplamı site toplamından farklıysa, cari bakiye sıfır değilse ya da faturası kesildi görünen siparişin Logo'da faturası yoksa uyarır."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Sonuçlar Siparişler → \"🧾 Logo kontrol\" penceresinde ad soyad ve cari koduyla listelenir; \"Şimdi kontrol et\" ile istediğin an da çalıştırabilirsin. Yapay zekâ kullanılmaz, Logo'da hiçbir kayıt değişmez."
+      }
+    ]
+  },
+  {
     "surum": "1.21.6",
     "tarih": "2026-12-10",
     "notlar": [

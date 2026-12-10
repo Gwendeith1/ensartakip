@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.21.6">
+<meta name="ensar-surum" content="1.22.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1159,6 +1159,7 @@
 .secici{border-top:0!important}
 .not-kart,.ana-not{border:1px solid rgba(0,0,0,.07)!important}
 .ky-kart{border:1px solid var(--cizgi)!important}
+  .chip.kirmizi-cip{border-color:#F1B9B2!important;color:#B3261E!important;background:#FFF6F5!important}
 /* büyük harfli küçük başlıklar → normal yazı, biraz daha koyu */
 .stat .l,.grup-baslik,.kolon h3,.planlanmamis h3,.arsiv-gun h4,.alan-t label,.tc-et,.ky-menu-grup,.g-ic h4,.dg-onizleme-bas,.arama-grup,.sag-menu .sm-bas,.algi .et,.odak .ust,.gs-ozet span,.gs-ic h3,.rutin .rt-bas b,.oz-kutu span,.oz-tablo th,.sp-kutu span,.mg-et,.ana-say span,.kolon h4{text-transform:none!important;letter-spacing:0!important}
 .grup-baslik,.kolon h3,.planlanmamis h3,.gs-ic h3{font-size:13.5px!important}
@@ -1277,6 +1278,13 @@
   <div class="modal" style="max-width:760px">
     <div class="modal-bas"><h2 id="musBaslik">👤 Müşteri</h2><button class="kapat" data-kapat>×</button></div>
     <div style="padding:16px 20px;max-height:70vh;overflow:auto" id="musIc"></div>
+  </div>
+</div>
+<div class="perde" id="logoPerde">
+  <div class="modal" style="max-width:820px">
+    <div class="modal-bas"><h2>🧾 Logo kontrol</h2><button class="kapat" data-kapat>×</button></div>
+    <div id="logoIc" style="padding:12px 20px;max-height:62vh;overflow:auto"></div>
+    <div class="modal-alt"><div style="color:var(--gri-koyu);font-size:12.5px" id="logoAlt"></div><div><button class="btn btn-sari" id="logoSimdi">Şimdi kontrol et</button></div></div>
   </div>
 </div>
 <div class="perde" id="spRaporPerde">
@@ -4707,6 +4715,32 @@ function spRaporMetin(g){
   m += `\n\n*Açıkta kalan${bugun?'':' (şu anki durum)'}*` + (acik || '\nAçıkta iş yok 🎉');
   return m;
 }
+// ---- Logo kontrol: sonuç penceresi ----
+let LOGO_K = null;
+function logoCiz(){
+  const k = el('logoIc'); if(!k) return; const r = LOGO_K;
+  if(!r){ k.innerHTML = '<p style="color:var(--gri-koyu)">Henüz kontrol yapılmadı. Logo Asistan\'da <b>Satış Faturaları</b> ve <b>Cari Liste</b> sekmeleri açıkken "Şimdi kontrol et"e bas. Her iş günü sabah 08:30\'dan sonra kendiliğinden de yapılır.</p>'; el('logoAlt').textContent=''; return; }
+  if(r.hata){ k.innerHTML = `<p style="color:var(--kirmizi);font-weight:600">Okunamadı: ${esc(r.hata)}</p><p style="color:var(--gri-koyu)">Logo Asistan açık olmalı; <b>Satış Faturaları</b> (tarih aralığı dünü kapsasın) ve tüm WEB carilerini gösteren <b>Cari Liste</b> sekmeleri açık kalsın.</p>`; el('logoAlt').textContent=''; return; }
+  const gunYaz = r.gunler.map(g=>kisaTarih(g)).join(' + ');
+  const sorunlu = r.satirlar.filter(x=>x.sorun.length), temiz = r.satirlar.filter(x=>!x.sorun.length);
+  const sat = (x, kotu) => `<div style="display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:start;padding:8px 10px;border:1px solid ${kotu?'#F1B9B2':'var(--cizgi)'};background:${kotu?'#FFF6F5':'#fff'};border-radius:10px;margin-bottom:6px">
+      <b>${x.no?'#'+esc(x.no):'—'}</b>
+      <div style="min-width:0"><div style="font-weight:700">${esc(x.unvan||'')}</div><div style="color:var(--gri-koyu);font-size:12.5px">${esc(x.cari)} · ${esc(x.belge||'')} · ${esc(x.aciklama||'')}</div>${kotu?`<div style="color:#B3261E;font-weight:600;font-size:13px;margin-top:3px">${x.sorun.map(esc).join(' · ')}</div>`:''}</div>
+      <div style="text-align:right;font-size:13px;white-space:nowrap">${x.toplam!=null?TL(x.toplam):''}${x.bakiye!=null?`<div style="color:var(--gri-koyu);font-size:12px">bakiye ${TL(x.bakiye)}</div>`:'<div style="color:var(--gri-koyu);font-size:12px">bakiye okunmadı</div>'}</div></div>`;
+  k.innerHTML = `<div style="margin-bottom:10px;color:var(--gri-koyu)">Kontrol edilen gün: <b>${gunYaz}</b> · ${r.satirlar.length} WEB faturası · ${r.sorunSay ? `<b style="color:#B3261E">${r.sorunSay} sorun</b>` : '<b style="color:#1E7A46">sorun yok</b>'}</div>
+    ${(r.uyari||[]).map(u=>`<div style="padding:8px 10px;border:1px solid #F1DFA6;background:#FFFBEA;border-radius:10px;margin-bottom:8px;font-size:13px">⚠ ${esc(u)}</div>`).join('')}
+    ${r.faturasiz.length?`<h3 style="font-size:14px;margin:10px 0 6px">Logo'da faturası bulunamayan siparişler · ${r.faturasiz.length}</h3>${r.faturasiz.map(x=>`<div style="padding:8px 10px;border:1px solid #F1B9B2;background:#FFF6F5;border-radius:10px;margin-bottom:6px"><b>#${esc(x.no)}</b> · ${esc(x.musteri)} · ${esc(x.tutar)} <span style="color:#B3261E;font-weight:600">· Ensar Asistan'da faturası kesildi görünüyor, Logo'da yok</span></div>`).join('')}`:''}
+    ${sorunlu.length?`<h3 style="font-size:14px;margin:10px 0 6px">Sorunlu faturalar · ${sorunlu.length}</h3>${sorunlu.map(x=>sat(x,true)).join('')}`:''}
+    ${temiz.length?`<h3 style="font-size:14px;margin:12px 0 6px">Kontrol edildi, sorun yok · ${temiz.length}</h3>${temiz.map(x=>sat(x,false)).join('')}`:''}`;
+  el('logoAlt').textContent = 'Son kontrol: '+new Date(r.z).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+r.faturaOkunan+' fatura, '+r.cariOkunan+' cari okundu';
+}
+async function logoAc(){ if(!LOGO_K && M.logoKontrolSon) LOGO_K = await M.logoKontrolSon(); logoCiz(); acPerde('logoPerde'); }
+async function logoSimdi(){
+  const b = el('logoSimdi'); b.disabled = true; b.textContent = 'Okunuyor… (10–20 sn)';
+  let r; try{ r = await M.logoKontrol(); }catch(e){ r = {hata:String(e)}; }
+  b.disabled = false; b.textContent = 'Şimdi kontrol et';
+  LOGO_K = r && r.hata ? Object.assign({}, r, {z:Date.now()}) : r; logoCiz(); if(gorunum==='siparis') siparisCiz();
+}
 // Logo Asistan okuma denemesi: penceredeki tabloyu erişilebilirlik altyapısıyla okur, özetini gösterir
 async function logoOkuDene(){
   const b = el('logoOkuBtn'); if(b){ b.disabled = true; b.textContent = '🧾 Okunuyor…'; }
@@ -4771,7 +4805,7 @@ function siparisCiz(){
     </div>
     ${spUzanti.yedektenAcildi ? `<div class="sp-uz" style="background:#FDE3CF;color:var(--siyah);margin-bottom:12px"><span style="font-size:20px">🛟</span><div><b>Sipariş dosyası bozuk bulundu, yedekten açıldı</b><small style="color:#7a4a20">${esc(spUzanti.yedektenAcildi)} yedeği kullanıldı. Ondan sonraki siparişler uzantı listeyi ve sayfaları gördükçe yeniden dolacak.</small></div></div>` : ''}
     ${spUzanti.surum && spUzanti.paketSurum && spUzanti.surum!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcıdaki uzantı eski (${esc(spUzanti.surum||'1.0')}), yenisi hazır: ${esc(spUzanti.paketSurum)}</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
-    <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun" title="Bugün verilen siparişler">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button>${benzerN||spFiltre==='benzer'?`<button class="chip ${spFiltre==='benzer'?'sec':''}" data-fl="benzer" style="border-color:#d49b00;color:#7a5a00">👥 Aynı müşteri (${benzerN})</button>`:''}${ciktisizN||spFiltre==='ciktisiz'?`<button class="chip ${spFiltre==='ciktisiz'?'sec':''}" data-fl="ciktisiz" style="border-color:#B3261E;color:#B3261E">⚠ Faturalı ama çıktısız (${ciktisizN})</button>`:''}<button class="chip ${spFiltre==='kargo'?'sec':''}" data-fl="kargo" style="${kargoB.length?'border-color:#c2410c;color:#9a3412':''}">📦 Kargoya verilmedi (${kargoB.length})</button><button class="chip ${spFiltre==='kesle'?'sec':''}" data-fl="kesle" style="${keN?'border-color:#2e5aa8;color:#2e5aa8':''}">🚚 Kargo eşle${keN?' ('+keN+')':''}</button>${odemeN?`<button class="chip ${spFiltre==='odeme'?'sec':''}" data-fl="odeme" style="opacity:.75" title="Hatalı / sonuçlanmamış ödeme: gerçek sipariş değil, listede gizlenir">💳 Ödemesi tamamlanmamış (${odemeN})</button>`:''}<button class="chip ${spFiltre==='yeni'?'sec':''}" data-fl="yeni" style="${yaz.length?'border-color:#2e5aa8;color:#2e5aa8':''}">• Yazdırılmayanlar (${yaz.length})</button>${yolL.length||spFiltre==='yolda'?`<button class="chip ${spFiltre==='yolda'?'sec':''}" data-fl="yolda" style="border-color:#d49b00;color:#7a5a00" title="Kargoya verileli 3+ iş günü oldu, hâlâ teslim edilmedi">⏳ Yolda gecikenler (${yolL.length})</button>`:''}${iadeN||spFiltre==='iade'?`<button class="chip ${spFiltre==='iade'?'sec':''}" data-fl="iade" style="border-color:#c2410c;color:#9a3412" title="İade/değişim etiketli, ürün dönüşü ya da para iadesi tamamlanmamış">↩ İade / değişim (${iadeN})</button>`:''}<button class="chip" id="spRaporBtn" title="Bugünün sipariş özeti ve açıkta kalanlar: kopyala / WhatsApp">📊 Gün sonu raporu</button>${M && M.logoOku ? '<button class="chip" id="logoOkuBtn" title="Açık olan Logo Asistan penceresindeki listeyi okumayı dener (deneme)">🧾 Logo\'yu oku (deneme)</button>' : ''}
+    <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun" title="Bugün verilen siparişler">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button>${benzerN||spFiltre==='benzer'?`<button class="chip ${spFiltre==='benzer'?'sec':''}" data-fl="benzer" style="border-color:#d49b00;color:#7a5a00">👥 Aynı müşteri (${benzerN})</button>`:''}${ciktisizN||spFiltre==='ciktisiz'?`<button class="chip ${spFiltre==='ciktisiz'?'sec':''}" data-fl="ciktisiz" style="border-color:#B3261E;color:#B3261E">⚠ Faturalı ama çıktısız (${ciktisizN})</button>`:''}<button class="chip ${spFiltre==='kargo'?'sec':''}" data-fl="kargo" style="${kargoB.length?'border-color:#c2410c;color:#9a3412':''}">📦 Kargoya verilmedi (${kargoB.length})</button><button class="chip ${spFiltre==='kesle'?'sec':''}" data-fl="kesle" style="${keN?'border-color:#2e5aa8;color:#2e5aa8':''}">🚚 Kargo eşle${keN?' ('+keN+')':''}</button>${odemeN?`<button class="chip ${spFiltre==='odeme'?'sec':''}" data-fl="odeme" style="opacity:.75" title="Hatalı / sonuçlanmamış ödeme: gerçek sipariş değil, listede gizlenir">💳 Ödemesi tamamlanmamış (${odemeN})</button>`:''}<button class="chip ${spFiltre==='yeni'?'sec':''}" data-fl="yeni" style="${yaz.length?'border-color:#2e5aa8;color:#2e5aa8':''}">• Yazdırılmayanlar (${yaz.length})</button>${yolL.length||spFiltre==='yolda'?`<button class="chip ${spFiltre==='yolda'?'sec':''}" data-fl="yolda" style="border-color:#d49b00;color:#7a5a00" title="Kargoya verileli 3+ iş günü oldu, hâlâ teslim edilmedi">⏳ Yolda gecikenler (${yolL.length})</button>`:''}${iadeN||spFiltre==='iade'?`<button class="chip ${spFiltre==='iade'?'sec':''}" data-fl="iade" style="border-color:#c2410c;color:#9a3412" title="İade/değişim etiketli, ürün dönüşü ya da para iadesi tamamlanmamış">↩ İade / değişim (${iadeN})</button>`:''}<button class="chip" id="spRaporBtn" title="Bugünün sipariş özeti ve açıkta kalanlar: kopyala / WhatsApp">📊 Gün sonu raporu</button>${M && M.logoKontrol ? `<button class="chip ${LOGO_K && LOGO_K.sorunSay ? 'kirmizi-cip' : ''}" id="logoBtn" title="Logo Asistan'daki WEB faturalarını siparişlerle ve cari bakiyelerle karşılaştırır">🧾 Logo kontrol${LOGO_K ? (LOGO_K.hata ? ' · okunamadı' : LOGO_K.sorunSay ? ' · '+LOGO_K.sorunSay+' sorun' : ' · tamam') : ''}</button>` : ''}
       <span style="margin-left:auto;position:relative;display:inline-flex;align-items:center"><input type="text" id="spAra" placeholder="No, müşteri, telefon, ürün ara…" value="${esc(spAra)}" style="${spAra?'border:2px solid var(--sari);background:#FFF8DC;font-weight:700;padding-right:30px':''}">${spAra?'<button id="spAraTemizle" title="Aramayı temizle" style="position:absolute;right:6px;border:none;background:var(--siyah);color:var(--sari);border-radius:50%;width:20px;height:20px;line-height:20px;font-weight:900;cursor:pointer;padding:0">×</button>':''}</span></div>
       ${spAra?`<div style="background:#FFF8DC;border:1px solid var(--sari);border-radius:10px;padding:8px 14px;margin:0 0 10px;font-size:13.5px">🔍 Yalnızca <b>“${esc(spAra)}”</b> aramasına uyan siparişler gösteriliyor. <a href="#" id="spAraTemizle2" style="font-weight:800;color:var(--siyah)">Aramayı temizle, hepsini göster</a></div>`:''}
     ${spFiltre==='kesle' ? kargoEslePanel() : gunL.length ? gunL.map(g=>{ const sz = x => { const m = /(\d{1,2}):(\d{2})/.exec(String(x.tarih||'').replace(/^\S+\s+\S+\s*/,' ')) || /(\d{1,2}):(\d{2})/.exec(String(x.tarih||'')); return m ? (+m[1])*60 + (+m[2]) : ((x.cikti||[])[0]||{}).z || x.ilk || 0; }; const l = gunler[g].sort((a,c)=>sz(c)-sz(a)); const nb = l.filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).length;
@@ -4780,7 +4814,7 @@ function siparisCiz(){
         return `<div class="sp-gun"><h4>${g===b?'Bugün · ':g===gunEkle(b,-1)?'Dün · ':''}${uzunTarih(g)} <span class="${nb?'bek':''}">${l.length-ni} sipariş${ni?' (+'+ni+' iptal)':''} · ⎙ ${nc} çıktı · 🧾 ${nf} fatura · 🚚 ${nk} kargoda${nb?' · ⚠ '+nb+' fatura bekliyor':''}</span></h4>${l.map(satir).join('')}</div>`; }).join('')
       : `<div class="bos" style="background:#fff;border-radius:var(--radius);padding:40px">${spFiltre==='yolda' ? 'Geciken kargo yok 🎉' : spFiltre==='iade' ? 'Tamamlanmamış iade / değişim yok 🎉' : spFiltre==='bek' && L.length ? 'Faturası kesilmemiş sipariş yok 🎉' : spFiltre==='bugun' && L.length && !q ? 'Bugün tarihli sipariş yok.' : L.length ? (q ? `“${esc(spAra)}” aramasına uyan sipariş yok.<br><br><a href="#" onclick="return false" id="spAraTemizle3" style="font-weight:800;color:var(--siyah)">Aramayı temizle</a>` : 'Bu filtrede sipariş yok.') : 'Henüz sipariş yok.<br><br>Uzantıyı kurduktan sonra IdeaSoft’ta bir siparişte <b>Yazdır</b> düğmesine bastığında burada görünür; durumunu <b>Hazırlanıyor</b> yaptığında "fatura kesildi" olur.'}</div>`}`;
   kap.querySelectorAll('[data-fl]').forEach(x=>x.onclick=()=>{ spFiltre = x.dataset.fl; spAra = ''; siparisCiz(); });
-  const lob = el('logoOkuBtn'); if(lob) lob.onclick = logoOkuDene;
+  const lob = el('logoBtn'); if(lob) lob.onclick = ()=>logoAc();
   ['spAraTemizle','spAraTemizle2','spAraTemizle3'].forEach(id=>{ const t = el(id); if(t) t.onclick = e=>{ e.preventDefault(); spAra = ''; siparisCiz(); }; });
   const ar = el('spAra'); ar.oninput = ()=>{ spAra = ar.value; const p = ar.selectionStart; siparisCiz(); const y = el('spAra'); y.focus(); y.setSelectionRange(p,p); };
   el('spKur').onclick = uzantiKurulumAc;
@@ -4854,6 +4888,9 @@ if(M && M.siparisler){
   let uzTaze = null; const uzTazele = ()=>{ clearTimeout(uzTaze); uzTaze = setTimeout(async ()=>{ try{ spUzanti = await M.uzantiDurum() || spUzanti; if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); }catch(e){} }, 1500); };
   M.on('siparis-guncel', uzTazele); M.on('siparis-toplu', uzTazele);
   M.on('siparis-havale', havaleSiparistenEkle);
+  if(M.on) M.on('logo-kontrol', r=>{ LOGO_K = r; if(el('logoPerde').classList.contains('acik')) logoCiz(); if(gorunum==='siparis') siparisCiz(); });
+  if(M.logoKontrolSon) M.logoKontrolSon().then(r=>{ if(r){ LOGO_K = r; if(gorunum==='siparis') siparisCiz(); } });
+  el('logoSimdi').onclick = logoSimdi;
   M.on('havale-ac', no=>{ const h = veri.havaleler.find(x=>x.sipNo===String(no)); gorunum = 'havale'; veri.ayar.gorunum = 'havale'; render(); if(h && havaleDurum(h)!=='geldi') setTimeout(()=>havaleGeldiAc(h), 150); });
   M.on('kargo-guncel', o=>{ if(!o) return; KOZ = o; kargoSorunlariIsle(); if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
   M.on('siparis-arama', s=>{ if(s && s.no){ SIP[s.no] = s; aramaGorevi(s); } });

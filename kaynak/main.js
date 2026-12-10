@@ -551,6 +551,122 @@ function kargoOzet() {
   o.yolda = o.yoldaHam.filter(y => y.guncel); o.yoldaBilinmez = o.yoldaHam.filter(y => !y.guncel).length; delete o.yoldaHam;
   return o;
 }
+// ---- Logo kontrol: Logo Asistan'daki Satış Faturaları / Cari Liste tablolarını okuyup IdeaSoft siparişleriyle karşılaştırır (yalnızca okur) ----
+async function logoOkuCalistir(yenile) {
+    if (TEST && process.env.ENSAR_LOGO_DOSYA) { try { return JSON.parse(fs.readFileSync(process.env.ENSAR_LOGO_DOSYA, 'utf8')); } catch (e) { return { hata: String(e) }; } }
+    if (process.platform !== 'win32') return { hata: 'Yalnızca Windows\'ta çalışır' };
+    // betik arayüz dosyalarıyla gelir (küçük güncellemeyle değişebilsin); yoksa yerleşik yedeği
+    let ps = '';
+    try { ps = fs.readFileSync(arayuzDosya('logo-oku.ps1'), 'utf8'); } catch (e) {}
+    if (!ps) ps = `
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$A = [System.Windows.Automation.AutomationElement]
+$kok = $A::RootElement
+$w = $null
+foreach ($x in $kok.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) { try { if ($x.Current.Name -like '*Logo Asistan*') { $w = $x; break } } catch {} }
+if (-not $w) { '{"hata":"Logo Asistan penceresi bulunamadı"}'; exit }
+$gez = [System.Windows.Automation.TreeWalker]::RawViewWalker
+$VP = [System.Windows.Automation.ValuePattern]::Pattern
+$out = New-Object System.Collections.ArrayList
+$sw = [Diagnostics.Stopwatch]::StartNew()
+function Gez($e, $d) {
+  if ($out.Count -ge 8000 -or $d -gt 18 -or $sw.ElapsedMilliseconds -gt 60000) { return }
+  $t = ''; $n = ''; $k = ''; $v = ''; $y = 0; $x = 0
+  try { $c = $e.Current; $t = ($c.ControlType.ProgrammaticName -replace 'ControlType\\.', ''); $n = $c.Name; $k = $c.ClassName
+    $r = $c.BoundingRectangle; if (-not $r.IsEmpty -and -not [double]::IsInfinity($r.Y)) { $y = [int]$r.Y; $x = [int]$r.X } } catch {}
+  try { $p = $null; if ($e.TryGetCurrentPattern($VP, [ref]$p)) { $v = $p.Current.Value } } catch {}
+  [void]$out.Add([ordered]@{ d = $d; t = $t; n = $n; v = $v; k = $k; y = $y; x = $x })
+  $ch = $null; try { $ch = $gez.GetFirstChild($e) } catch {}
+  while ($ch -ne $null) { Gez $ch ($d + 1); try { $ch = $gez.GetNextSibling($ch) } catch { $ch = $null } }
+}
+Gez $w 0
+[ordered]@{ pencere = $w.Current.Name; sure = $sw.ElapsedMilliseconds; dugum = $out } | ConvertTo-Json -Depth 4 -Compress
+`;
+    const gecici = path.join(app.getPath('temp'), 'ensar-logo-oku.ps1');
+    fs.writeFileSync(gecici, '﻿' + ps, 'utf8');
+    const sonuc = await new Promise(r => require('child_process').execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gecici].concat(yenile ? ['yenile'] : []), { windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 90000, encoding: 'utf8' }, (err, out, hata) => r({ err, out: String(out || ''), hata: String(hata || '') })));
+    let v; try { v = JSON.parse(sonuc.out.trim().replace(/^﻿/, '')); } catch (e) { return { hata: 'Okunamadı: ' + (sonuc.hata || (sonuc.err && sonuc.err.message) || sonuc.out).slice(0, 400) }; }
+    try { fs.writeFileSync(path.join(klasor('Raporlar'), 'logo-okuma.json'), JSON.stringify(v, null, 1)); } catch (e) {}
+    return v;
+}
+const tlSayi = t => { const m = String(t == null ? '' : t).replace(/[^\d,.-]/g, ''); if (!m) return null; const n = parseFloat(m.replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; };
+const tlYaz = n => n == null ? '?' : n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+function logoTablolar(v) {
+  const fatura = [], cari = [];
+  for (const t of (v.tablolar || [])) {
+    const K = t.sutun || [];
+    const nesne = satir => { const a = String(satir).replace(/;$/, '').split(';'); const o = {}; // satır değeri sonda ';' ile biter
+      // bir değerin içinde ';' varsa (adres gibi) sütunlar kayar: o zaman sondaki sütunları sondan say
+      const fazla = a.length - K.length;
+      K.forEach((k, i) => { if (!k) return; o[k] = ((fazla > 0 && i > K.length / 2 ? a[i + fazla] : a[i]) || '').trim(); });
+      return o; };
+    if (K.includes('BELGE NO') && K.includes('TOPLAM TUTAR')) t.satir.forEach(x => fatura.push(nesne(x)));
+    else if (K.includes('CARİ KODU') && K.includes('BAKIYE')) t.satir.forEach(x => cari.push(nesne(x)));
+  }
+  return { fatura, cari };
+}
+const trTarihIso = t => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t || ''); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
+function oncekiIsGunu(iso) { const d = new Date(iso + 'T12:00'); do { d.setDate(d.getDate() - 1); } while (d.getDay() === 0); return KE.isoGun(d.getTime()); }
+let logoCalisiyor = false;
+async function logoKontrol(elle) {
+  if (logoCalisiyor) return { hata: 'Kontrol zaten sürüyor' };
+  logoCalisiyor = true;
+  try {
+    const v = await logoOkuCalistir(true);
+    if (!v || v.hata) return { hata: (v && v.hata) || 'Okunamadı' };
+    const { fatura, cari } = logoTablolar(v);
+    if (!fatura.length) return { hata: "Logo Asistan'da Satış Faturaları listesi bulunamadı. Satış Faturaları sekmesi açık olmalı." };
+    const bugun = KE.isoGun(Date.now()), dun = oncekiIsGunu(bugun);
+    const gunler = elle ? [dun, bugun] : [dun];
+    const S = sipYukle();
+    const web = fatura.filter(f => gunler.includes(trTarihIso(f['TARİH'])) && (/web/i.test(f['ÖZELKOD 1'] || '') || /^\s*shop/i.test(f['AÇIKLAMA'] || '')) && !/iade/i.test(f['FATURA TIPI'] || ''));
+    const cariM = {}; cari.forEach(c => { if (c['CARİ KODU']) cariM[c['CARİ KODU']] = c; });
+    const nolar = new Set();
+    const satirlar = web.map(f => {
+      const no = ((f['AÇIKLAMA'] || '').match(/(\d{5,6})\s*$/) || [])[1] || ((f['BELGE NO'] || '').match(/(\d{5,6})/) || [])[1] || '';
+      if (no) nolar.add(no);
+      const s = no ? S[no] : null, toplam = tlSayi(f['TOPLAM TUTAR']), site = s ? tlSayi(s.tutar) : null;
+      const c = cariM[f['CARİ KODU']], bakiye = c ? tlSayi(c['BAKIYE']) : null;
+      const sorun = [];
+      if (!no) sorun.push('Açıklamada sipariş numarası yok');
+      else if (!s) sorun.push("Bu sipariş Ensar Asistan'da yok");
+      if (site != null && toplam != null && Math.abs(site - toplam) > 0.05) sorun.push('Fatura ' + tlYaz(toplam) + ' ≠ site ' + tlYaz(site));
+      if (bakiye != null && Math.abs(bakiye) > 0.05) sorun.push('Cari bakiye ' + tlYaz(bakiye));
+      return { no, cari: f['CARİ KODU'] || '', unvan: f['CARİ ÜNVANI'] || '', tarih: trTarihIso(f['TARİH']), belge: f['BELGE NO'] || '', aciklama: f['AÇIKLAMA'] || '', toplam, site, bakiye, bakiyeOkundu: !!c, sorun };
+    });
+    const tarihler = fatura.map(f => trTarihIso(f['TARİH'])).filter(Boolean).sort(), sonLogo = tarihler[tarihler.length - 1] || '', ilkLogo = tarihler[0] || '';
+    // listenin herhangi bir gününde faturası olan sipariş "faturasız" sayılmaz (fatura ertesi gün kesilmiş olabilir)
+    const tumNo = new Set(nolar);
+    fatura.forEach(f => { if (!(/web/i.test(f['ÖZELKOD 1'] || '') || /^\s*shop/i.test(f['AÇIKLAMA'] || ''))) return; const n = ((f['AÇIKLAMA'] || '').match(/(\d{5,6})\s*$/) || [])[1] || ((f['BELGE NO'] || '').match(/(\d{5,6})/) || [])[1]; if (n) tumNo.add(n); });
+    const faturasiz = Object.values(S).filter(s => s && s.no && s.fatura && !s.fatura.ilkGorus && !s.fatura.el && !s.iptal && gunler.includes(KE.isoGun(s.fatura.z)) && (!ilkLogo || KE.isoGun(s.fatura.z) >= ilkLogo) && !tumNo.has(s.no)).map(s => ({ no: s.no, musteri: s.hesap || s.musteri || '', tutar: s.tutar || '' }));
+    const uyari = [];
+    if (sonLogo && sonLogo < gunler[gunler.length - 1]) uyari.push("Logo'daki Satış Faturaları listesi " + sonLogo + " tarihine kadar; Bitiş Tarihi'ni güncelleyip yenile.");
+    if (!cari.length) uyari.push("Cari Liste okunamadı: bakiyeler kontrol edilmedi (Cari Liste sekmesi açık ve dolu olmalı).");
+    else if (satirlar.some(x => !x.bakiyeOkundu)) uyari.push("Bazı cariler Cari Liste'de görünmüyor: onların bakiyesi kontrol edilmedi.");
+    const r = { z: Date.now(), elle: !!elle, gunler, satirlar, faturasiz, sorunSay: satirlar.filter(x => x.sorun.length).length + faturasiz.length, faturaOkunan: fatura.length, cariOkunan: cari.length, uyari, sure: v.sure || 0, yenilenen: v.yenilenen || 0 };
+    try { fs.writeFileSync(path.join(klasor(), 'logo-kontrol.json'), JSON.stringify(r, null, 1)); } catch (e) {}
+    if (pencere && !pencere.isDestroyed()) pencere.webContents.send('logo-kontrol', r);
+    if (!elle) {
+      if (r.sorunSay) bildir({ baslik: 'Logo kontrol: ' + r.sorunSay + ' sorun', metin: satirlar.filter(x => x.sorun.length).slice(0, 3).map(x => (x.unvan || x.cari) + ' (' + x.cari + '): ' + x.sorun[0]).concat(faturasiz.slice(0, 2).map(x => '#' + x.no + ' ' + x.musteri + ": Logo'da fatura yok")).join('\n'), gid: 'logo', kalici: true });
+      else bildir({ baslik: 'Logo kontrol tamam', metin: satirlar.length + ' WEB faturası kontrol edildi, sorun yok.', gid: 'logo' });
+    }
+    return r;
+  } finally { logoCalisiyor = false; }
+}
+// her iş günü 08:30'dan sonra, Logo Asistan açıksa günde bir kez; açık değilse 12:00'ye kadar yeniden dener
+let logoSonDeneme = 0;
+async function logoZamanla() {
+  if (TEST || process.platform !== 'win32') return;
+  const d = new Date(), bugun = KE.isoGun(d.getTime()), dk = d.getHours() * 60 + d.getMinutes();
+  if (d.getDay() === 0 || dk < 8 * 60 + 30 || ayar.logoKontrolGun === bugun || Date.now() - logoSonDeneme < 25 * 60000) return;
+  logoSonDeneme = Date.now();
+  const r = await logoKontrol(false);
+  if (r && !r.hata) { ayar.logoKontrolGun = bugun; ayarKaydet(); return; }
+  if (dk >= 12 * 60) { ayar.logoKontrolGun = bugun; ayarKaydet(); bildir({ baslik: 'Logo kontrol yapılamadı', metin: (r && r.hata) || "Logo Asistan açık değildi.", gid: 'logo' }); }
+}
 // "uyarıyı kaldır": takip uyarısı ve kargo sorunu kullanıcı tarafından kapatılabilir; aynı numara/sorun geri gelmez
 function uyariKapat(s) {
   let d = false;
@@ -897,46 +1013,9 @@ function ipcKur() {
   ipcMain.handle('gorev-tus', (e, acc) => { const eski = ayar.gorevTus; ayar.gorevTus = acc || ''; const r = tusKaydet(); if (!r.gorev) { ayar.gorevTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.gorev }; });
   ipcMain.handle('siparisler', () => sipYukle());
   // kurumsal PDF: arayüzün hazırladığı HTML gizli pencerede A4 PDF'e çevrilir, Raporlar klasörüne yazılır ve açılır
-  // Logo Asistan penceresini Windows erişilebilirlik altyapısıyla oku (yalnızca okuma; deneme)
-  ipcMain.handle('logo-oku', async () => {
-    if (process.platform !== 'win32') return { hata: 'Yalnızca Windows\'ta çalışır' };
-    // betik arayüz dosyalarıyla gelir (küçük güncellemeyle değişebilsin); yoksa yerleşik yedeği
-    let ps = '';
-    try { ps = fs.readFileSync(arayuzDosya('logo-oku.ps1'), 'utf8'); } catch (e) {}
-    if (!ps) ps = `
-$ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-Add-Type -AssemblyName UIAutomationClient
-Add-Type -AssemblyName UIAutomationTypes
-$A = [System.Windows.Automation.AutomationElement]
-$kok = $A::RootElement
-$w = $null
-foreach ($x in $kok.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) { try { if ($x.Current.Name -like '*Logo Asistan*') { $w = $x; break } } catch {} }
-if (-not $w) { '{"hata":"Logo Asistan penceresi bulunamadı"}'; exit }
-$gez = [System.Windows.Automation.TreeWalker]::RawViewWalker
-$VP = [System.Windows.Automation.ValuePattern]::Pattern
-$out = New-Object System.Collections.ArrayList
-$sw = [Diagnostics.Stopwatch]::StartNew()
-function Gez($e, $d) {
-  if ($out.Count -ge 8000 -or $d -gt 18 -or $sw.ElapsedMilliseconds -gt 60000) { return }
-  $t = ''; $n = ''; $k = ''; $v = ''; $y = 0; $x = 0
-  try { $c = $e.Current; $t = ($c.ControlType.ProgrammaticName -replace 'ControlType\\.', ''); $n = $c.Name; $k = $c.ClassName
-    $r = $c.BoundingRectangle; if (-not $r.IsEmpty -and -not [double]::IsInfinity($r.Y)) { $y = [int]$r.Y; $x = [int]$r.X } } catch {}
-  try { $p = $null; if ($e.TryGetCurrentPattern($VP, [ref]$p)) { $v = $p.Current.Value } } catch {}
-  [void]$out.Add([ordered]@{ d = $d; t = $t; n = $n; v = $v; k = $k; y = $y; x = $x })
-  $ch = $null; try { $ch = $gez.GetFirstChild($e) } catch {}
-  while ($ch -ne $null) { Gez $ch ($d + 1); try { $ch = $gez.GetNextSibling($ch) } catch { $ch = $null } }
-}
-Gez $w 0
-[ordered]@{ pencere = $w.Current.Name; sure = $sw.ElapsedMilliseconds; dugum = $out } | ConvertTo-Json -Depth 4 -Compress
-`;
-    const gecici = path.join(app.getPath('temp'), 'ensar-logo-oku.ps1');
-    fs.writeFileSync(gecici, '﻿' + ps, 'utf8');
-    const sonuc = await new Promise(r => require('child_process').execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gecici], { windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 90000, encoding: 'utf8' }, (err, out, hata) => r({ err, out: String(out || ''), hata: String(hata || '') })));
-    let v; try { v = JSON.parse(sonuc.out.trim().replace(/^﻿/, '')); } catch (e) { return { hata: 'Okunamadı: ' + (sonuc.hata || (sonuc.err && sonuc.err.message) || sonuc.out).slice(0, 400) }; }
-    try { fs.writeFileSync(path.join(klasor('Raporlar'), 'logo-deneme.json'), JSON.stringify(v, null, 1)); } catch (e) {}
-    return v;
-  });
+  ipcMain.handle('logo-oku', () => logoOkuCalistir(false));
+  ipcMain.handle('logo-kontrol', () => logoKontrol(true));
+  ipcMain.handle('logo-kontrol-son', () => { try { return JSON.parse(fs.readFileSync(path.join(klasor(), 'logo-kontrol.json'), 'utf8')); } catch (e) { return null; } });
   ipcMain.handle('pdf-kaydet', async (e, o) => {
     let w = null;
     try {
@@ -996,6 +1075,7 @@ app.whenReady().then(() => {
   setTimeout(() => { try { if (Object.keys(kargoYukle().G).length) kargoUygula(); } catch (e) {} }, 3000);
   panoIlkDurum();
   setInterval(panoKontrol, 1500);
+  setTimeout(logoZamanla, 90000); setInterval(logoZamanla, 10 * 60000);
   tusKaydet();
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 3 * 3600e3); }
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });

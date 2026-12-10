@@ -3,7 +3,7 @@ ManifestDPIAware true
 !define APPNAME "Ensar Asistan"
 !define ESKIAD "Ensar İş Takip"
 !define EXE "Ensar Is Takip.exe"
-!define VERSION "1.21.5"
+!define VERSION "1.22.0"
 !define AUMID "com.ensarmakina.istakip"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnsarIsTakip"
 !addplugindir /x86-unicode "/root/.cache/electron-builder/nsis/nsis-resources-3.4.1/plugins/x86-unicode"
