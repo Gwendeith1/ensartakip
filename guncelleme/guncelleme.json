@@ -1,26 +1,26 @@
 {
-  "surum": "1.21.3",
-  "programSurum": "1.21.3",
+  "surum": "1.21.4",
+  "programSurum": "1.21.4",
   "tarih": "2026-12-10",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Kargo eşleştirme: soyadı \"Şan\" gibi şirket kısaltmalarına benzeyen müşterilerin kargoları artık bulunuyor."
+      "tip": "yeni",
+      "metin": "Siparişler'de \"Logo'yu oku (deneme)\" düğmesi: açık olan Logo Asistan penceresindeki listeyi okumayı dener; sabah fatura/bakiye kontrolü için ilk adım."
     },
     {
       "tip": "iyilesti",
-      "metin": "Aynı müşteriye aynı gün birden çok kargo gittiğinde, adı birebir tutan gönderi öne alınıyor."
+      "metin": "Kargo eşleştirmede genel kelimeyle çakışan soyadlar (ör. Şan) ve aynı gün birden çok gönderisi olan müşteriler daha doğru eşleşiyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.3.ensar",
-    "sha256": "03bceadba893e3257a10a679f684d8944d3a1396dee24a31f265cae598f74fc1",
-    "boyut": 809308
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.4.ensar",
+    "sha256": "311c1fc968b5c0a9a8795da856355dab1672eb9ab71611a389890acce877d36e",
+    "boyut": 811058
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.3.exe",
-    "sha256": "180ebfcaac4ac5dce78d238d76cb020e55588437d15b477a8f35500b02607a35",
-    "boyut": 74681653,
-    "programSurum": "1.21.3"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.4.exe",
+    "sha256": "165957321bfe33043935f85d4915d538ce796b99005515f6f022de554b38d119",
+    "boyut": 74670227,
+    "programSurum": "1.21.4"
   }
 }

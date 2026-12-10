@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('ensar', {
   siparisIsaret: (no, alan, deger) => ipcRenderer.invoke('siparis-isaret', no, alan, deger),
   kargoOzet: () => ipcRenderer.invoke('kargo-ozet'),
   pdfKaydet: o => ipcRenderer.invoke('pdf-kaydet', o),
+  logoOku: () => ipcRenderer.invoke('logo-oku'),
   siparisAc: url => ipcRenderer.invoke('siparis-ac', url),
   uzantiKlasor: () => ipcRenderer.invoke('uzanti-klasor'),
   uzantiDurum: () => ipcRenderer.invoke('uzanti-durum'),

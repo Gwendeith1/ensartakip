@@ -1,4 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Kargo eşleştirme: soyadı \"Şan\" gibi şirket kısaltmalarına benzeyen müşterilerin kargoları artık bulunuyor."},
-  {"tip": "iyilesti", "metin": "Aynı müşteriye aynı gün birden çok kargo gittiğinde, adı birebir tutan gönderi öne alınıyor."}
+  {"tip": "yeni", "metin": "Siparişler'de \"Logo'yu oku (deneme)\" düğmesi: açık olan Logo Asistan penceresindeki listeyi okumayı dener; sabah fatura/bakiye kontrolü için ilk adım."},
+  {"tip": "iyilesti", "metin": "Kargo eşleştirmede genel kelimeyle çakışan soyadlar (ör. Şan) ve aynı gün birden çok gönderisi olan müşteriler daha doğru eşleşiyor."}
 ]

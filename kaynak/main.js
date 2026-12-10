@@ -897,6 +897,42 @@ function ipcKur() {
   ipcMain.handle('gorev-tus', (e, acc) => { const eski = ayar.gorevTus; ayar.gorevTus = acc || ''; const r = tusKaydet(); if (!r.gorev) { ayar.gorevTus = eski; tusKaydet(); } ayarKaydet(); tepsiMenu(); return { ok: r.gorev }; });
   ipcMain.handle('siparisler', () => sipYukle());
   // kurumsal PDF: arayüzün hazırladığı HTML gizli pencerede A4 PDF'e çevrilir, Raporlar klasörüne yazılır ve açılır
+  // Logo Asistan penceresini Windows erişilebilirlik altyapısıyla oku (yalnızca okuma; deneme)
+  ipcMain.handle('logo-oku', async () => {
+    if (process.platform !== 'win32') return { hata: 'Yalnızca Windows\'ta çalışır' };
+    const ps = `
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$A = [System.Windows.Automation.AutomationElement]
+$kok = $A::RootElement
+$w = $null
+foreach ($x in $kok.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) { try { if ($x.Current.Name -like '*Logo Asistan*') { $w = $x; break } } catch {} }
+if (-not $w) { '{"hata":"Logo Asistan penceresi bulunamadı"}'; exit }
+$gez = [System.Windows.Automation.TreeWalker]::RawViewWalker
+$VP = [System.Windows.Automation.ValuePattern]::Pattern
+$out = New-Object System.Collections.ArrayList
+$sw = [Diagnostics.Stopwatch]::StartNew()
+function Gez($e, $d) {
+  if ($out.Count -ge 8000 -or $d -gt 18 -or $sw.ElapsedMilliseconds -gt 60000) { return }
+  $c = $e.Current; $v = ''
+  try { $p = $null; if ($e.TryGetCurrentPattern($VP, [ref]$p)) { $v = $p.Current.Value } } catch {}
+  $r = $c.BoundingRectangle
+  [void]$out.Add([ordered]@{ d = $d; t = $c.ControlType.ProgrammaticName -replace 'ControlType\\.', ''; n = $c.Name; v = $v; k = $c.ClassName; y = [int]$r.Y; x = [int]$r.X })
+  $ch = $null; try { $ch = $gez.GetFirstChild($e) } catch {}
+  while ($ch -ne $null) { Gez $ch ($d + 1); try { $ch = $gez.GetNextSibling($ch) } catch { $ch = $null } }
+}
+Gez $w 0
+[ordered]@{ pencere = $w.Current.Name; sure = $sw.ElapsedMilliseconds; dugum = $out } | ConvertTo-Json -Depth 4 -Compress
+`;
+    const gecici = path.join(app.getPath('temp'), 'ensar-logo-oku.ps1');
+    fs.writeFileSync(gecici, '﻿' + ps, 'utf8');
+    const sonuc = await new Promise(r => require('child_process').execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gecici], { windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 90000, encoding: 'utf8' }, (err, out, hata) => r({ err, out: String(out || ''), hata: String(hata || '') })));
+    let v; try { v = JSON.parse(sonuc.out.trim().replace(/^﻿/, '')); } catch (e) { return { hata: 'Okunamadı: ' + (sonuc.hata || (sonuc.err && sonuc.err.message) || sonuc.out).slice(0, 400) }; }
+    try { fs.writeFileSync(path.join(klasor('Raporlar'), 'logo-deneme.json'), JSON.stringify(v, null, 1)); } catch (e) {}
+    return v;
+  });
   ipcMain.handle('pdf-kaydet', async (e, o) => {
     let w = null;
     try {

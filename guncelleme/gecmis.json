@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.21.4",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Siparişler'de \"Logo'yu oku (deneme)\" düğmesi: açık olan Logo Asistan penceresindeki listeyi okumayı dener; sabah fatura/bakiye kontrolü için ilk adım."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo eşleştirmede genel kelimeyle çakışan soyadlar (ör. Şan) ve aynı gün birden çok gönderisi olan müşteriler daha doğru eşleşiyor."
+      }
+    ]
+  },
+  {
     "surum": "1.21.3",
     "tarih": "2026-12-10",
     "notlar": [

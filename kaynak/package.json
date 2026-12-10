@@ -1,7 +1,7 @@
 {
   "name": "ensar-is-takip",
   "productName": "Ensar Is Takip",
-  "version": "1.21.3",
+  "version": "1.21.4",
   "description": "Ensar Asistan - Ensar Makina iş takip programı",
   "main": "main.js",
   "author": "Ensar Makina",
