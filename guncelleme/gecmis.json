@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.22.1",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo kontrol \"Satış Faturaları listesi bulunamadı\" diyordu: yeni okuma betiği programa ulaşmamıştı, düzeltildi."
+      }
+    ]
+  },
+  {
     "surum": "1.22.0",
     "tarih": "2026-12-10",
     "notlar": [
