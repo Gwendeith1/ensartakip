@@ -1,4 +1,3 @@
 [
-  {"tip": "duzeltme", "metin": "Ad ve gün tam tutan kargo eşleşmeleri gereksiz yere \"kontrol et\"e düşüyordu (öğrenme, hiç yanılmadığı durumda güveni azaltıyordu); düzeltildi."},
-  {"tip": "duzeltme", "metin": "Aras/DHL sayfasındaki Ensar kutusu her tazelemede \"okunuyor\" yazısına dönüp büyüyüp küçülmüyor; sonuç yerinde kalıp sessizce güncelleniyor."}
+  {"tip": "duzeltme", "metin": "IdeaSoft listesinde iki tane \"KALDIĞIN YER\" görünmesi düzeltildi: eski çizimden kalan işaret ve etiketler artık her taramada temizleniyor."}
 ]

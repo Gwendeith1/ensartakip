@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.20.2",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "IdeaSoft listesinde iki tane \"KALDIĞIN YER\" görünmesi düzeltildi: eski çizimden kalan işaret ve etiketler artık her taramada temizleniyor."
+      }
+    ]
+  },
+  {
     "surum": "1.20.1",
     "tarih": "2026-12-09",
     "notlar": [

@@ -1,21 +1,17 @@
 {
-  "surum": "1.20.1",
+  "surum": "1.20.2",
   "programSurum": "1.20.1",
-  "tarih": "2026-12-09",
+  "tarih": "2026-12-10",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Ad ve gün tam tutan kargo eşleşmeleri gereksiz yere \"kontrol et\"e düşüyordu (öğrenme, hiç yanılmadığı durumda güveni azaltıyordu); düzeltildi."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Aras/DHL sayfasındaki Ensar kutusu her tazelemede \"okunuyor\" yazısına dönüp büyüyüp küçülmüyor; sonuç yerinde kalıp sessizce güncelleniyor."
+      "metin": "IdeaSoft listesinde iki tane \"KALDIĞIN YER\" görünmesi düzeltildi: eski çizimden kalan işaret ve etiketler artık her taramada temizleniyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.1.ensar",
-    "sha256": "76217c3e77b1782d9f4d7bcae1e625f6f5a5ba5dbdbf068990234f642186b7bf",
-    "boyut": 793037
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.20.2.ensar",
+    "sha256": "edc5b0f77c502fee0722e3cd737679b1a92e7bad40935019957c2e28ad2d69fc",
+    "boyut": 794207
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.20.1.exe",

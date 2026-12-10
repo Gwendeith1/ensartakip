@@ -488,6 +488,19 @@
     else if (ACIK_DURUM(durum)) { dl = 'Yazdırılmadı'; r = 'mavi'; grup = 'yaz'; simdi = 0; }
     return { s, dl, r, alt, uyari, simdi, grup, durum };
   }
+  function etiketTemizle(satirlar, son) {
+    // son kontrol: IdeaSoft satırları yeniden kullanınca eski çizimden kalan etiket/işaret olabilir → satır başına tek etiket, sayfada tek "kaldığın yer"
+    const gorulen = new Map(), simdiNo = new Set(satirlar.map(x => x.o.no));
+    document.querySelectorAll('span.ensar-etiket').forEach(e => {
+      if (e.classList.contains('ensar-doldur')) return;
+      const no = e.dataset.no; if (!no) return;
+      if (!simdiNo.has(no)) { const t = e.closest('tr'); if (t) t.style.boxShadow = ''; e.remove(); return; } // artık listede sayılmayan satırın eski etiketi
+      if (gorulen.has(no) && gorulen.get(no) !== e) { const eski = gorulen.get(no); if (!eski.isConnected || !eski.closest('body')) { gorulen.set(no, e); return; } e.remove(); return; }
+      gorulen.set(no, e);
+      const sn = e.querySelector('.son');
+      if (sn && (!son || son.no !== no)) { sn.remove(); const satir = (satirlar.find(x => x.o.no === no) || {}).tr || e.closest('tr'); if (satir) satir.style.boxShadow = ''; }
+    });
+  }
   function listeEtiketle(L, satirlar) {
     stilKur();
     let son = null, nC = 0, nB = 0, nY = 0, nK = 0, nX = 0; listeGrup = {};
@@ -521,6 +534,7 @@
       sp.addEventListener('mouseleave', () => kartGizle(220));
       sp.addEventListener('click', e => { if (!e.target.closest('.ensar-kop')) { e.stopPropagation(); } }, true);
     });
+    etiketTemizle(satirlar, son);
     listeOzet = { nC, nB, nY, nK, nX, son };
   }
   // köşedeki panelden bir gruba tıklayınca o satırlara sırayla git
@@ -544,7 +558,7 @@
     listeSon = satirlar;
     const anahtar = satirlar.map(x => x.o.no + ':' + x.o.durum).join('|');
     const eksik = satirlar.some(({ tr }) => !tr.querySelector('.ensar-etiket')) && Object.keys(listeKayit).length;
-    if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); return; }
+    if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); else etiketTemizle(satirlar, listeOzet && listeOzet.son); return; }
     listeAnahtar = anahtar; listeZaman = Date.now();
     if (eksik) listeEtiketle(L, satirlar); // sayfa değişti: önce eldeki bilgiyle hemen göster, sonra tazele
     const sira = ++listeSira;
