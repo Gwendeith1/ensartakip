@@ -22,6 +22,9 @@ public static class LogoOku2 {
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
   [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h, uint id, ref Guid g, [MarshalAs(UnmanagedType.IUnknown)] out object o);
   [DllImport("oleacc.dll")] static extern int AccessibleChildren(IAccessible p, int start, int n, [Out] object[] arr, out int got);
+  [DllImport("oleacc.dll")] static extern int WindowFromAccessibleObject(IAccessible acc, out IntPtr h);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
 
   static readonly Regex SATIR = new Regex(@"^(Satır|Satir|Row)\s+\d+$", RegexOptions.IgnoreCase);
   static readonly Regex HUCRE1 = new Regex(@"^(.*)\s+(satır|satir|row)\s+1$", RegexOptions.IgnoreCase);
@@ -47,12 +50,17 @@ public static class LogoOku2 {
   class Tablo { public List<string> sutun = new List<string>(); public List<string> satir = new List<string>(); }
   static List<Tablo> tablolar = new List<Tablo>();
   static int toplamSatir = 0;
+  static System.Diagnostics.Stopwatch saat = System.Diagnostics.Stopwatch.StartNew();
+  static bool Doldu() { return saat.ElapsedMilliseconds > 70000; }
+  static bool kesik = false;
 
   // satır kabını bulana kadar in; satırları değerleriyle topla, yalnızca ilk satırın hücrelerinden sütun sırasını al
   static void Gez(IAccessible a, int d, Tablo t) {
-    if (a == null || d > 9 || toplamSatir > 60000) return;
+    if (a == null || d > 30 || toplamSatir > 60000) return;
+    if (Doldu()) { kesik = true; return; }
     var ch = Cocuklar(a, 60000);
     foreach (object c in ch) {
+      if (Doldu()) { kesik = true; return; }
       IAccessible ca = c as IAccessible;
       object id = ca != null ? (object)0 : c;
       IAccessible kaynak = ca ?? a;
@@ -60,6 +68,7 @@ public static class LogoOku2 {
       int rol = Rol(kaynak, id);
       if ((rol == 28 || rol == 34) && SATIR.IsMatch(ad.Trim())) {
         if (t == null) { t = new Tablo(); tablolar.Add(t); }
+        if (t.satir.Count >= 25000) continue;
         t.satir.Add(Deger(kaynak, id)); toplamSatir++;
         if (t.sutun.Count == 0 && ca != null) {
           foreach (object h in Cocuklar(ca, 500)) {
@@ -98,13 +107,25 @@ public static class LogoOku2 {
     int basilan = 0;
     if (yenile) {
       foreach (var a in erisim) F5Bul(a, 0);
-      var gorulen = new HashSet<string>();
-      foreach (var b in f5) { try { b.accDoDefaultAction(0); basilan++; } catch { } }
-      if (basilan > 0) System.Threading.Thread.Sleep(4000);
+      var gorulen = new HashSet<IntPtr>(); // aynı düğme birden çok pencereden bulunabilir: bir kez bas
+      // tıklamayı düğmenin kendi penceresine mesaj olarak bırak: beklemeden döner, fareyi oynatmaz
+      foreach (var b in f5) {
+        IntPtr bh = IntPtr.Zero; try { WindowFromAccessibleObject(b, out bh); } catch { }
+        if (bh == IntPtr.Zero || bh == ana || !gorulen.Add(bh)) continue;
+        RECT r; GetClientRect(bh, out r); int w = r.R - r.L, y = r.B - r.T;
+        if (w <= 0 || y <= 0 || w > 300 || y > 80) continue; // yalnızca düğme boyutunda pencere (yanlış yere tıklamasın)
+        IntPtr konum = (IntPtr)(((y / 2) << 16) | (w / 2));
+        PostMessage(bh, 0x0201, (IntPtr)1, konum); PostMessage(bh, 0x0202, IntPtr.Zero, konum);
+        basilan++;
+      }
+      if (basilan > 0) System.Threading.Thread.Sleep(7000);
       erisim.Clear();
       foreach (var h in hedefler) { object o; try { if (AccessibleObjectFromWindow(h, 0xFFFFFFFC, ref g, out o) == 0 && o is IAccessible) erisim.Add((IAccessible)o); } catch { } }
     }
-    foreach (var a in erisim) Gez(a, 0, null);
+    object ok; IAccessible anaA = null;
+    try { if (AccessibleObjectFromWindow(ana, 0xFFFFFFFC, ref g, out ok) == 0) anaA = ok as IAccessible; } catch { }
+    if (anaA != null) Gez(anaA, 0, null);
+    if (tablolar.Count == 0) foreach (var a in erisim) { if (Doldu()) { kesik = true; break; } Gez(a, 0, null); }
     // aynı tablo iç içe pencerelerden birden çok kez okunabilir: sütunları ve ilk satırı aynı olanları tekle
     var sb = new StringBuilder(); var tek = new HashSet<string>(); bool ilk = true;
     foreach (var t in tablolar) {
@@ -118,7 +139,7 @@ public static class LogoOku2 {
       for (int i = 0; i < t.satir.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(t.satir[i]) + "\""); }
       sb.Append("]}");
     }
-    return "{\"pencere\":\"" + J(baslik) + "\",\"yenilenen\":" + basilan + ",\"tablolar\":[" + sb.ToString() + "]}";
+    return "{\"pencere\":\"" + J(baslik) + "\",\"yenilenen\":" + basilan + ",\"kesik\":" + (kesik ? "true" : "false") + ",\"tablolar\":[" + sb.ToString() + "]}";
   }
 }
 '@

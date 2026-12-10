@@ -1,17 +1,17 @@
 {
-  "surum": "1.22.1",
+  "surum": "1.22.2",
   "programSurum": "1.22.0",
   "tarih": "2026-12-10",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Logo kontrol \"Satış Faturaları listesi bulunamadı\" diyordu: yeni okuma betiği programa ulaşmamıştı, düzeltildi."
+      "metin": "Logo kontrol süre aşımına düşüyordu: listeleri yenileme artık beklemeden yapılıyor, tablo bir kez okunuyor ve okuma 70 saniyeyle sınırlı."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.1.ensar",
-    "sha256": "fe817887986c15304cbccf4b4d132516070208ed94b08a6c615c3cfed40ee3d6",
-    "boyut": 823639
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.2.ensar",
+    "sha256": "661ca0f6df7add5ad9db65406bd91acbab31cc4a1b67c5ba5a1777271525ead6",
+    "boyut": 825260
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.22.0.exe",
