@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.21.5",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "\"Logo'yu oku (deneme)\" düğmesindeki betik hatası düzeltildi."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Logo okuma betiği artık arayüz dosyalarıyla geliyor; sonraki ayarlamalar kurulum gerektirmeden küçük güncellemeyle gelecek."
+      }
+    ]
+  },
+  {
     "surum": "1.21.4",
     "tarih": "2026-12-10",
     "notlar": [

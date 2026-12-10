@@ -29,7 +29,7 @@ const kars = (a, b) => { const x = String(a).split('.').map(Number), y = String(
 const index = fs.readFileSync(path.join(kaynak, 'app', 'index.html'), 'utf8');
 const hizli = fs.readFileSync(path.join(kaynak, 'app', 'hizli.html'), 'utf8');
 const ekDosyalar = {};
-for (const f of ['not.html', 'gorev.html']) { const y = path.join(kaynak, 'app', f); if (fs.existsSync(y)) ekDosyalar[f] = fs.readFileSync(y, 'utf8'); }
+for (const f of ['not.html', 'gorev.html', 'logo-oku.ps1']) { const y = path.join(kaynak, 'app', f); if (fs.existsSync(y)) ekDosyalar[f] = fs.readFileSync(y, 'utf8'); }
 // tarayıcı uzantısının metin dosyaları da arayüz paketine girer (program yeniden kurulmadan uzantı güncellenebilsin)
 for (const f of fs.readdirSync(path.join(kaynak, 'uzanti')).filter(x => /\.(js|json|html|css)$/.test(x))) { const y = path.join(kaynak, 'uzanti', f); if (fs.existsSync(y)) ekDosyalar['uzanti-' + f] = fs.readFileSync(y, 'utf8'); }
 const m = /<meta\s+name="ensar-surum"\s+content="([\d.]+)"/.exec(index);

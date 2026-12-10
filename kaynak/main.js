@@ -900,7 +900,10 @@ function ipcKur() {
   // Logo Asistan penceresini Windows erişilebilirlik altyapısıyla oku (yalnızca okuma; deneme)
   ipcMain.handle('logo-oku', async () => {
     if (process.platform !== 'win32') return { hata: 'Yalnızca Windows\'ta çalışır' };
-    const ps = `
+    // betik arayüz dosyalarıyla gelir (küçük güncellemeyle değişebilsin); yoksa yerleşik yedeği
+    let ps = '';
+    try { ps = fs.readFileSync(arayuzDosya('logo-oku.ps1'), 'utf8'); } catch (e) {}
+    if (!ps) ps = `
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName UIAutomationClient
@@ -916,10 +919,11 @@ $out = New-Object System.Collections.ArrayList
 $sw = [Diagnostics.Stopwatch]::StartNew()
 function Gez($e, $d) {
   if ($out.Count -ge 8000 -or $d -gt 18 -or $sw.ElapsedMilliseconds -gt 60000) { return }
-  $c = $e.Current; $v = ''
+  $t = ''; $n = ''; $k = ''; $v = ''; $y = 0; $x = 0
+  try { $c = $e.Current; $t = ($c.ControlType.ProgrammaticName -replace 'ControlType\\.', ''); $n = $c.Name; $k = $c.ClassName
+    $r = $c.BoundingRectangle; if (-not $r.IsEmpty -and -not [double]::IsInfinity($r.Y)) { $y = [int]$r.Y; $x = [int]$r.X } } catch {}
   try { $p = $null; if ($e.TryGetCurrentPattern($VP, [ref]$p)) { $v = $p.Current.Value } } catch {}
-  $r = $c.BoundingRectangle
-  [void]$out.Add([ordered]@{ d = $d; t = $c.ControlType.ProgrammaticName -replace 'ControlType\\.', ''; n = $c.Name; v = $v; k = $c.ClassName; y = [int]$r.Y; x = [int]$r.X })
+  [void]$out.Add([ordered]@{ d = $d; t = $t; n = $n; v = $v; k = $k; y = $y; x = $x })
   $ch = $null; try { $ch = $gez.GetFirstChild($e) } catch {}
   while ($ch -ne $null) { Gez $ch ($d + 1); try { $ch = $gez.GetNextSibling($ch) } catch { $ch = $null } }
 }
