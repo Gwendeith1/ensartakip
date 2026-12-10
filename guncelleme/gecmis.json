@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.21.1",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "\"Kargoya verilmedi\" sayısı listede olmayan eski siparişleri de sayıyordu; artık sayı ile liste aynı."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Programı kullanmaya başlamadan önceki (5 Aralık öncesi) siparişler kargoya verilmedi, kargo eşle, fatura bekleyen ve yazdırılmadı listelerine girmiyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargoda eşleşmesi bulunan sipariş, IdeaSoft durumu eski kalsa bile \"kargoya verilmedi\"de durmuyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Siparişler'de satırdaki menüden \"Kargoya verildi\" ya da \"Teslim edildi\" seçerek siparişi elle işaretleyip listeden çıkarabilirsin."
+      }
+    ]
+  },
+  {
     "surum": "1.21.0",
     "tarih": "2026-12-10",
     "notlar": [

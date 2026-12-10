@@ -513,9 +513,12 @@ const alanTemiz = t => String(t || '').replace(/^\s*(?:[\d.]+,\d{1,2}\s*(?:TL|�
 function kargoBilgi(g, extra) {
   return Object.assign({ firma: g.firma, takip: g.takip, alici: g.alici, sehir: g.sehir || '', tarih: g.tarih, sorun: KE.kargoSorun(g), durumK: g.te ? 'Teslim edilemedi' + (g.te.neden && !/^teslim edil/i.test(g.te.neden) ? ': ' + g.te.neden : '') : (g.durum || ''), teslim: g.teslimTarih ? { tarih: g.teslimTarih, saat: g.teslimSaat || '', alan: alanTemiz(g.teslimAlan) } : null }, extra || {});
 }
+// Programın kullanılmaya başlandığı günden (ilk kayıt) 2 gün öncesine kadar olan siparişler takip edilir; daha eskileri listelere girmez
+function takipBas(S) { let m = 0; for (const s of Object.values(S)) if (s && s.ilk && (!m || s.ilk < m)) m = s.ilk; return m ? KE.isoGun(m - 2 * 86400000) : ''; }
+function sipGunu(s) { const st = KE.siparisTarihi(s.tarih); return st ? st.gun : KE.isoGun(s.ilk || Date.now()); }
 function kargoOzet() {
-  const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
-  const L = Object.values(S).filter(s => s && s.no);
+  const K = kargoYukle(), S = sipYukle(), simdi = Date.now(), bas = takipBas(S);
+  const L = Object.values(S).filter(s => s && s.no && !(bas && sipGunu(s) < bas));
   const eslesen = L.filter(s => s.kargo && !s.iptal);
   const ok = s => s.kargo.onay || s.kargo.emin;
   const yok = s => !s.kargo && !s.iptal && !s.etiket && !/[iİ]ptal|[iİ]ade|onay bekliyor/i.test(s.durum || '') && KE.eksikMi(s, K.okuma.aras, simdi);
@@ -925,6 +928,7 @@ function ipcKur() {
       if (deger) { s.kargo.onay = Date.now(); s.kargo.emin = true; sipKaydet(); kargoUygula(); return s; }
       s.kargoRed = (s.kargoRed || []).concat(s.kargo.takip).slice(-10); delete s.kargo; sipKaydet(); kargoUygula(); return s;
     }
+    if (alan === 'durumElle') { const d = String(deger || '').slice(0, 40); if (d) { s.durumlar = s.durumlar || []; s.durumlar.push({ z: Date.now(), d, el: true }); if (s.durumlar.length > 20) s.durumlar.shift(); s.durum = d; delete s.faturaSor; if (!s.fatura) s.fatura = { z: Date.now(), el: true, d: 'elle' }; } sipKaydet(); sipYay(s); return s; }
     if (alan === 'havaleGeldi') { s.havale = Object.assign({}, s.havale || {}, { durum: deger ? 'geldi' : 'bekliyor', z: Date.now() }); sipKaydet(); sipYay(s); return s; }
     if (alan === 'uyariKapat') { uyariKapat(s); sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'aramaBitti' && s.arama) { if (deger) s.arama.bitti = Date.now(); else delete s.arama.bitti; sipYay(s); }

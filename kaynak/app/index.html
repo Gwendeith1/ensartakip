@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.21.0">
+<meta name="ensar-surum" content="1.21.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -4563,13 +4563,13 @@ const spEtiketHap = x => x.etiket && SP_ETIKET[x.etiket] ? `<span class="sp-hap"
 // not ve arama konusu: ürün satırının altında, tamamı okunur (tıkla: notu düzenle)
 const spNotSatir = x => (x.not ? `<div class="sp-not" data-notduz title="Tıkla: notu düzenle">${x.etiket && SP_ETIKET[x.etiket] ? '🏷 <b>'+SP_ETIKET[x.etiket][0]+'</b> · ' : '📝 '}${esc(x.not)}</div>` : '')
   + (x.arama && x.arama.konu ? `<div class="sp-not mor">📞 <b>${x.arama.bitti ? 'Arandı' : (x.arama.gun!==bugunISO() ? kisaTarih(x.arama.gun)+' ' : '')+esc(x.arama.saat||'')}</b> · ${esc(x.arama.konu)}</div>` : '');
-const spEtiketSec = x => `<select data-et title="Etiket: iptal, iade, değişim…" style="font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:4px 2px;background:#fff;width:${x.etiket?'auto':'46px'};max-width:110px"><option value="">🏷</option>${Object.entries(SP_ETIKET).map(([k,v])=>`<option value="${k}" ${x.etiket===k?'selected':''}>${v[0]}</option>`).join('')}${x.etiket?'<option value="-">✕ Kaldır</option>':''}</select>`;
+const spEtiketSec = x => `<select data-et title="Etiket: iptal, iade, değişim…" style="font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:4px 2px;background:#fff;width:${x.etiket?'auto':'46px'};max-width:110px"><option value="">🏷</option>${Object.entries(SP_ETIKET).map(([k,v])=>`<option value="${k}" ${x.etiket===k?'selected':''}>${v[0]}</option>`).join('')}${x.etiket?'<option value="-">✕ Kaldır</option>':''}<optgroup label="Durumu elle işaretle"><option value="@kargo">✓ Kargoya verildi</option><option value="@teslim">✓ Teslim edildi</option></optgroup></select>`;
 async function spEtiketBagla(kap){
   kap.querySelectorAll('[data-notduz]').forEach(n=>{ const r = n.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
     n.onclick = async e=>{ e.stopPropagation(); const v = await soruSor('#'+x.no+' · not', x.not||''); if(v===null) return; const y = await M.siparisIsaret(x.no,'not',v); if(y){ SIP[x.no] = y; siparisCiz(); } }; });
   kap.querySelectorAll('[data-et]').forEach(sel=>{ const r = sel.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
     sel.onclick = e=>e.stopPropagation();
-    sel.onchange = async ()=>{ const v = sel.value==='-' ? '' : sel.value; let y = await M.siparisIsaret(x.no,'etiket',v);
+    sel.onchange = async ()=>{ if(sel.value[0]==='@'){ const d = sel.value==='@kargo' ? 'Kargoya Verildi' : 'Teslim Edildi'; const y = await M.siparisIsaret(x.no,'durumElle',d); if(y){ SIP[x.no] = y; if(M.kargoOzet) KOZ = await M.kargoOzet(); siparisCiz(); toast('#'+x.no+' '+d.toLocaleLowerCase('tr')+' olarak işaretlendi (IdeaSoft\'ta da güncelle)'); } return; } const v = sel.value==='-' ? '' : sel.value; let y = await M.siparisIsaret(x.no,'etiket',v);
       if(v){ const n = await soruSor('#'+x.no+' · '+SP_ETIKET[v][0]+' — kısa not (boş bırakabilirsin)', x.not||''); if(n!==null) y = await M.siparisIsaret(x.no,'not',n) || y; }
       if(y){ SIP[x.no] = y; } try{ KOZ = await M.kargoOzet(); }catch(e){} siparisCiz(); toast(v ? '#'+x.no+' etiketlendi: '+SP_ETIKET[v][0] : 'Etiket kaldırıldı'); };
   });
@@ -4583,8 +4583,13 @@ function spTarihGun(t){
   return '';
 }
 const spAcik = x => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade/i.test(x.durum||'') && !x.iptal;
-const spYazdirilmadi = () => Object.values(SIP).filter(x=>!(x.cikti||[]).length && !x.fatura && spAcik(x) && !/onay bekliyor|hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i.test(x.durum||''));
-const spKargoBek = () => { const b = bugunISO(); return Object.values(SIP).filter(x=>x.fatura && !x.iptal && /hazırlan|hazirlan/i.test(x.durum||'') && tsGun(x.fatura.z) < b).sort((a,c)=>a.fatura.z-c.fatura.z); };
+const spYazdirilmadi = () => Object.values(SIP).filter(x=>!(x.cikti||[]).length && !x.fatura && spAcik(x) && !spEski(x) && !/onay bekliyor|hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i.test(x.durum||''));
+// programın kullanılmaya başlandığı günün 2 gün öncesinden eski siparişler takip listelerine girmez
+let SP_BAS_ON = null;
+const spBaslangic = () => { if(SP_BAS_ON) return SP_BAS_ON; let m = 0; Object.values(SIP).forEach(x=>{ if(x && x.ilk && (!m || x.ilk < m)) m = x.ilk; }); return (SP_BAS_ON = m ? gunEkle(tsGun(m), -2) : ''); };
+const spEski = x => { const b = spBaslangic(); return !!b && spGun(x) < b; };
+// kargoda eşleşmesi bulunan sipariş kargoya verilmiştir (IdeaSoft durumu eski kalmış olabilir)
+const spKargoBek = () => { const b = bugunISO(); return Object.values(SIP).filter(x=>x.fatura && !x.iptal && /hazırlan|hazirlan/i.test(x.durum||'') && tsGun(x.fatura.z) < b && !spEski(x) && !(x.kargo && (x.kargo.emin || x.kargo.onay || x.kargo.teslim))).sort((a,c)=>a.fatura.z-c.fatura.z); };
 // gün = siparişin verildiği gün (IdeaSoft'taki sipariş tarihi); bilinmiyorsa ilk çıktı / ilk görülme
 const spGun = x => spTarihGun(x.tarih) || ((x.cikti && x.cikti[0]) ? tsGun(x.cikti[0].z) : tsGun(x.ilk || Date.now()));
 // ödemesi tamamlanmamış denemeler (gerçek sipariş değil): listede gizli, ayrı sayılır
@@ -4608,7 +4613,7 @@ const spBenzer = x => (x.benzer||[]).filter(n => SIP[n] && !SIP[n].iptal && !spO
 const spBenzerSatir = x => { const b = spBenzer(x); if(!b.length || x.iptal) return '';
   return `<div class="sp-not" style="background:#FFF1C2;border-left-color:#d49b00;color:#5a4300;cursor:default">👥 <b>Aynı müşterinin başka siparişi de var:</b> ${b.map(n=>`<a href="#" data-benzer="${esc(n)}" style="color:inherit;font-weight:800">#${esc(n)}</a> <span style="opacity:.75">(${esc(SIP[n].durum||'')}${(SIP[n].cikti||[]).length?' · çıktı alındı':''})</span>`).join(', ')} — tek pakette mi, ayrı mı? <button data-benzerok style="font:inherit;font-size:11.5px;font-weight:800;border:1px solid #d49b00;background:#fff;border-radius:6px;padding:0 7px;margin-left:4px;cursor:pointer">Biliyorum ✓</button></div>`; };
 const KARGO_SORUN_RENK = 'background:#B3261E;color:#fff';
-const spBekleyen = () => Object.values(SIP).filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).sort((a,b)=>a.cikti[0].z-b.cikti[0].z);
+const spBekleyen = () => Object.values(SIP).filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal && !spEski(x)).sort((a,b)=>a.cikti[0].z-b.cikti[0].z);
 // iş günü (pazar hariç) sayısı: a'dan b'ye
 const isGunuSay = (a,b) => { if(!a||!b||a>=b) return 0; let n=0,g=a; while(g<b && n<90){ g=gunEkle(g,1); if(new Date(g+'T12:00:00').getDay()!==0) n++; } return n; };
 const spTutar = t => { const m = /([\d.]+(?:,\d+)?)/.exec(String(t||'')); return m ? +m[1].replace(/\./g,'').replace(',','.') || 0 : 0; };
@@ -4690,7 +4695,7 @@ function siparisCiz(){
   const keN = KOZ ? ['takipUyari','sorunlu','girilecek','kontrol','eksik'].reduce((t,k)=>t+(KOZ[k]||[]).filter(n=>SIP[n]).length,0) : 0;
   const ciktisizN = L.filter(spCiktisiz).length, benzerN = L.filter(x=>spBenzer(x).length && !x.iptal).length;
   const odemeN = L.filter(spOdemeYok).length;
-  let liste = L.filter(x=> q || spFiltre==='yolda' || spFiltre==='iade' || !x.kapaliGeldi || (x.cikti||[]).length).filter(x=> q || spFiltre==='odeme' || !spOdemeYok(x)).filter(x=> q ? true : spFiltre==='yolda' ? yolS.has(x.no) : spFiltre==='iade' ? spIadeAcik(x) : spFiltre==='odeme' ? spOdemeYok(x) : spFiltre==='kargo' ? kargoB.includes(x) : spFiltre==='ciktisiz' ? spCiktisiz(x) : spFiltre==='benzer' ? (spBenzer(x).length && !x.iptal) : spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='yeni' ? yaz.includes(x) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
+  let liste = L.filter(x=> q || spFiltre==='yolda' || spFiltre==='iade' || spFiltre==='kargo' || !x.kapaliGeldi || (x.cikti||[]).length).filter(x=> q || spFiltre==='odeme' || !spOdemeYok(x)).filter(x=> q ? true : spFiltre==='yolda' ? yolS.has(x.no) : spFiltre==='iade' ? spIadeAcik(x) : spFiltre==='odeme' ? spOdemeYok(x) : spFiltre==='kargo' ? kargoB.includes(x) : spFiltre==='ciktisiz' ? spCiktisiz(x) : spFiltre==='benzer' ? (spBenzer(x).length && !x.iptal) : spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='yeni' ? yaz.includes(x) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
     .filter(x=>!q || ('#'+x.no+' '+(x.ref||'')+' '+(x.urun||'')+' '+(x.tutar||'')+' '+(x.musteri||'')).toLocaleLowerCase('tr').includes(q) || (qRakam.length>=4 && String(x.telefon||'').replace(/\D/g,'').includes(qRakam)));
   const gunler = {}; liste.forEach(x=>{ (gunler[spGun(x)] ||= []).push(x); });
   const gunL = Object.keys(gunler).sort().reverse().slice(0, 45);

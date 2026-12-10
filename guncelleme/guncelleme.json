@@ -1,34 +1,34 @@
 {
-  "surum": "1.21.0",
-  "programSurum": "1.21.0",
+  "surum": "1.21.1",
+  "programSurum": "1.21.1",
   "tarih": "2026-12-10",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Havale siparişleri IdeaSoft'ta \"Onay Bekliyor\" görülünce programın Havaleler bölümüne kendiliğinden düşer: müşteri, tutar, sipariş no ve banka (IBAN kayıtlı hesabınla eşleşir)."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Programda \"Geldi\" deyip teyit edene kadar eklenti o siparişte fatura/Hazırlanıyor yönlendirmesi yapmaz, \"Havale bekleniyor\" der; kargo çıktısı alırken uyarır."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Ödeme programda onaylanmadan IdeaSoft'ta Onaylandı yapılırsa sipariş kutusu kırmızı uyarı verir; \"Havaleyi programda aç\" düğmesi doğrudan Geldi penceresini açar."
+      "tip": "duzeltme",
+      "metin": "\"Kargoya verilmedi\" sayısı listede olmayan eski siparişleri de sayıyordu; artık sayı ile liste aynı."
     },
     {
       "tip": "iyilesti",
-      "metin": "Sipariş sayfasına girince Ensar kutusu beklemeden geliyor; siparişten siparişe geçerken eskisini göstermiyor."
+      "metin": "Programı kullanmaya başlamadan önceki (5 Aralık öncesi) siparişler kargoya verilmedi, kargo eşle, fatura bekleyen ve yazdırılmadı listelerine girmiyor."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Kargoda eşleşmesi bulunan sipariş, IdeaSoft durumu eski kalsa bile \"kargoya verilmedi\"de durmuyor."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Siparişler'de satırdaki menüden \"Kargoya verildi\" ya da \"Teslim edildi\" seçerek siparişi elle işaretleyip listeden çıkarabilirsin."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.0.ensar",
-    "sha256": "36a7711361c2c14b363bdf3edd8211a9e54bea63cbf6a0c646c6707aab2848c9",
-    "boyut": 805375
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.21.1.ensar",
+    "sha256": "eb17a91cb17e3e19b21cf7fcfa388107c52d535931af6a71b8949df932bd64d6",
+    "boyut": 806529
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.0.exe",
-    "sha256": "9584f1cf3fa8f85a21b73f0a785db9579f1e7fc28ca04dfe4a9fdd0fffe1fd63",
-    "boyut": 74659951,
-    "programSurum": "1.21.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.21.1.exe",
+    "sha256": "ae0c459da17f1f10b210df787945915235a7cd079dfd93602deb22e02630578e",
+    "boyut": 74688049,
+    "programSurum": "1.21.1"
   }
 }
