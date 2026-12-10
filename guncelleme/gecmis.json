@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.20.4",
+    "tarih": "2026-12-10",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Programdaki eski tasarım kalıntıları temizlendi: görev kartlarında, sayı kutularında, havale ve sipariş satırlarında, bildirimlerde ve gün sonunda soldaki kalın renkli şeritler kalktı."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Görev önceliği artık başlığın yanında küçük renkli bir noktayla gösteriliyor; uyarılar ince çerçeve rengi ve hafif zemin tonuyla."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Haftalık plan sütunları, notlar ve kısayol kartlarındaki kalın üst çizgiler kaldırıldı; küçük başlıklar büyük harf yerine normal yazıyla."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Siparişler → Kargo eşle ekranında \"takip no başkasının\" ve kargo sorunu uyarılarını \"Düzelttim, kaldır\" / \"Çözüldü, kaldır\" ile kapatabilirsin."
+      }
+    ]
+  },
+  {
     "surum": "1.20.3",
     "tarih": "2026-12-10",
     "notlar": [

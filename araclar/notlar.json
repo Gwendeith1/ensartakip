@@ -1,5 +1,6 @@
 [
-  {"tip": "yeni", "metin": "Güncelleme hazır olunca Windows bildirimi geliyor; bildirimdeki \"Şimdi güncelle\" düğmesiyle Ayarlar'a girmeden güncelleyebilirsin."},
-  {"tip": "iyilesti", "metin": "\"Sonra hatırlat\" dersen 4 saat sonra bildirim yeniden gelir."},
-  {"tip": "iyilesti", "metin": "Eklentideki kutularda eski tasarımdan kalan soldaki renkli şeritler kaldırıldı; durum ince çerçeve rengiyle, \"Kaldığın yer\" satırı hafif sarı zeminle gösteriliyor."}
+  {"tip": "iyilesti", "metin": "Programdaki eski tasarım kalıntıları temizlendi: görev kartlarında, sayı kutularında, havale ve sipariş satırlarında, bildirimlerde ve gün sonunda soldaki kalın renkli şeritler kalktı."},
+  {"tip": "iyilesti", "metin": "Görev önceliği artık başlığın yanında küçük renkli bir noktayla gösteriliyor; uyarılar ince çerçeve rengi ve hafif zemin tonuyla."},
+  {"tip": "iyilesti", "metin": "Haftalık plan sütunları, notlar ve kısayol kartlarındaki kalın üst çizgiler kaldırıldı; küçük başlıklar büyük harf yerine normal yazıyla."},
+  {"tip": "yeni", "metin": "Siparişler → Kargo eşle ekranında \"takip no başkasının\" ve kargo sorunu uyarılarını \"Düzelttim, kaldır\" / \"Çözüldü, kaldır\" ile kapatabilirsin."}
 ]

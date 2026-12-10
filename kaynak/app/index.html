@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.20.3">
+<meta name="ensar-surum" content="1.20.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1127,6 +1127,42 @@
   @media (max-height:860px){ .yan{padding-top:14px;padding-bottom:10px} .yan-logo{padding-bottom:14px} .yan .sekme{height:36px} .yan-btn{height:34px} .yan-ayrac{margin:8px 10px} .yan .kayit{height:32px} .yan-alt{padding-top:8px;gap:6px} }
   @media (max-height:700px){ .yan .sekme{height:32px} .yan-btn{height:30px} }
 
+
+/* ===== TASARIM 4 — şeritsiz: soldaki renkli çizgiler yerine nokta / çerçeve tonu; küçük başlıklar büyük harf değil ===== */
+.stat,.gorev,.mini,.arsiv-satir,.sablon-k,.bld,.toast,.havale-satir,.dg-onizleme,.gs-ozet div,.gs-satir,.sp-kutu,.sp-not,.ana-say button,.ana-hv,.gs-modal .gs-ozet div,.gs-modal .gs-satir{border-left-width:1px!important}
+.stat{border:1px solid var(--cizgi)!important;box-shadow:none!important}
+.stat:hover{box-shadow:var(--golge2)!important}
+.stat.kirmizi{border-color:#F1B9B2!important;background:#FFF6F5} .stat.turuncu{border-color:#F2CFA9!important;background:#FFF9F2} .stat.mor{border-color:#D8CCF3!important} .stat.yesil{border-color:#BFE3CC!important}
+.gorev{border:1px solid var(--cizgi)!important;box-shadow:var(--golge1)!important;padding-left:24px!important}
+.gorev:hover{box-shadow:var(--golge2)!important}
+.gorev::before,.gs-modal .gs-satir::before,.gs-satir::before{content:'';position:absolute;left:10px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--cizgi2)}
+.gorev.p-acil::before,.gs-satir.p-acil::before{background:var(--kirmizi)} .gorev.p-yuksek::before,.gs-satir.p-yuksek::before{background:var(--turuncu)} .gorev.p-orta::before,.gs-satir.p-orta::before{background:var(--sari)} .gorev.p-dusuk::before,.gs-satir.p-dusuk::before{background:var(--mavi)}
+.gorev.p-acil{border-color:#F3C2BB!important}
+.gs-satir,.gs-modal .gs-satir{position:relative;border:1px solid var(--cizgi)!important;box-shadow:none!important;padding-left:24px!important}
+.gs-modal .gs-satir::before{top:50%;margin-top:-3.5px}
+.mini{border:1px solid var(--cizgi)!important;position:relative;padding-left:20px!important}
+.mini::before{content:'';position:absolute;left:8px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--cizgi2)}
+.mini.p-acil::before{background:var(--kirmizi)} .mini.p-yuksek::before{background:var(--turuncu)} .mini.p-orta::before{background:var(--sari)} .mini.p-dusuk::before{background:var(--mavi)}
+.arsiv-satir,.sablon-k,.havale-satir,.ana-hv{border:1px solid var(--cizgi)!important}
+.bld{border:1px solid var(--cizgi)!important}
+.toast{border:1px solid rgba(255,255,255,.12)!important}
+.dg-onizleme{border:1px solid var(--cizgi)!important}
+.gs-ozet div,.gs-modal .gs-ozet div{border:1px solid var(--cizgi)!important;box-shadow:none!important}
+.gs-modal .gs-ozet div:nth-child(1){border-color:#BFE3CC!important;background:#F5FBF7} .gs-modal .gs-ozet div:nth-child(2){border-color:#F2CFA9!important;background:#FFF9F2}
+.sp-kutu{box-shadow:var(--golge1)!important;border:1px solid var(--cizgi)!important}
+.sp-kutu:hover{box-shadow:var(--golge2)!important}
+.sp-kutu.bek{border-color:#F2CFA9!important;background:#FFF9F2} .sp-kutu[data-fl=kargo]{border-color:#EDBFA0!important;background:#FFF6F0} .sp-kutu[data-fl=yeni]{border-color:#BBD0F5!important;background:#F4F8FF}
+.sp-satir{border-left:0!important}
+.sp-not{border:1px solid #F1DFA6!important}
+.ana-say button{border:1px solid #363633!important}
+.gun{border:1px solid var(--cizgi)!important} .gun.bugun{border-color:#EBD27A!important}
+.secici{border-top:0!important}
+.not-kart,.ana-not{border:1px solid rgba(0,0,0,.07)!important}
+.ky-kart{border:1px solid var(--cizgi)!important}
+/* büyük harfli küçük başlıklar → normal yazı, biraz daha koyu */
+.stat .l,.grup-baslik,.kolon h3,.planlanmamis h3,.arsiv-gun h4,.alan-t label,.tc-et,.ky-menu-grup,.g-ic h4,.dg-onizleme-bas,.arama-grup,.sag-menu .sm-bas,.algi .et,.odak .ust,.gs-ozet span,.gs-ic h3,.rutin .rt-bas b,.oz-kutu span,.oz-tablo th,.sp-kutu span,.mg-et,.ana-say span,.kolon h4{text-transform:none!important;letter-spacing:0!important}
+.grup-baslik,.kolon h3,.planlanmamis h3,.gs-ic h3{font-size:13.5px!important}
+.odak .ust{letter-spacing:.2px!important}
 </style>
 </head>
 <body>
@@ -2763,7 +2799,7 @@ function metinPdfHtml(metin, varsayilan){
   .bas{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:3px solid #FFC20E;margin-bottom:16px}
   .bas img{height:46px;display:block} .bas .sag{text-align:right} .bas h1{font-size:19pt;font-weight:700;letter-spacing:-.3px} .bas .t{color:#62645F;font-size:10pt;margin-top:2px} .kim{font-size:8.5pt;color:#8a8a85;margin-top:3px}
   h2{font-size:12pt;margin:16px 0 6px;display:flex;align-items:center;gap:8px;break-after:avoid} h2::before{content:'';width:10px;height:10px;border-radius:3px;background:#FFC20E} h2 small{font-weight:500;color:#8a8a85;font-size:9pt}
-  .ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:4px 0 6px} .k{border:1px solid #DEDFDA;border-left:3px solid #FFC20E;border-radius:8px;padding:7px 10px;break-inside:avoid} .k b{display:block;font-size:14pt;line-height:1.2} .k span{font-size:8.5pt;color:#62645F}
+  .ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:4px 0 6px} .k{border:1px solid #DEDFDA;border-radius:8px;padding:7px 10px;break-inside:avoid} .k b{display:block;font-size:14pt;line-height:1.2} .k span{font-size:8.5pt;color:#62645F}
   ul{list-style:none} li{padding:5px 0 5px 14px;border-bottom:1px solid #ECEDE9;position:relative;break-inside:avoid} li::before{content:'';position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:#B9BAB4}
   li b{font-weight:600} .meta{color:#62645F;font-size:9pt;margin-top:1px} p{margin:3px 0;color:#3d3f3a}
   .o{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px} .o.acil{background:#D3362E} .o.yuksek{background:#E2731C}
@@ -4317,7 +4353,7 @@ function gsPdfHtml(V){
   .bas img{height:46px;display:block} .bas .sag{text-align:right} .bas h1{font-size:19pt;font-weight:700;letter-spacing:-.3px} .bas .t{color:#62645F;font-size:10pt;margin-top:2px}
   .kim{font-size:8.5pt;color:#8a8a85;margin-top:3px}
   .ozet{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
-  .k{border:1px solid #DEDFDA;border-left:3px solid #FFC20E;border-radius:8px;padding:8px 10px;break-inside:avoid}
+  .k{border:1px solid #DEDFDA;border-radius:8px;padding:8px 10px;break-inside:avoid}
   .k b{display:block;font-size:16pt;line-height:1.15;font-variant-numeric:tabular-nums} .k span{font-size:8.5pt;color:#62645F}
   .k.y{border-left-color:#22844E} .k.t{border-left-color:#E2731C} .k.m{border-left-color:#6A41A0} .k.s{border-left-color:#1A1A19}
   h2{font-size:12pt;margin:18px 0 7px;display:flex;align-items:center;gap:8px;break-after:avoid} h2::before{content:'';width:10px;height:10px;border-radius:3px;background:#FFC20E}
@@ -4697,6 +4733,7 @@ function siparisCiz(){
     const sa = r.querySelector('[data-sorunara]'); if(sa) sa.onclick = ()=>kargoSorunGorevi(x, true);
     r.querySelectorAll('[data-ac]').forEach(ab=>ab.onclick = ()=>x.url && M.siparisAc(x.url));
     r.querySelectorAll('[data-kt]').forEach(k=>k.onclick = ()=>x.kargo && metinKopyala(x.kargo.takip));
+    const uk = r.querySelector('[data-ukap]'); if(uk) uk.onclick = async ()=>{ uk.disabled = true; const y = await M.siparisIsaret(x.no,'uyariKapat',true); if(y){ SIP[x.no] = y; KOZ = await M.kargoOzet(); siparisCiz(); toast('#'+x.no+' uyarısı kaldırıldı'); } else uk.disabled = false; };
     const kd = r.querySelector('[data-kd]'); if(kd) kd.onclick = async ()=>{ const y = await M.siparisIsaret(x.no,'kargoOnay',true); if(y){ SIP[x.no] = y; KOZ = await M.kargoOzet(); siparisCiz(); toast('#'+x.no+' eşleşmesi onaylandı'); } };
     const kh = r.querySelector('[data-kh]'); if(kh) kh.onclick = async ()=>{ const y = await M.siparisIsaret(x.no,'kargoOnay',false); if(y){ SIP[x.no] = y; KOZ = await M.kargoOzet(); siparisCiz(); toast('Eşleşme kaldırıldı; bu gönderi bir daha önerilmeyecek'); } };
   });
@@ -4719,8 +4756,8 @@ function kargoEslePanel(){
   const gSatir = g => { const x = g.no && SIP[g.no]; return `<div class="ke-sat" ${x?`data-no="${esc(x.no)}"`:''}><div>${x?`<div class="no" ${x.url?'data-ac':''}>#${esc(x.no)}</div>`:'<small style="color:var(--gri)">eşleşmedi</small>'}</div><div><b>${esc(g.alici||'')}</b><small>${esc(g.sehir||'')}${g.sehir?' · ':''}${x?'sipariş: '+ad(x):'pazaryeri ya da takip öncesi sipariş olabilir'}</small></div><div>${tar(g.tarih)}<small>${g.firma==='dhl'?'DHL':'Aras'}</small></div><div class="tk">${esc(g.takip)}<small>${g.teslimTarih?'📬 teslim '+tar(g.teslimTarih)+' '+esc(g.teslimSaat||''):'yolda'}</small></div><div class="ak"><button data-gk="${esc(g.takip)}">⧉ Kopyala</button></div></div>`; };
   return `<div class="ke-bilgi">🚚 ${a?okY('Aras',a):'<b style="color:#B3261E">Aras henüz okunmadı</b>'}<br>🟨 ${dh?okY('DHL',dh):'<span style="color:var(--gri)">DHL henüz okunmadı (Online Şube → Takip Et → Gönderi Takip)</span>'}<br>🚨 ${o.teslimEdilmeyen?`<b>Teslim edilmeyenler son okuma: ${tsGun(o.teslimEdilmeyen.z)===b?'bugün ':kisaTarih(tsGun(o.teslimEdilmeyen.z))+' '}${saatYaz(o.teslimEdilmeyen.z)}</b> · ${o.teslimEdilmeyen.n} gönderi`:'<span style="color:var(--gri)">Aras “Teslim Edilmeyen Kargo Listesi” henüz okunmadı (açınca uzantı okur)</span>'}<br><b>${esles}</b> gönderi siparişle eşleşti${o.ogren && o.ogren.n ? ` · 🧠 öğrenme: <b>${o.ogren.n}</b> örnek, isabet <b>%${Math.round(o.ogren.dogru/o.ogren.n*100)}</b>${o.ogren.ad?`, ${o.ogren.ad} ad eşi`:''}` : ''}${(o.dogru||(o.yanlis||[]).length)?` · doğrulama: <b style="color:#22633b">${o.dogru} doğru</b>${(o.yanlis||[]).length?`, <b style="color:#B3261E">${o.yanlis.length} yanlış</b>`:''}`:''}
       <small style="display:block;color:var(--gri)">İzleme dönemi: IdeaSoft’a hiçbir şey yazılmıyor ve “Doldur” kilitli. Takip numarasını buradan kopyalayıp girebilir, Aras’taki asıl kayıtla karşılaştırabilirsin. Yenilemek için Aras’ta listeyi tekrar aç.</small></div>
-    ${bol('⚠ IdeaSoft’a girilen takip numarası başka bir alıcıya ait', '#B3261E', (o.takipUyari||[]).map(n=>SIP[n]).filter(Boolean), x=>{ const u = x.takipUyari||{}; return `<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}<div><b>${ad(x)}</b><small>Girilen: ${esc(u.takip||'')} → ${u.firma==='dhl'?'DHL’de':'Aras’ta'} alıcı <b>${esc(u.alici||'')}</b> (${kisaTarih(u.tarih||'')})${u.sahip?` · bu numara <b>#${esc(u.sahip)}</b> siparişine ait`:''}${x.kargo&&x.kargo.takip!==u.takip?` · doğrusu büyük olasılıkla <b>${esc(x.kargo.takip)}</b>`:''}</small></div><div></div><div><small style="color:#B3261E">Yanlış numara yapıştırılmış olabilir. IdeaSoft’ta kontrol edip düzelt.</small></div><div class="ak">${x.url?'<button class="sari" data-ac>Aç ↗</button>':''}</div></div>`; }, true)}
-    ${bol('🚨 Kargoda sorun — müşteriyi ara', '#B3261E', (o.sorunlu||[]).map(n=>SIP[n]).filter(Boolean), x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}<div class="ak"><button class="sari" data-sorunara title="Müşteri arama görevi aç">📞 Ara</button>${x.url?'<button data-ac>Aç ↗</button>':''}${spEtiketSec(x)}</div></div>`, true)}
+    ${bol('⚠ IdeaSoft’a girilen takip numarası başka bir alıcıya ait', '#B3261E', (o.takipUyari||[]).map(n=>SIP[n]).filter(Boolean), x=>{ const u = x.takipUyari||{}; return `<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}<div><b>${ad(x)}</b><small>Girilen: ${esc(u.takip||'')} → ${u.firma==='dhl'?'DHL’de':'Aras’ta'} alıcı <b>${esc(u.alici||'')}</b> (${kisaTarih(u.tarih||'')})${u.sahip?` · bu numara <b>#${esc(u.sahip)}</b> siparişine ait`:''}${x.kargo&&x.kargo.takip!==u.takip?` · doğrusu büyük olasılıkla <b>${esc(x.kargo.takip)}</b>`:''}</small></div><div></div><div><small style="color:#B3261E">Yanlış numara yapıştırılmış olabilir. IdeaSoft’ta kontrol edip düzelt.</small></div><div class="ak">${x.url?'<button class="sari" data-ac>Aç ↗</button>':''}<button data-ukap title="Düzelttiysen uyarıyı kaldır; aynı numara için geri gelmez">Düzelttim, kaldır</button></div></div>`; }, true)}
+    ${bol('🚨 Kargoda sorun — müşteriyi ara', '#B3261E', (o.sorunlu||[]).map(n=>SIP[n]).filter(Boolean), x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}<div class="ak"><button class="sari" data-sorunara title="Müşteri arama görevi aç">📞 Ara</button>${x.url?'<button data-ac>Aç ↗</button>':''}<button data-ukap title="Sorun çözüldüyse uyarıyı kaldır">Çözüldü, kaldır</button>${spEtiketSec(x)}</div></div>`, true)}
     ${bol('⏳ 3+ iş günüdür yolda — teslim edilmedi', '#7a5a00', ((o.yolda)||[]).map(y=>SIP[y.no] && Object.assign(Object.create(SIP[y.no]),{__y:y})).filter(Boolean), x=>`<div class="ke-sat" data-no="${esc(x.no)}" title="${x.__y.guncel?'':'Bu gönderi son kargo okumasında görünmedi; durumu eski olabilir. Aras’ta başlangıç tarihini geniş al.'}">${no(x)}${kg(x).replace('gönderi tarihi', x.__y.gun+' iş günü önce'+(x.__y.guncel?'':' ⚠'))}<div class="ak"><button data-sorunara title="Müşteriyi bilgilendirmek / kargoyu sormak için arama görevi aç">📞 Ara</button><button data-kt title="Takip numarasını kopyala">⧉ Kopyala</button>${x.url?'<button data-ac>Aç ↗</button>':''}</div></div>`, false)}
     ${bol('⚠ Yanlış tahminler — IdeaSoft’a girdiğin numara farklı çıktı', '#B3261E', (o.yanlis||[]).map(n=>SIP[n]).filter(Boolean), x=>{ const d = x.dogrulama||{}; return `<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}<div><b>${ad(x)}</b><small>Program şunu önermişti: ${esc(d.tahmin||'')} · sen girdin: ${esc(d.gercek||'')}${x.firmaGirili?' ('+esc(x.firmaGirili)+')':''}</small></div><div>${d.z?kisaTarih(tsGun(d.z)):''}<small>fark edildi</small></div><div><small>Bunun ekran görüntüsünü gönder; eşleştirmeyi buna göre düzeltirim.</small></div><div class="ak">${x.url?'<button data-ac>Aç ↗</button>':''}</div></div>`; }, true)}
     ${bol('✓ Takip numarası girilecek — durumu Kargoya Verildi yap', '#22633b', gir, x=>`<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}${kg(x)}${ak(x)}</div>`)}
