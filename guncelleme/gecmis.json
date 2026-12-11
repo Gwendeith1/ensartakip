@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.25.2",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft 'API izniniz bulunmamaktadır' sayfasında eklenti ne yapılacağını gösteriyor (İzin Yönetimi'nden Sipariş Okuma/Yazma izni)."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "API anahtarı kaydedilince kutuların güvenlik için boşaltıldığı ve anahtarın kayıtlı olduğu açıkça yazıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.25.1",
     "tarih": "2026-12-11",
     "notlar": [

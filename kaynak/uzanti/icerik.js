@@ -32,6 +32,16 @@
       });
     }
   } catch (e) {}
+  // IdeaSoft izin sayfası "API izniniz bulunmamaktadır" derse: ne yapılacağını söyle
+  try {
+    if (/^\/panel\/auth/.test(location.pathname)) setTimeout(() => {
+      if (!/api izniniz bulunmamaktad/i.test((document.body && document.body.innerText) || '')) return;
+      const d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:2147483647;max-width:560px;background:#1c1c1c;color:#fff;font:500 14px/1.5 system-ui;padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3)';
+      d.innerHTML = '<b style="color:#FFC20E">Ensar Asistan:</b> Bu API kaydına IdeaSoft\'ta henüz izin verilmemiş.<br>Panel → <b>Entegrasyonlar → API</b> → Ensar Asistan → <b>İzin Yönetimi → İzin ekle</b>: <b>Sipariş</b> için <b>Okuma/Yazma</b> seç, kaydet. Sonra programda tekrar <b>Bağlan</b>\'a bas.';
+      (document.body || document.documentElement).appendChild(d);
+    }, 800);
+  } catch (e) {}
   const kucuk = t => String(t || '').toLocaleLowerCase('tr');
   const temiz = t => String(t || '').replace(/\s+/g, ' ').trim();
 

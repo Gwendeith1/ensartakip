@@ -1,4 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Ayarlar → Program'da IdeaSoft API ve Kurye uyarısı kartları iki-üç kez görünüyordu; artık bir kez."},
-  {"tip": "iyilesti", "metin": "IdeaSoft API 'Bağlan' her zaman eklentinin kurulu olduğu Chrome'da açılır (izin dönüşünü eklenti yakalar)."}
+  {"tip": "iyilesti", "metin": "IdeaSoft 'API izniniz bulunmamaktadır' sayfasında eklenti ne yapılacağını gösteriyor (İzin Yönetimi'nden Sipariş Okuma/Yazma izni)."},
+  {"tip": "iyilesti", "metin": "API anahtarı kaydedilince kutuların güvenlik için boşaltıldığı ve anahtarın kayıtlı olduğu açıkça yazıyor."}
 ]

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.25.1">
+<meta name="ensar-surum" content="1.25.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -4868,7 +4868,7 @@ async function ekAyarCiz(ic){
       <div style="display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center;font-size:13px">
         <span>Mağaza adresi</span><input id="apiMagaza" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" value="${esc(a.magaza||'ensarmakina.myideasoft.com')}">
         <span>Client ID</span><input id="apiId" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" placeholder="${a.kayitli?'kayıtlı (…'+esc(a.idSon)+') — değiştirmek için yenisini yaz':'19_… ile başlar'}" autocomplete="off">
-        <span>Client Secret</span><input id="apiSecret" type="password" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" placeholder="${a.kayitli?'kayıtlı — değiştirmek için yeni yaz':''}" autocomplete="off">
+        <span>Client Secret</span><input id="apiSecret" type="password" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" placeholder="${a.kayitli?'✓ kayıtlı (güvenlik için gizli) — değiştirmek için yenisini yaz':''}" autocomplete="off">
       </div>
       <div style="margin-top:8px;font-size:13px">Durum: ${a.bagli?'<b style="color:#1E7A46">● Bağlı</b>':a.kayitli?'<b style="color:#a0501a">● Kayıtlı, bağlanmadı</b>':'<b style="color:var(--gri)">● Kurulu değil</b>'}${a.sonHata?` · <span style="color:#B3261E">${esc(a.sonHata)}</span>`:''}</div>
       <div class="satir" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn btn-cizgi btn-kucuk" id="apiKaydet">${a.kayitli?'Kaydet / anahtarı değiştir':'Kaydet'}</button><button class="btn btn-sari btn-kucuk" id="apiBaglanBtn" ${a.kayitli?'':'disabled'}>Bağlan (tarayıcıda onayla)</button><button class="btn btn-cizgi btn-kucuk" id="apiDene" ${a.bagli?'':'disabled'}>Bağlantıyı dene</button><button class="btn btn-cizgi btn-kucuk" id="apiSil" ${a.kayitli||a.bagli?'':'disabled'}>Bağlantıyı sil</button></div>
@@ -4876,7 +4876,7 @@ async function ekAyarCiz(ic){
   ic.appendChild(div);
   el('pKurye').onchange = e=>M.kuryeAyar(e.target.checked);
   const ak = el('apiAcikK'); if(ak) ak.onchange = async e=>{ await M.apiKaydet({acik:e.target.checked}); toast(e.target.checked?'IdeaSoft API açıldı':'IdeaSoft API kapatıldı — her şey elle çalışıyor'); ayarCiz(); };
-  el('apiKaydet').onclick = async ()=>{ const o = {magaza: el('apiMagaza').value}; if(el('apiId').value.trim()) o.clientId = el('apiId').value; if(el('apiSecret').value.trim()) o.clientSecret = el('apiSecret').value; const once = await M.apiDurum(); const d = await M.apiKaydet(o); toast(once.bagli && !d.bagli ? 'Yeni anahtar kaydedildi — şimdi Bağlan\'a bas' : 'Kaydedildi'); ayarCiz(); };
+  el('apiKaydet').onclick = async ()=>{ const o = {magaza: el('apiMagaza').value}; if(el('apiId').value.trim()) o.clientId = el('apiId').value; if(el('apiSecret').value.trim()) o.clientSecret = el('apiSecret').value; const once = await M.apiDurum(); const d = await M.apiKaydet(o); toast(once.bagli && !d.bagli ? 'Yeni anahtar kaydedildi — şimdi Bağlan\'a bas' : '✓ Kaydedildi — kutular güvenlik için boşaltıldı, anahtar kayıtlı'); ayarCiz(); };
   el('apiBaglanBtn').onclick = async ()=>{ const r = await M.apiBaglan(); el('apiSonuc').textContent = r.ok ? (r.chrome===false?'Chrome bulunamadı, varsayılan tarayıcıda açıldı — eklenti orada yoksa bağlantı tamamlanmaz. ':'Chrome\'da IdeaSoft açıldı: izin ver.')+' Sonra mağaza sayfasında "API bağlandı ✓" yazar (eklenti açık olmalı).' : r.hata; };
   el('apiDene').onclick = async ()=>{ el('apiSonuc').textContent = 'Deneniyor…'; const r = await M.apiTest(); el('apiSonuc').innerHTML = r.ok ? (r.ornek ? `✓ Çalışıyor. Son sipariş #${esc(r.ornek.id)} · ${esc(r.ornek.durum)} · ${esc(r.ornek.firma||'firma yok')} · ${esc(r.ornek.takip||'takip yok')}` : '✓ Çalışıyor (sipariş yok)') : '<span style="color:#B3261E">'+esc(r.hata)+'</span>'; };
   el('apiSil').onclick = async ()=>{ if(!await onayla('IdeaSoft API bağlantısı ve bu bilgisayardaki anahtarlar silinsin mi? Program elle çalışmaya devam eder.', {evet:'Sil', tehlikeli:true})) return; await M.apiKaydet({sil:true}); API_K = null; KONTROL_SAY = 0; ayarCiz(); };
