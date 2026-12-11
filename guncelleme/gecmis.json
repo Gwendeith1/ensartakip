@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.22.3",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft'taki kargo takip kutusu, emin olduğu eşleşmelerde de kargodaki alıcı adını gösteriyor; yapıştırmadan önce adı bir bakışta karşılaştırabilirsin."
+      }
+    ]
+  },
+  {
     "surum": "1.22.2",
     "tarih": "2026-12-10",
     "notlar": [

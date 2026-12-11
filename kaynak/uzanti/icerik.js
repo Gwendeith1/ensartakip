@@ -695,7 +695,7 @@
     }[durum];
     el.innerHTML = `<div class="ed-ust">${E}<b>#${kacD(no)}</b><span class="ed-f">${kacD(hedef)}</span><span class="ed-dl ${ok ? 'y' : 't'}">${ok ? 'Eşleşme emin' : 'Emin değilim'}</span></div>
       <div class="ed-no"><span>${kacD(g.takip)}</span>${durum === 'tamam' ? '' : DOLDUR_ACIK ? '<button type="button" class="ed-b ensar-dbtn">Doldur</button>' : '<button type="button" class="ed-b ensar-kbtn">Kopyala ve alana yapıştır</button>'}</div>
-      ${ok ? '' : `<div class="ed-not">Alıcı ${kacD(g.alici || '?')} · ${kisaT(g.tarih)} — ad tutuyorsa kullan, tutmuyorsa elle gir.</div>`}
+      <div class="ed-not">Kargodaki alıcı: <b>${kacD(g.alici || '?')}</b> · ${kisaT(g.tarih)}${ok ? ' — siparişteki adla aynıysa yapıştır' : ' — emin değilim: ad tutuyorsa kullan, tutmuyorsa elle gir'}</div>
       ${satir}${yanlisFirma && durum !== 'firma' ? `<span class="ed-d k">Seçili firma "${kacD(fr.inp.value)}", gönderinin firması ${hedef}.</span>` : ''}
       ${DOLDUR_ACIK || durum === 'tamam' ? '' : '<div class="ed-alt">Otomatik doldurma, eşleşmeler doğrulanınca açılacak.</div>'}`;
     const kb = el.querySelector('.ensar-kbtn');

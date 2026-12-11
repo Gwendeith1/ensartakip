@@ -1,17 +1,17 @@
 {
-  "surum": "1.22.2",
+  "surum": "1.22.3",
   "programSurum": "1.22.0",
-  "tarih": "2026-12-10",
+  "tarih": "2026-12-11",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Logo kontrol süre aşımına düşüyordu: listeleri yenileme artık beklemeden yapılıyor, tablo bir kez okunuyor ve okuma 70 saniyeyle sınırlı."
+      "tip": "iyilesti",
+      "metin": "IdeaSoft'taki kargo takip kutusu, emin olduğu eşleşmelerde de kargodaki alıcı adını gösteriyor; yapıştırmadan önce adı bir bakışta karşılaştırabilirsin."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.2.ensar",
-    "sha256": "661ca0f6df7add5ad9db65406bd91acbab31cc4a1b67c5ba5a1777271525ead6",
-    "boyut": 825260
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.3.ensar",
+    "sha256": "45d8c63eb96d4bef2ca2ed036a738ae427ff78f2ea3ce3e7ad32f2a77aca933c",
+    "boyut": 825335
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.22.0.exe",
