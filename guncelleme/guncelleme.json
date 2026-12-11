@@ -1,33 +1,49 @@
 {
-  "surum": "1.26.0",
+  "surum": "1.27.0",
   "programSurum": "1.25.1",
   "tarih": "2026-12-11",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Destek bölümü: EnsarShop, Trendyol, Hepsiburada, Amazon, N11 ve Pazarama'dan gelen arıza/garanti, eksik-hasarlı ürün, iade, şikayet, yorum ve soruları tek listede tut. Her kayda müşteriye dönülecek gün (istersen saat) ver; durumu Açık → Müşteriye dönüldü → Çözüldü diye tek tıkla ilerlet."
+      "metin": "Ctrl+F artık iş de yapar: \"yeni destek\", \"gün sonu\", \"bekleyen havaleler\", \"faturası kesilmeyen siparişler\" gibi yazıp Enter'a bas, menüye girmeden açılır."
     },
     {
       "tip": "yeni",
-      "metin": "Dönülecek günü gelen destek kayıtları ana sayfada, sabah özetinde, akşam uyarısında ve yan menüdeki sayaçta görünür; saat verdiysen tam saatinde bildirim gelir (Dönüldü / Yarın / Kaydı aç düğmeleriyle)."
+      "metin": "Ctrl+F siparişleri de bulur: sipariş no, müşteri adı, ürün ya da telefonla ara, Enter siparişi Siparişler'de açar."
     },
     {
       "tip": "yeni",
-      "metin": "Siparişler'de her satırda 🛠 düğmesi: siparişten destek kaydı açar, müşteri ve ürün kendiliğinden dolar. Siparişe bağlı destek kayıtları satırın altında görünür. Destek kaydına EnsarShop sipariş no yazınca müşteri adı da kendiliğinden gelir."
+      "metin": "Yan menüde sayaçlar: Liste'de geciken görev, Havaleler'de bugün beklenen ya da günü geçen havale, Siparişler'de faturası kesilmemiş sipariş sayısı. Kırmızıysa günü geçmiş demek."
     },
     {
       "tip": "yeni",
-      "metin": "Logo fatura açıklaması tek tıkla: Siparişler'deki 📋 DHL / 📋 ARAS düğmesi \"SHOP - DHL - 22966\" metnini kopyalar. Kargo firması kesin belli değilse düğme \"📋 Logo ?\" olur ve DHL ile Aras arasında seçtirir; tahmin etmez. Aynı satır IdeaSoft sipariş sayfasındaki Ensar kutusunda da var."
+      "metin": "Ctrl+1 … Ctrl+9 ile yan menüdeki sayfalar arasında fareye gitmeden geçiş (sırasını menü düğmesinin üstüne gelince görürsün)."
     },
     {
       "tip": "iyilesti",
-      "metin": "Ctrl+F genel arama, rapor ve gün sonu (pencere ve PDF) destek kayıtlarını da kapsıyor; destek listesi Excel için CSV olarak indirilebiliyor."
+      "metin": "Siparişler sayfası çok siparişte 6 kata kadar hızlı açılır: önce son günler gelir, eskiler için sayfanın altında \"Daha eski günleri göster\" düğmesi var. Sipariş aramasında her harfte değil, yazmayı bitirince arar."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Havaleler, Destek, Notlar, Kısayollar ve Siparişler sayfaları sadeleşti: görev sayaçları yalnız görev sayfalarında, hızlı görev kutusunun seçenekleri ise kutuya tıklayınca açılır. Sayfanın kendi içeriği yukarı çıktı."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Havaleler, Notlar ya da Destek'te yazılan arama başka sayfaya geçince silinmiyordu ve Ana sayfada bazı görevleri gizliyordu; artık sayfa değişince temizlenir, Ana sayfa her zaman bütün işleri gösterir."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "\"/\" tuşu Ana sayfada görünmeyen bir kutuya gidiyordu; artık Ana sayfada genel aramayı, Siparişler'de sipariş aramasını açar."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Üstteki arama kutusu \"sipariş ara\" yazmasına rağmen sipariş bulmuyordu; düzeltildi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.26.0.ensar",
-    "sha256": "ec144213d771ff16580f7cc4c70f3257ee473345d586f6bbb8216cb816599943",
-    "boyut": 891949
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.27.0.ensar",
+    "sha256": "16f9746ff296ae2a6df1d865bdc7ef812680b36495867d3cfbe2aaa7f317ffeb",
+    "boyut": 899473
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.1.exe",
