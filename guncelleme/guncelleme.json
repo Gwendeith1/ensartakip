@@ -1,34 +1,30 @@
 {
-  "surum": "1.23.0",
-  "programSurum": "1.23.0",
+  "surum": "1.24.0",
+  "programSurum": "1.24.0",
   "tarih": "2026-12-11",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Siparişler'de yeni 📋 Kontrol penceresi: doldurma karnesi (bu hafta kaç 'Doldur', kaç hata, kaçı IdeaSoft'ta doğrulandı) ve tam otomatiğe geçmeye hazır olup olmadığı."
+      "metin": "🚚 API ile kargoya ver: IdeaSoft API açıkken programın emin eşleştiği gönderiler listelenir; seçip tek tuşla takip numarası yazılır ve durum Kargoya Verildi yapılır. Her sipariş sonra yeniden okunup kontrol edilir."
     },
     {
       "tip": "yeni",
-      "metin": "Kurye uyarısı: hafta içi 15:00'te (Cumartesi 11:00) onaylanmış ama çıktısı ya da faturası eksik sipariş varsa tek bildirim. Ayarlar → Program'dan kapatılabilir."
+      "metin": "IdeaSoft API'yi Ayarlar → Program'dan açıp kapatabilirsin; kapalıyken hiçbir API isteği yapılmaz, anahtar kayıtlı kalır. Client ID/Secret aynı yerden değiştirilebilir (değişince yeniden Bağlan gerekir)."
     },
     {
-      "tip": "yeni",
-      "metin": "Fazla desi uyarısı: kargo raporunda desi sütunu görünürse, aynı ürünün olağan desisinden yüksek ve bir üst bareme geçen gönderiler listelenir."
-    },
-    {
-      "tip": "yeni",
-      "metin": "IdeaSoft API (isteğe bağlı): Ayarlar → Program'dan bağlanınca 'Kargoya Verildi' siparişlerinde IdeaSoft'a kaydedilen takip numarası ve firma kontrol edilir; boş ya da yanlış olanlar listelenir, takip numarası tek tıkla ve onayla yazılabilir. Elle çalışan sistem API'siz de aynen çalışır."
+      "tip": "iyilesti",
+      "metin": "API açıkken kargo raporu okununca ve mesai içinde saatte bir IdeaSoft kayıtları kendiliğinden kontrol edilir (yalnızca okur)."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.23.0.ensar",
-    "sha256": "10d7db5d79d9b6b3a6bb1275a6e3f9ba925d32b9e5658be29b72d3655fba5179",
-    "boyut": 849212
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.24.0.ensar",
+    "sha256": "a3c755b81295aad85ab09665727467dc2d940286a28115c4de6a03ce22c029df",
+    "boyut": 855437
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.23.0.exe",
-    "sha256": "e4cebc27f458a582195c41bf5e6f84f2af20f2b158af7b70556222cf6e02fb44",
-    "boyut": 74704992,
-    "programSurum": "1.23.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.24.0.exe",
+    "sha256": "9849372d10cd981d67486ec4972b40bc40d0b646b8f92e1f8782a70704626447",
+    "boyut": 74694755,
+    "programSurum": "1.24.0"
   }
 }

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.23.0">
+<meta name="ensar-surum" content="1.24.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -4757,7 +4757,7 @@ function logoCiz(){
   el('logoAlt').textContent = 'Son kontrol: '+new Date(r.z).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+r.faturaOkunan+' fatura, '+r.cariOkunan+' cari okundu';
 }
 /* ================= KONTROL: karne · IdeaSoft API · desi · kurye ================= */
-let KONTROL_SAY = 0, API_K = null, API_D = null;
+let KONTROL_SAY = 0, API_K = null, API_D = null, API_ADAY = null, API_UYG = false;
 const FIRMA_TR = f => f==='dhl' ? 'DHL eCommerce' : f==='aras' ? 'Aras Kargo' : (f||'');
 const kutuStil = kotu => `padding:9px 12px;border:1px solid ${kotu?'#F1B9B2':'var(--cizgi)'};background:${kotu?'#FFF6F5':'#fff'};border-radius:10px;margin-bottom:6px`;
 async function kontrolSayHesapla(){
@@ -4778,7 +4778,8 @@ async function kontrolCiz(){
     <div style="font-size:13px;color:var(--gri-koyu);margin-bottom:6px">${karne.hazir ? '<b style="color:#1E7A46">✓ Tam otomatiğe geçmeye hazır görünüyor:</b> 30+ doldurma, hiç hata yok, 10+ kayıt doğrulandı. İstersen söyle, açarım.' : `Tam otomatik için ölçüt: en az 30 doldurma, sıfır hata, en az 10'u IdeaSoft'ta doğrulanmış. Şu an ${t.n} doldurma, ${t.hata} hata, ${t.dogrulanan} doğrulama.`}</div>
     ${karne.sonHatalar.map(x=>`<div style="${kutuStil(true)};font-size:13px"><b>#${esc(x.no)}</b> · ${tarih(x.z)} · <span style="color:#B3261E;font-weight:600">${esc(x.neden)}</span></div>`).join('')}`;
   let apiHTML = `<h3 style="font-size:15px;margin:16px 0 8px">IdeaSoft kayıt kontrolü <span style="font-weight:500;color:var(--gri-koyu);font-size:12.5px">(API · isteğe bağlı)</span></h3>`;
-  if(!api.bagli) apiHTML += `<div style="${kutuStil(false)};font-size:13px">API bağlı değil — her şey elle çalışmaya devam ediyor. Bağlanırsan "Kargoya Verildi" siparişlerinde IdeaSoft'a kaydedilen takip numarası ve firma, programın bildiği gönderiyle karşılaştırılır. <button class="temizle" id="kApiAyar">Ayarlar → IdeaSoft API</button></div>`;
+  if(api.bagli && !api.acik) apiHTML += `<div style="${kutuStil(false)};font-size:13px">API kapalı — anahtar kayıtlı duruyor, her şey elle çalışıyor. <button class="temizle" id="kApiAyar">Ayarlar → IdeaSoft API</button></div>`;
+  else if(!api.bagli) apiHTML += `<div style="${kutuStil(false)};font-size:13px">API bağlı değil — her şey elle çalışmaya devam ediyor. Bağlanırsan "Kargoya Verildi" siparişlerinde IdeaSoft'a kaydedilen takip numarası ve firma, programın bildiği gönderiyle karşılaştırılır. <button class="temizle" id="kApiAyar">Ayarlar → IdeaSoft API</button></div>`;
   else if(!API_K) apiHTML += `<div style="${kutuStil(false)};font-size:13px">Henüz taranmadı. Alttaki "IdeaSoft kayıtlarını tara"ya bas (yalnızca okur).</div>`;
   else {
     apiHTML += `<div style="font-size:13px;color:var(--gri-koyu);margin-bottom:6px">Son tarama ${tarih(API_K.z)} · son 10 günün ${API_K.bakilan} kargolanmış siparişi · ${API_K.sorunlar.length?`<b style="color:#B3261E">${API_K.sorunlar.length} düzeltilecek</b>`:'<b style="color:#1E7A46">hepsi doğru</b>'}</div>`;
@@ -4795,9 +4796,43 @@ async function kontrolCiz(){
     ${!desi.desiGoruldu ? `<div style="${kutuStil(false)};font-size:13px">Kargo raporlarında henüz desi sütunu görülmedi. Aras/DHL raporunda "Desi" sütunu görünür olduğunda okunur ve aynı ürünün önceki gönderileriyle karşılaştırılır.</div>`
       : desi.uyarilar.length ? desi.uyarilar.map(x=>`<div style="${kutuStil(true)};font-size:13px"><b>#${esc(x.no)}</b> ${esc(x.urun)}<div style="color:#B3261E;font-weight:600;margin-top:2px">${esc(String(x.desi).replace('.',','))} desi yazılmış — bu ürün genelde ${esc(String(x.olagan).replace('.',','))} desi (${x.ornek} gönderi)${x.ucret?' · ücret '+esc(x.ucret):''}</div><div style="color:var(--gri-koyu);font-size:12px">${esc(FIRMA_TR(x.firma))} · ${esc(x.takip)} · ${kisaTarih(x.tarih)}</div></div>`).join('')
       : `<div style="${kutuStil(false)};font-size:13px;color:#1E7A46">Olağan dışı desi yok.</div>`}`;
-  k.innerHTML = karneHTML + apiHTML + kuryeHTML + desiHTML;
-  el('kontrolTaraBtn').hidden = !api.bagli;
-  el('kontrolAlt').textContent = api.bagli ? 'IdeaSoft API bağlı · tarama yalnızca okur' : 'IdeaSoft API bağlı değil';
+  let topluHTML = '';
+  if(api.bagli && api.acik){
+    const A = API_ADAY;
+    topluHTML = `<h3 style="font-size:15px;margin:4px 0 8px">🚚 API ile kargoya ver</h3><div style="font-size:12.5px;color:var(--gri-koyu);margin-bottom:6px">Programın emin eşleştiği gönderiler: önce takip numarası yazılır, sonra durum Kargoya Verildi yapılır, her sipariş sonra yeniden okunup kontrol edilir. Kargo firması API ile değiştirilemediği için yalnızca IdeaSoft'taki firma gönderiyle aynı olanlar seçilebilir.</div>`;
+    if(!A) topluHTML += `<div style="${kutuStil(false)};font-size:13px">Yükleniyor…</div>`;
+    else if(!A.ok) topluHTML += `<div style="${kutuStil(true)};font-size:13px;color:#B3261E">${esc(A.hata)}</div>`;
+    else if(!A.adaylar.length) topluHTML += `<div style="${kutuStil(false)};font-size:13px;color:#1E7A46">Kargoya verilecek eşleşmiş sipariş yok. (Aras/DHL raporunu açınca yeni gönderiler eşleşir.)</div>`;
+    else {
+      const islemTr = i => i==='takip+durum' ? 'Takip no yaz + Kargoya Verildi' : i==='takip' ? 'Takip no yaz' : 'Kargoya Verildi yap';
+      topluHTML += A.adaylar.map(x=>`<label style="${kutuStil(!x.islem)};display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;cursor:${x.islem?'pointer':'default'}">
+        <input type="checkbox" data-aday="${esc(x.no)}" ${x.islem?'':'disabled'} ${x.islem && x.secili?'checked':''}>
+        <div style="min-width:0"><b>#${esc(x.no)}</b> ${esc(x.musteri)} <span style="color:var(--gri-koyu);font-size:12.5px">· ${esc(x.durumTr)}</span>
+          <div style="font-size:12.5px;margin-top:2px">${esc(x.dogru.firma)} · <b>${esc(x.dogru.takip)}</b>${x.dogru.alici?` · kargodaki alıcı ${esc(x.dogru.alici)}`:''}</div>
+          ${x.engel?`<div style="font-size:12.5px;color:#B3261E;font-weight:600;margin-top:2px">${esc(x.engel)}</div>`:''}${x.uyari?`<div style="font-size:12.5px;color:#a0501a;margin-top:2px">⚠ ${esc(x.uyari)}</div>`:''}
+          ${x.sonuc?`<div style="font-size:12.5px;font-weight:700;margin-top:2px;color:${x.sonuc.ok?'#1E7A46':'#B3261E'}">${x.sonuc.ok?'✓ Yapıldı, kontrol edildi':'✗ '+esc(x.sonuc.hata||'olmadı')}</div>`:''}</div>
+        <div style="font-size:12.5px;color:${x.islem?'#1E7A46':'var(--gri)'};font-weight:600;white-space:nowrap">${x.islem?islemTr(x.islem):'elle'}</div></label>`).join('')
+        + `<div style="display:flex;gap:8px;justify-content:flex-end;margin:6px 0 4px"><button class="btn btn-cizgi btn-kucuk" id="apiAdayYenile">Yenile</button><button class="btn btn-sari btn-kucuk" id="apiUygulaBtn">Seçilileri uygula</button></div>`;
+    }
+    topluHTML += '<div style="height:10px"></div>';
+  }
+  k.innerHTML = topluHTML + karneHTML + apiHTML + kuryeHTML + desiHTML;
+  const say = ()=>{ const n = k.querySelectorAll('[data-aday]:checked').length; const b = el('apiUygulaBtn'); if(b){ b.textContent = n ? `Seçilileri uygula (${n})` : 'Seçilileri uygula'; b.disabled = !n || API_UYG; } };
+  k.querySelectorAll('[data-aday]').forEach(c=>c.onchange = say); say();
+  const ay2 = el('apiAdayYenile'); if(ay2) ay2.onclick = async ()=>{ API_ADAY = null; kontrolCiz(); API_ADAY = await M.apiAdaylar(); kontrolCiz(); };
+  const ub = el('apiUygulaBtn'); if(ub) ub.onclick = async ()=>{
+    const secilen = [...k.querySelectorAll('[data-aday]:checked')].map(c=>API_ADAY.adaylar.find(x=>x.no===c.dataset.aday)).filter(Boolean);
+    if(!secilen.length) return;
+    if(!await onayla(`${secilen.length} sipariş IdeaSoft'ta API ile işlensin mi?\n\n${secilen.slice(0,12).map(x=>`#${x.no} ${x.musteri} → ${x.dogru.firma} ${x.dogru.takip}`).join('\n')}${secilen.length>12?'\n+'+(secilen.length-12)+' sipariş':''}\n\nMüşteriye IdeaSoft'un "kargoya verildi" bildirimi gidebilir (elle yaptığındaki gibi).`, {evet:'Uygula'})) return;
+    API_UYG = true; ub.disabled = true; ub.textContent = 'Uygulanıyor… 0/'+secilen.length;
+    const r = await M.apiUygula(secilen.map(x=>({no:x.no})));
+    API_UYG = false;
+    (r.sonuc||[]).forEach(s=>{ const x = API_ADAY.adaylar.find(a=>a.no===s.no); if(x){ x.sonuc = s; if(s.ok){ x.islem = ''; x.secili = false; } } });
+    const iyi = (r.sonuc||[]).filter(s=>s.ok).length; toast(r.ok ? `${iyi}/${secilen.length} sipariş kargoya verildi` : 'Olmadı: '+r.hata);
+    kontrolCiz(); spYukle();
+  };
+  el('kontrolTaraBtn').hidden = !(api.bagli && api.acik);
+  el('kontrolAlt').textContent = api.bagli ? (api.acik ? 'IdeaSoft API açık · tarama yalnızca okur' : 'IdeaSoft API kapalı (Ayarlar\'dan açılır)') : 'IdeaSoft API bağlı değil';
   const ay = el('kApiAyar'); if(ay) ay.onclick = ()=>{ perdeKapat('kontrolPerde'); ayarAc('program'); };
   k.querySelectorAll('[data-kkop]').forEach(b=>b.onclick = ()=>{ metinKopyala(b.dataset.kkop); b.textContent = '✓ Kopyalandı'; });
   k.querySelectorAll('[data-kyaz]').forEach(b=>b.onclick = async ()=>{
@@ -4809,7 +4844,7 @@ async function kontrolCiz(){
     else { b.disabled = false; b.textContent = 'API ile yaz'; await onayla(r.hata ? 'Yazılamadı: '+r.hata : r.yazildi ? `Numara yazıldı ama şu alanlar da değişmiş görünüyor: ${r.degisen.join(', ')}. IdeaSoft'ta siparişi kontrol et.` : 'IdeaSoft numarayı kaydetmedi (okunan: '+(r.takip||'boş')+'). Elle gir.', {evet:'Tamam'}); }
   });
 }
-async function kontrolAc(){ await kontrolCiz(); acPerde('kontrolPerde'); }
+async function kontrolAc(adayGetir){ if(adayGetir) API_ADAY = null; await kontrolCiz(); acPerde('kontrolPerde'); const d = await M.apiDurum(); if(d.bagli && d.acik && (adayGetir || !API_ADAY)){ API_ADAY = await M.apiAdaylar(); kontrolCiz(); } }
 async function kontrolTara(){
   const b = el('kontrolTaraBtn'); b.disabled = true; b.textContent = 'Taranıyor…';
   const r = await M.apiTara(); b.disabled = false; b.textContent = 'IdeaSoft kayıtlarını tara';
@@ -4824,17 +4859,19 @@ async function ekAyarCiz(ic){
   div.innerHTML = `<div class="kart"><label class="anahtar"><input type="checkbox" id="pKurye" ${bi.kuryeUyari!==false?'checked':''}> <span><b>Kurye uyarısı</b><br><small style="color:var(--gri)">Hafta içi 15:00'te (Cumartesi 11:00) onaylanmış ama çıktısı ya da faturası eksik sipariş varsa tek bildirim.</small></span></label></div>
     <div class="kart"><h4>IdeaSoft API <span style="font-weight:500;color:var(--gri);font-size:12.5px">— isteğe bağlı</span></h4>
       <p style="margin-bottom:8px">Program API olmadan da aynen çalışır; bağlantıyı istediğin an silebilirsin. Bilgiler yalnızca bu bilgisayarda saklanır. IdeaSoft'ta API kaydının <b>İzin Yönetimi</b>'nden <b>Sipariş</b> için Okuma/Yazma izni vermelisin.</p>
+      ${a.kayitli ? `<label class="anahtar" style="margin-bottom:10px"><input type="checkbox" id="apiAcikK" ${a.acik?'checked':''}> <span><b>API açık</b><br><small style="color:var(--gri)">Kapatınca hiçbir API isteği yapılmaz, anahtar kayıtlı kalır; açınca kaldığı yerden devam eder.</small></span></label>` : ''}
       <div style="display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center;font-size:13px">
         <span>Mağaza adresi</span><input id="apiMagaza" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" value="${esc(a.magaza||'ensarmakina.myideasoft.com')}">
-        <span>Client ID</span><input id="apiId" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" placeholder="${a.kayitli?'kayıtlı — değiştirmek için yeni yaz':'19_… ile başlar'}" autocomplete="off">
+        <span>Client ID</span><input id="apiId" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" placeholder="${a.kayitli?'kayıtlı (…'+esc(a.idSon)+') — değiştirmek için yenisini yaz':'19_… ile başlar'}" autocomplete="off">
         <span>Client Secret</span><input id="apiSecret" type="password" class="btn-cizgi" style="padding:6px 8px;border-radius:8px" placeholder="${a.kayitli?'kayıtlı — değiştirmek için yeni yaz':''}" autocomplete="off">
       </div>
       <div style="margin-top:8px;font-size:13px">Durum: ${a.bagli?'<b style="color:#1E7A46">● Bağlı</b>':a.kayitli?'<b style="color:#a0501a">● Kayıtlı, bağlanmadı</b>':'<b style="color:var(--gri)">● Kurulu değil</b>'}${a.sonHata?` · <span style="color:#B3261E">${esc(a.sonHata)}</span>`:''}</div>
-      <div class="satir" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn btn-cizgi btn-kucuk" id="apiKaydet">Kaydet</button><button class="btn btn-sari btn-kucuk" id="apiBaglanBtn" ${a.kayitli?'':'disabled'}>Bağlan (tarayıcıda onayla)</button><button class="btn btn-cizgi btn-kucuk" id="apiDene" ${a.bagli?'':'disabled'}>Bağlantıyı dene</button><button class="btn btn-cizgi btn-kucuk" id="apiSil" ${a.kayitli||a.bagli?'':'disabled'}>Bağlantıyı sil</button></div>
+      <div class="satir" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn btn-cizgi btn-kucuk" id="apiKaydet">${a.kayitli?'Kaydet / anahtarı değiştir':'Kaydet'}</button><button class="btn btn-sari btn-kucuk" id="apiBaglanBtn" ${a.kayitli?'':'disabled'}>Bağlan (tarayıcıda onayla)</button><button class="btn btn-cizgi btn-kucuk" id="apiDene" ${a.bagli?'':'disabled'}>Bağlantıyı dene</button><button class="btn btn-cizgi btn-kucuk" id="apiSil" ${a.kayitli||a.bagli?'':'disabled'}>Bağlantıyı sil</button></div>
       <div id="apiSonuc" style="font-size:12.5px;color:var(--gri-koyu);margin-top:6px"></div></div>`;
   ic.appendChild(div);
   el('pKurye').onchange = e=>M.kuryeAyar(e.target.checked);
-  el('apiKaydet').onclick = async ()=>{ const o = {magaza: el('apiMagaza').value}; if(el('apiId').value.trim()) o.clientId = el('apiId').value; if(el('apiSecret').value.trim()) o.clientSecret = el('apiSecret').value; await M.apiKaydet(o); toast('Kaydedildi'); ayarCiz(); };
+  const ak = el('apiAcikK'); if(ak) ak.onchange = async e=>{ await M.apiKaydet({acik:e.target.checked}); toast(e.target.checked?'IdeaSoft API açıldı':'IdeaSoft API kapatıldı — her şey elle çalışıyor'); ayarCiz(); };
+  el('apiKaydet').onclick = async ()=>{ const o = {magaza: el('apiMagaza').value}; if(el('apiId').value.trim()) o.clientId = el('apiId').value; if(el('apiSecret').value.trim()) o.clientSecret = el('apiSecret').value; const once = await M.apiDurum(); const d = await M.apiKaydet(o); toast(once.bagli && !d.bagli ? 'Yeni anahtar kaydedildi — şimdi Bağlan\'a bas' : 'Kaydedildi'); ayarCiz(); };
   el('apiBaglanBtn').onclick = async ()=>{ const r = await M.apiBaglan(); el('apiSonuc').textContent = r.ok ? 'Tarayıcıda IdeaSoft açıldı: izin ver. Sonra mağaza sayfasında "API bağlandı ✓" yazar (eklenti açık olmalı).' : r.hata; };
   el('apiDene').onclick = async ()=>{ el('apiSonuc').textContent = 'Deneniyor…'; const r = await M.apiTest(); el('apiSonuc').innerHTML = r.ok ? (r.ornek ? `✓ Çalışıyor. Son sipariş #${esc(r.ornek.id)} · ${esc(r.ornek.durum)} · ${esc(r.ornek.firma||'firma yok')} · ${esc(r.ornek.takip||'takip yok')}` : '✓ Çalışıyor (sipariş yok)') : '<span style="color:#B3261E">'+esc(r.hata)+'</span>'; };
   el('apiSil').onclick = async ()=>{ if(!await onayla('IdeaSoft API bağlantısı ve bu bilgisayardaki anahtarlar silinsin mi? Program elle çalışmaya devam eder.', {evet:'Sil', tehlikeli:true})) return; await M.apiKaydet({sil:true}); API_K = null; KONTROL_SAY = 0; ayarCiz(); };
@@ -4910,7 +4947,7 @@ function siparisCiz(){
     </div>
     ${spUzanti.yedektenAcildi ? `<div class="sp-uz" style="background:#FDE3CF;color:var(--siyah);margin-bottom:12px"><span style="font-size:20px">🛟</span><div><b>Sipariş dosyası bozuk bulundu, yedekten açıldı</b><small style="color:#7a4a20">${esc(spUzanti.yedektenAcildi)} yedeği kullanıldı. Ondan sonraki siparişler uzantı listeyi ve sayfaları gördükçe yeniden dolacak.</small></div></div>` : ''}
     ${spUzanti.surum && spUzanti.paketSurum && spUzanti.surum!==spUzanti.paketSurum ? `<div class="sp-uz" style="background:#FFF3D6;color:var(--siyah);margin-bottom:12px;border:2px solid var(--sari)"><span style="font-size:20px">↻</span><div><b>Tarayıcıdaki uzantı eski (${esc(spUzanti.surum||'1.0')}), yenisi hazır: ${esc(spUzanti.paketSurum)}</b><small style="color:#6b5a2b">Chrome'da <code>chrome://extensions</code> (Edge'de <code>edge://extensions</code>) sayfasını aç, "Ensar Asistan – Sipariş Takibi"nin altındaki ↻ yenile simgesine bas. Sonra IdeaSoft sayfasını yenile.</small></div><button data-kopya-uz>Adresi kopyala</button></div>` : ''}
-    <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun" title="Bugün verilen siparişler">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button>${benzerN||spFiltre==='benzer'?`<button class="chip ${spFiltre==='benzer'?'sec':''}" data-fl="benzer" style="border-color:#d49b00;color:#7a5a00">👥 Aynı müşteri (${benzerN})</button>`:''}${ciktisizN||spFiltre==='ciktisiz'?`<button class="chip ${spFiltre==='ciktisiz'?'sec':''}" data-fl="ciktisiz" style="border-color:#B3261E;color:#B3261E">⚠ Faturalı ama çıktısız (${ciktisizN})</button>`:''}<button class="chip ${spFiltre==='kargo'?'sec':''}" data-fl="kargo" style="${kargoB.length?'border-color:#c2410c;color:#9a3412':''}">📦 Kargoya verilmedi (${kargoB.length})</button><button class="chip ${spFiltre==='kesle'?'sec':''}" data-fl="kesle" style="${keN?'border-color:#2e5aa8;color:#2e5aa8':''}">🚚 Kargo eşle${keN?' ('+keN+')':''}</button>${odemeN?`<button class="chip ${spFiltre==='odeme'?'sec':''}" data-fl="odeme" style="opacity:.75" title="Hatalı / sonuçlanmamış ödeme: gerçek sipariş değil, listede gizlenir">💳 Ödemesi tamamlanmamış (${odemeN})</button>`:''}<button class="chip ${spFiltre==='yeni'?'sec':''}" data-fl="yeni" style="${yaz.length?'border-color:#2e5aa8;color:#2e5aa8':''}">• Yazdırılmayanlar (${yaz.length})</button>${yolL.length||spFiltre==='yolda'?`<button class="chip ${spFiltre==='yolda'?'sec':''}" data-fl="yolda" style="border-color:#d49b00;color:#7a5a00" title="Kargoya verileli 3+ iş günü oldu, hâlâ teslim edilmedi">⏳ Yolda gecikenler (${yolL.length})</button>`:''}${iadeN||spFiltre==='iade'?`<button class="chip ${spFiltre==='iade'?'sec':''}" data-fl="iade" style="border-color:#c2410c;color:#9a3412" title="İade/değişim etiketli, ürün dönüşü ya da para iadesi tamamlanmamış">↩ İade / değişim (${iadeN})</button>`:''}${M && M.karne ? `<button class="chip ${KONTROL_SAY?'kirmizi-cip':''}" id="kontrolBtn" title="Doldurma karnesi, IdeaSoft kayıt kontrolü (API), fazla desi, kuryeye yetişmeyecekler">📋 Kontrol${KONTROL_SAY?' · '+KONTROL_SAY:''}</button>` : ''}<button class="chip" id="spRaporBtn" title="Bugünün sipariş özeti ve açıkta kalanlar: kopyala / WhatsApp">📊 Gün sonu raporu</button>${M && M.logoKontrol ? `<button class="chip ${LOGO_K && LOGO_K.sorunSay ? 'kirmizi-cip' : ''}" id="logoBtn" title="Logo Asistan'daki WEB faturalarını siparişlerle ve cari bakiyelerle karşılaştırır">🧾 Logo kontrol${LOGO_K ? (LOGO_K.hata ? ' · okunamadı' : LOGO_K.sorunSay ? ' · '+LOGO_K.sorunSay+' sorun' : ' · tamam') : ''}</button>` : ''}
+    <div class="sp-filtre"><button class="chip ${spFiltre==='hepsi'?'sec':''}" data-fl="hepsi">Tümü · gün gün</button><button class="chip ${spFiltre==='bugun'?'sec':''}" data-fl="bugun" title="Bugün verilen siparişler">Bugün</button><button class="chip ${spFiltre==='hafta'?'sec':''}" data-fl="hafta">Son 7 gün</button><button class="chip ${spFiltre==='bek'?'sec':''}" data-fl="bek" style="${bek.length?'border-color:var(--turuncu);color:#a0501a':''}">⚠ Fatura bekleyenler (${bek.length})</button>${benzerN||spFiltre==='benzer'?`<button class="chip ${spFiltre==='benzer'?'sec':''}" data-fl="benzer" style="border-color:#d49b00;color:#7a5a00">👥 Aynı müşteri (${benzerN})</button>`:''}${ciktisizN||spFiltre==='ciktisiz'?`<button class="chip ${spFiltre==='ciktisiz'?'sec':''}" data-fl="ciktisiz" style="border-color:#B3261E;color:#B3261E">⚠ Faturalı ama çıktısız (${ciktisizN})</button>`:''}<button class="chip ${spFiltre==='kargo'?'sec':''}" data-fl="kargo" style="${kargoB.length?'border-color:#c2410c;color:#9a3412':''}">📦 Kargoya verilmedi (${kargoB.length})</button><button class="chip ${spFiltre==='kesle'?'sec':''}" data-fl="kesle" style="${keN?'border-color:#2e5aa8;color:#2e5aa8':''}">🚚 Kargo eşle${keN?' ('+keN+')':''}</button>${odemeN?`<button class="chip ${spFiltre==='odeme'?'sec':''}" data-fl="odeme" style="opacity:.75" title="Hatalı / sonuçlanmamış ödeme: gerçek sipariş değil, listede gizlenir">💳 Ödemesi tamamlanmamış (${odemeN})</button>`:''}<button class="chip ${spFiltre==='yeni'?'sec':''}" data-fl="yeni" style="${yaz.length?'border-color:#2e5aa8;color:#2e5aa8':''}">• Yazdırılmayanlar (${yaz.length})</button>${yolL.length||spFiltre==='yolda'?`<button class="chip ${spFiltre==='yolda'?'sec':''}" data-fl="yolda" style="border-color:#d49b00;color:#7a5a00" title="Kargoya verileli 3+ iş günü oldu, hâlâ teslim edilmedi">⏳ Yolda gecikenler (${yolL.length})</button>`:''}${iadeN||spFiltre==='iade'?`<button class="chip ${spFiltre==='iade'?'sec':''}" data-fl="iade" style="border-color:#c2410c;color:#9a3412" title="İade/değişim etiketli, ürün dönüşü ya da para iadesi tamamlanmamış">↩ İade / değişim (${iadeN})</button>`:''}${API_D && API_D.bagli && API_D.acik ? `<button class="chip" id="apiKargoBtn" style="border-color:#1E7A46;color:#1E7A46" title="Programın emin eşleştiği gönderileri IdeaSoft'a API ile tek tuşla kargoya verir">🚚 API ile kargoya ver</button>` : ''}${M && M.karne ? `<button class="chip ${KONTROL_SAY?'kirmizi-cip':''}" id="kontrolBtn" title="Doldurma karnesi, IdeaSoft kayıt kontrolü (API), fazla desi, kuryeye yetişmeyecekler">📋 Kontrol${KONTROL_SAY?' · '+KONTROL_SAY:''}</button>` : ''}<button class="chip" id="spRaporBtn" title="Bugünün sipariş özeti ve açıkta kalanlar: kopyala / WhatsApp">📊 Gün sonu raporu</button>${M && M.logoKontrol ? `<button class="chip ${LOGO_K && LOGO_K.sorunSay ? 'kirmizi-cip' : ''}" id="logoBtn" title="Logo Asistan'daki WEB faturalarını siparişlerle ve cari bakiyelerle karşılaştırır">🧾 Logo kontrol${LOGO_K ? (LOGO_K.hata ? ' · okunamadı' : LOGO_K.sorunSay ? ' · '+LOGO_K.sorunSay+' sorun' : ' · tamam') : ''}</button>` : ''}
       <span style="margin-left:auto;position:relative;display:inline-flex;align-items:center"><input type="text" id="spAra" placeholder="No, müşteri, telefon, ürün ara…" value="${esc(spAra)}" style="${spAra?'border:2px solid var(--sari);background:#FFF8DC;font-weight:700;padding-right:30px':''}">${spAra?'<button id="spAraTemizle" title="Aramayı temizle" style="position:absolute;right:6px;border:none;background:var(--siyah);color:var(--sari);border-radius:50%;width:20px;height:20px;line-height:20px;font-weight:900;cursor:pointer;padding:0">×</button>':''}</span></div>
       ${spAra?`<div style="background:#FFF8DC;border:1px solid var(--sari);border-radius:10px;padding:8px 14px;margin:0 0 10px;font-size:13.5px">🔍 Yalnızca <b>“${esc(spAra)}”</b> aramasına uyan siparişler gösteriliyor. <a href="#" id="spAraTemizle2" style="font-weight:800;color:var(--siyah)">Aramayı temizle, hepsini göster</a></div>`:''}
     ${spFiltre==='kesle' ? kargoEslePanel() : gunL.length ? gunL.map(g=>{ const sz = x => { const m = /(\d{1,2}):(\d{2})/.exec(String(x.tarih||'').replace(/^\S+\s+\S+\s*/,' ')) || /(\d{1,2}):(\d{2})/.exec(String(x.tarih||'')); return m ? (+m[1])*60 + (+m[2]) : ((x.cikti||[])[0]||{}).z || x.ilk || 0; }; const l = gunler[g].sort((a,c)=>sz(c)-sz(a)); const nb = l.filter(x=>(x.cikti||[]).length && !x.fatura && !x.iptal).length;
@@ -4921,6 +4958,7 @@ function siparisCiz(){
   kap.querySelectorAll('[data-fl]').forEach(x=>x.onclick=()=>{ spFiltre = x.dataset.fl; spAra = ''; siparisCiz(); });
   const lob = el('logoBtn'); if(lob) lob.onclick = ()=>logoAc();
   const kob = el('kontrolBtn'); if(kob) kob.onclick = ()=>kontrolAc();
+  const akb = el('apiKargoBtn'); if(akb) akb.onclick = ()=>kontrolAc(true);
   ['spAraTemizle','spAraTemizle2','spAraTemizle3'].forEach(id=>{ const t = el(id); if(t) t.onclick = e=>{ e.preventDefault(); spAra = ''; siparisCiz(); }; });
   const ar = el('spAra'); ar.oninput = ()=>{ spAra = ar.value; const p = ar.selectionStart; siparisCiz(); const y = el('spAra'); y.focus(); y.setSelectionRange(p,p); };
   el('spKur').onclick = uzantiKurulumAc;
@@ -4998,10 +5036,11 @@ if(M && M.siparisler){
   if(M.logoKontrolSon) M.logoKontrolSon().then(r=>{ if(r){ LOGO_K = r; if(gorunum==='siparis') siparisCiz(); } });
   el('logoSimdi').onclick = logoSimdi;
   el('kontrolTaraBtn').onclick = kontrolTara;
-  if(M.apiSon) kontrolSayHesapla().then(()=>{ if(gorunum==='siparis') siparisCiz(); });
+  if(M.apiSon) Promise.all([kontrolSayHesapla(), M.apiDurum().then(d=>{ API_D = d; })]).then(()=>{ if(gorunum==='siparis') siparisCiz(); });
   if(M.on){ M.on('api-kontrol', r=>{ API_K = r; KONTROL_SAY = r && r.sorunlar ? r.sorunlar.length : 0; if(el('kontrolPerde').classList.contains('acik')) kontrolCiz(); if(gorunum==='siparis') siparisCiz(); });
+    M.on('api-ilerleme', p=>{ const b = el('apiUygulaBtn'); if(b && API_UYG) b.textContent = `Uygulanıyor… ${p.bitti}/${p.toplam}`; });
     M.on('karne', ()=>{ if(el('kontrolPerde').classList.contains('acik')) kontrolCiz(); });
-    M.on('api-durum', d=>{ API_D = d; if(!d.bagli){ API_K = null; KONTROL_SAY = 0; } if(el('ayarPerde').classList.contains('acik') && ayarSekme==='program') ayarCiz(); }); }
+    M.on('api-durum', d=>{ API_D = d; if(!d.bagli){ API_K = null; KONTROL_SAY = 0; } if(!d.acik) API_ADAY = null; if(gorunum==='siparis') siparisCiz(); if(el('ayarPerde').classList.contains('acik') && ayarSekme==='program') ayarCiz(); }); }
   M.on('havale-ac', no=>{ const h = veri.havaleler.find(x=>x.sipNo===String(no)); gorunum = 'havale'; veri.ayar.gorunum = 'havale'; render(); if(h && havaleDurum(h)!=='geldi') setTimeout(()=>havaleGeldiAc(h), 150); });
   M.on('kargo-guncel', o=>{ if(!o) return; KOZ = o; kargoSorunlariIsle(); if(gorunum==='siparis' && !(document.activeElement && document.activeElement.id==='spAra')) siparisCiz(); });
   M.on('siparis-arama', s=>{ if(s && s.no){ SIP[s.no] = s; aramaGorevi(s); } });

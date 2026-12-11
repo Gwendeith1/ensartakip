@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.24.0",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "🚚 API ile kargoya ver: IdeaSoft API açıkken programın emin eşleştiği gönderiler listelenir; seçip tek tuşla takip numarası yazılır ve durum Kargoya Verildi yapılır. Her sipariş sonra yeniden okunup kontrol edilir."
+      },
+      {
+        "tip": "yeni",
+        "metin": "IdeaSoft API'yi Ayarlar → Program'dan açıp kapatabilirsin; kapalıyken hiçbir API isteği yapılmaz, anahtar kayıtlı kalır. Client ID/Secret aynı yerden değiştirilebilir (değişince yeniden Bağlan gerekir)."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "API açıkken kargo raporu okununca ve mesai içinde saatte bir IdeaSoft kayıtları kendiliğinden kontrol edilir (yalnızca okur)."
+      }
+    ]
+  },
+  {
     "surum": "1.23.0",
     "tarih": "2026-12-11",
     "notlar": [

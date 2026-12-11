@@ -1,6 +1,5 @@
 [
-  {"tip": "yeni", "metin": "Siparişler'de yeni 📋 Kontrol penceresi: doldurma karnesi (bu hafta kaç 'Doldur', kaç hata, kaçı IdeaSoft'ta doğrulandı) ve tam otomatiğe geçmeye hazır olup olmadığı."},
-  {"tip": "yeni", "metin": "Kurye uyarısı: hafta içi 15:00'te (Cumartesi 11:00) onaylanmış ama çıktısı ya da faturası eksik sipariş varsa tek bildirim. Ayarlar → Program'dan kapatılabilir."},
-  {"tip": "yeni", "metin": "Fazla desi uyarısı: kargo raporunda desi sütunu görünürse, aynı ürünün olağan desisinden yüksek ve bir üst bareme geçen gönderiler listelenir."},
-  {"tip": "yeni", "metin": "IdeaSoft API (isteğe bağlı): Ayarlar → Program'dan bağlanınca 'Kargoya Verildi' siparişlerinde IdeaSoft'a kaydedilen takip numarası ve firma kontrol edilir; boş ya da yanlış olanlar listelenir, takip numarası tek tıkla ve onayla yazılabilir. Elle çalışan sistem API'siz de aynen çalışır."}
+  {"tip": "yeni", "metin": "🚚 API ile kargoya ver: IdeaSoft API açıkken programın emin eşleştiği gönderiler listelenir; seçip tek tuşla takip numarası yazılır ve durum Kargoya Verildi yapılır. Her sipariş sonra yeniden okunup kontrol edilir."},
+  {"tip": "yeni", "metin": "IdeaSoft API'yi Ayarlar → Program'dan açıp kapatabilirsin; kapalıyken hiçbir API isteği yapılmaz, anahtar kayıtlı kalır. Client ID/Secret aynı yerden değiştirilebilir (değişince yeniden Bağlan gerekir)."},
+  {"tip": "iyilesti", "metin": "API açıkken kargo raporu okununca ve mesai içinde saatte bir IdeaSoft kayıtları kendiliğinden kontrol edilir (yalnızca okur)."}
 ]

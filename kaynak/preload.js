@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol'];
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol', 'api-ilerleme'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -49,6 +49,8 @@ contextBridge.exposeInMainWorld('ensar', {
   apiTara: () => ipcRenderer.invoke('api-tara'),
   apiSon: () => ipcRenderer.invoke('api-son'),
   apiTakipYaz: (no, takip) => ipcRenderer.invoke('api-takip-yaz', no, takip),
+  apiAdaylar: () => ipcRenderer.invoke('api-adaylar'),
+  apiUygula: liste => ipcRenderer.invoke('api-uygula', liste),
   siparisAc: url => ipcRenderer.invoke('siparis-ac', url),
   uzantiKlasor: () => ipcRenderer.invoke('uzanti-klasor'),
   uzantiDurum: () => ipcRenderer.invoke('uzanti-durum'),
