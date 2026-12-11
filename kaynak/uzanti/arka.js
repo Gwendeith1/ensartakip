@@ -83,7 +83,8 @@ async function duyur2(hedef, haric) {
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     const yol = String(m && m.yol || '');
-    if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet|api-kod)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (yol === '/api-kod') { try { const v = await sunucu('/api-kod', m.govde || {}); cevap({ ok: true, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     if (yol === '/kargo') { try { const v = await sunucu('/kargo', m.govde || {}); cevap({ ok: true, veri: v }); duyur('ideasoft', gonderen && gonderen.tab && gonderen.tab.id); } catch (e) { cevap({ ok: false, hata: String(e.message || 'baglanti') }); } return; }
     if (yol === '/arama') { try { const v = await sunucu('/arama', m.govde || {}); await sakla(v); cevap({ ok: !!v, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     if (yol === '/liste') {

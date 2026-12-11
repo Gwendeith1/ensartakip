@@ -381,6 +381,11 @@ function sipIsle(o) {
   if (o.tur === 'liste' && !s.kaynak) s.kaynak = 'liste';
   if (o.tur === 'uyariKapat') { uyariKapat(s); try { const oz = kargoOzet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', oz); } catch (e) {} }
   if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true, d: 'eklenti' }; delete s.faturaSor; }
+  if (o.tur === 'doldur' && o.sonuc && typeof o.sonuc === 'object') {
+    const r = o.sonuc;
+    s.doldur = { z, firmaOk: !!r.firmaOk, takipOk: !!r.takipOk, ok: !!(r.firmaOk && r.takipOk), takip: String(r.takip || '').replace(/\s/g, '').slice(0, 30), firma: String(r.firma || '').slice(0, 30) };
+    karneEkle(s);
+  }
   if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
   if (o.durum) {
     const d = durumTemiz(o.durum);
@@ -400,6 +405,7 @@ function sipIsle(o) {
   havaleKontrol(s);
   if (o.tur === 'havaleAc') { pencereGoster(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('havale-ac', s.no); }
   if (!o.toplu && (o.musteri || o.telefon || o.alici || !s.benzer)) mukerrerHesapla(sipYukle()); // toplu (liste) işlemde en sonda bir kez hesaplanır
+  if (takipDegisti && s.doldur && s.takipGirili && s.doldur.kayit === undefined) { s.doldur.kayit = s.takipGirili === s.doldur.takip; karneEkle(s, true); }
   if (takipDegisti) uyariTemizle(s);
   if (takipDegisti && kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); // girilen numara tahminle karşılaştırılsın
   if (!o.toplu) { sipKaydet(); sipYay(s); }
@@ -667,6 +673,166 @@ async function logoZamanla() {
   if (r && !r.hata) { ayar.logoKontrolGun = bugun; ayarKaydet(); return; }
   if (dk >= 12 * 60) { ayar.logoKontrolGun = bugun; ayarKaydet(); bildir({ baslik: 'Logo kontrol yapılamadı', metin: (r && r.hata) || "Logo Asistan açık değildi.", gid: 'logo' }); }
 }
+/* ---------------- doldurma karnesi ---------------- */
+// Her "Doldur" sonucu (ve sonradan IdeaSoft'ta kaydedilen numaranın doğruluğu) ayrı bir dosyada tutulur; sipariş kaydı silinse de karne kalır.
+const KARNE_YOL = () => path.join(klasor(), 'doldur-karne.json');
+function karneYukle() { try { const k = JSON.parse(fs.readFileSync(KARNE_YOL(), 'utf8')); return Array.isArray(k) ? k : []; } catch (e) { return []; } }
+function karneEkle(s, kayitMi) {
+  const K = karneYukle(), d = s.doldur; if (!d) return;
+  let r = K.find(x => x.no === s.no && x.z === d.z);
+  if (!r) { r = { no: s.no, z: d.z }; K.push(r); }
+  Object.assign(r, { ok: d.ok, firmaOk: d.firmaOk, takipOk: d.takipOk, takip: d.takip, firma: d.firma });
+  if (d.kayit !== undefined) r.kayit = d.kayit;
+  const sinir = Date.now() - 120 * 86400000;
+  atomikYaz(KARNE_YOL(), JSON.stringify(K.filter(x => x.z > sinir)));
+  if (pencere && !pencere.isDestroyed()) pencere.webContents.send('karne', karneOzet());
+}
+function karneOzet() {
+  const K = karneYukle(), simdi = Date.now(), hafta = simdi - 7 * 86400000;
+  const say = L => ({ n: L.length, hata: L.filter(x => !x.ok || x.kayit === false).length, dogrulanan: L.filter(x => x.kayit === true).length });
+  const son = K.filter(x => !x.ok || x.kayit === false).sort((a, b) => b.z - a.z).slice(0, 5).map(x => ({ no: x.no, z: x.z, neden: !x.firmaOk ? 'firma seçilemedi' : !x.takipOk ? 'numara yazılamadı' : 'IdeaSoft\'ta farklı numara kaydedilmiş' }));
+  const tum = say(K), hft = say(K.filter(x => x.z > hafta));
+  // tam otomatiğe geçiş önerisi: en az 30 doldurma, hiç hata yok, en az 10'u IdeaSoft'ta doğrulanmış
+  return { hafta: hft, toplam: tum, sonHatalar: son, hazir: tum.n >= 30 && tum.hata === 0 && tum.dogrulanan >= 10 };
+}
+
+/* ---------------- 15:00 kurye uyarısı ---------------- */
+// Kurye hafta içi ~16:00, Cumartesi 12:00 gelir. Bir saat önce: onaylanmış ama çıktısı alınmamış ya da faturası kesilmemiş siparişler.
+function kuryeAdaylar() {
+  const S = sipYukle(), sinir = KE.isoGun(Date.now() - 10 * 86400000);
+  const gun = s => { const t = KE.siparisTarihi(s.tarih); return t ? t.gun : KE.isoGun(s.ilk || Date.now()); };
+  return Object.values(S).filter(s => s && s.no && !s.iptal && !s.kapaliGeldi && gun(s) >= sinir
+    && /onaylandı|onaylandi|hazırlanıyor|hazirlaniyor/i.test(s.durum || '')
+    && !(s.havale && s.havale.durum === 'bekliyor')
+    && (!(s.cikti || []).length || !s.fatura))
+    .map(s => ({ no: s.no, musteri: s.musteri || s.alici || '', eksik: !(s.cikti || []).length ? 'çıktı yok' : 'fatura yok' }))
+    .sort((a, b) => a.no.localeCompare(b.no, 'tr', { numeric: true }));
+}
+function kuryeZamanla(simdi) {
+  const d = simdi ? new Date(simdi) : new Date(), gunNo = d.getDay(), dk = d.getHours() * 60 + d.getMinutes();
+  if (ayar.kuryeUyari === false || gunNo === 0) return null;
+  const bas = gunNo === 6 ? 11 * 60 : 15 * 60;
+  if (dk < bas || dk >= bas + 60) return null;
+  const bugunK = KE.isoGun(d.getTime()); if (ayar.kuryeUyariGun === bugunK) return null;
+  ayar.kuryeUyariGun = bugunK; ayarKaydet();
+  const L = kuryeAdaylar(); if (!L.length) return [];
+  const saat = gunNo === 6 ? '12:00' : '16:00';
+  bildir({ baslik: L.length + ' sipariş bugünkü kuryeye yetişmeyebilir', metin: L.slice(0, 3).map(x => '#' + x.no + ' ' + (x.musteri ? x.musteri.split(' ')[0] + ' · ' : '') + x.eksik).join('\n') + (L.length > 3 ? '\n+' + (L.length - 3) + ' sipariş daha' : '') + '\nKurye ' + saat + ' civarı geliyor.', gid: 'siparis' });
+  return L;
+}
+
+/* ---------------- fazla desi uyarısı ---------------- */
+// Kargo raporunda desi varsa: aynı ürünün önceki gönderilerine göre belirgin yüksek desi, özellikle barem (0–1 / 1–2 …) atlaması.
+function desiUyarilari() {
+  const K = kargoYukle(), S = sipYukle(), takipSip = {};
+  for (const s of Object.values(S)) if (s && s.kargo && s.kargo.takip) takipSip[s.kargo.takip] = s;
+  const urunDesi = {}, satir = [];
+  for (const g of Object.values(K.G || {})) {
+    const desi = parseFloat(String(g.desi || '').replace(',', '.')); if (!(desi > 0)) continue;
+    const s = takipSip[g.takip]; if (!s || !s.urun) continue;
+    const anahtar = String(s.urun).toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim().slice(0, 120);
+    (urunDesi[anahtar] ||= []).push(desi); satir.push({ g, s, desi, anahtar });
+  }
+  const barem = x => Math.ceil(x - 1e-9);
+  const L = [];
+  for (const r of satir) {
+    const D = urunDesi[r.anahtar].slice().sort((a, b) => a - b); if (D.length < 2) continue;
+    const med = D[Math.floor((D.length - 1) / 2)];
+    if (barem(r.desi) > barem(med) && r.desi - med >= 0.5) L.push({ no: r.s.no, takip: r.g.takip, firma: r.g.firma, tarih: r.g.tarih, urun: r.s.urun.slice(0, 80), desi: r.desi, olagan: med, ucret: r.g.ucret || '', ornek: D.length });
+  }
+  const desiGoruldu = satir.length > 0 || Object.values(K.G || {}).some(g => g.desi);
+  return { desiGoruldu, uyarilar: L.sort((a, b) => (b.tarih || '').localeCompare(a.tarih || '')).slice(0, 30) };
+}
+
+/* ---------------- IdeaSoft API (isteğe bağlı) ---------------- */
+// Elle çalışan sistemden bağımsız: anahtar silinse ya da bağlantı kopsa da hiçbir şey bozulmaz. Bilgiler yalnızca bu bilgisayardaki ayar dosyasında.
+// Doğrulanan belge (ideasoft.dev): /panel/auth → code (30 sn) → /oauth/v2/token; access 24 sa, refresh 2 ay ve her yenilemede değişir.
+// Order PUT'ta shippingTrackingCode yazılabilir; shippingCompanyName/ProviderCode salt okunur (firma API ile değiştirilemez).
+function apiAyar() { return ayar.api || (ayar.api = {}); }
+const API_TABAN = m => (TEST && process.env.ENSAR_API_TABAN) || ('https://' + m); // test: sahte IdeaSoft sunucusu
+function apiDurum() { const a = apiAyar(); return { kayitli: !!(a.clientId && a.clientSecret), magaza: a.magaza || '', bagli: !!a.refresh, sonHata: a.sonHata || '', sonTarama: a.sonTarama || 0, tokenSon: a.tokenSon || 0 }; }
+function apiYay() { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('api-durum', apiDurum()); }
+const API_MAGAZA = m => String(m || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
+function apiBaglan() {
+  const a = apiAyar(); if (!a.clientId || !a.clientSecret || !a.magaza) return { ok: false, hata: 'Önce Client ID, Client Secret ve mağaza adresini kaydet.' };
+  a.state = crypto.randomBytes(16).toString('hex'); a.stateZ = Date.now(); ayarKaydet();
+  const u = `https://${a.magaza}/panel/auth?client_id=${encodeURIComponent(a.clientId)}&response_type=code&state=${a.state}&redirect_uri=${encodeURIComponent(a.yonlendirme || ('https://' + a.magaza))}`;
+  if (TEST) return { ok: true, url: u };
+  shell.openExternal(u); return { ok: true };
+}
+async function apiToken(form) {
+  const a = apiAyar();
+  const govde = new URLSearchParams(Object.assign({ client_id: a.clientId, client_secret: a.clientSecret }, form)).toString();
+  const r = await net.fetch(`${API_TABAN(a.magaza)}/oauth/v2/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' }, body: govde });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error((j.error_description || j.error || ('Token alınamadı (' + r.status + ')')).toString().slice(0, 200));
+  a.token = j.access_token; a.tokenSon = Date.now() + (Number(j.expires_in) || 86400) * 1000; if (j.refresh_token) a.refresh = j.refresh_token; a.sonHata = ''; ayarKaydet();
+}
+async function apiKod(o) {
+  const a = apiAyar();
+  if (!o || !o.code || !a.state || o.state !== a.state || Date.now() - (a.stateZ || 0) > 10 * 60000) return { ok: false, hata: 'beklenmeyen kod' };
+  delete a.state; ayarKaydet();
+  try { await apiToken({ grant_type: 'authorization_code', code: String(o.code), redirect_uri: a.yonlendirme || ('https://' + a.magaza) }); apiYay(); bildir({ baslik: 'IdeaSoft API bağlandı', metin: 'Programda Ayarlar → IdeaSoft API bölümünden "Bağlantıyı dene" ile kontrol edebilirsin.', gid: 'ayar' }); return { ok: true }; }
+  catch (e) { a.sonHata = String(e.message || e); ayarKaydet(); apiYay(); return { ok: false, hata: a.sonHata }; }
+}
+async function apiIstek(yontem, yol, govde, tekrar) {
+  const a = apiAyar(); if (!a.refresh && !a.token) throw new Error('API bağlı değil');
+  if (!a.token || Date.now() > (a.tokenSon || 0) - 120000) await apiToken({ grant_type: 'refresh_token', refresh_token: a.refresh });
+  const r = await net.fetch(`${API_TABAN(a.magaza)}/admin-api${yol}`, { method: yontem, headers: Object.assign({ 'Authorization': 'Bearer ' + a.token, 'Accept': 'application/json' }, govde ? { 'Content-Type': 'application/json' } : {}), body: govde ? JSON.stringify(govde) : undefined });
+  if (r.status === 401 && !tekrar && a.refresh) { a.token = ''; return apiIstek(yontem, yol, govde, true); }
+  const j = await r.json().catch(() => null);
+  if (r.status === 403) throw new Error('İzin yok: IdeaSoft → Entegrasyonlar → API → İzin Yönetimi\'nden Sipariş için izin ver.');
+  if (r.status === 429) throw new Error('IdeaSoft çok fazla istek dedi, biraz sonra tekrar dene.');
+  if (!r.ok) throw new Error('IdeaSoft yanıtı ' + r.status + (j && (j.errorMessage || j.message) ? ': ' + String(j.errorMessage || j.message).slice(0, 160) : ''));
+  return j;
+}
+const FIRMA_KOD = t => /aras/i.test(t || '') ? 'aras' : /dhl|mng/i.test(t || '') ? 'dhl' : (t ? 'diger' : '');
+async function apiTest() {
+  try { const j = await apiIstek('GET', '/orders?limit=1&sort=-id'); const o = Array.isArray(j) ? j[0] : null; apiAyar().sonHata = ''; ayarKaydet(); apiYay(); return { ok: true, ornek: o ? { id: o.id, durum: o.status, takip: o.shippingTrackingCode || '', firma: o.shippingCompanyName || '' } : null }; }
+  catch (e) { apiAyar().sonHata = String(e.message || e); ayarKaydet(); apiYay(); return { ok: false, hata: apiAyar().sonHata }; }
+}
+// Salt okur: son siparişlerde IdeaSoft'a kaydedilen takip/firma ile programın bildiği gönderiyi karşılaştırır
+async function apiTara() {
+  try {
+    const L = [];
+    for (let sayfa = 1; sayfa <= 3; sayfa++) { const j = await apiIstek('GET', `/orders?limit=100&page=${sayfa}&sort=-id`); if (!Array.isArray(j) || !j.length) break; L.push(...j); if (j.length < 100) break; }
+    const S = sipYukle(), sinir = Date.now() - 10 * 86400000, sorunlar = []; let bakilan = 0, karneDegisti = false;
+    for (const o of L) {
+      const no = String(o.id), s = S[no]; const t = Date.parse(o.createdAt || '') || 0; if (t && t < sinir) continue;
+      if (!/^(fulfilled|delivered)$/.test(o.status || '')) continue;
+      bakilan++;
+      const kod = String(o.shippingTrackingCode || '').replace(/\s/g, ''), fr = FIRMA_KOD(o.shippingCompanyName);
+      const g = s && s.kargo && (s.kargo.emin || s.kargo.onay) ? s.kargo : null;
+      const takipS = !kod ? 'Takip numarası boş' : (g && kod !== g.takip) ? 'Takip numarası farklı' : '';
+      const firmaYanlis = !!(g && fr && fr !== g.firma);
+      const sorun = [takipS, firmaYanlis ? 'Kargo firması farklı' : ''].filter(Boolean).join(' + ');
+      if (s && s.doldur && s.doldur.kayit === undefined && kod) { s.doldur.kayit = kod === s.doldur.takip; karneEkle(s, true); karneDegisti = true; }
+      if (sorun) sorunlar.push({ no, musteri: ((o.customerFirstname || '') + ' ' + (o.customerSurname || '')).trim(), sorun, ideasoft: { takip: kod, firma: o.shippingCompanyName || '' }, dogru: g ? { takip: g.takip, firma: g.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo' } : null, firmaYanlis, durum: o.status });
+    }
+    if (karneDegisti) sipKaydet();
+    const sonuc = { z: Date.now(), bakilan, sorunlar };
+    atomikYaz(path.join(klasor(), 'api-kontrol.json'), JSON.stringify(sonuc));
+    apiAyar().sonTarama = sonuc.z; apiAyar().sonHata = ''; ayarKaydet(); apiYay();
+    if (pencere && !pencere.isDestroyed()) pencere.webContents.send('api-kontrol', sonuc);
+    return Object.assign({ ok: true }, sonuc);
+  } catch (e) { apiAyar().sonHata = String(e.message || e); ayarKaydet(); apiYay(); return { ok: false, hata: apiAyar().sonHata }; }
+}
+// Tek sipariş, kullanıcı onayıyla: yalnızca takip numarası yazılır. Öncesi/sonrası okunur, başka alan değiştiyse bildirilir.
+async function apiTakipYaz(no, takip) {
+  no = String(no || '').replace(/\D/g, ''); takip = String(takip || '').replace(/\s/g, '');
+  if (!no || !/^[A-Za-z0-9-]{8,30}$/.test(takip)) return { ok: false, hata: 'geçersiz sipariş ya da numara' };
+  try {
+    const once = await apiIstek('GET', '/orders/' + no);
+    if (!once || String(once.id) !== no) return { ok: false, hata: 'sipariş bulunamadı' };
+    await apiIstek('PUT', '/orders/' + no, { id: Number(no), shippingTrackingCode: takip });
+    const sonra = await apiIstek('GET', '/orders/' + no);
+    const izle = ['status', 'finalAmount', 'customerFirstname', 'customerSurname', 'paymentStatus', 'shippingCompanyName', 'orderItemCount'];
+    const degisen = izle.filter(k => JSON.stringify(once[k]) !== JSON.stringify(sonra[k]));
+    const yazildi = String(sonra.shippingTrackingCode || '').replace(/\s/g, '') === takip;
+    return { ok: yazildi && !degisen.length, yazildi, degisen, takip: sonra.shippingTrackingCode || '' };
+  } catch (e) { return { ok: false, hata: String(e.message || e) }; }
+}
+
 // "uyarıyı kaldır": takip uyarısı ve kargo sorunu kullanıcı tarafından kapatılabilir; aynı numara/sorun geri gelmez
 function uyariKapat(s) {
   let d = false;
@@ -762,6 +928,7 @@ function kargoIsle(o) {
     g.alici = kes(x.alici, 100); g.sehir = kes(x.sehir, 40); g.tarih = tarih; g.adet = kes(x.adet, 6);
     g.teslimTarih = KE.tarihIso(x.teslimTarih); g.teslimSaat = kes(x.teslimSaat, 8); g.teslimAlan = kes(alanTemiz(x.teslimAlan), 100);
     g.durum = kes(x.durum, 60); g.iade = kes(x.iade, 10); g.son = z; n++;
+    if (x.desi) g.desi = kes(x.desi, 10); if (x.ucret) g.ucret = kes(x.ucret, 16);
   });
   const bas = KE.tarihIso(o.bas), bit = KE.tarihIso(o.bit);
   if (n || (bas && bit)) K.okuma[firma] = { z, bas: bas || '', bit: bit || '', n };
@@ -804,6 +971,12 @@ function sunucuKur() {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 8192) req.destroy(); });
       req.on('end', () => { try { const o = JSON.parse(govde || '{}'); json(200, aramaKur(o.no, o.sil ? null : o)); } catch (e) { json(400, { ok: false }); } });
+      return;
+    }
+    if (req.method === 'POST' && u.pathname === '/api-kod') {
+      let govde = '';
+      req.on('data', c => { govde += c; if (govde.length > 4096) req.destroy(); });
+      req.on('end', async () => { try { json(200, await apiKod(JSON.parse(govde || '{}'))); } catch (e) { json(400, { ok: false }); } });
       return;
     }
     if (req.method === 'POST' && (u.pathname === '/siparis' || u.pathname === '/liste')) {
@@ -977,7 +1150,7 @@ function ipcKur() {
   ipcMain.handle('pano-izle', (e, b) => { ayar.panoIzle = !!b; ayarKaydet(); tepsiMenu(); if (b) panoIlkDurum(); return true; });
   ipcMain.handle('baslangic', (e, b) => { ayar.acilistaBaslat = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
   ipcMain.handle('acilis-goster', (e, b) => { ayar.acilistaGoster = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
-  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, acilistaGoster: ayar.acilistaGoster !== false, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus, gorevTus: ayar.gorevTus }; });
+  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, acilistaGoster: ayar.acilistaGoster !== false, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus, gorevTus: ayar.gorevTus, kuryeUyari: ayar.kuryeUyari !== false }; });
   ipcMain.handle('guncelleme-yukle', async () => {
     const r = await dialog.showOpenDialog(pencere, { title: 'Güncelleme dosyasını seç', filters: [{ name: 'Ensar Asistan güncellemesi', extensions: ['ensar', 'html'] }], properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return { ok: false };
@@ -1015,6 +1188,20 @@ function ipcKur() {
   // kurumsal PDF: arayüzün hazırladığı HTML gizli pencerede A4 PDF'e çevrilir, Raporlar klasörüne yazılır ve açılır
   ipcMain.handle('logo-oku', () => logoOkuCalistir(false));
   ipcMain.handle('logo-kontrol', () => logoKontrol(true));
+  ipcMain.handle('karne', () => karneOzet());
+  ipcMain.handle('kurye-adaylar', () => kuryeAdaylar());
+  ipcMain.handle('desi-uyari', () => desiUyarilari());
+  ipcMain.handle('api-durum', () => apiDurum());
+  ipcMain.handle('api-kaydet', (e, o) => { const a = apiAyar(); o = o || {}; if (o.sil) { ayar.api = {}; ayarKaydet(); apiYay(); try { fs.unlinkSync(path.join(klasor(), 'api-kontrol.json')); } catch (x) {} return apiDurum(); }
+    if (o.clientId !== undefined) a.clientId = String(o.clientId).trim().slice(0, 200); if (o.clientSecret) a.clientSecret = String(o.clientSecret).trim().slice(0, 200);
+    if (o.magaza !== undefined) a.magaza = API_MAGAZA(o.magaza); if (o.yonlendirme !== undefined) a.yonlendirme = String(o.yonlendirme).trim().slice(0, 300);
+    ayarKaydet(); apiYay(); return apiDurum(); });
+  ipcMain.handle('api-baglan', () => apiBaglan());
+  ipcMain.handle('api-test', () => apiTest());
+  ipcMain.handle('api-tara', () => apiTara());
+  ipcMain.handle('api-son', () => { try { return JSON.parse(fs.readFileSync(path.join(klasor(), 'api-kontrol.json'), 'utf8')); } catch (e) { return null; } });
+  ipcMain.handle('api-takip-yaz', (e, no, takip) => apiTakipYaz(no, takip));
+  ipcMain.handle('kurye-ayar', (e, acik) => { ayar.kuryeUyari = !!acik; ayarKaydet(); return ayar.kuryeUyari; });
   ipcMain.handle('logo-kontrol-son', () => { try { return JSON.parse(fs.readFileSync(path.join(klasor(), 'logo-kontrol.json'), 'utf8')); } catch (e) { return null; } });
   ipcMain.handle('pdf-kaydet', async (e, o) => {
     let w = null;
@@ -1076,11 +1263,12 @@ app.whenReady().then(() => {
   panoIlkDurum();
   setInterval(panoKontrol, 1500);
   setTimeout(logoZamanla, 90000); setInterval(logoZamanla, 10 * 60000);
+  if (!TEST) setInterval(() => { try { kuryeZamanla(); } catch (e) {} }, 60000);
   tusKaydet();
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 3 * 3600e3); }
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; });

@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol'];
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -38,6 +38,17 @@ contextBridge.exposeInMainWorld('ensar', {
   logoOku: () => ipcRenderer.invoke('logo-oku'),
   logoKontrol: () => ipcRenderer.invoke('logo-kontrol'),
   logoKontrolSon: () => ipcRenderer.invoke('logo-kontrol-son'),
+  karne: () => ipcRenderer.invoke('karne'),
+  kuryeAdaylar: () => ipcRenderer.invoke('kurye-adaylar'),
+  kuryeAyar: acik => ipcRenderer.invoke('kurye-ayar', acik),
+  desiUyari: () => ipcRenderer.invoke('desi-uyari'),
+  apiDurum: () => ipcRenderer.invoke('api-durum'),
+  apiKaydet: o => ipcRenderer.invoke('api-kaydet', o),
+  apiBaglan: () => ipcRenderer.invoke('api-baglan'),
+  apiTest: () => ipcRenderer.invoke('api-test'),
+  apiTara: () => ipcRenderer.invoke('api-tara'),
+  apiSon: () => ipcRenderer.invoke('api-son'),
+  apiTakipYaz: (no, takip) => ipcRenderer.invoke('api-takip-yaz', no, takip),
   siparisAc: url => ipcRenderer.invoke('siparis-ac', url),
   uzantiKlasor: () => ipcRenderer.invoke('uzanti-klasor'),
   uzantiDurum: () => ipcRenderer.invoke('uzanti-durum'),

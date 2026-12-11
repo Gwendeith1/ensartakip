@@ -1,5 +1,6 @@
 [
-  {"tip": "yeni", "metin": "Kargo penceresinde emin eşleşmelerde 'Doldur' düğmesi geri geldi, bu kez gerçek IdeaSoft penceresine göre yazıldı: tek tıkla firma (DHL/Aras) ve takip numarası doluyor, liste kapanıyor, pencere kapanmıyor. Sonra kendisi kontrol ediyor; tutmazsa kırmızıyla 'elle düzelt' diyor. Onayla sende."},
-  {"tip": "duzeltme", "metin": "Seçili kargo firması artık doğru okunuyor (eskiden hep boş sanıyordu)."},
-  {"tip": "iyilesti", "metin": "'Pencere yapısını kopyala' iki tıkla çalışıyor: önce okur, 'Hazır' deyince tekrar tıkla, kopyalar."}
+  {"tip": "yeni", "metin": "Siparişler'de yeni 📋 Kontrol penceresi: doldurma karnesi (bu hafta kaç 'Doldur', kaç hata, kaçı IdeaSoft'ta doğrulandı) ve tam otomatiğe geçmeye hazır olup olmadığı."},
+  {"tip": "yeni", "metin": "Kurye uyarısı: hafta içi 15:00'te (Cumartesi 11:00) onaylanmış ama çıktısı ya da faturası eksik sipariş varsa tek bildirim. Ayarlar → Program'dan kapatılabilir."},
+  {"tip": "yeni", "metin": "Fazla desi uyarısı: kargo raporunda desi sütunu görünürse, aynı ürünün olağan desisinden yüksek ve bir üst bareme geçen gönderiler listelenir."},
+  {"tip": "yeni", "metin": "IdeaSoft API (isteğe bağlı): Ayarlar → Program'dan bağlanınca 'Kargoya Verildi' siparişlerinde IdeaSoft'a kaydedilen takip numarası ve firma kontrol edilir; boş ya da yanlış olanlar listelenir, takip numarası tek tıkla ve onayla yazılabilir. Elle çalışan sistem API'siz de aynen çalışır."}
 ]

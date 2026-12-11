@@ -18,6 +18,20 @@
     }
     catch (e) { koptu = true; r({ ok: false, koptu: true }); }
   });
+  // IdeaSoft API bağlantısı (isteğe bağlı): izin verilince IdeaSoft mağaza adresine ?code=…&state=… ile döner. Kodu programa ilet, adresten sil.
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('code') && q.get('state') && !/^\/(panel|admin)/.test(location.pathname)) {
+      const code = q.get('code'), state = q.get('state');
+      q.delete('code'); q.delete('state'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+      yolla('/api-kod', { code, state }).then(x => {
+        const v = x && x.veri, d = document.createElement('div');
+        d.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2147483647;background:#1c1c1c;color:#fff;font:600 14px system-ui;padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.3)';
+        d.textContent = v && v.ok ? 'Ensar Asistan: IdeaSoft API bağlandı ✓ Bu sekmeyi kapatabilirsin.' : 'Ensar Asistan: API bağlanamadı — ' + ((v && v.hata) || 'program kapalı mı?');
+        (document.body || document.documentElement).appendChild(d); setTimeout(() => d.remove(), 12000);
+      });
+    }
+  } catch (e) {}
   const kucuk = t => String(t || '').toLocaleLowerCase('tr');
   const temiz = t => String(t || '').replace(/\s+/g, ' ').trim();
 
@@ -787,6 +801,7 @@
         takipOk = !!t3 && t3.inp.value.replace(/\s/g, '') === g.takip;
         firmaOk = norm(firmaDeger(alanBul('kargo firmasi'))) === norm(hedef);
       } catch (x) {}
+      try { yolla('/siparis', { no, tur: 'doldur', sonuc: { firmaOk, takipOk, takip: g.takip, firma: hedef }, uz: SURUM, host: location.hostname }); } catch (x) {}
       const kutu = document.querySelector('.ensar-doldur') || el;
       kutu.dataset.dolu = '1';
       kutu.dataset.r = firmaOk && takipOk ? 'yesil' : 'kirmizi';
