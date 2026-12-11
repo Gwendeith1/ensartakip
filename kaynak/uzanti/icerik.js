@@ -241,7 +241,19 @@
     return `<span class="krg">🚚 ${firma} takip: <b>${k.takip}</b><button class="kop" data-t="${k.takip}">Kopyala</button>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(k.alici || '').replace(/[<>&]/g, '')} · ${kisaT(k.tarih)})</span>`}${k.teslim ? `<br><span class="tsl">📬 Teslim edildi ${kisaT(k.teslim.tarih)} ${k.teslim.saat || ''}${tYap ? ' — durumu Teslim Edildi yap' : ''}</span>` : ''}</span>`;
   }
   function kopBagla(m) {
-    m.querySelectorAll('.kop').forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = 'Kopyalandı ✓'; setTimeout(() => { b.textContent = 'Kopyala'; }, 1500); }, () => { b.textContent = 'Kopyalanamadı'; }); });
+    m.querySelectorAll('.kop').forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); const eski = b.dataset.e || (b.dataset.e = b.textContent); navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = 'Kopyalandı ✓'; setTimeout(() => { b.textContent = eski; }, 1500); }, () => { b.textContent = 'Kopyalanamadı'; }); });
+  }
+  // Logo fatura açıklaması: "SHOP - DHL - 22966". Firma yalnızca kesin bilgiden; belli değilse iki seçenek gösterilir.
+  function logoSatir(s, kac2) {
+    if (!s || s.iptal || !s.no) return '';
+    const AD = { dhl: 'DHL', aras: 'ARAS' }, k = s.kargo, g = String(s.firmaGirili || '');
+    const gf = /dhl|mng/i.test(g) ? 'dhl' : /aras/i.test(g) ? 'aras' : '';
+    let f = '';
+    if (k && AD[k.firma] && (k.emin || k.onay)) f = k.firma;
+    else if (gf && (s.takipGirili || /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(s.durum || ''))) f = gf;
+    const m = x => 'SHOP - ' + AD[x] + ' - ' + s.no;
+    if (f) return `<span class="bl">🧾 Logo: <b>${kac2(m(f))}</b><button class="kop" data-t="${kac2(m(f))}">Kopyala</button></span>`;
+    return `<span class="bl">🧾 Logo açıklaması: kargo firması belli değil, müşterinin seçtiğine bak <button class="kop" data-t="${kac2(m('dhl'))}">DHL</button><button class="kop" data-t="${kac2(m('aras'))}">Aras</button></span>`;
   }
   function ciz(flas) {
     if (!kok) return;
@@ -267,6 +279,7 @@
         kg ? `<span class="bl">🚚 ${kg.firma === 'dhl' ? 'DHL' : 'Aras'} <b>${kac2(kg.takip)}</b><button class="kop" data-t="${kac2(kg.takip)}">Kopyala</button>${kg.emin || kg.onay ? '' : ` <em>emin değilim: ${kac2(kg.alici || '')} · ${kisaT(kg.tarih)}</em>`}</span>` : '',
         (s.benzerDetay || []).length ? `<span class="bl s">👥 Aynı müşteri: ${s.benzerDetay.map(x => `<a class="sip" href="${location.origin}/panel/orders/edit/${encodeURIComponent(x.no)}" title="Bu siparişe git">#${kac2(x.no)}${x.cikti ? ' · çıktı alındı' : ''}</a>`).join(' ')}</span>` : '',
         a ? `<span class="bl ${a.bitti ? '' : 'ar'}">${a.bitti ? '✓ Arandı' : '📞 Aranacak ' + (a.gun !== bugunIso ? a.gun.slice(8, 10) + '.' + a.gun.slice(5, 7) + ' ' : '') + kac2(a.saat)}${a.konu ? ' · ' + kac2(a.konu) : ''}</span>` : '',
+        logoSatir(s, kac2),
         yerel ? `<span class="bl">💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ')' : ''}</span>` : ''
       ].filter(Boolean).join('');
       m.innerHTML = `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;

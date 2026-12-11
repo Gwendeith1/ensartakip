@@ -1,5 +1,31 @@
 [
   {
+    "surum": "1.26.0",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Destek bölümü: EnsarShop, Trendyol, Hepsiburada, Amazon, N11 ve Pazarama'dan gelen arıza/garanti, eksik-hasarlı ürün, iade, şikayet, yorum ve soruları tek listede tut. Her kayda müşteriye dönülecek gün (istersen saat) ver; durumu Açık → Müşteriye dönüldü → Çözüldü diye tek tıkla ilerlet."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Dönülecek günü gelen destek kayıtları ana sayfada, sabah özetinde, akşam uyarısında ve yan menüdeki sayaçta görünür; saat verdiysen tam saatinde bildirim gelir (Dönüldü / Yarın / Kaydı aç düğmeleriyle)."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Siparişler'de her satırda 🛠 düğmesi: siparişten destek kaydı açar, müşteri ve ürün kendiliğinden dolar. Siparişe bağlı destek kayıtları satırın altında görünür. Destek kaydına EnsarShop sipariş no yazınca müşteri adı da kendiliğinden gelir."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Logo fatura açıklaması tek tıkla: Siparişler'deki 📋 DHL / 📋 ARAS düğmesi \"SHOP - DHL - 22966\" metnini kopyalar. Kargo firması kesin belli değilse düğme \"📋 Logo ?\" olur ve DHL ile Aras arasında seçtirir; tahmin etmez. Aynı satır IdeaSoft sipariş sayfasındaki Ensar kutusunda da var."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Ctrl+F genel arama, rapor ve gün sonu (pencere ve PDF) destek kayıtlarını da kapsıyor; destek listesi Excel için CSV olarak indirilebiliyor."
+      }
+    ]
+  },
+  {
     "surum": "1.25.3",
     "tarih": "2026-12-11",
     "notlar": [
