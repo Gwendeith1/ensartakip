@@ -1,17 +1,17 @@
 {
-  "surum": "1.22.7",
+  "surum": "1.22.8",
   "programSurum": "1.22.0",
   "tarih": "2026-12-11",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Otomatik kargo doldurma kapatıldı: gerçek IdeaSoft penceresinde DHL siparişlerinde Aras bırakıyor, takip numarasını yazmadan pencereyi kapatıyordu. Kutu yeniden eskisi gibi yalnızca alıcı adını ve Kopyala düğmesini gösteriyor."
+      "tip": "yeni",
+      "metin": "Kargo penceresindeki Ensar kutusuna 'Pencere yapısını kopyala' bağlantısı eklendi: otomatik doldurmayı gerçek IdeaSoft penceresine göre düzeltmek için. Hiçbir alanı değiştirmez, Onayla/Vazgeç'e basmaz."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.7.ensar",
-    "sha256": "683c42c139216a4e709a3d959f246a73e880598b7d09a691b00dd9b616449d68",
-    "boyut": 826768
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.8.ensar",
+    "sha256": "06fb8271ea44119870d1fb1777a244bad447b771c6881241203a44bea5d3bf21",
+    "boyut": 830291
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.22.0.exe",

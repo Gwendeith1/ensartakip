@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.22.8",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Kargo penceresindeki Ensar kutusuna 'Pencere yapısını kopyala' bağlantısı eklendi: otomatik doldurmayı gerçek IdeaSoft penceresine göre düzeltmek için. Hiçbir alanı değiştirmez, Onayla/Vazgeç'e basmaz."
+      }
+    ]
+  },
+  {
     "surum": "1.22.7",
     "tarih": "2026-12-11",
     "notlar": [

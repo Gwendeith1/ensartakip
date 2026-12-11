@@ -1,3 +1,3 @@
 [
-  {"tip": "duzeltme", "metin": "Otomatik kargo doldurma kapatıldı: gerçek IdeaSoft penceresinde DHL siparişlerinde Aras bırakıyor, takip numarasını yazmadan pencereyi kapatıyordu. Kutu yeniden eskisi gibi yalnızca alıcı adını ve Kopyala düğmesini gösteriyor."}
+  {"tip": "yeni", "metin": "Kargo penceresindeki Ensar kutusuna 'Pencere yapısını kopyala' bağlantısı eklendi: otomatik doldurmayı gerçek IdeaSoft penceresine göre düzeltmek için. Hiçbir alanı değiştirmez, Onayla/Vazgeç'e basmaz."}
 ]

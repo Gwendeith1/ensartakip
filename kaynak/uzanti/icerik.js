@@ -625,6 +625,42 @@
     return en;
   }
   const FIRMA_AD = { aras: 'Aras Kargo', dhl: 'DHL eCommerce' };
+  // TEŞHİS (yalnızca okur): gerçek kargo penceresinin yapısını ve firma listesinin nasıl açılıp kapandığını kaydeder.
+  // Kaydet/Onayla/Vazgeç'e basmaz, Esc göndermez, pencere dışına tıklamaz, seçimi değiştirmez. Rakamlar # ile maskelenir.
+  function teshisSer(kok, sinir) {
+    let n = 0;
+    const maske = t => String(t || '').replace(/\d/g, '#').replace(/\s+/g, ' ').trim().slice(0, 50);
+    const git = (e, d) => {
+      if (n++ > sinir || d > 16 || e.closest && e.closest('.ensar-etiket')) return null;
+      const o = { t: e.tagName.toLowerCase() };
+      const c = typeof e.className === 'string' ? e.className.trim().slice(0, 90) : ''; if (c) o.c = c;
+      for (const at of ['id', 'role', 'type', 'name', 'placeholder', 'aria-expanded', 'aria-selected', 'aria-haspopup', 'aria-controls', 'data-state', 'readonly', 'disabled', 'tabindex']) { const v = e.getAttribute && e.getAttribute(at); if (v != null) o[at] = maske(v); }
+      if (e.tagName === 'INPUT') o.v = maske(e.value);
+      const x = [...e.childNodes].filter(k => k.nodeType === 3).map(k => k.textContent).join(' '); if (maske(x)) o.x = maske(x);
+      if (!gorunur(e)) o.gizli = 1;
+      const ck = [...e.children].map(k => git(k, d + 1)).filter(Boolean); if (ck.length) o.k = ck;
+      return o;
+    };
+    return git(kok, 0);
+  }
+  async function teshis() {
+    const fr = alanBul('kargo firmasi'), tk = alanBul('kargo takip numarasi');
+    if (!fr || !tk) throw new Error('kargo penceresi bulunamadı');
+    let kap = fr.inp; while (kap.parentElement && !(kap.contains(tk.inp) && /onayla|kaydet/i.test(kap.innerText || ''))) kap = kap.parentElement;
+    const listeBul = () => { const o = [...document.querySelectorAll('li,div,span,a,button,[role=option]')].filter(e => !e.closest('.ensar-etiket') && e.childElementCount <= 2 && norm(e.innerText) === norm('Yurtiçi Kargo') && gorunur(e)).pop(); if (!o) return null; let k = o; for (let i = 0; i < 5 && k.parentElement; i++) { k = k.parentElement; if (k.querySelectorAll('li,[role=option]').length >= 3 || (k.innerText || '').indexOf('PTT') >= 0) break; } return k; };
+    const r = { surum: chrome.runtime.getManifest().version, url: location.pathname, firmaDeger: fr.inp.value, takipDolu: !!tk.inp.value, kapIcinde: kap === document.body ? 'body' : kap.tagName + '.' + String(kap.className).slice(0, 60) };
+    r.pencere = teshisSer(kap, 900);
+    r.listeOnce = !!listeBul();
+    tikla(fr.inp); fr.inp.focus(); await bekle(500);
+    const l = listeBul(); r.listeAcildi = !!l;
+    if (l) { r.liste = teshisSer(l, 300); r.listePencereIcinde = kap.contains(l); }
+    // kapatma denemesi: takip alanına tıklamak (insanın yaptığı gibi, pencerenin içinde)
+    tikla(tk.inp); tk.inp.focus(); await bekle(400);
+    r.takipTiklaKapatti = !listeBul(); r.firmaSonra = fr.inp.value;
+    if (!r.takipTiklaKapatti) { fr.inp.blur(); tk.inp.blur(); await bekle(300); r.blurKapatti = !listeBul(); }
+    r.pencereHalaAcik = kap.isConnected && gorunur(fr.inp);
+    return JSON.stringify(r);
+  }
   // İzleme dönemi: eşleşmeler doğrulanana kadar otomatik doldurma kapalı, yalnızca kopyalama var.
   const DOLDUR_ACIK = false;
   function degerYaz(inp, v) {
@@ -697,7 +733,9 @@
       <div class="ed-no"><span>${kacD(g.takip)}</span>${durum === 'tamam' ? '' : DOLDUR_ACIK ? '<button type="button" class="ed-b ensar-dbtn">Doldur</button>' : '<button type="button" class="ed-b ensar-kbtn">Kopyala ve alana yapıştır</button>'}</div>
       <div class="ed-not">Kargodaki alıcı: <b>${kacD(g.alici || '?')}</b> · ${kisaT(g.tarih)}${ok ? ' — siparişteki adla aynıysa yapıştır' : ' — emin değilim: ad tutuyorsa kullan, tutmuyorsa elle gir'}</div>
       ${satir}${yanlisFirma && durum !== 'firma' ? `<span class="ed-d k">Seçili firma "${kacD(fr.inp.value)}", gönderinin firması ${hedef}.</span>` : ''}
-      ${DOLDUR_ACIK || durum === 'tamam' ? '' : '<div class="ed-alt">Otomatik doldurma, eşleşmeler doğrulanınca açılacak.</div>'}`;
+      <div class="ed-alt"><a href="#" class="ensar-teshis" style="color:inherit;text-decoration:underline">Pencere yapısını kopyala</a> · düzeltme için Claude'a yapıştır (hiçbir şeyi değiştirmez)</div>`;
+    const ts = el.querySelector('.ensar-teshis');
+    if (ts) ts.onclick = async e => { e.preventDefault(); e.stopPropagation(); ts.textContent = 'Okunuyor…'; try { const j = await teshis(); await navigator.clipboard.writeText(j); ts.textContent = '✓ Kopyalandı, sohbete yapıştır'; } catch (x) { ts.textContent = 'Olmadı: ' + (x && x.message || x); } };
     const kb = el.querySelector('.ensar-kbtn');
     if (kb) kb.onclick = e => { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(g.takip).then(() => { kb.textContent = '✓ Kopyalandı · Ctrl+V'; kb.classList.add('ok'); try { tk.inp.focus(); tk.inp.select(); } catch (x) {} }, () => { kb.textContent = 'Kopyalanamadı'; }); };
     if (!DOLDUR_ACIK) return;
