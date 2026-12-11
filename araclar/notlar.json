@@ -1,4 +1,3 @@
 [
-  {"tip": "iyilesti", "metin": "IdeaSoft 'API izniniz bulunmamaktadır' sayfasında eklenti ne yapılacağını gösteriyor (İzin Yönetimi'nden Sipariş Okuma/Yazma izni)."},
-  {"tip": "iyilesti", "metin": "API anahtarı kaydedilince kutuların güvenlik için boşaltıldığı ve anahtarın kayıtlı olduğu açıkça yazıyor."}
+  {"tip": "duzeltme", "metin": "IdeaSoft API bağlantısı tamamlanmıyordu: IdeaSoft izinden sonra ensarshop.com'a yönlendiriyor, eklenti dönüşü yalnızca myideasoft adresinde bekliyordu. Artık ensarshop.com'daki dönüşü de yakalıyor."}
 ]

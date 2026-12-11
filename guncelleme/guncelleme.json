@@ -1,21 +1,17 @@
 {
-  "surum": "1.25.2",
+  "surum": "1.25.3",
   "programSurum": "1.25.1",
   "tarih": "2026-12-11",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "IdeaSoft 'API izniniz bulunmamaktadır' sayfasında eklenti ne yapılacağını gösteriyor (İzin Yönetimi'nden Sipariş Okuma/Yazma izni)."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "API anahtarı kaydedilince kutuların güvenlik için boşaltıldığı ve anahtarın kayıtlı olduğu açıkça yazıyor."
+      "tip": "duzeltme",
+      "metin": "IdeaSoft API bağlantısı tamamlanmıyordu: IdeaSoft izinden sonra ensarshop.com'a yönlendiriyor, eklenti dönüşü yalnızca myideasoft adresinde bekliyordu. Artık ensarshop.com'daki dönüşü de yakalıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.25.2.ensar",
-    "sha256": "1b6c9edfa2d9f32b8a362a2abba051e2ac11321d31cb7d54dbd2bd98c7494bd7",
-    "boyut": 857389
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.25.3.ensar",
+    "sha256": "f6adadfa98e969902ec0363cb1c74e609a6573318527ba3736da18c2840d47f7",
+    "boyut": 859312
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.1.exe",

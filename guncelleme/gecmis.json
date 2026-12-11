@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.25.3",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "IdeaSoft API bağlantısı tamamlanmıyordu: IdeaSoft izinden sonra ensarshop.com'a yönlendiriyor, eklenti dönüşü yalnızca myideasoft adresinde bekliyordu. Artık ensarshop.com'daki dönüşü de yakalıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.25.2",
     "tarih": "2026-12-11",
     "notlar": [
