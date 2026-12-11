@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.25.0">
+<meta name="ensar-surum" content="1.25.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -4853,10 +4853,14 @@ async function kontrolTara(){
   kontrolCiz(); if(gorunum==='siparis') siparisCiz();
 }
 // Ayarlar → Program: kurye uyarısı ve IdeaSoft API (isteğe bağlı)
+let ekAyarTur = 0;
 async function ekAyarCiz(ic){
   if(!M || !M.apiDurum) return;
+  const tur = ++ekAyarTur; // üst üste çağrılırsa (ayar yenilenirken api-durum gelirse) yalnızca sonuncusu çizer
   const bi = await M.bilgi(), a = await M.apiDurum();
-  const div = document.createElement('div');
+  if(tur !== ekAyarTur || ayarSekme !== 'program') return;
+  ic.querySelectorAll('.ek-ayar').forEach(x=>x.remove());
+  const div = document.createElement('div'); div.className = 'ek-ayar';
   div.innerHTML = `<div class="kart"><label class="anahtar"><input type="checkbox" id="pKurye" ${bi.kuryeUyari!==false?'checked':''}> <span><b>Kurye uyarısı</b><br><small style="color:var(--gri)">Hafta içi 15:00'te (Cumartesi 11:00) onaylanmış ama çıktısı ya da faturası eksik sipariş varsa tek bildirim.</small></span></label></div>
     <div class="kart"><h4>IdeaSoft API <span style="font-weight:500;color:var(--gri);font-size:12.5px">— isteğe bağlı</span></h4>
       <p style="margin-bottom:8px">Program API olmadan da aynen çalışır; bağlantıyı istediğin an silebilirsin. Bilgiler yalnızca bu bilgisayarda saklanır. IdeaSoft'ta API kaydının <b>İzin Yönetimi</b>'nden <b>Sipariş</b> için Okuma/Yazma izni vermelisin.</p>
@@ -4873,7 +4877,7 @@ async function ekAyarCiz(ic){
   el('pKurye').onchange = e=>M.kuryeAyar(e.target.checked);
   const ak = el('apiAcikK'); if(ak) ak.onchange = async e=>{ await M.apiKaydet({acik:e.target.checked}); toast(e.target.checked?'IdeaSoft API açıldı':'IdeaSoft API kapatıldı — her şey elle çalışıyor'); ayarCiz(); };
   el('apiKaydet').onclick = async ()=>{ const o = {magaza: el('apiMagaza').value}; if(el('apiId').value.trim()) o.clientId = el('apiId').value; if(el('apiSecret').value.trim()) o.clientSecret = el('apiSecret').value; const once = await M.apiDurum(); const d = await M.apiKaydet(o); toast(once.bagli && !d.bagli ? 'Yeni anahtar kaydedildi — şimdi Bağlan\'a bas' : 'Kaydedildi'); ayarCiz(); };
-  el('apiBaglanBtn').onclick = async ()=>{ const r = await M.apiBaglan(); el('apiSonuc').textContent = r.ok ? 'Tarayıcıda IdeaSoft açıldı: izin ver. Sonra mağaza sayfasında "API bağlandı ✓" yazar (eklenti açık olmalı).' : r.hata; };
+  el('apiBaglanBtn').onclick = async ()=>{ const r = await M.apiBaglan(); el('apiSonuc').textContent = r.ok ? (r.chrome===false?'Chrome bulunamadı, varsayılan tarayıcıda açıldı — eklenti orada yoksa bağlantı tamamlanmaz. ':'Chrome\'da IdeaSoft açıldı: izin ver.')+' Sonra mağaza sayfasında "API bağlandı ✓" yazar (eklenti açık olmalı).' : r.hata; };
   el('apiDene').onclick = async ()=>{ el('apiSonuc').textContent = 'Deneniyor…'; const r = await M.apiTest(); el('apiSonuc').innerHTML = r.ok ? (r.ornek ? `✓ Çalışıyor. Son sipariş #${esc(r.ornek.id)} · ${esc(r.ornek.durum)} · ${esc(r.ornek.firma||'firma yok')} · ${esc(r.ornek.takip||'takip yok')}` : '✓ Çalışıyor (sipariş yok)') : '<span style="color:#B3261E">'+esc(r.hata)+'</span>'; };
   el('apiSil').onclick = async ()=>{ if(!await onayla('IdeaSoft API bağlantısı ve bu bilgisayardaki anahtarlar silinsin mi? Program elle çalışmaya devam eder.', {evet:'Sil', tehlikeli:true})) return; await M.apiKaydet({sil:true}); API_K = null; KONTROL_SAY = 0; ayarCiz(); };
 }

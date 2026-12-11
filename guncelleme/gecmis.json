@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.25.1",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Ayarlar → Program'da IdeaSoft API ve Kurye uyarısı kartları iki-üç kez görünüyordu; artık bir kez."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft API 'Bağlan' her zaman eklentinin kurulu olduğu Chrome'da açılır (izin dönüşünü eklenti yakalar)."
+      }
+    ]
+  },
+  {
     "surum": "1.25.0",
     "tarih": "2026-12-11",
     "notlar": [

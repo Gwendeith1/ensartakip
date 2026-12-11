@@ -1,26 +1,26 @@
 {
-  "surum": "1.25.0",
-  "programSurum": "1.25.0",
+  "surum": "1.25.1",
+  "programSurum": "1.25.1",
   "tarih": "2026-12-11",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "🚚 API ile kargoya ver artık teslimleri de işliyor: kargo raporunda teslim edilmiş görünen siparişler IdeaSoft'ta Teslim Edildi yapılır. Emin eşleşmeler hazır seçili gelir, 'Hepsini uygula' ile tek tuşta takip no + Kargoya Verildi + Teslim Edildi."
+      "tip": "duzeltme",
+      "metin": "Ayarlar → Program'da IdeaSoft API ve Kurye uyarısı kartları iki-üç kez görünüyordu; artık bir kez."
     },
     {
       "tip": "iyilesti",
-      "metin": "Teslim edilmiş siparişlerde teslim tarihi, saati ve teslim alan kişi listede görünür; son 30 günün siparişlerine bakılır."
+      "metin": "IdeaSoft API 'Bağlan' her zaman eklentinin kurulu olduğu Chrome'da açılır (izin dönüşünü eklenti yakalar)."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.25.0.ensar",
-    "sha256": "7b4d5c47652c476c0c0b8ef1dabd40b9abdc0c0c47770cb99fd8b79c81ae7a30",
-    "boyut": 855862
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.25.1.ensar",
+    "sha256": "71b4d03d908bfef6e9edccdacee20b7f7be191ae6215d167a7d8ec312acc6e0c",
+    "boyut": 856277
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.0.exe",
-    "sha256": "1ff9e73e6248a5871fad14ca656e52e1dd5a56f0fdf29ca6bf2bac7480eefa54",
-    "boyut": 74713714,
-    "programSurum": "1.25.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.1.exe",
+    "sha256": "7b095405897cf859df22b02851456407a19f0986c1997f948179f7b32bb9b479",
+    "boyut": 74722544,
+    "programSurum": "1.25.1"
   }
 }

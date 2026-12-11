@@ -759,7 +759,10 @@ function apiBaglan() {
   a.state = crypto.randomBytes(16).toString('hex'); a.stateZ = Date.now(); ayarKaydet();
   const u = `https://${a.magaza}/panel/auth?client_id=${encodeURIComponent(a.clientId)}&response_type=code&state=${a.state}&redirect_uri=${encodeURIComponent(a.yonlendirme || ('https://' + a.magaza))}`;
   if (TEST) return { ok: true, url: u };
-  shell.openExternal(u); return { ok: true };
+  // izin dönüşünü eklenti yakalar → uzantının kurulu olduğu Chrome'da aç (ayar ne olursa olsun); Chrome yoksa varsayılan tarayıcı
+  const c = chromeYolu();
+  if (c) { try { require('child_process').spawn(c, [u], { detached: true, stdio: 'ignore' }).unref(); return { ok: true, chrome: true }; } catch (x) {} }
+  shell.openExternal(u); return { ok: true, chrome: false };
 }
 async function apiToken(form) {
   const a = apiAyar();
