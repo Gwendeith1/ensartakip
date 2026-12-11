@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.22.6",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Otomatik doldurmada Kargo Firması listesi açık kalıyordu; artık firma seçilince liste kendiliğinden kapanıyor. Emin olunan siparişlerde 'Kargoya Verildi' deyince firma ve takip no hazır geliyor, sana yalnızca Onayla kalıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.22.5",
     "tarih": "2026-12-11",
     "notlar": [

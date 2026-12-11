@@ -1,17 +1,17 @@
 {
-  "surum": "1.22.5",
+  "surum": "1.22.6",
   "programSurum": "1.22.0",
   "tarih": "2026-12-11",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Güncelleme bittikten sonra eski bildirime tıklayınca açılan pencere donmuş gibi kalıyordu (düğme soluk, kapanmıyordu). Artık 'Program güncel' yazıyor ve Tamam ile kapanıyor."
+      "metin": "Otomatik doldurmada Kargo Firması listesi açık kalıyordu; artık firma seçilince liste kendiliğinden kapanıyor. Emin olunan siparişlerde 'Kargoya Verildi' deyince firma ve takip no hazır geliyor, sana yalnızca Onayla kalıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.5.ensar",
-    "sha256": "693cb1b80988a868f5fdc47117320f3116990169a23ace1ecda27d441360b6e0",
-    "boyut": 827091
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.6.ensar",
+    "sha256": "25d3c7ee6e5464cf6770962680f233cfff3c94bb5e4058158321ec41b8996997",
+    "boyut": 828420
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.22.0.exe",

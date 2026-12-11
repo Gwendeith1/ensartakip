@@ -643,12 +643,26 @@
     return [...document.querySelectorAll('li,div,span,a,button,[role=option]')].filter(e => e !== inp && !e.contains(inp) && !e.closest('.ensar-etiket') && e.childElementCount <= 2 && norm(e.innerText) === n && gorunur(e)).pop();
   }
   async function firmaSec(inp, hedef) {
-    if (norm(inp.value) === norm(hedef)) return true;
+    if (norm(inp.value) === norm(hedef)) { await acilirKapat(inp, hedef); return true; }
     tikla(inp); inp.focus(); await bekle(350);
     let o = secenekBul(hedef, inp);
     if (!o) { degerYaz(inp, hedef.split(' ')[0]); await bekle(500); o = secenekBul(hedef, inp); }
     if (o) { tikla(o); await bekle(350); }
+    await acilirKapat(inp, hedef);
     return norm(inp.value) === norm(hedef) || !!o;
+  }
+  // seçimden sonra açık kalan firma listesini kapat (kullanıcının "boşluğa tıklaması" gibi)
+  async function acilirKapat(inp, hedef) {
+    const acik = () => { const o = secenekBul(hedef, inp); return !!(o && gorunur(o)); };
+    if (!acik()) return;
+    try { inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true })); } catch (e) {}
+    await bekle(150); if (!acik()) return;
+    const kap = inp.closest('[role=dialog],.modal,[class*=modal i],[class*=dialog i]') || document.body;
+    const bos = [...kap.querySelectorAll('p,h1,h2,h3,h4,label,span,div')].find(e => !e.querySelector('input,button,select,textarea,ul,li') && !e.closest('.ensar-etiket') && !e.contains(inp) && gorunur(e) && /düzenleyebilirsiniz|kargo bilgisi|kargoya ver/i.test(e.textContent || ''))
+      || [...kap.querySelectorAll('p,h1,h2,h3,h4')].find(e => gorunur(e) && !e.closest('.ensar-etiket'));
+    try { inp.blur(); } catch (e) {}
+    if (bos) tikla(bos); else for (const t of ['pointerdown', 'mousedown', 'mouseup', 'click']) document.body.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
+    await bekle(200);
   }
   function cakisma(el) {
     let c = false;
@@ -708,6 +722,7 @@
       let firmaOk = true;
       const f2 = alanBul('kargo firmasi'); if (f2) firmaOk = await firmaSec(f2.inp, hedef);
       const t2 = alanBul('kargo takip numarasi'); if (t2) degerYaz(t2.inp, g.takip);
+      if (f2) await acilirKapat(f2.inp, hedef);
       el.dataset.dolu = '1';
       el.dataset.r = firmaOk ? 'yesil' : 'turuncu';
       el.innerHTML = firmaOk ? `<div class="ed-ust">${E}<b>Dolduruldu</b><span class="ed-f">${hedef}</span></div><div class="ed-no"><span>${g.takip}</span></div><span class="ed-d y">Kontrol et, sonra ${d ? 'üstteki Kaydet\'e' : 'Onayla\'ya'} bas.</span>`
