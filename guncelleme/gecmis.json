@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.22.7",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Otomatik kargo doldurma kapatıldı: gerçek IdeaSoft penceresinde DHL siparişlerinde Aras bırakıyor, takip numarasını yazmadan pencereyi kapatıyordu. Kutu yeniden eskisi gibi yalnızca alıcı adını ve Kopyala düğmesini gösteriyor."
+      }
+    ]
+  },
+  {
     "surum": "1.22.6",
     "tarih": "2026-12-11",
     "notlar": [
