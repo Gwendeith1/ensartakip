@@ -1,3 +1,5 @@
 [
-  {"tip": "yeni", "metin": "Kargo penceresindeki Ensar kutusuna 'Pencere yapısını kopyala' bağlantısı eklendi: otomatik doldurmayı gerçek IdeaSoft penceresine göre düzeltmek için. Hiçbir alanı değiştirmez, Onayla/Vazgeç'e basmaz."}
+  {"tip": "yeni", "metin": "Kargo penceresinde emin eşleşmelerde 'Doldur' düğmesi geri geldi, bu kez gerçek IdeaSoft penceresine göre yazıldı: tek tıkla firma (DHL/Aras) ve takip numarası doluyor, liste kapanıyor, pencere kapanmıyor. Sonra kendisi kontrol ediyor; tutmazsa kırmızıyla 'elle düzelt' diyor. Onayla sende."},
+  {"tip": "duzeltme", "metin": "Seçili kargo firması artık doğru okunuyor (eskiden hep boş sanıyordu)."},
+  {"tip": "iyilesti", "metin": "'Pencere yapısını kopyala' iki tıkla çalışıyor: önce okur, 'Hazır' deyince tekrar tıkla, kopyalar."}
 ]

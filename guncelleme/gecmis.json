@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.22.9",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Kargo penceresinde emin eşleşmelerde 'Doldur' düğmesi geri geldi, bu kez gerçek IdeaSoft penceresine göre yazıldı: tek tıkla firma (DHL/Aras) ve takip numarası doluyor, liste kapanıyor, pencere kapanmıyor. Sonra kendisi kontrol ediyor; tutmazsa kırmızıyla 'elle düzelt' diyor. Onayla sende."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Seçili kargo firması artık doğru okunuyor (eskiden hep boş sanıyordu)."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "'Pencere yapısını kopyala' iki tıkla çalışıyor: önce okur, 'Hazır' deyince tekrar tıkla, kopyalar."
+      }
+    ]
+  },
+  {
     "surum": "1.22.8",
     "tarih": "2026-12-11",
     "notlar": [

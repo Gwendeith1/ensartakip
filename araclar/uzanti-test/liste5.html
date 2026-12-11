@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Siparişler</title><style>body{font-family:sans-serif;padding:20px} table{width:100%;border-collapse:collapse} th,td{padding:12px;border-bottom:1px solid #eee;text-align:left} th{text-transform:uppercase;font-size:13px} .d{border:1px solid #ddd;border-radius:8px;padding:8px} .m{float:right;cursor:pointer}</style></head><body><div id="app"></div>
+<script>setTimeout(()=>{ document.getElementById('app').innerHTML=`<table><thead><tr><th><input type=checkbox></th><th>Id ⇕</th><th>Ref No</th><th>Sipariş Notu</th><th>Adı Soyadı ⇕</th><th>Sipariş Durumu</th><th>Ödeme Türü</th><th>Sipariş Tarihi ⇕</th><th>Toplam ⇕</th></tr></thead><tbody><tr><td><input type=checkbox></td><td><a href="/admin/order?no=1101">1101</a></td><td>NT38262P000437101</td><td>-</td><td>Ayşe Demir</td><td><div class="d"><span style="color:green">●</span> Kişisel Sipariş Durumu 1 <span class="m" data-no="1101">⋮</span></div></td><td>Kredi Kartı</td><td>07 Ara 04:30</td><td>1.258,00 TL</td></tr><tr><td><input type=checkbox></td><td><a href="/admin/order?no=1102">1102</a></td><td>NT38262P000437102</td><td>-</td><td>Mert Kaya</td><td><div class="d"><span style="color:green">●</span> Onaylandı <span class="m" data-no="1102">⋮</span></div></td><td>Kredi Kartı</td><td>07 Ara 02:55</td><td>3.999,00 TL</td></tr><tr><td><input type=checkbox></td><td><a href="/admin/order?no=22908">22908</a></td><td>NT38262P00043722908</td><td>-</td><td>Turgut Cansu</td><td><div class="d"><span style="color:green">●</span> Onaylandı <span class="m" data-no="22908">⋮</span></div></td><td>Kredi Kartı</td><td>07 Ara 01:02</td><td>4.222,00 TL</td></tr><tr><td><input type=checkbox></td><td><a href="/admin/order?no=22905">22905</a></td><td>NT38262P00043722905</td><td>-</td><td>Adem Cengiz</td><td><div class="d"><span style="color:green">●</span> Hazırlanıyor <span class="m" data-no="22905">⋮</span></div></td><td>Kredi Kartı</td><td>06 Ara 22:58</td><td>3.747,00 TL</td></tr><tr><td><input type=checkbox></td><td><a href="/admin/order?no=22904">22904</a></td><td>NT38262P00043722904</td><td>-</td><td>Adil Demircioğlu</td><td><div class="d"><span style="color:green">●</span> Kargoya Verildi <span class="m" data-no="22904">⋮</span></div></td><td>Kredi Kartı</td><td>06 Ara 22:40</td><td>1.853,00 TL</td></tr></tbody></table>`; },300);</script><div id="modal" hidden class="modal-container" style="position:fixed;top:60px;left:300px;width:560px;background:#fff;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.4);z-index:10">
+<div class="modal-header"><h4 class="modal-title pull-left">Kargo Takip Numarası</h4><button class="btn-close pull-right" type="button">×</button></div>
+<div class="modal-body" style="padding:16px"><div class="line-lg">Kargo takip numarasını daha sonra sipariş detayından düzenleyebilirsiniz.</div>
+<div class="line-lg"><div class="form-group required"><label>Kargo Firması</label>
+<ng-select class="search-input ng-select ng-select-single ng-select-searchable" role="listbox" style="display:block;position:relative;border:1px solid #ccc;border-radius:8px;padding:8px">
+<div class="ng-select-container ng-has-value"><div class="ng-value-container"><div class="ng-value"><span class="ng-value-label" id="etiket"></span></div><div class="ng-input"><input role="combobox" type="text" aria-expanded="false" style="border:0;outline:0;width:60px"></div></div></div>
+</ng-select></div></div>
+<div class="line-lg"><div class="form-group required"><label>Kargo Takip Numarası</label><input class="form-control" id="shippingTrackingCode" type="text" style="width:100%;padding:8px"></div></div></div>
+<div class="modal-footer" style="padding:16px"><button class="btn btn-secondary vazgec" type="button">Vazgeç</button><button class="btn btn-primary form-confirm-button onayla" type="button" disabled>Onayla</button></div></div>
+<script>
+// gerçek IdeaSoft (Angular ng-select + ngx-bootstrap modal) davranışı: Esc pencereyi kapatır, dışarı mousedown listeyi kapatır, seçenek tıkı seçer
+(function(){
+  const F=['Aras Kargo','Yurtiçi Kargo','UPS','Sürat Kargo','DHL eCommerce','PTT Kargo','SENDEO'];
+  const M=document.getElementById('modal'), ns=M.querySelector('ng-select'), et=document.getElementById('etiket'), tk=document.getElementById('shippingTrackingCode'), on=M.querySelector('.onayla');
+  window.__kapandi=false; window.__onaylandi=false;
+  const gun=()=>{ on.disabled=!(et.textContent&&tk.value); };
+  const kapatP=()=>{ const p=ns.querySelector('.ng-dropdown-panel'); if(p) p.remove(); };
+  const ac=()=>{ kapatP(); const p=document.createElement('div'); p.className='ng-dropdown-panel'; p.style.cssText='position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #88f;z-index:20';
+    p.innerHTML='<div class="ng-dropdown-panel-items"><div>'+F.map(f=>'<div class="ng-option'+(f===et.textContent?' ng-option-selected':'')+'" role="option"><span class="ng-option-label">'+f+'</span></div>').join('')+'</div></div>'; ns.appendChild(p);
+    p.querySelectorAll('.ng-option').forEach(o=>o.addEventListener('click',e=>{ et.textContent=o.textContent; window.__firma=o.textContent; kapatP(); gun(); })); };
+  ns.querySelector('.ng-select-container').addEventListener('mousedown',e=>{ if(e.target.closest('.ng-dropdown-panel')) return; ns.querySelector('.ng-dropdown-panel')?kapatP():ac(); });
+  document.addEventListener('mousedown',e=>{ if(!ns.contains(e.target)) kapatP(); },true);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !M.hidden){ M.hidden=true; window.__kapandi=true; } });
+  tk.addEventListener('input',()=>{ window.__takip=tk.value; gun(); });
+  M.querySelector('.vazgec').onclick=()=>{ M.hidden=true; window.__kapandi=true; };
+  on.onclick=()=>{ window.__onaylandi=true; M.hidden=true; };
+  document.addEventListener('click',e=>{ if(e.target.classList.contains('m')){ setTimeout(()=>{ et.textContent=new URLSearchParams(location.search).get('f')||'DHL eCommerce'; tk.value=''; kapatP(); M.hidden=false; gun(); },200); } });
+})();
+</script></body></html>
