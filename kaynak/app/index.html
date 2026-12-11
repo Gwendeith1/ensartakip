@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.22.4">
+<meta name="ensar-surum" content="1.22.5">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -3898,8 +3898,23 @@ function notlarHTML(notlar){
   return notlar.map(n=>`<div class="g-not"><span class="g-rozet ${esc(n.tip||'yeni')}">${NOT_AD[n.tip]||'Yeni'}</span><span>${esc(n.metin)}</span></div>`).join('');
 }
 function guncellemeCiz(){
-  const d = gDurum, k = el('guncellemeIc'); if(!k) return;
+  const d = gDurum, k = el('guncellemeIc'); if(!k) return; k.dataset.tur = 'durum';
   const indiriyor = d.durum==='indiriliyor', hazir = d.durum==='hazir', kuruluyor = d.durum==='kuruluyor' || gUyguluyor;
+  // indirme/kurulum yoksa (güncel, hata, denetleniyor) pencere donmuş gibi kalmasın: durumu yaz, kapatılabilir düğme göster
+  const bos = !indiriyor && !hazir && !kuruluyor;
+  if(bos){
+    const guncel = d.durum!=='hata';
+    k.innerHTML = `<div class="g-modal">
+      <div class="g-bas"><div class="g-logo">E</div>
+        <div><div class="ust">${guncel?'Program güncel':'Güncelleme'}</div><div class="ad">Ensar Asistan ${esc(SURUM)}</div></div></div>
+      <div class="g-ic" style="padding-top:18px">${guncel
+        ? `<div class="g-not"><span class="g-rozet iyilesti">✓</span><span>${d.durum==='kontrol'?'Yeni sürüm denetleniyor…':`En son sürümü (${esc(SURUM)}) kullanıyorsun. Güncelleme tamamlandı, yapman gereken bir şey yok.`}</span></div>`
+        : `<div class="g-not"><span class="g-rozet duzeltme">!</span><span>${esc(d.hata||'Güncelleme denetlenemedi.')} Program bir süre sonra kendisi yeniden dener.</span></div>`}</div>
+      <div class="g-dugmeler">${guncel?'':'<button class="btn btn-cizgi" id="gTekrar">Tekrar dene</button>'}<button class="btn btn-sari" id="gTamam">Tamam</button></div></div>`;
+    el('gTamam').onclick = ()=>el('guncellemePerde').classList.remove('acik');
+    const t = el('gTekrar'); if(t) t.onclick = ()=>M.guncellemeKontrol();
+    return;
+  }
   const durumMetni = kuruluyor ? (d.tur==='tam' ? 'Kuruluyor… program birkaç saniye içinde yeniden açılacak' : 'Güncelleniyor…')
     : indiriyor ? `İndiriliyor… %${d.yuzde||0}` : hazir ? '✓ İndirildi, kuruluma hazır' : d.durum==='hata' ? '⚠ '+esc(d.hata||'Bir sorun oluştu') : '';
   k.innerHTML = `<div class="g-modal">
@@ -3931,7 +3946,7 @@ async function guncellemeSimdi(){
 }
 function guncellemePenceresiAc(){ guncellemeCiz(); el('guncellemePerde').classList.add('acik'); }
 function yeniliklerGoster(y){
-  const k = el('guncellemeIc');
+  const k = el('guncellemeIc'); k.dataset.tur = 'yenilik';
   k.innerHTML = `<div class="g-modal">
     <div class="g-bas"><div class="g-logo">E</div><div><div class="ust">Güncelleme tamamlandı</div><div class="ad">Ensar Asistan ${esc(y.surum)}</div></div></div>
     <div class="g-ic" style="padding-top:20px"><div class="g-done">✓</div><h4 style="text-align:center">Bu sürümde neler var</h4>${notlarHTML(y.notlar)}</div>
@@ -5049,7 +5064,7 @@ if(M){
     gDurum = d || {durum:'yok'}; guncellemeRozet();
     const p = el('pGuncelDurum'); if(p){ p.innerHTML = guncellemeDurumKarti(); guncellemeKartBagla(); }
     if(gDurum.durum==='hazir' && gDurum.goster && gDurum.goster!==gSonGoster && !el('guncellemePerde').classList.contains('acik')){ gSonGoster = gDurum.goster; guncellemePenceresiAc(); }
-    else if(el('guncellemePerde').classList.contains('acik') && el('gSimdi')) guncellemeCiz();
+    else if(el('guncellemePerde').classList.contains('acik') && el('guncellemeIc').dataset.tur==='durum') guncellemeCiz();
   };
   M.on('guncelleme-durum', gGuncelle);
   M.guncellemeDurum().then(gGuncelle);

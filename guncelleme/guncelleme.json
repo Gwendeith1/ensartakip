@@ -1,21 +1,17 @@
 {
-  "surum": "1.22.4",
+  "surum": "1.22.5",
   "programSurum": "1.22.0",
   "tarih": "2026-12-11",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Otomatik kargo doldurma açıldı: program emin olduğu eşleşmelerde IdeaSoft'taki Kargo Firması ve Takip No alanlarını kendisi dolduruyor. Kaydet/Onayla yine sende."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Emin olmadığı eşleşmelerde hiçbir şey doldurmuyor; alıcı adını gösterip eskisi gibi Kopyala düğmesi sunuyor."
+      "tip": "duzeltme",
+      "metin": "Güncelleme bittikten sonra eski bildirime tıklayınca açılan pencere donmuş gibi kalıyordu (düğme soluk, kapanmıyordu). Artık 'Program güncel' yazıyor ve Tamam ile kapanıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.4.ensar",
-    "sha256": "8dc6c8db46d4c2b741f1cde4ff0bccae13def6954f312a8b6b4e5eb1ba5a54ce",
-    "boyut": 825658
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.22.5.ensar",
+    "sha256": "693cb1b80988a868f5fdc47117320f3116990169a23ace1ecda27d441360b6e0",
+    "boyut": 827091
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.22.0.exe",

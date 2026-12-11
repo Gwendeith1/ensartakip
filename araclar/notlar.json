@@ -1,4 +1,3 @@
 [
-  {"tip": "yeni", "metin": "Otomatik kargo doldurma açıldı: program emin olduğu eşleşmelerde IdeaSoft'taki Kargo Firması ve Takip No alanlarını kendisi dolduruyor. Kaydet/Onayla yine sende."},
-  {"tip": "iyilesti", "metin": "Emin olmadığı eşleşmelerde hiçbir şey doldurmuyor; alıcı adını gösterip eskisi gibi Kopyala düğmesi sunuyor."}
+  {"tip": "duzeltme", "metin": "Güncelleme bittikten sonra eski bildirime tıklayınca açılan pencere donmuş gibi kalıyordu (düğme soluk, kapanmıyordu). Artık 'Program güncel' yazıyor ve Tamam ile kapanıyor."}
 ]

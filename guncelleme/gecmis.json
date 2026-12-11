@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.22.5",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Güncelleme bittikten sonra eski bildirime tıklayınca açılan pencere donmuş gibi kalıyordu (düğme soluk, kapanmıyordu). Artık 'Program güncel' yazıyor ve Tamam ile kapanıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.22.4",
     "tarih": "2026-12-11",
     "notlar": [
