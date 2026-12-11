@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.25.0",
+    "tarih": "2026-12-11",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "🚚 API ile kargoya ver artık teslimleri de işliyor: kargo raporunda teslim edilmiş görünen siparişler IdeaSoft'ta Teslim Edildi yapılır. Emin eşleşmeler hazır seçili gelir, 'Hepsini uygula' ile tek tuşta takip no + Kargoya Verildi + Teslim Edildi."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Teslim edilmiş siparişlerde teslim tarihi, saati ve teslim alan kişi listede görünür; son 30 günün siparişlerine bakılır."
+      }
+    ]
+  },
+  {
     "surum": "1.24.0",
     "tarih": "2026-12-11",
     "notlar": [

@@ -849,19 +849,22 @@ function apiAdayDegerlendir(o, s) {
   if (!g) return null;
   r.dogru = { takip: g.takip, firma: g.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo', alici: g.alici || '' };
   const takipGerek = !kod, durumGerek = o.status === 'approved' || o.status === 'being_prepared';
-  if (!takipGerek && !durumGerek && kod === g.takip) return null; // zaten tamam
+  // kargo raporunda teslim edilmiş (sorun/iade yok) → Teslim Edildi de yapılır
+  const teslimGerek = !!(g.teslim && g.teslim.tarih && !g.sorun && o.status !== 'delivered');
+  if (teslimGerek) r.teslim = g.teslim;
+  if (!takipGerek && !durumGerek && !teslimGerek && kod === g.takip) return null; // zaten tamam
   if (s && s.havale && s.havale.durum === 'bekliyor') return Object.assign(r, { islem: '', engel: 'Havale onayı bekleniyor' });
   if (kod && kod !== g.takip) return Object.assign(r, { islem: '', engel: 'IdeaSoft\'ta başka bir numara kayıtlı — elle bak' });
   if (fr && fr !== g.firma) return Object.assign(r, { islem: '', engel: `IdeaSoft'ta firma ${o.shippingCompanyName}, gönderi ${r.dogru.firma} — firma API ile değiştirilemiyor, elle gir` });
   if (!fr) return Object.assign(r, { islem: '', engel: 'IdeaSoft\'ta kargo firması seçili değil — API ile seçilemiyor, elle gir' });
-  r.islem = (takipGerek ? 'takip' : '') + (durumGerek ? (takipGerek ? '+durum' : 'durum') : '');
+  r.islem = [takipGerek ? 'takip' : '', durumGerek || (teslimGerek && o.status !== 'fulfilled') ? 'durum' : '', teslimGerek ? 'teslim' : ''].filter(Boolean).join('+');
   r.secili = o.status !== 'approved'; // Onaylandı = fatura kesilmemiş olabilir: varsayılan seçili değil
   if (o.status === 'approved') r.uyari = 'Durum Onaylandı — faturası kesilmemiş olabilir';
   return r;
 }
 async function apiAdaylar() {
   try {
-    const L = await apiSonSiparisler(), S = sipYukle(), sinir = Date.now() - 10 * 86400000, out = [];
+    const L = await apiSonSiparisler(), S = sipYukle(), sinir = Date.now() - 30 * 86400000, out = [];
     for (const o of L) {
       const t = Date.parse(o.createdAt || '') || 0; if (t && t < sinir) continue;
       if (!/^(approved|being_prepared|fulfilled)$/.test(o.status || '')) continue;
@@ -894,20 +897,26 @@ async function apiUygula(liste) {
         if (d.islem.includes('durum')) {
           await apiIstek('PUT', '/orders/' + no, { id: Number(no), status: 'fulfilled' });
         }
+        if (d.islem.includes('teslim')) {
+          const ara2 = await apiIstek('GET', '/orders/' + no);
+          if (ara2.status !== 'fulfilled') { r.hata = 'Kargoya Verildi olmadan Teslim Edildi yapılmadı'; sonuc.push(r); continue; }
+          await apiIstek('PUT', '/orders/' + no, { id: Number(no), status: 'delivered' });
+        }
         const sonra = await apiIstek('GET', '/orders/' + no);
         const izle = ['finalAmount', 'customerFirstname', 'customerSurname', 'paymentStatus', 'shippingCompanyName', 'orderItemCount'];
         const degisen = izle.filter(k => JSON.stringify(once[k]) !== JSON.stringify(sonra[k]));
         r.durum = sonra.status; r.degisen = degisen;
-        r.ok = String(sonra.shippingTrackingCode || '').replace(/\s/g, '') === d.dogru.takip && (!d.islem.includes('durum') || sonra.status === 'fulfilled') && !degisen.length;
-        if (!r.ok && !r.hata) r.hata = degisen.length ? 'Beklenmeyen alan değişti: ' + degisen.join(', ') : 'Durum Kargoya Verildi olmadı';
-        const s = S[no]; if (s && r.ok) { s.apiYazildi = { z: Date.now(), takip: d.dogru.takip }; if (sonra.status === 'fulfilled') { const dTr = 'Kargoya Verildi'; if (s.durum !== dTr) { s.durumlar.push({ z: Date.now(), d: dTr }); s.durum = dTr; } } s.takipGirili = d.dogru.takip; }
+        const hedefDurum = d.islem.includes('teslim') ? 'delivered' : d.islem.includes('durum') ? 'fulfilled' : '';
+        r.ok = String(sonra.shippingTrackingCode || '').replace(/\s/g, '') === d.dogru.takip && (!hedefDurum || sonra.status === hedefDurum) && !degisen.length;
+        if (!r.ok && !r.hata) r.hata = degisen.length ? 'Beklenmeyen alan değişti: ' + degisen.join(', ') : 'Durum ' + (DURUM_TR[hedefDurum] || hedefDurum) + ' olmadı';
+        const s = S[no]; if (s && r.ok) { s.apiYazildi = { z: Date.now(), takip: d.dogru.takip }; if (sonra.status === 'fulfilled' || sonra.status === 'delivered') { const dTr = sonra.status === 'delivered' ? 'Teslim Edildi' : 'Kargoya Verildi'; if (s.durum !== dTr) { s.durumlar.push({ z: Date.now(), d: dTr }); s.durum = dTr; } } s.takipGirili = d.dogru.takip; }
       } catch (e) { r.hata = String(e.message || e); }
       sonuc.push(r);
       if (pencere && !pencere.isDestroyed()) pencere.webContents.send('api-ilerleme', { bitti: sonuc.length, toplam: liste.length, son: r });
     }
     sipKaydet();
     const basarili = sonuc.filter(x => x.ok).length;
-    if (basarili) bildir({ baslik: basarili + ' sipariş IdeaSoft\'ta kargoya verildi', metin: sonuc.filter(x => !x.ok && !x.atla).length ? (sonuc.filter(x => !x.ok && !x.atla).length + ' siparişte sorun var — programda Kontrol penceresine bak.') : 'Takip numaraları yazıldı, hepsi kontrol edildi.', gid: 'siparis' });
+    if (basarili) bildir({ baslik: basarili + ' sipariş IdeaSoft\'ta işlendi', metin: sonuc.filter(x => !x.ok && !x.atla).length ? (sonuc.filter(x => !x.ok && !x.atla).length + ' siparişte sorun var — programda Kontrol penceresine bak.') : 'Takip numaraları yazıldı, hepsi kontrol edildi.', gid: 'siparis' });
     return { ok: true, sonuc };
   } finally { apiUyguluyor = false; }
 }

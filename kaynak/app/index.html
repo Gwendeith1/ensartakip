@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.24.0">
+<meta name="ensar-surum" content="1.25.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -4799,36 +4799,37 @@ async function kontrolCiz(){
   let topluHTML = '';
   if(api.bagli && api.acik){
     const A = API_ADAY;
-    topluHTML = `<h3 style="font-size:15px;margin:4px 0 8px">🚚 API ile kargoya ver</h3><div style="font-size:12.5px;color:var(--gri-koyu);margin-bottom:6px">Programın emin eşleştiği gönderiler: önce takip numarası yazılır, sonra durum Kargoya Verildi yapılır, her sipariş sonra yeniden okunup kontrol edilir. Kargo firması API ile değiştirilemediği için yalnızca IdeaSoft'taki firma gönderiyle aynı olanlar seçilebilir.</div>`;
+    topluHTML = `<h3 style="font-size:15px;margin:4px 0 8px">🚚 API ile kargoya ver</h3><div style="font-size:12.5px;color:var(--gri-koyu);margin-bottom:6px">Programın emin eşleştiği gönderiler: önce takip numarası yazılır, sonra durum Kargoya Verildi yapılır; kargo raporunda teslim edilmiş olanlar Teslim Edildi de yapılır. Her sipariş sonra yeniden okunup kontrol edilir. Kargo firması API ile değiştirilemediği için yalnızca IdeaSoft'taki firma gönderiyle aynı olanlar seçilebilir.</div>`;
     if(!A) topluHTML += `<div style="${kutuStil(false)};font-size:13px">Yükleniyor…</div>`;
     else if(!A.ok) topluHTML += `<div style="${kutuStil(true)};font-size:13px;color:#B3261E">${esc(A.hata)}</div>`;
     else if(!A.adaylar.length) topluHTML += `<div style="${kutuStil(false)};font-size:13px;color:#1E7A46">Kargoya verilecek eşleşmiş sipariş yok. (Aras/DHL raporunu açınca yeni gönderiler eşleşir.)</div>`;
     else {
-      const islemTr = i => i==='takip+durum' ? 'Takip no yaz + Kargoya Verildi' : i==='takip' ? 'Takip no yaz' : 'Kargoya Verildi yap';
+      const islemTr = i => { const p = i.split('+'); return [p.includes('takip')?'Takip no':'', p.includes('durum')?'Kargoya Verildi':'', p.includes('teslim')?'Teslim Edildi':''].filter(Boolean).join(' + '); };
       topluHTML += A.adaylar.map(x=>`<label style="${kutuStil(!x.islem)};display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;cursor:${x.islem?'pointer':'default'}">
         <input type="checkbox" data-aday="${esc(x.no)}" ${x.islem?'':'disabled'} ${x.islem && x.secili?'checked':''}>
         <div style="min-width:0"><b>#${esc(x.no)}</b> ${esc(x.musteri)} <span style="color:var(--gri-koyu);font-size:12.5px">· ${esc(x.durumTr)}</span>
           <div style="font-size:12.5px;margin-top:2px">${esc(x.dogru.firma)} · <b>${esc(x.dogru.takip)}</b>${x.dogru.alici?` · kargodaki alıcı ${esc(x.dogru.alici)}`:''}</div>
+          ${x.teslim?`<div style="font-size:12.5px;color:#1E7A46;margin-top:2px">📬 Kargo raporunda teslim edildi: ${kisaTarih(x.teslim.tarih)}${x.teslim.saat?' '+esc(x.teslim.saat):''}${x.teslim.alan?' · teslim alan '+esc(x.teslim.alan):''}</div>`:''}
           ${x.engel?`<div style="font-size:12.5px;color:#B3261E;font-weight:600;margin-top:2px">${esc(x.engel)}</div>`:''}${x.uyari?`<div style="font-size:12.5px;color:#a0501a;margin-top:2px">⚠ ${esc(x.uyari)}</div>`:''}
           ${x.sonuc?`<div style="font-size:12.5px;font-weight:700;margin-top:2px;color:${x.sonuc.ok?'#1E7A46':'#B3261E'}">${x.sonuc.ok?'✓ Yapıldı, kontrol edildi':'✗ '+esc(x.sonuc.hata||'olmadı')}</div>`:''}</div>
         <div style="font-size:12.5px;color:${x.islem?'#1E7A46':'var(--gri)'};font-weight:600;white-space:nowrap">${x.islem?islemTr(x.islem):'elle'}</div></label>`).join('')
-        + `<div style="display:flex;gap:8px;justify-content:flex-end;margin:6px 0 4px"><button class="btn btn-cizgi btn-kucuk" id="apiAdayYenile">Yenile</button><button class="btn btn-sari btn-kucuk" id="apiUygulaBtn">Seçilileri uygula</button></div>`;
+        + `<div style="display:flex;gap:8px;justify-content:flex-end;margin:6px 0 4px"><button class="btn btn-cizgi btn-kucuk" id="apiAdayYenile">Yenile</button><button class="btn btn-sari" id="apiUygulaBtn">Hepsini uygula</button></div>`;
     }
     topluHTML += '<div style="height:10px"></div>';
   }
   k.innerHTML = topluHTML + karneHTML + apiHTML + kuryeHTML + desiHTML;
-  const say = ()=>{ const n = k.querySelectorAll('[data-aday]:checked').length; const b = el('apiUygulaBtn'); if(b){ b.textContent = n ? `Seçilileri uygula (${n})` : 'Seçilileri uygula'; b.disabled = !n || API_UYG; } };
+  const say = ()=>{ const n = k.querySelectorAll('[data-aday]:checked').length; const b = el('apiUygulaBtn'); if(b){ b.textContent = n ? `Hepsini uygula (${n})` : 'Seçili sipariş yok'; b.disabled = !n || API_UYG; } };
   k.querySelectorAll('[data-aday]').forEach(c=>c.onchange = say); say();
   const ay2 = el('apiAdayYenile'); if(ay2) ay2.onclick = async ()=>{ API_ADAY = null; kontrolCiz(); API_ADAY = await M.apiAdaylar(); kontrolCiz(); };
   const ub = el('apiUygulaBtn'); if(ub) ub.onclick = async ()=>{
     const secilen = [...k.querySelectorAll('[data-aday]:checked')].map(c=>API_ADAY.adaylar.find(x=>x.no===c.dataset.aday)).filter(Boolean);
     if(!secilen.length) return;
-    if(!await onayla(`${secilen.length} sipariş IdeaSoft'ta API ile işlensin mi?\n\n${secilen.slice(0,12).map(x=>`#${x.no} ${x.musteri} → ${x.dogru.firma} ${x.dogru.takip}`).join('\n')}${secilen.length>12?'\n+'+(secilen.length-12)+' sipariş':''}\n\nMüşteriye IdeaSoft'un "kargoya verildi" bildirimi gidebilir (elle yaptığındaki gibi).`, {evet:'Uygula'})) return;
+    if(!await onayla(`${secilen.length} sipariş IdeaSoft'ta API ile işlensin mi?\n\n${secilen.slice(0,12).map(x=>`#${x.no} ${x.musteri} → ${x.dogru.firma} ${x.dogru.takip}${x.islem.includes('teslim')?' (+ Teslim Edildi)':''}`).join('\n')}${secilen.length>12?'\n+'+(secilen.length-12)+' sipariş':''}\n\nMüşteriye IdeaSoft'un kargo/teslim bildirimi gidebilir (elle yaptığındaki gibi).`, {evet:'Uygula'})) return;
     API_UYG = true; ub.disabled = true; ub.textContent = 'Uygulanıyor… 0/'+secilen.length;
     const r = await M.apiUygula(secilen.map(x=>({no:x.no})));
     API_UYG = false;
     (r.sonuc||[]).forEach(s=>{ const x = API_ADAY.adaylar.find(a=>a.no===s.no); if(x){ x.sonuc = s; if(s.ok){ x.islem = ''; x.secili = false; } } });
-    const iyi = (r.sonuc||[]).filter(s=>s.ok).length; toast(r.ok ? `${iyi}/${secilen.length} sipariş kargoya verildi` : 'Olmadı: '+r.hata);
+    const iyi = (r.sonuc||[]).filter(s=>s.ok).length; toast(r.ok ? `${iyi}/${secilen.length} sipariş işlendi` : 'Olmadı: '+r.hata);
     kontrolCiz(); spYukle();
   };
   el('kontrolTaraBtn').hidden = !(api.bagli && api.acik);

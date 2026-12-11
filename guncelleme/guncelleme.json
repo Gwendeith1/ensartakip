@@ -1,30 +1,26 @@
 {
-  "surum": "1.24.0",
-  "programSurum": "1.24.0",
+  "surum": "1.25.0",
+  "programSurum": "1.25.0",
   "tarih": "2026-12-11",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "🚚 API ile kargoya ver: IdeaSoft API açıkken programın emin eşleştiği gönderiler listelenir; seçip tek tuşla takip numarası yazılır ve durum Kargoya Verildi yapılır. Her sipariş sonra yeniden okunup kontrol edilir."
-    },
-    {
-      "tip": "yeni",
-      "metin": "IdeaSoft API'yi Ayarlar → Program'dan açıp kapatabilirsin; kapalıyken hiçbir API isteği yapılmaz, anahtar kayıtlı kalır. Client ID/Secret aynı yerden değiştirilebilir (değişince yeniden Bağlan gerekir)."
+      "metin": "🚚 API ile kargoya ver artık teslimleri de işliyor: kargo raporunda teslim edilmiş görünen siparişler IdeaSoft'ta Teslim Edildi yapılır. Emin eşleşmeler hazır seçili gelir, 'Hepsini uygula' ile tek tuşta takip no + Kargoya Verildi + Teslim Edildi."
     },
     {
       "tip": "iyilesti",
-      "metin": "API açıkken kargo raporu okununca ve mesai içinde saatte bir IdeaSoft kayıtları kendiliğinden kontrol edilir (yalnızca okur)."
+      "metin": "Teslim edilmiş siparişlerde teslim tarihi, saati ve teslim alan kişi listede görünür; son 30 günün siparişlerine bakılır."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.24.0.ensar",
-    "sha256": "a3c755b81295aad85ab09665727467dc2d940286a28115c4de6a03ce22c029df",
-    "boyut": 855437
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.25.0.ensar",
+    "sha256": "7b4d5c47652c476c0c0b8ef1dabd40b9abdc0c0c47770cb99fd8b79c81ae7a30",
+    "boyut": 855862
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.24.0.exe",
-    "sha256": "9849372d10cd981d67486ec4972b40bc40d0b646b8f92e1f8782a70704626447",
-    "boyut": 74694755,
-    "programSurum": "1.24.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.0.exe",
+    "sha256": "1ff9e73e6248a5871fad14ca656e52e1dd5a56f0fdf29ca6bf2bac7480eefa54",
+    "boyut": 74713714,
+    "programSurum": "1.25.0"
   }
 }
