@@ -1,11 +1,8 @@
 [
-  {"tip": "yeni", "metin": "Ctrl+F artık iş de yapar: \"yeni destek\", \"gün sonu\", \"bekleyen havaleler\", \"faturası kesilmeyen siparişler\" gibi yazıp Enter'a bas, menüye girmeden açılır."},
-  {"tip": "yeni", "metin": "Ctrl+F siparişleri de bulur: sipariş no, müşteri adı, ürün ya da telefonla ara, Enter siparişi Siparişler'de açar."},
-  {"tip": "yeni", "metin": "Yan menüde sayaçlar: Liste'de geciken görev, Havaleler'de bugün beklenen ya da günü geçen havale, Siparişler'de faturası kesilmemiş sipariş sayısı. Kırmızıysa günü geçmiş demek."},
-  {"tip": "yeni", "metin": "Ctrl+1 … Ctrl+9 ile yan menüdeki sayfalar arasında fareye gitmeden geçiş (sırasını menü düğmesinin üstüne gelince görürsün)."},
-  {"tip": "iyilesti", "metin": "Siparişler sayfası çok siparişte 6 kata kadar hızlı açılır: önce son günler gelir, eskiler için sayfanın altında \"Daha eski günleri göster\" düğmesi var. Sipariş aramasında her harfte değil, yazmayı bitirince arar."},
-  {"tip": "iyilesti", "metin": "Havaleler, Destek, Notlar, Kısayollar ve Siparişler sayfaları sadeleşti: görev sayaçları yalnız görev sayfalarında, hızlı görev kutusunun seçenekleri ise kutuya tıklayınca açılır. Sayfanın kendi içeriği yukarı çıktı."},
-  {"tip": "duzeltme", "metin": "Havaleler, Notlar ya da Destek'te yazılan arama başka sayfaya geçince silinmiyordu ve Ana sayfada bazı görevleri gizliyordu; artık sayfa değişince temizlenir, Ana sayfa her zaman bütün işleri gösterir."},
-  {"tip": "duzeltme", "metin": "\"/\" tuşu Ana sayfada görünmeyen bir kutuya gidiyordu; artık Ana sayfada genel aramayı, Siparişler'de sipariş aramasını açar."},
-  {"tip": "duzeltme", "metin": "Üstteki arama kutusu \"sipariş ara\" yazmasına rağmen sipariş bulmuyordu; düzeltildi."}
+  {"tip": "duzeltme", "metin": "Havaleler: sildiğin bir sipariş havalesi (ör. Oktay Kılıç #22877) program her açıldığında yeniden ekleniyordu; artık silinen bir daha gelmez."},
+  {"tip": "duzeltme", "metin": "Havaleler: aynı müşteri ve aynı tutarla elle girdiğin havale varsa, IdeaSoft'tan gelen sipariş ikinci kayıt açmaz, sipariş no elle girdiğin kayda bağlanır. Önceden oluşmuş çift kayıtlar güncellemeyle kendiliğinden birleştirildi."},
+  {"tip": "duzeltme", "metin": "Havaleler ve Siparişler: müşteri adı yerine adres yazılıyordu (ör. #23100); artık adres gibi görünen yazı ad sayılmaz, yerine teslimat adı kullanılır. Var olan kayıtların adı da düzeltildi."},
+  {"tip": "yeni", "metin": "Destek kayıtlarına takip fişi no ve müşteri telefonu eklendi. Destek aramasında ve Ctrl+F'de müşteri adıyla, fiş numarasıyla ya da telefonla bulunur; fiş no ve telefon tek tıkla kopyalanır."},
+  {"tip": "yeni", "metin": "Destek kaydında \"📦 Ürün bize gelecek\" işareti ve \"Ürün bekleniyor\" listesi. Ürün gelince \"📦 Ürün geldi\"ye bas: program aynı gün yarım saat sonra müşteriyi aramanı hatırlatır (mesai bittiyse ertesi iş günü sabah)."},
+  {"tip": "yeni", "metin": "Destek kanallarına \"Mağaza (elden)\" eklendi: mağazada kağıt fişle alınan arıza kayıtları için."}
 ]

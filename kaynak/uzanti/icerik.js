@@ -75,11 +75,11 @@
       .filter(a => !/^(miktar|stok kodu|barkod kodu|tutar)$/.test(kucuk(a)) && a.length > 3);
     return adlar.slice(0, 5).join(', ');
   }
-  function alanOku(metin, etiketler) {
+  function alanOku(metin, etiketler, tam) {
     const satirlar = metin.split('\n');
     for (let i = 0; i < satirlar.length; i++) {
       const k = kucuk(temiz(satirlar[i]));
-      const et = etiketler.find(e => k === e || k.startsWith(e + ' ') || k.startsWith(e + ':') || k.startsWith(e + '\t'));
+      const et = etiketler.find(e => k === e || (!tam && k.startsWith(e + ' ')) || k.startsWith(e + ':') || k.startsWith(e + '\t'));
       if (!et) continue;
       let parca = satirlar[i].split(/\t|:/).map(temiz).filter(Boolean).slice(1).join(' ').trim();
       for (let j = i + 1; !parca && j < Math.min(i + 3, satirlar.length); j++) parca = temiz(satirlar[j]).replace(/^:\s*/, '');
@@ -95,7 +95,9 @@
     const ref = ((/ref\s*no\s*:\s*([a-z0-9-]{4,})/.exec(k) || [])[1] || '').toUpperCase();
     const tarih = (/ref\s*no\s*:\s*[a-z0-9-]+\s*-\s*(\d{2}[./]\d{2}[./]\d{4}\s+\d{2}:\d{2}(?::\d{2})?)/.exec(k) || [])[1] || '';
     const tutar = ((/genel toplam\s*:?\s*([\d.,]+\s*tl)/.exec(k) || /kdv dahil\s*:?\s*([\d.,]+\s*tl)/.exec(k) || [])[1] || '').replace(/tl$/, 'TL');
-    const musteri = alanOku(metin, ['adı soyadı', 'ad soyad', 'müşteri']);
+    // "Müşteri Notu" gibi satırlar ad sanılmasın; adres gibi görünen değer ad olarak alınmaz
+    const adGibi = v => v && !/(^|[\s.,])(mahalle|mahallesi|mah\.|mh\.|cadde|caddesi|cad\.|cd\.|sokak|sok\.|sk\.|bulvar|apt|apartman|daire)([\s.,]|$)/i.test(v) && !/(^|\s)no\s*[:.]?\s*\d/i.test(v) ? v : '';
+    const musteri = adGibi(alanOku(metin, ['adı soyadı', 'ad soyad'])) || adGibi(alanOku(metin, ['müşteri adı', 'müşteri adı soyadı', 'müşteri'], true));
     const telefon = alanOku(metin, ['cep telefonu', 'telefon']).replace(/[^\d+ ]/g, '').trim();
     // teslimat bölümü: kargo etiketindeki alıcı adı ve il (kargo eşleştirmesi için)
     let alici = '', il = '';
