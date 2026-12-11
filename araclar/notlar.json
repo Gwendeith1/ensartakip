@@ -1,3 +1,4 @@
 [
-  {"tip": "iyilesti", "metin": "IdeaSoft'taki kargo takip kutusu, emin olduğu eşleşmelerde de kargodaki alıcı adını gösteriyor; yapıştırmadan önce adı bir bakışta karşılaştırabilirsin."}
+  {"tip": "yeni", "metin": "Otomatik kargo doldurma açıldı: program emin olduğu eşleşmelerde IdeaSoft'taki Kargo Firması ve Takip No alanlarını kendisi dolduruyor. Kaydet/Onayla yine sende."},
+  {"tip": "iyilesti", "metin": "Emin olmadığı eşleşmelerde hiçbir şey doldurmuyor; alıcı adını gösterip eskisi gibi Kopyala düğmesi sunuyor."}
 ]

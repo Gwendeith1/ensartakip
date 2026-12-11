@@ -626,7 +626,7 @@
   }
   const FIRMA_AD = { aras: 'Aras Kargo', dhl: 'DHL eCommerce' };
   // İzleme dönemi: eşleşmeler doğrulanana kadar otomatik doldurma kapalı, yalnızca kopyalama var.
-  const DOLDUR_ACIK = false;
+  const DOLDUR_ACIK = true; // 11.12: kullanıcı açtı (20/20 doğrulanmış örnek doğru); yalnızca emin eşleşmede, Kaydet/Onayla kullanıcıda
   function degerYaz(inp, v) {
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     inp.focus(); set.call(inp, v);
@@ -694,14 +694,15 @@
       bos: ''
     }[durum];
     el.innerHTML = `<div class="ed-ust">${E}<b>#${kacD(no)}</b><span class="ed-f">${kacD(hedef)}</span><span class="ed-dl ${ok ? 'y' : 't'}">${ok ? 'Eşleşme emin' : 'Emin değilim'}</span></div>
-      <div class="ed-no"><span>${kacD(g.takip)}</span>${durum === 'tamam' ? '' : DOLDUR_ACIK ? '<button type="button" class="ed-b ensar-dbtn">Doldur</button>' : '<button type="button" class="ed-b ensar-kbtn">Kopyala ve alana yapıştır</button>'}</div>
+      <div class="ed-no"><span>${kacD(g.takip)}</span>${durum === 'tamam' ? '' : DOLDUR_ACIK && ok ? '<button type="button" class="ed-b ensar-dbtn">Doldur</button>' : '<button type="button" class="ed-b ensar-kbtn">Kopyala ve alana yapıştır</button>'}</div>
       <div class="ed-not">Kargodaki alıcı: <b>${kacD(g.alici || '?')}</b> · ${kisaT(g.tarih)}${ok ? ' — siparişteki adla aynıysa yapıştır' : ' — emin değilim: ad tutuyorsa kullan, tutmuyorsa elle gir'}</div>
       ${satir}${yanlisFirma && durum !== 'firma' ? `<span class="ed-d k">Seçili firma "${kacD(fr.inp.value)}", gönderinin firması ${hedef}.</span>` : ''}
-      ${DOLDUR_ACIK || durum === 'tamam' ? '' : '<div class="ed-alt">Otomatik doldurma, eşleşmeler doğrulanınca açılacak.</div>'}`;
+      ${durum === 'tamam' || ok ? '' : '<div class="ed-alt">Emin olmadığım eşleşmeyi kendim doldurmuyorum; adı kontrol edip yapıştır.</div>'}`;
     const kb = el.querySelector('.ensar-kbtn');
     if (kb) kb.onclick = e => { e.preventDefault(); e.stopPropagation(); navigator.clipboard.writeText(g.takip).then(() => { kb.textContent = '✓ Kopyalandı · Ctrl+V'; kb.classList.add('ok'); try { tk.inp.focus(); tk.inp.select(); } catch (x) {} }, () => { kb.textContent = 'Kopyalanamadı'; }); };
-    if (!DOLDUR_ACIK) return;
-    el.querySelector('.ensar-dbtn').onclick = async e => {
+    const db = el.querySelector('.ensar-dbtn');
+    if (!DOLDUR_ACIK || !db) return;
+    db.onclick = async e => {
       e.preventDefault(); e.stopPropagation();
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Dolduruluyor…';
       let firmaOk = true;
@@ -712,6 +713,7 @@
       el.innerHTML = firmaOk ? `<div class="ed-ust">${E}<b>Dolduruldu</b><span class="ed-f">${hedef}</span></div><div class="ed-no"><span>${g.takip}</span></div><span class="ed-d y">Kontrol et, sonra ${d ? 'üstteki Kaydet\'e' : 'Onayla\'ya'} bas.</span>`
         : `<div class="ed-ust">${E}<b>Firmayı seçemedim</b></div><span class="ed-d k">Takip numarası yazıldı; Kargo Firması'ndan "${hedef}"i elle seç.</span>`;
     };
+    if (ok && durum === 'bos' && !el.dataset.oto) { el.dataset.oto = '1'; setTimeout(() => { if (db.isConnected && !db.disabled) db.click(); }, 150); }
   }
 
   // ---------- izleme ----------
