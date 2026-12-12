@@ -1,22 +1,30 @@
 {
-  "surum": "1.28.1",
-  "programSurum": "1.25.1",
+  "surum": "1.29.0",
+  "programSurum": "1.29.0",
   "tarih": "2026-12-12",
   "notlar": [
     {
+      "tip": "yeni",
+      "metin": "Müşterinin siparişte seçtiği kargo firması (Sipariş Detayı → Kargo Firması) artık okunuyor: sipariş sayfası açılınca eklentiden, IdeaSoft API açıksa tüm son siparişler için API'den."
+    },
+    {
       "tip": "iyilesti",
-      "metin": "Destek takip fişi numarasının başına yıl otomatik ekleniyor: 145 yazınca 26-145 olarak kaydedilir (2027'de 27-). Başına zaten yıl yazdıysan ikinci kez eklenmez; eski kayıtlar düzenlenince açıldığı yılın ön ekini alır."
+      "metin": "Kargo eşleştirmesi seçilen firmayı kullanıyor: aynı ada hem Aras hem DHL gönderisi varsa seçilen firmanınki alınır ve emin olur; müşterinin seçmediği firmayla giden gönderi hiçbir zaman 'emin' sayılmaz, elle bakılır."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Logo fatura açıklaması kargo firmasını müşterinin seçiminden de biliyor (SHOP - DHL - …); IdeaSoft listesinde henüz kargoya verilmemiş siparişlerde '→ DHL' / '→ Aras' ile hangi firmayla gönderileceği görünüyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.28.1.ensar",
-    "sha256": "89079bbd8b69a3984ab33af5881ae7348a37b8781f8c71f3b57d76ee6f658780",
-    "boyut": 918309
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.29.0.ensar",
+    "sha256": "63d3e388d0560833683e39fb7eaa9eabdbbd185f8c6abec55bb49310cf269035",
+    "boyut": 919251
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.1.exe",
-    "sha256": "7b095405897cf859df22b02851456407a19f0986c1997f948179f7b32bb9b479",
-    "boyut": 74722544,
-    "programSurum": "1.25.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.29.0.exe",
+    "sha256": "9846a5fd43d06fa50756807f5a37c0a1b55ac4e5411a59cb05ad187ac1928a64",
+    "boyut": 74710150,
+    "programSurum": "1.29.0"
   }
 }

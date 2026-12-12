@@ -161,7 +161,10 @@ function puanla(s, g, ogren) {
   if (s.il && g.sehir) p += norm(s.il) === norm(g.sehir) ? 0.25 : -4;
   // aynı müşteriye aynı gün birden çok gönderi: adı harfi harfine tutan öne geçsin (yalnızca sıralama; 'emin' kararını değiştirmez)
   if (norm(s.alici || s.musteri) === norm(g.alici) || (s.hesap && norm(s.hesap) === norm(g.alici))) p += 0.1;
-  return { p, ad, fark };
+  // müşterinin siparişte seçtiği kargo firması: tutarsa küçük artı, tutmazsa güçlü eksi ve asla 'emin' değil (bazen başka firmayla gönderilebilir, o yüzden ret değil)
+  let firmaTutmaz = false;
+  if ((s.firmaSecili === 'aras' || s.firmaSecili === 'dhl') && g.firma) { if (s.firmaSecili === g.firma) p += 0.3; else { p -= 3; firmaTutmaz = true; } }
+  return { p, ad, fark, firmaTutmaz };
 }
 
 // S: siparişler, G: gönderiler {takip: {...}}; mevcut onaylı eşleşmelere dokunulmaz
@@ -190,7 +193,8 @@ function esle(S, G, simdi, ogren) {
   }
   for (const c of secilen) {
     // rakip: bu sipariş için ad olarak tam tutan ve başka siparişe verilmemiş ikinci bir gönderi (aynı müşteriye birden çok kargo)
-    const rakip = ciftler.some(d => d.s === c.s && d.g !== c.g && d.ad >= 3 && !alinan.has(d.g.takip))
+    // müşterinin seçmediği firmanın gönderisi, seçtiği firmayla tutan eşleşmeye rakip sayılmaz
+    const rakip = ciftler.some(d => d.s === c.s && d.g !== c.g && d.ad >= 3 && !alinan.has(d.g.takip) && !(d.firmaTutmaz && !c.firmaTutmaz))
       || ciftler.some(d => d.g === c.g && d.s !== c.s && Math.abs(d.p - c.p) < 0.2);
     let emin = c.ad >= 3 && c.fark >= 0 && c.fark <= (c.tahmini ? 2 : 1) && !rakip && c.p >= 6.9;
     // öğrenilmiş isabet: bu tür durumda yeterli örnek varsa karar veriye göre
@@ -199,6 +203,7 @@ function esle(S, G, simdi, ogren) {
     // (Laplace düzeltmesi 6 doğru/0 yanlışı %88 gösterir: hiç yanılmadığı durumda güveni düşürmesin)
     if (ii && ii.n >= 5) emin = emin ? ii.oran >= 0.75 : (ii.oran >= 0.9 && c.ad >= 2);
     else if (ii && ii.n >= 2 && ii.oran < 0.6) emin = false; // az örnek ama çoğu yanlış: temkinli ol
+    if (c.firmaTutmaz) emin = false; // müşteri başka kargo seçmiş: elle bakılsın
     sonuc[c.s.no] = { takip: c.g.takip, emin, puan: c.p, rakip, isabet: ii ? Math.round(ii.oran * 100) : null };
   }
   return sonuc;

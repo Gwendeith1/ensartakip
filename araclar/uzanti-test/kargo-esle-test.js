@@ -23,3 +23,14 @@ assert.strictEqual(KE.adPuan('Fahreddin Şan', 'FAHREDDİN ŞAN'), 3);
 assert.ok(KE.adPuan('Ali San', 'VELİ SAN') < 2);
 assert.ok(KE.adPuan('Kaya San Tic Ltd', 'DEMİR SAN TİC LTD') < 2);
 console.log('ad testleri tamam');
+// müşterinin seçtiği kargo firması (s.firmaSecili): tutan gönderi seçilir, öteki firmanın aynı adlı gönderisi rakip sayılmaz; tutmayan asla 'emin' değil
+{
+  const z2 = (g, s) => new Date(g + 'T' + s + ':00').getTime(), sm = z2('2026-12-10', '17:00');
+  const S2 = { 1: { no: '1', musteri: 'Mehmet Yılmaz', cikti: [{ z: z2('2026-12-10', '10:00'), b: 'Kargo' }], son: sm, firmaSecili: 'dhl' },
+    2: { no: '2', musteri: 'Ayşe Demir', cikti: [{ z: z2('2026-12-10', '10:00'), b: 'Kargo' }], son: sm, firmaSecili: 'aras' } };
+  const G2 = { A1: { takip: 'A1', alici: 'MEHMET YILMAZ', tarih: '2026-12-10', firma: 'aras' }, D1: { takip: 'D1', alici: 'MEHMET YILMAZ', tarih: '2026-12-10', firma: 'dhl' }, D2: { takip: 'D2', alici: 'AYŞE DEMİR', tarih: '2026-12-10', firma: 'dhl' } };
+  const r2 = KE.esle(S2, G2, sm);
+  assert.strictEqual(r2[1].takip, 'D1'); assert.strictEqual(r2[1].emin, true);
+  assert.strictEqual(r2[2].takip, 'D2'); assert.strictEqual(r2[2].emin, false);
+  console.log('firma testleri tamam');
+}

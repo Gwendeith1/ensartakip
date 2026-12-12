@@ -370,7 +370,8 @@ function sipIsle(o) {
   const S = sipYukle(), z = Date.now();
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
-  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40);
+  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40); al('kargoSecili', 40);
+  if (s.kargoSecili) s.firmaSecili = FIRMA_KOD(s.kargoSecili);
   if (o.banka && typeof o.banka === 'object') s.banka = { ad: String(o.banka.ad || '').slice(0, 60), iban: String(o.banka.iban || '').replace(/\s/g, '').slice(0, 34) };
   let takipDegisti = false;
   if (o.takipGirili !== undefined) { const t = String(o.takipGirili || '').replace(/\s/g, '').slice(0, 30); if (/^[A-Za-z0-9-]{8,30}$/.test(t) && t !== s.takipGirili) { s.takipGirili = t; takipDegisti = true; } }
@@ -801,6 +802,7 @@ async function apiTara() {
   try {
     const L = [];
     for (let sayfa = 1; sayfa <= 3; sayfa++) { const j = await apiIstek('GET', `/orders?limit=100&page=${sayfa}&sort=-id`); if (!Array.isArray(j) || !j.length) break; L.push(...j); if (j.length < 100) break; }
+    const firmaN = apiFirmaIsle(L);
     const S = sipYukle(), sinir = Date.now() - 10 * 86400000, sorunlar = []; let bakilan = 0, karneDegisti = false;
     for (const o of L) {
       const no = String(o.id), s = S[no]; const t = Date.parse(o.createdAt || '') || 0; if (t && t < sinir) continue;
@@ -844,6 +846,13 @@ async function apiSonSiparisler() {
   for (let sayfa = 1; sayfa <= 3; sayfa++) { const j = await apiIstek('GET', `/orders?limit=100&page=${sayfa}&sort=-id`); if (!Array.isArray(j) || !j.length) break; L.push(...j); if (j.length < 100) break; }
   return L;
 }
+// API'den gelen siparişlerde müşterinin seçtiği kargo firması (shippingCompanyName) siparişe yazılır: eşleştirme ve Logo açıklaması kullanır
+function apiFirmaIsle(L) {
+  const S = sipYukle(); let n = 0;
+  for (const o of L || []) { const s = S[String(o.id)]; const ad = String(o.shippingCompanyName || '').slice(0, 40); if (!s || !ad) continue; const k = FIRMA_KOD(ad); if (s.kargoSecili !== ad || s.firmaSecili !== k) { s.kargoSecili = ad; s.firmaSecili = k; n++; } }
+  if (n) sipKaydet();
+  return n;
+}
 const DURUM_TR = { approved: 'Onaylandı', being_prepared: 'Hazırlanıyor', fulfilled: 'Kargoya Verildi', delivered: 'Teslim Edildi', waiting_for_approval: 'Onay Bekliyor' };
 function apiAdayDegerlendir(o, s) {
   const no = String(o.id), kod = String(o.shippingTrackingCode || '').replace(/\s/g, ''), fr = FIRMA_KOD(o.shippingCompanyName);
@@ -867,7 +876,7 @@ function apiAdayDegerlendir(o, s) {
 }
 async function apiAdaylar() {
   try {
-    const L = await apiSonSiparisler(), S = sipYukle(), sinir = Date.now() - 30 * 86400000, out = [];
+    const L = await apiSonSiparisler(); apiFirmaIsle(L); const S = sipYukle(), sinir = Date.now() - 30 * 86400000, out = [];
     for (const o of L) {
       const t = Date.parse(o.createdAt || '') || 0; if (t && t < sinir) continue;
       if (!/^(approved|being_prepared|fulfilled)$/.test(o.status || '')) continue;

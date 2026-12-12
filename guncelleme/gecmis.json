@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.29.0",
+    "tarih": "2026-12-12",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Müşterinin siparişte seçtiği kargo firması (Sipariş Detayı → Kargo Firması) artık okunuyor: sipariş sayfası açılınca eklentiden, IdeaSoft API açıksa tüm son siparişler için API'den."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo eşleştirmesi seçilen firmayı kullanıyor: aynı ada hem Aras hem DHL gönderisi varsa seçilen firmanınki alınır ve emin olur; müşterinin seçmediği firmayla giden gönderi hiçbir zaman 'emin' sayılmaz, elle bakılır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Logo fatura açıklaması kargo firmasını müşterinin seçiminden de biliyor (SHOP - DHL - …); IdeaSoft listesinde henüz kargoya verilmemiş siparişlerde '→ DHL' / '→ Aras' ile hangi firmayla gönderileceği görünüyor."
+      }
+    ]
+  },
+  {
     "surum": "1.28.1",
     "tarih": "2026-12-12",
     "notlar": [

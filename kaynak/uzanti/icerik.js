@@ -112,12 +112,17 @@
     let takipGirili, firmaGirili;
     try { const t = alanBul('kargo takip numarasi'); if (t) takipGirili = t.inp.value.replace(/\s/g, ''); const f = alanBul('kargo firmasi'); if (f) firmaGirili = temiz(firmaDeger(f)); } catch (e) {}
     const odeme = alanOku(metin, ['ödeme türü', 'ödeme tipi']);
+    // müşterinin seçtiği kargo firması (Sipariş Detayı → "Kargo Firması : DHL eCommerce")
+    // yalnızca "Sipariş Detayı" bölümünden (açık "Kargo Takip Numarası" penceresindeki seçim sanılmasın)
+    const sdi = k.indexOf('sipariş detayı'), sdB = sdi >= 0 ? metin.slice(sdi, sdi + 1200) : '';
+    const ksH = sdB ? alanOku(sdB, ['kargo firması']) : '';
+    const kargoSecili = /aras|dhl|mng|yurti|ptt|sürat|surat|ups|sendeo/i.test(ksH) ? ksH : '';
     let banka;
     if (/havale|eft/i.test(odeme)) {
       const bi = k.indexOf('banka hesapları');
       if (bi >= 0) { const parca = metin.slice(bi, bi + 400); const ad = (/banka\s*:\s*([^\n-]+?)\s*-/i.exec(parca) || [])[1] || ''; const ib = (/TR\d{2}(?:\s?\d{4}){5}\s?\d{2}/i.exec(parca) || [])[0] || ''; if (ad || ib) banka = { ad: temiz(ad), iban: ib.replace(/\s/g, '').toUpperCase() }; }
     }
-    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka };
+    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili };
   }
 
   // ---------- sayfadaki küçük rozet ----------
@@ -253,6 +258,7 @@
     let f = '';
     if (k && AD[k.firma] && (k.emin || k.onay)) f = k.firma;
     else if (gf && (s.takipGirili || /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(s.durum || ''))) f = gf;
+    else if (AD[s.firmaSecili]) f = s.firmaSecili; // müşterinin siparişte seçtiği kargo
     const m = x => 'SHOP - ' + AD[x] + ' - ' + s.no;
     if (f) return `<span class="bl">🧾 Logo: <b>${kac2(m(f))}</b><button class="kop" data-t="${kac2(m(f))}">Kopyala</button></span>`;
     return `<span class="bl">🧾 Logo açıklaması: kargo firması belli değil, müşterinin seçtiğine bak <button class="kop" data-t="${kac2(m('dhl'))}">DHL</button><button class="kop" data-t="${kac2(m('aras'))}">Aras</button></span>`;
@@ -571,6 +577,7 @@
       if (!k && !d.dl) return;
       const cip = [];
       if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${kg.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo'} · ${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala"><b class="fr ${kg.firma === 'dhl' ? 'dhl' : 'aras'}">${kg.firma === 'dhl' ? 'DHL' : 'Aras'}</b>${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
+      else if (k && !k.firmaGirili && (k.firmaSecili === 'dhl' || k.firmaSecili === 'aras') && !/kargo|teslim|[iİ]ptal/i.test(durum)) cip.push(`<span class="ensar-fr" title="Müşterinin seçtiği kargo: bu firmayla gönder"><b class="fr ${k.firmaSecili}" style="opacity:.85">→ ${k.firmaSecili === 'dhl' ? 'DHL' : 'Aras'}</b></span>`);
       else if (k && k.firmaGirili) cip.push(`<span class="ensar-fr" title="Siparişe girilen kargo firması"><b class="fr ${/dhl/i.test(k.firmaGirili) ? 'dhl' : 'aras'}">${/dhl/i.test(k.firmaGirili) ? 'DHL' : /aras/i.test(k.firmaGirili) ? 'Aras' : kac(k.firmaGirili.slice(0, 10))}</b></span>`);
       const kargoN = c.filter(y => /kargo/i.test(y.b || '')).length;
       if (kargoN > 1) cip.push(`<span class="k" title="Kargo bilgisi ${kargoN} kez yazdırıldı: aynı paket iki kez hazırlanmasın">${kargoN} kez çıktı</span>`);
