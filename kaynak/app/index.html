@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.27.1">
+<meta name="ensar-surum" content="1.27.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1667,7 +1667,7 @@ function bosVeri(){
   return {surum:2,kz:0,gorevler:[],notlar:[],pano:[],resimler:[],havaleler:[],destek:[],kisayollar:[],rutinler:[],rutinGun:{},kategoriler:VARSAYILAN_KAT.slice(),
     sablonlar:VARSAYILAN_SABLON.map(s=>Object.assign({id:yeniId()},kopya(s))),
     ayar:{gorunum:'liste',sirala:'akilli',grupla:'zaman',panoOto:true,bildirim:{acik:true,dakika:60,ozet:true,aksam:true,ses:true,kaynak:'tarayici',bekle:true,bekleGun:2,spSaat:2},
-      mesai:{bas:'08:00',bit:'18:00',gunler:[1,2,3,4,5,6],uyari:30},bildirilen:{},sonIndirme:0}};
+      mesai:{bas:'08:00',bit:'18:00',cmtBit:'17:30',gunler:[1,2,3,4,5,6],uyari:30},bildirilen:{},sonIndirme:0}};
 }
 function normalize(v){
   const b = bosVeri();
@@ -2147,7 +2147,9 @@ function kanbanCiz(){
 }
 
 // bugünün mesai bitişi (ms); mesai günü değilse 0
-function mesaiBitisZ(){ const d = new Date(); if(!mesaiGunu(d)) return 0; const bt = saatDk(veri.ayar.mesai.bit); d.setHours(Math.floor(bt/60), bt%60, 0, 0); return +d; }
+// Cumartesi mesai daha erken biter (ayrı ayar)
+function mesaiBitDk(d){ d = d || new Date(); const m = veri.ayar.mesai; return saatDk(d.getDay()===6 && m.cmtBit ? m.cmtBit : m.bit); }
+function mesaiBitisZ(){ const d = new Date(); if(!mesaiGunu(d)) return 0; const bt = mesaiBitDk(d); d.setHours(Math.floor(bt/60), bt%60, 0, 0); return +d; }
 // son 60 dakikada saniyeli canlı geri sayım (her rakam değiştikçe "tık" animasyonu)
 function mesaiGeriBaslat(){
   clearInterval(window.__mesaiGeri);
@@ -2193,7 +2195,7 @@ function anaCiz(){
   const hv = veri.havaleler.filter(havaleAcik).sort((x,y)=>(x.beklenen||'9').localeCompare(y.beklenen||'9'));
   const dsV = veri.destek.filter(destekVadeli).sort((x,y)=>(x.takip+(x.takipSaat||'99')).localeCompare(y.takip+(y.takipSaat||'99')));
   // selam + mesai
-  const m = veri.ayar.mesai, bas = saatDk(m.bas), bit = saatDk(m.bit), saat = d.getHours();
+  const m = veri.ayar.mesai, bas = saatDk(m.bas), bit = mesaiBitDk(d), saat = d.getHours();
   const selam = saat<12 ? 'Günaydın' : saat<18 ? 'İyi çalışmalar' : 'İyi akşamlar';
   let mesai = '', yuzde = 0;
   if(mesaiGunu(d)){
@@ -3096,7 +3098,8 @@ function bildirimAyarCiz(ic){
   ic.innerHTML = `
     <div class="kart"><h4>Mesai</h4>
       <div class="satir" style="margin:8px 0">Başlangıç <input type="time" id="mBas" value="${m.bas}" class="btn-cizgi" style="padding:6px 8px;border-radius:8px">
-        Bitiş <input type="time" id="mBit" value="${m.bit}" class="btn-cizgi" style="padding:6px 8px;border-radius:8px"></div>
+        Bitiş <input type="time" id="mBit" value="${m.bit}" class="btn-cizgi" style="padding:6px 8px;border-radius:8px">
+        Cumartesi bitiş <input type="time" id="mCmtBit" value="${m.cmtBit||'17:30'}" class="btn-cizgi" style="padding:6px 8px;border-radius:8px"></div>
       <div class="satir rapor-sec">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-gun="${d}" ${m.gunler.includes(d)?'checked':''}> ${gunAd[d]}</label>`).join('')}</div>
     </div>
     <div class="kart">
@@ -3127,7 +3130,7 @@ function bildirimAyarCiz(ic){
   }
   const kayit = ()=>{
     b.acik=el('bAcik').checked; b.dakika=+el('bDakika').value; b.ozet=el('bOzet').checked; b.aksam=el('bAksam').checked; b.ses=el('bSes').checked; b.bekle=el('bBekle').checked; b.bekleGun=+el('bBekleGun').value||2; if(el('bSpSaat')) b.spSaat=+el('bSpSaat').value;
-    m.bas = el('mBas').value||'08:00'; m.bit = el('mBit').value||'18:00'; m.uyari = +el('mUyari').value;
+    m.bas = el('mBas').value||'08:00'; m.bit = el('mBit').value||'18:00'; m.cmtBit = el('mCmtBit').value||m.bit; m.uyari = +el('mUyari').value;
     m.gunler = [...ic.querySelectorAll('[data-gun]')].filter(x=>x.checked).map(x=>+x.dataset.gun);
     const k = ic.querySelector('[name=bKaynak]:checked'); const eski=b.kaynak; b.kaynak = k ? k.value : 'tarayici';
     kaydet(); if(eski!==b.kaynak) ayarCiz();
@@ -3243,7 +3246,7 @@ function sabahOzeti(zorla){
 function aksamUyarisi(zorla){
   const bugun = bugunISO(), k = kritikler();
   const biten = veri.gorevler.filter(g=>g.durum==='bitti' && g.bitis && tsGun(g.bitis)===bugun).length;
-  const kalanDk = Math.max(0, saatDk(veri.ayar.mesai.bit) - (new Date().getHours()*60+new Date().getMinutes()));
+  const kalanDk = Math.max(0, mesaiBitDk() - (new Date().getHours()*60+new Date().getMinutes()));
   const ust = kalanDk>0 ? `Mesai bitimine ${kalanYaz(kalanDk*60000)}` : 'Mesai bitti';
   const rk = rutinKalan(), spB = spBekleyen(), rkS = (rk.length ? `\n\n☐ Rutinden kalan: ${rk.map(x=>x.ad).join(', ')}` : '') + (spB.length ? `\n\n🧾 Faturası kesilmemiş ${spB.length} sipariş: ${spB.slice(0,6).map(x=>'#'+x.no).join(', ')}${spB.length>6?' …':''}` : '') + (veri.destek.filter(destekVadeli).length ? `\n\n🛠 Bugün dönülecek ${veri.destek.filter(destekVadeli).length} destek kaydı kaldı` : '') + (spYazdirilmadi().length ? `\n\n• Hiç yazdırılmamış ${spYazdirilmadi().length} açık sipariş var (IdeaSoft listesinde mavi etiketli)` : '');
   if(k.length) bildirimGoster({baslik:`${ust} · ${k.length} kritik iş`,metin:madde(k,5)+(biten?`\n\nBugün ${biten} iş tamamlandı.`:'')+rkS,tur:'kirmizi',anahtar:'aksam'+bugun,kalici:true,
@@ -3307,7 +3310,7 @@ function bildirimKontrol(){
       dugmeler:[{ad:'✓ Bitti',f:()=>eylemUygula('bitti',id)},{ad:'⏰ 1 saat sonra',ikincil:true,f:()=>eylemUygula('ertele',id)},{ad:'Görevi aç',ikincil:true,f:()=>modalAc(bul(id))}],eylemler:['bitti','ertele']}); });
   const bugun = bugunISO(), d = new Date(), simdiDk = d.getHours()*60+d.getMinutes();
   if(mesaiGunu(d)){
-    const bas = saatDk(m.bas), bit = saatDk(m.bit);
+    const bas = saatDk(m.bas), bit = mesaiBitDk(d);
     if(a.ozet && simdiDk>=bas && simdiDk<bit && !bk['sabah|'+bugun]){ bk['sabah|'+bugun]=simdi; degisti=true; sabahOzeti(); }
     if(a.aksam && simdiDk>=bit-(+m.uyari||30) && simdiDk<bit+120 && !bk['aksam|'+bugun]){ bk['aksam|'+bugun]=simdi; degisti=true; aksamUyarisi(); }
     if(a.acik && simdiDk>=bas+60 && simdiDk<bit && !bk['destek|'+bugun]){
@@ -3941,7 +3944,7 @@ const telRakam = t => String(t||'').replace(/\D/g,'');
 function destekUrunGeldi(d){
   d.urunDurum = 'geldi'; d.urunGeldi = Date.now(); if(d.durum==='cozuldu'){ d.durum = 'acik'; d.cozum = 0; } else if(d.durum==='donuldu') d.durum = 'acik';
   const m = veri.ayar.mesai, s = new Date(Date.now()+30*60000), dk = s.getHours()*60 + Math.ceil(s.getMinutes()/5)*5;
-  if(mesaiGunu(new Date()) && dk < saatDk(m.bit)){ d.takip = bugunISO(); d.takipSaat = pad(Math.floor(dk/60))+':'+pad(dk%60); }
+  if(mesaiGunu(new Date()) && dk < mesaiBitDk()){ d.takip = bugunISO(); d.takipSaat = pad(Math.floor(dk/60))+':'+pad(dk%60); }
   else { d.takip = sonrakiMesaiGunu(bugunISO()); d.takipSaat = m.bas; }
   log(d, 'Ürün bize geldi · müşteri aranacak ('+tarihEtiketi(d.takip)+' '+d.takipSaat+')');
 }

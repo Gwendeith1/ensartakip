@@ -1,37 +1,17 @@
 {
-  "surum": "1.27.1",
+  "surum": "1.27.2",
   "programSurum": "1.25.1",
-  "tarih": "2026-12-11",
+  "tarih": "2026-12-12",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Havaleler: sildiğin bir sipariş havalesi (ör. Oktay Kılıç #22877) program her açıldığında yeniden ekleniyordu; artık silinen bir daha gelmez."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Havaleler: aynı müşteri ve aynı tutarla elle girdiğin havale varsa, IdeaSoft'tan gelen sipariş ikinci kayıt açmaz, sipariş no elle girdiğin kayda bağlanır. Önceden oluşmuş çift kayıtlar güncellemeyle kendiliğinden birleştirildi."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Havaleler ve Siparişler: müşteri adı yerine adres yazılıyordu (ör. #23100); artık adres gibi görünen yazı ad sayılmaz, yerine teslimat adı kullanılır. Var olan kayıtların adı da düzeltildi."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Destek kayıtlarına takip fişi no ve müşteri telefonu eklendi. Destek aramasında ve Ctrl+F'de müşteri adıyla, fiş numarasıyla ya da telefonla bulunur; fiş no ve telefon tek tıkla kopyalanır."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Destek kaydında \"📦 Ürün bize gelecek\" işareti ve \"Ürün bekleniyor\" listesi. Ürün gelince \"📦 Ürün geldi\"ye bas: program aynı gün yarım saat sonra müşteriyi aramanı hatırlatır (mesai bittiyse ertesi iş günü sabah)."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Destek kanallarına \"Mağaza (elden)\" eklendi: mağazada kağıt fişle alınan arıza kayıtları için."
+      "metin": "Cumartesi mesai bitişi artık 17:30: ana sayfadaki geri sayım, akşam uyarısı ve hatırlatmalar Cumartesi buna göre çalışıyor. Ayarlar → Mesai'den 'Cumartesi bitiş' değiştirilebilir."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.27.1.ensar",
-    "sha256": "7202eb9eb3c33e497863c8ffed0db8a71e0e0aea52e5bb239b82ce39c150ce1c",
-    "boyut": 909271
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.27.2.ensar",
+    "sha256": "faa4944bf60a0345db9e12e196403e7f761df482b414be81a79766500a4af4ec",
+    "boyut": 909640
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.1.exe",
