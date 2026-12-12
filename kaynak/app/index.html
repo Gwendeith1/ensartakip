@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.27.2">
+<meta name="ensar-surum" content="1.28.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -182,6 +182,8 @@
   .modal-bas .kapat{color:#fff;font-size:22px;padding:0 6px;line-height:1}
   .modal-bas select{border:none;border-radius:6px;padding:6px 8px;font-size:13px;background:var(--sari);color:var(--siyah);font-weight:600;max-width:240px}
   .modal-ic{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ds-urun{font-weight:600;font-size:13.5px;margin-top:2px}
+  .ds-svyorum{margin-top:6px;padding:7px 10px;border-left:3px solid var(--sari);background:#FFF9E6;border-radius:0 8px 8px 0;font-size:13px;line-height:1.45}
   .alan-t{display:flex;flex-direction:column;gap:5px}
   .alan-t.tam{grid-column:1/-1}
   .alan-t label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gri-koyu)}
@@ -1548,6 +1550,11 @@
       <div class="alan-t"><label>Takip fişi no</label><input id="dsFis" autocomplete="off" placeholder="Kağıt arıza fişinin numarası"></div>
       <div class="alan-t"><label>Telefon</label><input id="dsTel" autocomplete="off" inputmode="tel" placeholder="Müşterinin telefonu"></div>
       <div class="alan-t tam"><label>Ürün mağazaya</label><div class="tc" id="dsUrunC"></div></div>
+      <div class="alan-t tam"><label>Servis süreci</label><div class="tc" id="dsServisC"></div></div>
+      <div class="alan-t tam ds-sv" id="dsSvYerA"><label>Nereye gönderildi</label><input id="dsSvYer" autocomplete="off" placeholder="Örn. Bosch yetkili servis, distribütör, kendi atölyemiz…"></div>
+      <div class="alan-t ds-sv ds-sv-don"><label>Sonuç</label><select id="dsSvSonuc"></select></div>
+      <div class="alan-t ds-sv ds-sv-don"><label>Servisin ücret talebi</label><input id="dsSvUcret" autocomplete="off" placeholder="Yoksa boş bırak · örn. 450 TL"></div>
+      <div class="alan-t tam ds-sv ds-sv-don"><label>Servisin yorumu / raporu</label><textarea id="dsSvYorum" placeholder="Servisin yazdığını aynen gir: ileride sorun çıkarsa 'servis bu yorumla gönderdi' diye bakarsın"></textarea></div>
       <div class="alan-t tam"><label>Durum</label><div class="tc" id="dsDurumC"></div></div>
       <div class="alan-t tam"><label>Müşteriye ne zaman dönülecek</label><div class="tc" id="dsTakipC"></div></div>
       <div class="alan-t tam"><label>Not</label><textarea id="dsNot" placeholder="Servise gönderildi, kargo kodu, müşteriyle konuşulanlar…"></textarea></div>
@@ -3939,6 +3946,22 @@ const destekGecikti = d => destekAcik(d) && d.takip && d.takip < bugunISO();
 const destekVadeli = d => destekAcik(d) && d.takip && d.takip <= bugunISO();   // bugün ya da geçmiş günlü
 const destekSip = d => d.sipNo && (!d.kanal || d.kanal==='ensarshop') ? SIP[String(d.sipNo).replace(/^#/,'')] : null;
 const DESTEK_URUN = {'':'Ürün gelmeyecek', bekleniyor:'Ürün bekleniyor', geldi:'Ürün geldi'};
+// servis süreci: ürün garantiye/tamire/servise gider, döner, müşteriye teslim edilir
+const DESTEK_SERVIS = {'':'Servis yok', serviste:'🔧 Serviste', geldi:'📥 Servisten geldi', teslim:'📤 Müşteriye teslim edildi'};
+const DESTEK_SONUC = {'':'— seç —', tamir:'Tamir edildi', tamirsiz:'Tamir edilmedi', degisim:'Değişim yapıldı', sorunyok:'Arıza bulunamadı', garantidisi:'Garanti dışı', diger:'Diğer'};
+const svGun = ms => ms ? Math.max(0, Math.floor((Date.now()-ms)/86400000)) : 0;
+function destekServisRozet(d){
+  const v = d.servis; if(!v || !v.durum) return '';
+  if(v.durum==='serviste'){ const g = svGun(v.gonderildi); return `<span class="etiket ${g>=14?'e-gecikti':'e-devam'}" title="${esc(v.yer||'')}">🔧 Serviste${v.yer?' · '+esc(v.yer.slice(0,30)):''}${v.gonderildi?' · '+(g?g+' gün':'bugün'):''}</span>`; }
+  const sonuc = v.sonuc ? DESTEK_SONUC[v.sonuc] : '';
+  return `<span class="etiket ${v.sonuc==='tamir'||v.sonuc==='degisim'||v.sonuc==='sorunyok'?'e-plan':'e-yakin'}">${v.durum==='teslim'?'📤 Müşteriye teslim':'📥 Servisten geldi'}${sonuc?' · '+esc(sonuc):''}${v.ucret?' · ücret '+esc(v.ucret):''}</span>`;
+}
+// servis ya da ürün dönünce: müşteriyi aramak için kısa süre sonra hatırlat (mesai bittiyse ertesi iş günü sabah)
+function destekAramaKur(d){
+  const m = veri.ayar.mesai, s = new Date(Date.now()+30*60000), dk = s.getHours()*60 + Math.ceil(s.getMinutes()/5)*5;
+  if(mesaiGunu(new Date()) && dk < mesaiBitDk()){ d.takip = bugunISO(); d.takipSaat = pad(Math.floor(dk/60))+':'+pad(dk%60); }
+  else { d.takip = sonrakiMesaiGunu(bugunISO()); d.takipSaat = m.bas; }
+}
 const telRakam = t => String(t||'').replace(/\D/g,'');
 // ürün mağazaya gelince: müşteriyi aynı gün aramak için kısa süre sonra hatırlat (mesai bittiyse ertesi iş günü sabah)
 function destekUrunGeldi(d){
@@ -3950,7 +3973,7 @@ function destekUrunGeldi(d){
 }
 const destekTakipMs = d => d.takip ? new Date(d.takip+'T'+(d.takipSaat||'10:00')).getTime() : 0;
 let destekFiltre = 'acik', destekKanalF = '', destekTurF = '', dForm = null, destekDuzen = null, dsTakip = {t:'',s:''}, dsDurum = 'acik';
-function dFormBos(){ return {musteri:'', kanal:veri.ayar.sonKanal||'ensarshop', sipNo:'', tur:'ariza', aciklama:'', fis:'', telefon:'', urunBekle:false, takip:bugunISO()}; }
+function dFormBos(){ return {musteri:'', kanal:veri.ayar.sonKanal||'ensarshop', sipNo:'', tur:'ariza', urun:'', aciklama:'', fis:'', telefon:'', urunBekle:false, takip:bugunISO()}; }
 
 function destekCiz(){
   const kap = el('gorunum'), D = veri.destek, b = bugunISO(), ay = b.slice(0,7);
@@ -3973,14 +3996,14 @@ function destekCiz(){
         <input id="dSipNo" placeholder="Sipariş no (isteğe bağlı)" autocomplete="off" value="${esc(dForm.sipNo)}" style="max-width:190px">
         <select id="dTur" title="Konu türü">${Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===dForm.tur?'selected':''}>${a}</option>`).join('')}</select>
       </div>
-      <div class="hf-satir"><input id="dAciklama" placeholder="Kısa açıklama (ne oldu, ne istiyor?)" autocomplete="off" value="${esc(dForm.aciklama)}" style="flex:2">
+      <div class="hf-satir"><input id="dUrun" placeholder="Ürün (ne?)" autocomplete="off" value="${esc(dForm.urun||'')}" style="flex:1" title="Hangi ürün — sipariş no yazarsan siparişteki ürün kendiliğinden gelir"><input id="dAciklama" placeholder="Kısa açıklama (ne oldu, ne istiyor?)" autocomplete="off" value="${esc(dForm.aciklama)}" style="flex:2">
         <input id="dFis" placeholder="Takip fişi no" autocomplete="off" value="${esc(dForm.fis)}" style="max-width:150px" title="Mağazada verilen kağıt arıza/takip fişinin numarası">
         <input id="dTel" placeholder="Telefon" autocomplete="off" inputmode="tel" value="${esc(dForm.telefon)}" style="max-width:160px"></div>
       <div class="hf-satir"><div class="tc" id="dTakip"></div><button type="button" class="chip ${dForm.urunBekle?'sec':''}" id="dUrunBekle" title="Ürün tamir/kontrol için mağazaya gelecek; gelince işaretlersin, program o gün aramanı hatırlatır">📦 Ürün bize gelecek</button><button class="btn btn-sari" id="dEkle">＋ Kayıt ekle</button></div>
       <div class="ds-ipucu" id="dSipBilgi"></div>
     </div>
     <div class="satir arali" style="margin:14px 0 10px;gap:8px;flex-wrap:wrap">
-      <div class="grup">${[['acik','Açık',acik.length],['bugun','Bugün dönülecek',vade.length],...(D.some(d=>d.urunDurum==='bekleniyor')||destekFiltre==='urun'?[['urun','📦 Ürün bekleniyor',D.filter(d=>d.urunDurum==='bekleniyor').length]]:[]),['cozuldu','Çözülen',D.length-acik.length],['tumu','Tümü',D.length]].map(([v,a,n])=>`<button class="chip ${destekFiltre===v?'sec':''}" data-df="${v}">${a} · ${n}</button>`).join('')}</div>
+      <div class="grup">${[['acik','Açık',acik.length],['bugun','Bugün dönülecek',vade.length],...(D.some(d=>d.urunDurum==='bekleniyor')||destekFiltre==='urun'?[['urun','📦 Ürün bekleniyor',D.filter(d=>d.urunDurum==='bekleniyor').length]]:[]),...(D.some(d=>d.servis&&d.servis.durum==='serviste')||destekFiltre==='servis'?[['servis','🔧 Serviste',D.filter(d=>d.servis&&d.servis.durum==='serviste').length]]:[]),['cozuldu','Çözülen',D.length-acik.length],['tumu','Tümü',D.length]].map(([v,a,n])=>`<button class="chip ${destekFiltre===v?'sec':''}" data-df="${v}">${a} · ${n}</button>`).join('')}</div>
       <div class="grup">
         <select id="dKanalF" class="ds-sec ${destekKanalF?'dolu':''}"><option value="">Tüm kanallar</option>${Object.entries(DESTEK_KANAL).map(([k,a])=>`<option value="${k}" ${k===destekKanalF?'selected':''}>${a} (${D.filter(d=>d.kanal===k).length})</option>`).join('')}</select>
         <select id="dTurF" class="ds-sec ${destekTurF?'dolu':''}"><option value="">Tüm konular</option>${Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===destekTurF?'selected':''}>${a}</option>`).join('')}</select>
@@ -3989,7 +4012,7 @@ function destekCiz(){
     </div>
     <div id="destekListe"></div>`;
   tarihChipleri(el('dTakip'),{etiket:'Ne zaman dönülecek',kisa:true,baslik:'Müşteriye ne zaman dönülecek?',saatli:true,al:()=>({t:dForm.takip,s:dForm.takipSaat||''}),ver:(t,s)=>{ dForm.takip=t; dForm.takipSaat=s||''; }});
-  const alan = {dMusteri:'musteri',dSipNo:'sipNo',dAciklama:'aciklama',dFis:'fis',dTel:'telefon'};
+  const alan = {dMusteri:'musteri',dSipNo:'sipNo',dUrun:'urun',dAciklama:'aciklama',dFis:'fis',dTel:'telefon'};
   el('dUrunBekle').onclick = ()=>{ dForm.urunBekle = !dForm.urunBekle; el('dUrunBekle').classList.toggle('sec', dForm.urunBekle); };
   Object.keys(alan).forEach(i=>{ el(i).oninput = ()=>{ dForm[alan[i]] = el(i).value; if(i==='dSipNo') destekSipBilgi(); }; el(i).onkeydown = e=>{ if(e.key==='Enter') destekEkle(); }; });
   el('dKanal').onchange = ()=>{ dForm.kanal = el('dKanal').value; destekSipBilgi(); };
@@ -4009,6 +4032,7 @@ function destekSipBilgi(){
   if(x){
     if(!dForm.musteri && x.musteri){ dForm.musteri = x.musteri; el('dMusteri').value = x.musteri; }
     if(!dForm.telefon && x.telefon){ dForm.telefon = x.telefon; el('dTel').value = x.telefon; }
+    if(!dForm.urun && x.urun && el('dUrun')){ dForm.urun = x.urun.slice(0,120); el('dUrun').value = dForm.urun; }
     k.innerHTML = `✓ EnsarShop siparişi bulundu: <b>#${esc(x.no)}</b> ${esc(x.musteri||'')}${x.urun?' · '+esc(x.urun.slice(0,60)):''}`;
   } else k.innerHTML = no && dForm.kanal==='ensarshop' && Object.keys(SIP).length ? `#${esc(no)} programdaki siparişlerde yok; yine de kaydedilir.` : '';
 }
@@ -4017,8 +4041,8 @@ function destekEkle(){
   if(!musteri){ el('dMusteri').focus(); toast('Müşteri adını yaz'); return; }
   if(!aciklama){ el('dAciklama').focus(); toast('Kısa bir açıklama yaz'); return; }
   const sipNo = el('dSipNo').value.trim().replace(/^#/,'');
-  const d = {id:yeniId(), tur:el('dTur').value, kanal:el('dKanal').value, musteri, sipNo, urun:'', aciklama, fis:el('dFis').value.trim(), telefon:el('dTel').value.trim(), urunDurum:dForm.urunBekle?'bekleniyor':'', urunGeldi:0, durum:'acik', takip:dForm.takip||'', takipSaat:dForm.takip?(dForm.takipSaat||''):'', not:'', olusturma:Date.now(), guncelleme:Date.now(), cozum:0, gecmis:[]};
-  const x = destekSip(d); if(x && x.urun) d.urun = x.urun.slice(0,120); if(x && !d.telefon && x.telefon) d.telefon = x.telefon;
+  const d = {id:yeniId(), tur:el('dTur').value, kanal:el('dKanal').value, musteri, sipNo, urun:(el('dUrun')?el('dUrun').value.trim():''), aciklama, fis:el('dFis').value.trim(), telefon:el('dTel').value.trim(), urunDurum:dForm.urunBekle?'bekleniyor':'', urunGeldi:0, durum:'acik', takip:dForm.takip||'', takipSaat:dForm.takip?(dForm.takipSaat||''):'', not:'', olusturma:Date.now(), guncelleme:Date.now(), cozum:0, gecmis:[]};
+  const x = destekSip(d); if(x && x.urun && !d.urun) d.urun = x.urun.slice(0,120); if(x && !d.telefon && x.telefon) d.telefon = x.telefon;
   log(d, 'Kayıt açıldı'+(d.fis?' · fiş '+d.fis:''));
   veri.destek.unshift(d); veri.ayar.sonKanal = d.kanal;
   dForm = dFormBos(); if(destekFiltre==='cozuldu') destekFiltre = 'acik';
@@ -4035,11 +4059,14 @@ function destekSatir(d){
   return `<div class="havale-satir ds-satir ds-${d.durum} ${destekGecikti(d)?'gecikti':''}" data-id="${d.id}">
     <div class="h-sol">
       <div class="h-kimden">${esc(d.musteri)} <span class="ds-kanal k-${esc(d.kanal||'diger')}">${esc(DESTEK_KANAL[d.kanal]||'Diğer')}</span></div>
+      ${d.urun?`<div class="ds-urun" title="${esc(d.urun)}">📦 ${esc(d.urun.slice(0,90))}${d.urun.length>90?'…':''}</div>`:''}
       <div class="ds-ac">${esc(d.aciklama||'')}</div>
-      <div class="etiketler">${destekRozet(d)}${d.urunDurum==='bekleniyor'?'<span class="etiket e-bekle">📦 Ürün bekleniyor</span>':d.urunDurum==='geldi'?`<span class="etiket e-plan">✅ Ürün geldi${d.urunGeldi?' · '+zamanYaz(d.urunGeldi):''}</span>`:''}${d.fis?`<button class="etiket ds-git ds-fis" data-da="fiskop" title="Fiş numarasını kopyala">🧾 Fiş ${esc(d.fis)}</button>`:''}${d.telefon?`<button class="etiket ds-git" data-da="telkop" title="Telefonu kopyala">☎ ${esc(d.telefon)}</button>`:''}<span class="etiket">${esc(DESTEK_TUR[d.tur]||'Diğer')}</span>${sip}${d.urun?`<span class="etiket e-sure" title="${esc(d.urun)}">${esc(d.urun.slice(0,48))}${d.urun.length>48?'…':''}</span>`:''}<span class="etiket e-sure">Açıldı ${zamanYaz(d.olusturma)}</span></div>
+      <div class="etiketler">${destekRozet(d)}${d.urunDurum==='bekleniyor'?'<span class="etiket e-bekle">📦 Ürün bekleniyor</span>':d.urunDurum==='geldi'?`<span class="etiket e-plan">✅ Ürün geldi${d.urunGeldi?' · '+zamanYaz(d.urunGeldi):''}</span>`:''}${d.fis?`<button class="etiket ds-git ds-fis" data-da="fiskop" title="Fiş numarasını kopyala">🧾 Fiş ${esc(d.fis)}</button>`:''}${d.telefon?`<button class="etiket ds-git" data-da="telkop" title="Telefonu kopyala">☎ ${esc(d.telefon)}</button>`:''}${destekServisRozet(d)}<span class="etiket">${esc(DESTEK_TUR[d.tur]||'Diğer')}</span>${sip}<span class="etiket e-sure">Açıldı ${zamanYaz(d.olusturma)}</span></div>
+      ${d.servis && d.servis.yorum?`<div class="ds-svyorum"><b>Servis${d.servis.geldi?' · '+kisaTarih(tsGun(d.servis.geldi)):''}:</b> “${esc(d.servis.yorum)}”</div>`:''}
       ${d.not?`<div class="notlar">${esc(d.not)}</div>`:''}
     </div>
     <div class="h-aks">
+      ${d.servis&&d.servis.durum==='serviste'?'<button class="btn btn-sari btn-kucuk" data-da="svgeldi" title="Ürün servisten döndü: sonuç, ücret ve servis yorumunu gir">📥 Servisten geldi</button>':''}${d.servis&&d.servis.durum==='geldi'?'<button class="btn btn-cizgi btn-kucuk" data-da="svteslim" title="Ürün müşteriye teslim edildi">📤 Teslim edildi</button>':''}${(!d.servis||!d.servis.durum) && d.urunDurum==='geldi' && destekAcik(d)?'<button class="btn btn-cizgi btn-kucuk" data-da="svgonder" title="Ürün garantiye / tamire / servise gidiyor">🔧 Servise gönder</button>':''}
       ${d.urunDurum==='bekleniyor'?'<button class="btn btn-sari btn-kucuk" data-da="geldi" title="Ürün mağazaya geldi: bugün müşteriyi aramanı hatırlatır">📦 Ürün geldi</button>':''}${destekAcik(d)?`${d.durum!=='donuldu'?'<button class="btn btn-cizgi btn-kucuk" data-da="donuldu" title="Müşteriye dönüş yapıldı">↪ Dönüldü</button>':''}<button class="btn btn-sari btn-kucuk" data-da="cozuldu">✓ Çözüldü</button>${destekVadeli(d)?'<button class="btn btn-cizgi btn-kucuk" data-da="ertele" title="Takibi bir sonraki iş gününe al">⏰ Yarın</button>':''}`:'<button class="btn btn-cizgi btn-kucuk" data-da="ac" title="Kaydı yeniden aç">↺ Yeniden aç</button>'}
       <button class="btn btn-cizgi btn-kucuk" data-da="duzen" title="Düzenle, not ekle">✎</button>
     </div>
@@ -4048,14 +4075,15 @@ function destekSatir(d){
 function destekListeCiz(){
   const k = el('destekListe'); if(!k) return;
   const q = el('ara').value.trim().toLocaleLowerCase('tr');
-  let l = veri.destek.filter(d=>(!destekKanalF || d.kanal===destekKanalF) && (!destekTurF || d.tur===destekTurF) && (!q || [d.musteri,d.sipNo,d.urun,d.aciklama,d.not,d.fis,d.telefon,telRakam(d.telefon),DESTEK_KANAL[d.kanal],DESTEK_TUR[d.tur]].join(' ').toLocaleLowerCase('tr').includes(q) || (telRakam(q).length>=4 && telRakam(q).length===q.replace(/\s/g,'').length && telRakam(d.telefon).includes(telRakam(q)))));
+  let l = veri.destek.filter(d=>(!destekKanalF || d.kanal===destekKanalF) && (!destekTurF || d.tur===destekTurF) && (!q || [d.musteri,d.sipNo,d.urun,d.aciklama,d.not,d.servis&&d.servis.yorum,d.servis&&d.servis.yer,d.fis,d.telefon,telRakam(d.telefon),DESTEK_KANAL[d.kanal],DESTEK_TUR[d.tur]].join(' ').toLocaleLowerCase('tr').includes(q) || (telRakam(q).length>=4 && telRakam(q).length===q.replace(/\s/g,'').length && telRakam(d.telefon).includes(telRakam(q)))));
   const sira = (a,b)=>(a.takip||'9999').localeCompare(b.takip||'9999') || (a.takipSaat||'99').localeCompare(b.takipSaat||'99') || a.olusturma-b.olusturma;
   if(destekFiltre==='acik') l = l.filter(destekAcik).sort(sira);
   else if(destekFiltre==='bugun') l = l.filter(destekVadeli).sort(sira);
   else if(destekFiltre==='cozuldu') l = l.filter(d=>!destekAcik(d)).sort((a,b)=>(b.cozum||0)-(a.cozum||0));
   else if(destekFiltre==='urun') l = l.filter(d=>d.urunDurum==='bekleniyor').sort((a,b)=>a.olusturma-b.olusturma);
+  else if(destekFiltre==='servis') l = l.filter(d=>d.servis&&d.servis.durum==='serviste').sort((a,b)=>(a.servis.gonderildi||0)-(b.servis.gonderildi||0));
   else l = l.sort((a,b)=>b.olusturma-a.olusturma);
-  if(!l.length){ k.innerHTML = bos(veri.destek.length ? (destekFiltre==='bugun' ? 'Bugün dönülecek destek kaydı yok 🎉' : destekFiltre==='urun' ? 'Gelmesi beklenen ürün yok.' : 'Bu listede kayıt yok.') : 'Henüz destek kaydı yok.<br>Arıza, şikayet, yorum ya da iade talebi gelince yukarıdan ekle; dönülecek günü gelince program hatırlatır.'); return; }
+  if(!l.length){ k.innerHTML = bos(veri.destek.length ? (destekFiltre==='bugun' ? 'Bugün dönülecek destek kaydı yok 🎉' : destekFiltre==='urun' ? 'Gelmesi beklenen ürün yok.' : destekFiltre==='servis' ? 'Serviste ürün yok.' : 'Bu listede kayıt yok.') : 'Henüz destek kaydı yok.<br>Arıza, şikayet, yorum ya da iade talebi gelince yukarıdan ekle; dönülecek günü gelince program hatırlatır.'); return; }
   k.innerHTML = l.map(destekSatir).join('');
   destekSatirBagla(k);
 }
@@ -4070,6 +4098,8 @@ function destekYenile(){ if(gorunum==='destek') destekCiz(); else render(); }
 function destekEylem(d, a){
   const b = bugunISO();
   if(a==='duzen'){ destekAc(d); return; }
+  if(a==='svgonder'){ destekAc(d, null, {servis:'serviste'}); return; }
+  if(a==='svgeldi'){ destekAc(d, null, {servis:'geldi'}); return; }
   if(a==='sip'){ const x = destekSip(d); if(x){ spAra = x.no; spFiltre = 'hepsi'; gorunum = 'siparis'; veri.ayar.gorunum = 'siparis'; render(); } return; }
   if(a==='nokop'){ metinKopyala(d.sipNo); return; }
   if(a==='fiskop'){ metinKopyala(d.fis); return; }
@@ -4079,11 +4109,12 @@ function destekEylem(d, a){
   else if(a==='cozuldu'){ d.durum = 'cozuldu'; d.cozum = Date.now(); log(d,'Çözüldü'); toast('Destek kaydı çözüldü ✓', true); }
   else if(a==='ertele'){ d.takip = sonrakiMesaiGunu(b); log(d,'Takip '+kisaTarih(d.takip)+' gününe alındı'); toast('Takip '+tarihEtiketi(d.takip).toLocaleLowerCase('tr')+' gününe alındı', true); }
   else if(a==='ac'){ d.durum = 'acik'; d.cozum = 0; log(d,'Yeniden açıldı'); toast('Kayıt yeniden açıldı'); }
+  else if(a==='svteslim'){ d.servis = Object.assign({}, d.servis, {durum:'teslim', teslim:Date.now()}); log(d,'Ürün müşteriye teslim edildi'); toast('Müşteriye teslim edildi · iş bittiyse ✓ Çözüldü de', true); }
   else if(a==='geldi'){ destekUrunGeldi(d); toast('Ürün geldi · '+d.musteri+(d.telefon?' ('+d.telefon+')':'')+' için '+(d.takip===b?'bugün '+d.takipSaat:tarihEtiketi(d.takip).toLocaleLowerCase('tr')+' '+d.takipSaat)+' arama hatırlatması kuruldu', true); }
   d.guncelleme = Date.now(); kaydet(); destekYenile();
 }
 // ekle / düzenle penceresi (Siparişler'den de açılır)
-function destekAc(d, on){
+function destekAc(d, on, ops){
   const yeni = !d;
   if(yeni){ d = Object.assign({id:'', tur:'ariza', kanal:veri.ayar.sonKanal||'ensarshop', musteri:'', sipNo:'', urun:'', aciklama:'', durum:'acik', takip:bugunISO(), takipSaat:'', not:'', gecmis:[]}, on||{}); }
   destekDuzen = yeni ? null : d.id;
@@ -4093,13 +4124,25 @@ function destekAc(d, on){
   el('dsKanal').innerHTML = Object.entries(DESTEK_KANAL).map(([k,a])=>`<option value="${k}" ${k===d.kanal?'selected':''}>${a}</option>`).join('');
   el('dsTur').innerHTML = Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===d.tur?'selected':''}>${a}</option>`).join('');
   dsDurum = d.durum||'acik'; dsDurumCiz();
+  const sv = d.servis || {};
+  dsSv = (ops && ops.servis) || sv.durum || '';
+  el('dsSvYer').value = sv.yer||''; el('dsSvUcret').value = sv.ucret||''; el('dsSvYorum').value = sv.yorum||'';
+  el('dsSvSonuc').innerHTML = Object.entries(DESTEK_SONUC).map(([k,a])=>`<option value="${k}" ${k===(sv.sonuc||'')?'selected':''}>${a}</option>`).join('');
+  dsServisCiz();
   dsTakip = {t:d.takip||'', s:d.takipSaat||''};
   tarihChipleri(el('dsTakipC'),{baslik:'Müşteriye ne zaman dönülecek?',saatli:true,al:()=>dsTakip,ver:(t,s)=>{ dsTakip = {t, s:t?(s||''):''}; }});
   el('dsGecmis').innerHTML = (d.gecmis||[]).slice().reverse().map(x=>`<div>${zamanYaz(x.z)} — <span>${esc(x.m)}</span></div>`).join('') || '—';
   el('dsGecmisA').style.display = yeni ? 'none' : '';
   el('dsSil').style.display = yeni ? 'none' : '';
   acPerde('destekPerde');
-  setTimeout(()=>el(yeni && !d.musteri ? 'dsMusteri' : 'dsAciklama').focus(), 40);
+  setTimeout(()=>{ const odak = ops && ops.servis==='serviste' ? (el('dsSvYer').value ? 'dsSvYer' : 'dsSvYer') : ops && ops.servis==='geldi' ? 'dsSvSonuc' : (yeni && !d.musteri ? 'dsMusteri' : 'dsAciklama'); el(odak).focus(); if(ops && ops.servis) el(odak).scrollIntoView({block:'center'}); }, 40);
+}
+let dsSv = '';
+function dsServisCiz(){
+  const k = el('dsServisC');
+  k.innerHTML = Object.entries(DESTEK_SERVIS).map(([v,a])=>`<button type="button" class="chip ${dsSv===v?'sec':''}" data-v="${v}">${a}</button>`).join('');
+  k.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ dsSv = b.dataset.v; dsServisCiz(); });
+  document.querySelectorAll('#destekPerde .ds-sv').forEach(x=>x.style.display = !dsSv ? 'none' : (x.classList.contains('ds-sv-don') && dsSv==='serviste') ? 'none' : '');
 }
 let dsUrunD = '';
 function dsUrunCiz(){
@@ -4130,6 +4173,22 @@ function destekKaydet(){
   Object.assign(d, {musteri, aciklama, kanal:el('dsKanal').value, tur:el('dsTur').value, sipNo:el('dsSipNo').value.trim().replace(/^#/,''), urun:el('dsUrun').value.trim(), fis:el('dsFis').value.trim(), telefon:el('dsTel').value.trim(), urunDurum:dsUrunD, not:el('dsNot').value.trim(), durum:dsDurum, takip:dsTakip.t, takipSaat:dsTakip.t?dsTakip.s:'', guncelleme:Date.now()});
   if(dsUrunD==='geldi' && urunOnce!=='geldi') destekUrunGeldi(d);
   else if(dsUrunD!==urunOnce) log(d, DESTEK_URUN[dsUrunD]);
+  // servis süreci
+  const svO = d.servis || {}, svY = Object.assign({}, svO, {durum:dsSv, yer:el('dsSvYer').value.trim(), sonuc:el('dsSvSonuc').value, ucret:el('dsSvUcret').value.trim(), yorum:el('dsSvYorum').value.trim()});
+  if(!dsSv){ if(svO.durum) log(d, 'Servis süreci kaldırıldı'); d.servis = svO.durum ? Object.assign({}, svO, {durum:''}) : svO.yer||svO.yorum ? svO : undefined; if(!d.servis) delete d.servis; }
+  else {
+    if(dsSv!==(svO.durum||'')){
+      if(dsSv==='serviste'){ svY.gonderildi = svO.gonderildi && svO.durum ? svO.gonderildi : Date.now(); log(d, 'Servise gönderildi'+(svY.yer?' · '+svY.yer:'')); }
+      if(dsSv==='geldi' || (dsSv==='teslim' && !svO.geldi)){ svY.geldi = svO.geldi || Date.now(); if(!svY.gonderildi) svY.gonderildi = svO.gonderildi || 0;
+        log(d, 'Servisten geldi'+(svY.sonuc?' · '+DESTEK_SONUC[svY.sonuc]:'')+(svY.ucret?' · ücret '+svY.ucret:'')+(svY.yorum?' · servis: “'+svY.yorum.slice(0,140)+(svY.yorum.length>140?'…':'')+'”':''));
+        if(dsSv==='geldi'){ if(d.durum==='cozuldu'){ d.durum = 'acik'; d.cozum = 0; } else if(d.durum==='donuldu') d.durum = 'acik'; destekAramaKur(d); log(d, 'Müşteri aranacak ('+tarihEtiketi(d.takip)+' '+d.takipSaat+')'); } }
+      if(dsSv==='teslim'){ svY.teslim = Date.now(); log(d, 'Ürün müşteriye teslim edildi'); }
+    } else {
+      const deg = [svY.sonuc!==(svO.sonuc||'') && svY.sonuc ? 'sonuç: '+DESTEK_SONUC[svY.sonuc] : '', svY.ucret!==(svO.ucret||'') ? 'ücret: '+(svY.ucret||'yok') : '', svY.yorum!==(svO.yorum||'') && svY.yorum ? 'servis yorumu güncellendi' : '', svY.yer!==(svO.yer||'') && svY.yer ? 'servis: '+svY.yer : ''].filter(Boolean);
+      if(deg.length) log(d, 'Servis · '+deg.join(' · '));
+    }
+    d.servis = svY;
+  }
   veri.ayar.sonKanal = d.kanal;
   perdeKapat('destekPerde'); kaydet(); destekYenile(); toast(yeni ? 'Destek kaydı eklendi' : 'Kaydedildi');
 }
@@ -4146,8 +4205,8 @@ function spDestekSatir(x){
 }
 function destekCsv(){
   const s = v => '"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows = [['Müşteri','Telefon','Takip fişi','Kanal','Sipariş no','Konu','Durum','Ürün mağazaya','Açıklama','Ürün','Dönülecek gün','Saat','Not','Açılış','Çözülme']]
-    .concat(veri.destek.slice().sort((a,b)=>b.olusturma-a.olusturma).map(d=>[d.musteri,d.telefon||'',d.fis||'',DESTEK_KANAL[d.kanal]||'',d.sipNo,(DESTEK_TUR[d.tur]||'').replace(/^\S+\s/,''),DESTEK_DURUM[d.durum]||'',d.urunDurum?DESTEK_URUN[d.urunDurum]:'',d.aciklama,d.urun,d.takip,d.takipSaat,d.not,zamanYaz(d.olusturma),d.cozum?zamanYaz(d.cozum):'']));
+  const rows = [['Müşteri','Telefon','Takip fişi','Kanal','Sipariş no','Konu','Durum','Ürün mağazaya','Açıklama','Ürün','Servis durumu','Servis yeri','Servise gönderildi','Servisten geldi','Servis sonucu','Servis ücret talebi','Servis yorumu','Dönülecek gün','Saat','Not','Açılış','Çözülme']]
+    .concat(veri.destek.slice().sort((a,b)=>b.olusturma-a.olusturma).map(d=>[d.musteri,d.telefon||'',d.fis||'',DESTEK_KANAL[d.kanal]||'',d.sipNo,(DESTEK_TUR[d.tur]||'').replace(/^\S+\s/,''),DESTEK_DURUM[d.durum]||'',d.urunDurum?DESTEK_URUN[d.urunDurum]:'',d.aciklama,d.urun,...(()=>{ const v = d.servis||{}; return [v.durum?DESTEK_SERVIS[v.durum].replace(/^\S+\s/,''):'', v.yer||'', v.gonderildi?zamanYaz(v.gonderildi):'', v.geldi?zamanYaz(v.geldi):'', v.sonuc?DESTEK_SONUC[v.sonuc]:'', v.ucret||'', v.yorum||'']; })(),d.takip,d.takipSaat,d.not,zamanYaz(d.olusturma),d.cozum?zamanYaz(d.cozum):'']));
   indir('ensar-destek-'+bugunISO()+'.csv','﻿'+rows.map(r=>r.map(s).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 }
 
@@ -4485,9 +4544,9 @@ function aramaYap(q){
     s.push({tur:'havale', baslik:h.kimden+' · '+TL(h.tutar), alt:[{bekliyor:'Bekleniyor',kismi:'Kısmen geldi',geldi:'Geldi',iptal:'İptal'}[d], h.aciklama].filter(Boolean).join(' · '), ac:()=>{ gorunum='havale'; veri.ayar.gorunum='havale'; havaleFiltre='tumu'; render(); havaleDuzenAc(h); }});
   });
   veri.destek.forEach(d=>{
-    const m = [d.musteri,d.sipNo,'#'+d.sipNo,d.urun,d.aciklama,d.not,d.fis,d.fis?'fiş '+d.fis:'',d.telefon,telRakam(d.telefon),DESTEK_KANAL[d.kanal],DESTEK_TUR[d.tur]].join(' ');
+    const m = [d.musteri,d.sipNo,'#'+d.sipNo,d.urun,d.aciklama,d.not,d.servis&&d.servis.yorum,d.servis&&d.servis.yer,d.fis,d.fis?'fiş '+d.fis:'',d.telefon,telRakam(d.telefon),DESTEK_KANAL[d.kanal],DESTEK_TUR[d.tur]].join(' ');
     if(!uyar(m)) return;
-    s.push({tur:'destek', baslik:d.musteri+(d.sipNo?' · #'+d.sipNo:''), alt:[d.fis?'🧾 Fiş '+d.fis:'', d.urunDurum?DESTEK_URUN[d.urunDurum]:'', DESTEK_DURUM[d.durum], DESTEK_KANAL[d.kanal], (DESTEK_TUR[d.tur]||'').replace(/^\S+\s/,''), d.aciklama].filter(Boolean).join(' · '), ac:()=>{ gorunum='destek'; veri.ayar.gorunum='destek'; destekFiltre='tumu'; render(); destekAc(d); }});
+    s.push({tur:'destek', baslik:d.musteri+(d.sipNo?' · #'+d.sipNo:''), alt:[d.fis?'🧾 Fiş '+d.fis:'', d.urun?'📦 '+d.urun.slice(0,40):'', d.servis&&d.servis.durum?DESTEK_SERVIS[d.servis.durum].replace(/^\S+\s/,''):'', d.urunDurum?DESTEK_URUN[d.urunDurum]:'', DESTEK_DURUM[d.durum], DESTEK_KANAL[d.kanal], (DESTEK_TUR[d.tur]||'').replace(/^\S+\s/,''), d.aciklama].filter(Boolean).join(' · '), ac:()=>{ gorunum='destek'; veri.ayar.gorunum='destek'; destekFiltre='tumu'; render(); destekAc(d); }});
   });
   veri.kisayollar.forEach(k=>{ const m = [k.baslik,k.grup,k.metin].join(' '); if(uyar(m)) s.push({tur:'kisayol', baslik:k.baslik, alt:aramaParca(k.metin,kelimeler), ac:()=>kisayolKopyala(k)}); });
   veri.notlar.forEach(n=>{ if(!uyar(n.metin)) return; const ilk = (n.metin||'').split('\n')[0];

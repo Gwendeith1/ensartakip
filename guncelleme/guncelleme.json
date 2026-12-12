@@ -1,17 +1,25 @@
 {
-  "surum": "1.27.2",
+  "surum": "1.28.0",
   "programSurum": "1.25.1",
   "tarih": "2026-12-12",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Cumartesi mesai bitişi artık 17:30: ana sayfadaki geri sayım, akşam uyarısı ve hatırlatmalar Cumartesi buna göre çalışıyor. Ayarlar → Mesai'den 'Cumartesi bitiş' değiştirilebilir."
+      "tip": "yeni",
+      "metin": "Destek'e servis süreci eklendi: ürün mağazaya gelince '🔧 Servise gönder' (nereye gittiği yazılır), dönünce '📥 Servisten geldi' ile sonuç (tamir edildi/edilmedi/değişim…), servisin ücret talebi ve servisin yorumu girilir; sonra '📤 Teslim edildi'."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Servisin yorumu kaydın altında tarihiyle görünür ve geçmişe aynen yazılır; ileride sorun çıkarsa 'servis bu yorumla gönderdi' diye bakılır. Serviste bekleyenler '🔧 Serviste' filtresinde, 14 günü geçen kırmızı."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Destek formunda ürün ayrı alan: sipariş no yazınca siparişteki ürün kendiliğinden gelir. Servisten gelince müşteriyi arama hatırlatması kurulur. Arama ve Excel (CSV) servis bilgilerini de kapsıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.27.2.ensar",
-    "sha256": "faa4944bf60a0345db9e12e196403e7f761df482b414be81a79766500a4af4ec",
-    "boyut": 909640
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.28.0.ensar",
+    "sha256": "ad032644a6d4dcf4f5cef9fea3c018087b4fb184781c8d57bcf2e5c2e8c3b9b6",
+    "boyut": 917824
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.25.1.exe",
