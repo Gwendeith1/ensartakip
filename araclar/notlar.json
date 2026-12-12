@@ -1,5 +1,3 @@
 [
-  {"tip": "yeni", "metin": "Destek'e servis süreci eklendi: ürün mağazaya gelince '🔧 Servise gönder' (nereye gittiği yazılır), dönünce '📥 Servisten geldi' ile sonuç (tamir edildi/edilmedi/değişim…), servisin ücret talebi ve servisin yorumu girilir; sonra '📤 Teslim edildi'."},
-  {"tip": "yeni", "metin": "Servisin yorumu kaydın altında tarihiyle görünür ve geçmişe aynen yazılır; ileride sorun çıkarsa 'servis bu yorumla gönderdi' diye bakılır. Serviste bekleyenler '🔧 Serviste' filtresinde, 14 günü geçen kırmızı."},
-  {"tip": "iyilesti", "metin": "Destek formunda ürün ayrı alan: sipariş no yazınca siparişteki ürün kendiliğinden gelir. Servisten gelince müşteriyi arama hatırlatması kurulur. Arama ve Excel (CSV) servis bilgilerini de kapsıyor."}
+  {"tip": "iyilesti", "metin": "Destek takip fişi numarasının başına yıl otomatik ekleniyor: 145 yazınca 26-145 olarak kaydedilir (2027'de 27-). Başına zaten yıl yazdıysan ikinci kez eklenmez; eski kayıtlar düzenlenince açıldığı yılın ön ekini alır."}
 ]

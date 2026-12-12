@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.28.1",
+    "tarih": "2026-12-12",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Destek takip fişi numarasının başına yıl otomatik ekleniyor: 145 yazınca 26-145 olarak kaydedilir (2027'de 27-). Başına zaten yıl yazdıysan ikinci kez eklenmez; eski kayıtlar düzenlenince açıldığı yılın ön ekini alır."
+      }
+    ]
+  },
+  {
     "surum": "1.28.0",
     "tarih": "2026-12-12",
     "notlar": [

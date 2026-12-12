@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.28.0">
+<meta name="ensar-surum" content="1.28.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1547,7 +1547,7 @@
       <div class="alan-t"><label>Konu</label><select id="dsTur"></select></div>
       <div class="alan-t tam"><label>Kısa açıklama</label><input id="dsAciklama" autocomplete="off" placeholder="Ne oldu, müşteri ne istiyor?"></div>
       <div class="alan-t tam"><label>Ürün</label><input id="dsUrun" autocomplete="off" placeholder="İsteğe bağlı"></div>
-      <div class="alan-t"><label>Takip fişi no</label><input id="dsFis" autocomplete="off" placeholder="Kağıt arıza fişinin numarası"></div>
+      <div class="alan-t"><label>Takip fişi no</label><input id="dsFis" autocomplete="off" placeholder="Fişin numarası · başına yıl eklenir (örn. 26-145)"></div>
       <div class="alan-t"><label>Telefon</label><input id="dsTel" autocomplete="off" inputmode="tel" placeholder="Müşterinin telefonu"></div>
       <div class="alan-t tam"><label>Ürün mağazaya</label><div class="tc" id="dsUrunC"></div></div>
       <div class="alan-t tam"><label>Servis süreci</label><div class="tc" id="dsServisC"></div></div>
@@ -3963,6 +3963,9 @@ function destekAramaKur(d){
   else { d.takip = sonrakiMesaiGunu(bugunISO()); d.takipSaat = m.bas; }
 }
 const telRakam = t => String(t||'').replace(/\D/g,'');
+// takip fişi no: başına kaydın yılı eklenir (2026 → "26-145"); yıl ön eki fişin kendi numarası değil, yalnızca yılı belli eder
+const fisYil = ms => String(new Date(ms||Date.now()).getFullYear()).slice(-2);
+function fisNo(v, ms){ v = String(v||'').trim().replace(/\s+/g,' '); if(!v) return ''; if(/^\d{2}-\S/.test(v)) return v; return fisYil(ms)+'-'+v.replace(/^-+/,''); }
 // ürün mağazaya gelince: müşteriyi aynı gün aramak için kısa süre sonra hatırlat (mesai bittiyse ertesi iş günü sabah)
 function destekUrunGeldi(d){
   d.urunDurum = 'geldi'; d.urunGeldi = Date.now(); if(d.durum==='cozuldu'){ d.durum = 'acik'; d.cozum = 0; } else if(d.durum==='donuldu') d.durum = 'acik';
@@ -3997,7 +4000,7 @@ function destekCiz(){
         <select id="dTur" title="Konu türü">${Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===dForm.tur?'selected':''}>${a}</option>`).join('')}</select>
       </div>
       <div class="hf-satir"><input id="dUrun" placeholder="Ürün (ne?)" autocomplete="off" value="${esc(dForm.urun||'')}" style="flex:1" title="Hangi ürün — sipariş no yazarsan siparişteki ürün kendiliğinden gelir"><input id="dAciklama" placeholder="Kısa açıklama (ne oldu, ne istiyor?)" autocomplete="off" value="${esc(dForm.aciklama)}" style="flex:2">
-        <input id="dFis" placeholder="Takip fişi no" autocomplete="off" value="${esc(dForm.fis)}" style="max-width:150px" title="Mağazada verilen kağıt arıza/takip fişinin numarası">
+        <input id="dFis" placeholder="Takip fişi no (${fisYil()}- eklenir)" autocomplete="off" value="${esc(dForm.fis)}" style="max-width:170px" title="Başına yıl otomatik eklenir (${fisYil()}-). Mağazada verilen kağıt arıza/takip fişinin numarası">
         <input id="dTel" placeholder="Telefon" autocomplete="off" inputmode="tel" value="${esc(dForm.telefon)}" style="max-width:160px"></div>
       <div class="hf-satir"><div class="tc" id="dTakip"></div><button type="button" class="chip ${dForm.urunBekle?'sec':''}" id="dUrunBekle" title="Ürün tamir/kontrol için mağazaya gelecek; gelince işaretlersin, program o gün aramanı hatırlatır">📦 Ürün bize gelecek</button><button class="btn btn-sari" id="dEkle">＋ Kayıt ekle</button></div>
       <div class="ds-ipucu" id="dSipBilgi"></div>
@@ -4041,7 +4044,7 @@ function destekEkle(){
   if(!musteri){ el('dMusteri').focus(); toast('Müşteri adını yaz'); return; }
   if(!aciklama){ el('dAciklama').focus(); toast('Kısa bir açıklama yaz'); return; }
   const sipNo = el('dSipNo').value.trim().replace(/^#/,'');
-  const d = {id:yeniId(), tur:el('dTur').value, kanal:el('dKanal').value, musteri, sipNo, urun:(el('dUrun')?el('dUrun').value.trim():''), aciklama, fis:el('dFis').value.trim(), telefon:el('dTel').value.trim(), urunDurum:dForm.urunBekle?'bekleniyor':'', urunGeldi:0, durum:'acik', takip:dForm.takip||'', takipSaat:dForm.takip?(dForm.takipSaat||''):'', not:'', olusturma:Date.now(), guncelleme:Date.now(), cozum:0, gecmis:[]};
+  const d = {id:yeniId(), tur:el('dTur').value, kanal:el('dKanal').value, musteri, sipNo, urun:(el('dUrun')?el('dUrun').value.trim():''), aciklama, fis:fisNo(el('dFis').value), telefon:el('dTel').value.trim(), urunDurum:dForm.urunBekle?'bekleniyor':'', urunGeldi:0, durum:'acik', takip:dForm.takip||'', takipSaat:dForm.takip?(dForm.takipSaat||''):'', not:'', olusturma:Date.now(), guncelleme:Date.now(), cozum:0, gecmis:[]};
   const x = destekSip(d); if(x && x.urun && !d.urun) d.urun = x.urun.slice(0,120); if(x && !d.telefon && x.telefon) d.telefon = x.telefon;
   log(d, 'Kayıt açıldı'+(d.fis?' · fiş '+d.fis:''));
   veri.destek.unshift(d); veri.ayar.sonKanal = d.kanal;
@@ -4169,8 +4172,9 @@ function destekKaydet(){
   if(dsDurum==='cozuldu' && d.durum!=='cozuldu') d.cozum = Date.now();
   if(dsDurum!=='cozuldu') d.cozum = 0;
   const urunOnce = d.urunDurum||'';
-  if(!yeni && (d.fis||'')!==el('dsFis').value.trim()) log(d, 'Fiş no: '+(el('dsFis').value.trim()||'silindi'));
-  Object.assign(d, {musteri, aciklama, kanal:el('dsKanal').value, tur:el('dsTur').value, sipNo:el('dsSipNo').value.trim().replace(/^#/,''), urun:el('dsUrun').value.trim(), fis:el('dsFis').value.trim(), telefon:el('dsTel').value.trim(), urunDurum:dsUrunD, not:el('dsNot').value.trim(), durum:dsDurum, takip:dsTakip.t, takipSaat:dsTakip.t?dsTakip.s:'', guncelleme:Date.now()});
+  const fisY = fisNo(el('dsFis').value, d.olusturma);
+  if(!yeni && (d.fis||'')!==fisY) log(d, 'Fiş no: '+(fisY||'silindi'));
+  Object.assign(d, {musteri, aciklama, kanal:el('dsKanal').value, tur:el('dsTur').value, sipNo:el('dsSipNo').value.trim().replace(/^#/,''), urun:el('dsUrun').value.trim(), fis:fisY, telefon:el('dsTel').value.trim(), urunDurum:dsUrunD, not:el('dsNot').value.trim(), durum:dsDurum, takip:dsTakip.t, takipSaat:dsTakip.t?dsTakip.s:'', guncelleme:Date.now()});
   if(dsUrunD==='geldi' && urunOnce!=='geldi') destekUrunGeldi(d);
   else if(dsUrunD!==urunOnce) log(d, DESTEK_URUN[dsUrunD]);
   // servis süreci
