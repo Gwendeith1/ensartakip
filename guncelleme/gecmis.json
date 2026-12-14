@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.31.1",
+    "tarih": "2026-12-14",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Windows 11 görünümü (Mica) kaldırıldı: pencerenin üst çubuğu ve küçült/büyüt/kapat düğmeleri görünmez oluyor, sol menünün rengi soluyordu. Pencere eski düz görünümüne döndü."
+      }
+    ]
+  },
+  {
     "surum": "1.31.0",
     "tarih": "2026-12-14",
     "notlar": [

@@ -1,4 +1,3 @@
 [
-  {"tip": "yeni", "metin": "Sol menünün altında güncelleme düğmesi: yeni sürüm çıkınca 'Güncelle' belirir; basınca çember dolarak indirir, sonra 'Yükle' olur; yüklenince bir sonraki sürüme kadar gizlenir. Ayarlar'daki yöntem de aynen duruyor."},
-  {"tip": "iyilesti", "metin": "Yeni sürüm 15 dakikada bir denetleniyor (yalnızca küçük sürüm dosyası okunur); indirme artık sen basınca başlıyor. Windows bildirimindeki 'Şimdi güncelle' indirip tek seferde kurar."}
+  {"tip": "duzeltme", "metin": "Windows 11 görünümü (Mica) kaldırıldı: pencerenin üst çubuğu ve küçült/büyüt/kapat düğmeleri görünmez oluyor, sol menünün rengi soluyordu. Pencere eski düz görünümüne döndü."}
 ]

@@ -209,7 +209,8 @@ const IKON = DISARI(path.join(__dirname, 'build', 'icon.png'));
 function pencereOlustur(gizli) {
   // Windows 11 (derleme 22000+): yarı saydam "Mica" pencere zemini; ayarlardan kapatılabilir (yeniden açılışta etkili)
   const win11 = win11Mi = process.platform === 'win32' && Number(String(require('os').release()).split('.')[2] || 0) >= 22000;
-  micaAcik = win11 && ayar.mica !== false && !TEST;
+  // Mica kaldırıldı (1.31.1): saydam zeminde Windows başlık çubuğu ve küçült/büyüt/kapat düğmeleri görünmez oldu, sol menü soldu
+  micaAcik = false; if (ayar.mica !== undefined) { delete ayar.mica; ayarKaydet(); }
   pencere = new BrowserWindow(Object.assign({
     width: 1400, height: 900, minWidth: 920, minHeight: 600, show: false,
     title: UYGULAMA_ADI, icon: IKON, backgroundColor: '#F2F2F0', autoHideMenuBar: true,

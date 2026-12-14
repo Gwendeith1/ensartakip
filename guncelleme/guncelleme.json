@@ -1,26 +1,22 @@
 {
-  "surum": "1.31.0",
-  "programSurum": "1.31.0",
+  "surum": "1.31.1",
+  "programSurum": "1.31.1",
   "tarih": "2026-12-14",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Sol menünün altında güncelleme düğmesi: yeni sürüm çıkınca 'Güncelle' belirir; basınca çember dolarak indirir, sonra 'Yükle' olur; yüklenince bir sonraki sürüme kadar gizlenir. Ayarlar'daki yöntem de aynen duruyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Yeni sürüm 15 dakikada bir denetleniyor (yalnızca küçük sürüm dosyası okunur); indirme artık sen basınca başlıyor. Windows bildirimindeki 'Şimdi güncelle' indirip tek seferde kurar."
+      "tip": "duzeltme",
+      "metin": "Windows 11 görünümü (Mica) kaldırıldı: pencerenin üst çubuğu ve küçült/büyüt/kapat düğmeleri görünmez oluyor, sol menünün rengi soluyordu. Pencere eski düz görünümüne döndü."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.31.0.ensar",
-    "sha256": "ba661e04f340b145e316de7925ec32be3449b6141a054a7eecd9b840d4876b23",
-    "boyut": 927279
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.31.1.ensar",
+    "sha256": "4fab26dd61c824e5e27910b148de62d0e78df565f75f636acd620d5807364486",
+    "boyut": 926264
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.31.0.exe",
-    "sha256": "c1321f44f1e94222cdc75dfde8f1bfa40d993955f55093160ccc1c6312832540",
-    "boyut": 74715159,
-    "programSurum": "1.31.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.31.1.exe",
+    "sha256": "e0f2dd7b9486ad82e7fabe34c89f18c671651c22ef4498c2807fad98ee54b582",
+    "boyut": 74720122,
+    "programSurum": "1.31.1"
   }
 }
