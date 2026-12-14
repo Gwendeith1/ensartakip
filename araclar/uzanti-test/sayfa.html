@@ -21,4 +21,6 @@ ${new URLSearchParams(location.search).get('ks')?`<div class="kart" style="width
   document.getElementById('kargo').addEventListener('click', ()=>{ window.__basildi++; });
   document.getElementById('menu').onclick = ()=>{ let m=document.getElementById('durumMenu'); if(m){m.remove();return;} m=document.createElement('ul'); m.id='durumMenu'; m.className='dropdown-menu'; m.style.cssText='position:fixed;top:120px;right:40px;background:#fff;border:1px solid #ccc;list-style:none;padding:6px;z-index:5'; m.innerHTML=['Onaylandı','Hazırlanıyor','Kargoya Verildi'].map(x=>'<li style="padding:6px 12px;cursor:pointer">'+x+'</li>').join(''); document.body.appendChild(m); m.querySelectorAll('li').forEach(li=>li.onclick=()=>{ document.getElementById('durum').textContent=li.textContent; window.__durum=li.textContent; m.remove(); }); };
 }, 400);
-</script></body></html>
+</script><script>/* ?gec=ms : "Sipariş Durumu" kutusu geç gelsin (gerçek IdeaSoft'ta sağ sütun geç yükleniyor) */
+(()=>{const g=+new URLSearchParams(location.search).get('gec'); if(!g) return; const iv=setInterval(()=>{const d=document.getElementById('durum'); if(!d) return; clearInterval(iv); const k=d.closest('.kart'); const yer=k.parentNode, sonraki=k.nextSibling; k.remove(); setTimeout(()=>yer.insertBefore(k, sonraki), g);},5);})();</script>
+</body></html>

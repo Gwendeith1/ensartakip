@@ -1,7 +1,4 @@
 [
-  {"tip": "yeni", "metin": "Sipariş sayfasında fatura bilgileri teslimat bilgilerinden farklıysa (ad ya da adres) kırmızı uyarı çıkar, iki adres yan yana gösterilir. Listede de '⚠ Fatura ≠ teslimat' çipi görünür."},
-  {"tip": "yeni", "metin": "Çıktısı alınmamış siparişi Hazırlanıyor yaparken durdurma ekranı gelir: Vazgeç, Yine de devam ya da 'Faturayı Logo'dan kestim' (çıktı ve fatura birlikte işaretlenir, durum değişir)."},
-  {"tip": "yeni", "metin": "'Faturalı, çıktı yok' uyarısında 'Logo'dan faturayla çıktı aldım' düğmesi."},
-  {"tip": "iyilesti", "metin": "Eklenti sipariş kartını ve liste etiketlerini daha hızlı gösteriyor (sipariş değişince kayıt hemen önbellekten çiziliyor)."},
-  {"tip": "duzeltme", "metin": "Logo kontrolü gerçek sütun adlarını (TARIH, ACIKLAMA, OZELKOD1 gibi) tanıyor; taslak faturalar karşılaştırılmıyor, süzülmüş listede yanlış 'faturasız' uyarısı azaltıldı."}
+  {"tip": "duzeltme", "metin": "Sipariş sayfasında eklenti kartı, sayfanın 'Sipariş Durumu' kutusunu beklemeden hemen çıkıyor (kutu geç yüklenince kart da saniyelerce gecikiyordu). Durum gelince kart kendiliğinden tazelenir."},
+  {"tip": "iyilesti", "metin": "Eklenti sayfaya daha erken takılıyor. Kartın altındaki küçük ⏱ satırı, kartın kaç saniyede geldiğini gösterir (yavaşlık olursa ekran görüntüsüyle gönder)."}
 ]

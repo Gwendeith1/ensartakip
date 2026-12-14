@@ -3,6 +3,8 @@
 (() => {
   const ENSAR_E = 'data:image/webp;base64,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';
   if (window.__ensarSiparis) return; window.__ensarSiparis = true;
+  // hız ölçümü (teşhis): sayfa açılışından karta kadar nerede zaman geçiyor
+  let ZM = { t0: 0, betik: performance.now(), url: location.href, bekle: '' };
   // uzantı güncellenince eski betiğin bıraktığı kutu/etiketler: temizle (yenisi çizecek)
   document.querySelectorAll('#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir,#ensar-asistan-kart,#ensar-asistan-stil2').forEach(e => e.remove());
   const canli = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
@@ -90,8 +92,10 @@
   function oku() {
     if (!document.body) return null;
     const metin = document.body.innerText || '', k = kucuk(metin);
-    if (!/ref\s*no\s*:/.test(k) || !k.includes('sipariş durumu')) return null;
-    const no = siparisNo(metin); if (!no) return null;
+    if (!/ref\s*no\s*:/.test(k)) { ZM.bekle = 'Ref No'; return null; }
+    // "Sipariş Durumu" kutusu sayfaya geç gelebiliyor: beklemeden oku, durum gelince kart tazelenir
+    if (!k.includes('sipariş durumu') && !/sepet detayı|kargo bilgisini|sipariş detayını/.test(k)) { ZM.bekle = 'sayfa içeriği'; return null; }
+    const no = siparisNo(metin); if (!no) { ZM.bekle = 'sipariş no'; return null; }
     const ref = ((/ref\s*no\s*:\s*([a-z0-9-]{4,})/.exec(k) || [])[1] || '').toUpperCase();
     const tarih = (/ref\s*no\s*:\s*[a-z0-9-]+\s*-\s*(\d{2}[./]\d{2}[./]\d{4}\s+\d{2}:\d{2}(?::\d{2})?)/.exec(k) || [])[1] || '';
     const tutar = ((/genel toplam\s*:?\s*([\d.,]+\s*tl)/.exec(k) || /kdv dahil\s*:?\s*([\d.,]+\s*tl)/.exec(k) || [])[1] || '').replace(/tl$/, 'TL');
@@ -154,7 +158,7 @@
       @media print{:host{display:none!important}}
       .r{font:600 13px/1.35 'Segoe UI',system-ui,sans-serif;background:#1E1E1E;color:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;cursor:pointer;border-bottom:3px solid #FFC20E;max-width:420px;user-select:none}
       .e{background:#FFC20E;color:#1E1E1E;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:900;flex:none}
-      .m b{color:#FFC20E} .m small{display:block;color:#bbb;font-weight:500;font-size:12px}
+      .m b{color:#FFC20E} .m small{display:block;color:#bbb;font-weight:500;font-size:12px} .m small.zm{color:#8a8a85!important;font-size:10.5px!important;margin-top:5px;font-weight:500}
       .p{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
       .bek{background:#E8833A;color:#fff} .ok{background:#2E9E5B;color:#fff} .gri{background:#555;color:#ddd}
       .r.k .m{display:none} .r.k{padding:4px}
@@ -282,6 +286,13 @@
     if (f) return `<span class="bl">🧾 Logo: <b>${kac2(m(f))}</b><button class="kop" data-t="${kac2(m(f))}">Kopyala</button></span>`;
     return `<span class="bl">🧾 Logo açıklaması: kargo firması belli değil, müşterinin seçtiğine bak <button class="kop" data-t="${kac2(m('dhl'))}">DHL</button><button class="kop" data-t="${kac2(m('aras'))}">Aras</button></span>`;
   }
+  function zmSatir() {
+    const sn = v => (v / 1000).toFixed(1).replace('.', ',');
+    if (!ZM.no) return `<small class="zm">⏱ bekleniyor: ${ZM.bekle || '…'}</small>`;
+    const p = [`okuma ${sn(ZM.oku - ZM.t0)}`]; if (ZM.betik) p.unshift(`betik ${sn(ZM.betik)}`);
+    if (ZM.kart) p.push(`kart ${sn(ZM.kart - ZM.t0)}`); if (ZM.prog) p.push(`program ${sn(ZM.prog)}`);
+    return `<small class="zm">⏱ ${p.join(' · ')} sn${ZM.bekle && ZM.oku - ZM.t0 > 1500 ? ' · bekledi: ' + ZM.bekle : ''}</small>`;
+  }
   function ciz(flas) {
     if (!kok) return;
     const r = govde.querySelector('.r'), m = govde.querySelector('.m');
@@ -290,7 +301,8 @@
     if (okunamadi) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan bu sayfayı okuyamadı</b><small>Sipariş numarası bulunamadı; bu sayfada çift çıktı kilidi çalışmıyor. Ekran görüntüsünü gönder.</small>`; return; }
     if (koptu) { r.classList.add('turuncu'); m.innerHTML = `<b>Ensar Asistan güncellendi</b><small>Yeni sürüm birkaç saniye içinde kendiliğinden yüklenir; bu kutu kalırsa sayfayı yenile (F5)</small>`; return; }
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
-    const s = sonKayit; if (!s) { m.innerHTML = '<b>Ensar Asistan</b><small>Sipariş okunuyor…</small>'; return; }
+    const s = sonKayit; if (!s) { m.innerHTML = '<b>Ensar Asistan</b><small>Sipariş okunuyor…</small>' + zmSatir(); return; }
+    if (ZM.no === s.no && !ZM.kart) ZM.kart = performance.now();
     const c = s.cikti || [];
     // tek kart düzeni: başlık + durum etiketi, 4 adımlı şerit (adı ve saatiyle), açıklama, bilgiler, düğmeler
     const d = satirDurum(s, { durum: s.durum || '' }), kg = s.kargo;
@@ -335,6 +347,7 @@
     else if (kg && kg.sorun) kart('kirmizi', kg.sorun, kac2(kg.durumK || '') + ' · Çözüldüyse uyarıyı kaldır.', ukBtn + araBtn);
     else if (kg && kg.teslim && !/teslim|tamamlan/i.test(s.durum || '')) kart('mavi', 'Teslim edildi', 'Kargo teslim edildi: durumu Teslim Edildi yap.', araBtn);
     else kart(d.r === 'kirmizi' ? 'kirmizi' : d.r === 'turuncu' ? 'turuncu' : d.r, d.dl || (c.length ? 'Çıktı alındı' : 'Çıktı alınmadı'), c.length ? '' : 'Yazdır düğmesine basınca çıktı kaydedilir.', araBtn);
+    m.insertAdjacentHTML('beforeend', zmSatir());
     kopBagla(m);
     const lc = m.querySelector('.lcik'); if (lc) lc.onclick = async e => { e.stopPropagation(); lc.disabled = true; lc.textContent = 'İşaretleniyor…'; const x = await gonder({ no: s.no, tur: 'cikti', buton: "Logo'dan fatura ile çıktı" }); if (!(x && x.ok)) { lc.disabled = false; lc.textContent = 'Kaydedilemedi, tekrar dene'; } else ciz(true); };
     const ab = m.querySelector('.arb'); if (ab) ab.onclick = e => { e.stopPropagation(); aramaFormAc(); };
@@ -374,7 +387,7 @@
   async function gonder(o, flas) {
     o.uz = SURUM; o.host = location.hostname;
     if (!kok) { rozetKur(); ciz(); }
-    const x = await yolla('/siparis', o);
+    const t1 = performance.now(); const x = await yolla('/siparis', o); if (o.tur === 'gorus' && ZM.no === o.no && !ZM.prog) ZM.prog = performance.now() - t1;
     baglanti = !!x.ok; yerel = !!x.yerel; bekleyen = x.bekleyen || 0; okunamadi = false;
     if (x.ok && x.veri) { sonKayit = x.veri; if (!x.yerel) sunucuNo = x.veri.no; }
     rozetKur(); ciz(flas);
@@ -878,13 +891,14 @@
   function tara() {
     // uzantı güncellendi/yeniden yüklendi: bu kopya artık çalışmasın (yenisi sekmeye takılır)
     if (!canli()) { clearInterval(zaman); try { gozcu.disconnect(); } catch (e) {} koptu = true; try { if (listeOzet) listeCiz(); else ciz(); } catch (e) {} return; }
+    if (location.href !== ZM.url) ZM = { t0: performance.now(), betik: 0, url: location.href, bekle: '' };
     try { doldurucu(); } catch (e) {} // pencere yalnızca görünürlüğü değişerek açılabilir: her turda bak (ön elemeli, hafif)
     if (!degisti && Date.now() - sonTam < 20000) return;
     degisti = false; sonTam = Date.now();
     const L = listeTablosu();
     if (L) { okunamadi = false; sonKayit = null; sonAnahtar = ''; listeTara(L); return; }
     if (listeAnahtar) { listeAnahtar = ''; listeOzet = null; } // listeKayit kalır: listeye dönünce etiketler beklemeden gelsin, sonra tazelenir
-    const s = oku(); if (s) sayfaOku = s;
+    const s = oku(); if (s) { sayfaOku = s; if (ZM.no !== s.no) { ZM.no = s.no; ZM.oku = performance.now(); ZM.kart = 0; ZM.prog = 0; } }
     if (!s) {
       // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin
       const k = kucuk(document.body ? document.body.innerText : '');

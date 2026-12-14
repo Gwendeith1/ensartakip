@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.32.1",
+    "tarih": "2026-12-14",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Sipariş sayfasında eklenti kartı, sayfanın 'Sipariş Durumu' kutusunu beklemeden hemen çıkıyor (kutu geç yüklenince kart da saniyelerce gecikiyordu). Durum gelince kart kendiliğinden tazelenir."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Eklenti sayfaya daha erken takılıyor. Kartın altındaki küçük ⏱ satırı, kartın kaç saniyede geldiğini gösterir (yavaşlık olursa ekran görüntüsüyle gönder)."
+      }
+    ]
+  },
+  {
     "surum": "1.32.0",
     "tarih": "2026-12-14",
     "notlar": [

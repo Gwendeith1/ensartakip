@@ -1,33 +1,21 @@
 {
-  "surum": "1.32.0",
+  "surum": "1.32.1",
   "programSurum": "1.32.0",
   "tarih": "2026-12-14",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Sipariş sayfasında fatura bilgileri teslimat bilgilerinden farklıysa (ad ya da adres) kırmızı uyarı çıkar, iki adres yan yana gösterilir. Listede de '⚠ Fatura ≠ teslimat' çipi görünür."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Çıktısı alınmamış siparişi Hazırlanıyor yaparken durdurma ekranı gelir: Vazgeç, Yine de devam ya da 'Faturayı Logo'dan kestim' (çıktı ve fatura birlikte işaretlenir, durum değişir)."
-    },
-    {
-      "tip": "yeni",
-      "metin": "'Faturalı, çıktı yok' uyarısında 'Logo'dan faturayla çıktı aldım' düğmesi."
+      "tip": "duzeltme",
+      "metin": "Sipariş sayfasında eklenti kartı, sayfanın 'Sipariş Durumu' kutusunu beklemeden hemen çıkıyor (kutu geç yüklenince kart da saniyelerce gecikiyordu). Durum gelince kart kendiliğinden tazelenir."
     },
     {
       "tip": "iyilesti",
-      "metin": "Eklenti sipariş kartını ve liste etiketlerini daha hızlı gösteriyor (sipariş değişince kayıt hemen önbellekten çiziliyor)."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Logo kontrolü gerçek sütun adlarını (TARIH, ACIKLAMA, OZELKOD1 gibi) tanıyor; taslak faturalar karşılaştırılmıyor, süzülmüş listede yanlış 'faturasız' uyarısı azaltıldı."
+      "metin": "Eklenti sayfaya daha erken takılıyor. Kartın altındaki küçük ⏱ satırı, kartın kaç saniyede geldiğini gösterir (yavaşlık olursa ekran görüntüsüyle gönder)."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.32.0.ensar",
-    "sha256": "f122d359ff595c1dd8f79876bdc698d06ddf0bb54ec75f78eb7eebc1ab68da49",
-    "boyut": 935555
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.32.1.ensar",
+    "sha256": "8980f886c34338d9b861aea91128eda2188c07ccd7edf44096b4800148d247a8",
+    "boyut": 937071
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.32.0.exe",
