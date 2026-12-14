@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.30.0",
+    "tarih": "2026-12-14",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Çift çıktı koruması sayfa yeni açıldığında devre dışı kalabiliyordu: eklenti siparişin kaydını almadan 'Kargo Bilgisini Yazdır'a basılırsa çıktı kontrolsüz geçiyordu. Artık yazdırma bekletilip çıktı geçmişi o an programa soruluyor; daha önce alınmışsa uyarı çıkıyor, alınmamışsa yazdırma kendiliğinden devam ediyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Program kapalıyken ya da yanıt vermezken kör yazdırma yerine 'Çıktı geçmişine bakılamadı' diye soruluyor; tarayıcıdaki son kayıtta önceki çıktı görünüyorsa yine uyarıyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Windows 11 görünümü (Mica): pencere zemini ve sol menü yarı saydam. Ayarlar → Program'dan kapatılabilir."
+      }
+    ]
+  },
+  {
     "surum": "1.29.0",
     "tarih": "2026-12-12",
     "notlar": [

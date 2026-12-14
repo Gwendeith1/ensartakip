@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.29.0">
+<meta name="ensar-surum" content="1.30.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1190,6 +1190,11 @@
 .stat .l,.grup-baslik,.kolon h3,.planlanmamis h3,.arsiv-gun h4,.alan-t label,.tc-et,.ky-menu-grup,.g-ic h4,.dg-onizleme-bas,.arama-grup,.sag-menu .sm-bas,.algi .et,.odak .ust,.gs-ozet span,.gs-ic h3,.rutin .rt-bas b,.oz-kutu span,.oz-tablo th,.sp-kutu span,.mg-et,.ana-say span,.kolon h4{text-transform:none!important;letter-spacing:0!important}
 .grup-baslik,.kolon h3,.planlanmamis h3,.gs-ic h3{font-size:13.5px!important}
 .odak .ust{letter-spacing:.2px!important}
+  /* Windows 11 Mica: zemin ve sol menü yarı saydam, kartlar/yazılar opak (okunurluk değişmez) */
+  html.mica, html.mica body{background:transparent}
+  html.mica body{background:rgba(237,238,234,.72)}
+  html.mica .yan{background:rgba(21,21,20,.80)}
+  html.mica header{background:rgba(237,238,234,.55)}
 </style>
 </head>
 <body>
@@ -5358,6 +5363,7 @@ async function ekAyarCiz(ic){
   ic.querySelectorAll('.ek-ayar').forEach(x=>x.remove());
   const div = document.createElement('div'); div.className = 'ek-ayar';
   div.innerHTML = `<div class="kart"><label class="anahtar"><input type="checkbox" id="pKurye" ${bi.kuryeUyari!==false?'checked':''}> <span><b>Kurye uyarısı</b><br><small style="color:var(--gri)">Hafta içi 15:00'te (Cumartesi 11:00) onaylanmış ama çıktısı ya da faturası eksik sipariş varsa tek bildirim.</small></span></label></div>
+    ${bi.win11 ? `<div class="kart"><label class="anahtar"><input type="checkbox" id="pMica" ${bi.micaAyar?'checked':''}> <span><b>Windows 11 görünümü (Mica)</b><br><small style="color:var(--gri)">Pencere zemini ve sol menü yarı saydam olur, masaüstü renkleri hafifçe görünür. Değişiklik program yeniden açılınca uygulanır.</small></span></label></div>` : ''}
     <div class="kart"><h4>IdeaSoft API <span style="font-weight:500;color:var(--gri);font-size:12.5px">— isteğe bağlı</span></h4>
       <p style="margin-bottom:8px">Program API olmadan da aynen çalışır; bağlantıyı istediğin an silebilirsin. Bilgiler yalnızca bu bilgisayarda saklanır. IdeaSoft'ta API kaydının <b>İzin Yönetimi</b>'nden <b>Sipariş</b> için Okuma/Yazma izni vermelisin.</p>
       ${a.kayitli ? `<label class="anahtar" style="margin-bottom:10px"><input type="checkbox" id="apiAcikK" ${a.acik?'checked':''}> <span><b>API açık</b><br><small style="color:var(--gri)">Kapatınca hiçbir API isteği yapılmaz, anahtar kayıtlı kalır; açınca kaldığı yerden devam eder.</small></span></label>` : ''}
@@ -5371,6 +5377,7 @@ async function ekAyarCiz(ic){
       <div id="apiSonuc" style="font-size:12.5px;color:var(--gri-koyu);margin-top:6px"></div></div>`;
   ic.appendChild(div);
   el('pKurye').onchange = e=>M.kuryeAyar(e.target.checked);
+  const pm = el('pMica'); if(pm) pm.onchange = async e=>{ await M.micaAyar(e.target.checked); toast('Program yeniden açılınca uygulanacak (tepsi simgesi → Çıkış, sonra yeniden aç)'); };
   const ak = el('apiAcikK'); if(ak) ak.onchange = async e=>{ await M.apiKaydet({acik:e.target.checked}); toast(e.target.checked?'IdeaSoft API açıldı':'IdeaSoft API kapatıldı — her şey elle çalışıyor'); ayarCiz(); };
   el('apiKaydet').onclick = async ()=>{ const o = {magaza: el('apiMagaza').value}; if(el('apiId').value.trim()) o.clientId = el('apiId').value; if(el('apiSecret').value.trim()) o.clientSecret = el('apiSecret').value; const once = await M.apiDurum(); const d = await M.apiKaydet(o); toast(once.bagli && !d.bagli ? 'Yeni anahtar kaydedildi — şimdi Bağlan\'a bas' : '✓ Kaydedildi — kutular güvenlik için boşaltıldı, anahtar kayıtlı'); ayarCiz(); };
   el('apiBaglanBtn').onclick = async ()=>{ const r = await M.apiBaglan(); el('apiSonuc').textContent = r.ok ? (r.chrome===false?'Chrome bulunamadı, varsayılan tarayıcıda açıldı — eklenti orada yoksa bağlantı tamamlanmaz. ':'Chrome\'da IdeaSoft açıldı: izin ver.')+' Sonra mağaza sayfasında "API bağlandı ✓" yazar (eklenti açık olmalı).' : r.hata; };
@@ -5571,6 +5578,7 @@ if(M && M.siparisler){
   if(M.logoKontrolSon) M.logoKontrolSon().then(r=>{ if(r){ LOGO_K = r; if(gorunum==='siparis') siparisCiz(); } });
   el('logoSimdi').onclick = logoSimdi;
   el('kontrolTaraBtn').onclick = kontrolTara;
+  if(M.bilgi) M.bilgi().then(b=>{ if(b && b.mica) document.documentElement.classList.add('mica'); }).catch(()=>{});
   if(M.apiSon) Promise.all([kontrolSayHesapla(), M.apiDurum().then(d=>{ API_D = d; })]).then(()=>{ if(gorunum==='siparis') siparisCiz(); });
   if(M.on){ M.on('api-kontrol', r=>{ API_K = r; KONTROL_SAY = r && r.sorunlar ? r.sorunlar.length : 0; if(el('kontrolPerde').classList.contains('acik')) kontrolCiz(); if(gorunum==='siparis') siparisCiz(); });
     M.on('api-ilerleme', p=>{ const b = el('apiUygulaBtn'); if(b && API_UYG) b.textContent = `Uygulanıyor… ${p.bitti}/${p.toplam}`; });

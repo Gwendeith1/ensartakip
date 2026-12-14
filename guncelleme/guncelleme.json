@@ -1,30 +1,30 @@
 {
-  "surum": "1.29.0",
-  "programSurum": "1.29.0",
-  "tarih": "2026-12-12",
+  "surum": "1.30.0",
+  "programSurum": "1.30.0",
+  "tarih": "2026-12-14",
   "notlar": [
     {
+      "tip": "duzeltme",
+      "metin": "Çift çıktı koruması sayfa yeni açıldığında devre dışı kalabiliyordu: eklenti siparişin kaydını almadan 'Kargo Bilgisini Yazdır'a basılırsa çıktı kontrolsüz geçiyordu. Artık yazdırma bekletilip çıktı geçmişi o an programa soruluyor; daha önce alınmışsa uyarı çıkıyor, alınmamışsa yazdırma kendiliğinden devam ediyor."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Program kapalıyken ya da yanıt vermezken kör yazdırma yerine 'Çıktı geçmişine bakılamadı' diye soruluyor; tarayıcıdaki son kayıtta önceki çıktı görünüyorsa yine uyarıyor."
+    },
+    {
       "tip": "yeni",
-      "metin": "Müşterinin siparişte seçtiği kargo firması (Sipariş Detayı → Kargo Firması) artık okunuyor: sipariş sayfası açılınca eklentiden, IdeaSoft API açıksa tüm son siparişler için API'den."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kargo eşleştirmesi seçilen firmayı kullanıyor: aynı ada hem Aras hem DHL gönderisi varsa seçilen firmanınki alınır ve emin olur; müşterinin seçmediği firmayla giden gönderi hiçbir zaman 'emin' sayılmaz, elle bakılır."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Logo fatura açıklaması kargo firmasını müşterinin seçiminden de biliyor (SHOP - DHL - …); IdeaSoft listesinde henüz kargoya verilmemiş siparişlerde '→ DHL' / '→ Aras' ile hangi firmayla gönderileceği görünüyor."
+      "metin": "Windows 11 görünümü (Mica): pencere zemini ve sol menü yarı saydam. Ayarlar → Program'dan kapatılabilir."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.29.0.ensar",
-    "sha256": "63d3e388d0560833683e39fb7eaa9eabdbbd185f8c6abec55bb49310cf269035",
-    "boyut": 919251
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.30.0.ensar",
+    "sha256": "876655665193cfa6b3692a3aae849af8659cf3bbea580f879393025e8d771018",
+    "boyut": 924288
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.29.0.exe",
-    "sha256": "9846a5fd43d06fa50756807f5a37c0a1b55ac4e5411a59cb05ad187ac1928a64",
-    "boyut": 74710150,
-    "programSurum": "1.29.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.30.0.exe",
+    "sha256": "58e103412ec5dd2ab5fe81845cd217b16600e5ae6bb56d5f7657f1a934c2f85f",
+    "boyut": 74741070,
+    "programSurum": "1.30.0"
   }
 }

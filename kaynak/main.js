@@ -177,15 +177,19 @@ async function guncellemeUygula() {
 }
 
 /* ---------------- pencere & tepsi ---------------- */
+let micaAcik = false, win11Mi = false;
 let pencere = null, tepsi = null;
 const DISARI = p => p.replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep);
 const IKON = DISARI(path.join(__dirname, 'build', 'icon.png'));
 function pencereOlustur(gizli) {
-  pencere = new BrowserWindow({
+  // Windows 11 (derleme 22000+): yarı saydam "Mica" pencere zemini; ayarlardan kapatılabilir (yeniden açılışta etkili)
+  const win11 = win11Mi = process.platform === 'win32' && Number(String(require('os').release()).split('.')[2] || 0) >= 22000;
+  micaAcik = win11 && ayar.mica !== false && !TEST;
+  pencere = new BrowserWindow(Object.assign({
     width: 1400, height: 900, minWidth: 920, minHeight: 600, show: false,
     title: UYGULAMA_ADI, icon: IKON, backgroundColor: '#F2F2F0', autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false }
-  });
+  }, micaAcik ? { backgroundMaterial: 'mica', backgroundColor: '#00000000' } : {}));
   pencere.removeMenu();
   pencere.loadFile(arayuz().yol);
   pencere.once('ready-to-show', () => { if (!gizli) { pencere.maximize(); pencere.show(); } });
@@ -1052,7 +1056,7 @@ function sunucuKur() {
     if (izinli) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); }
     // Uzantının okuma (GET) isteklerinde tarayıcı Origin göndermez; bunlara izin ver (yanıtı bir web sitesi zaten okuyamaz).
     // Yazma (POST) yalnızca uzantıdan.
-    const okuma = req.method === 'GET' && !origin && /^\/(durum|siparisler?|kargo-ozet)(\?|$)/.test(req.url || '');
+    const okuma = req.method === 'GET' && !origin && /^\/(durum|siparis|siparisler|kargo-ozet)(\?|$)/.test(req.url || ''); // (eski desen 'siparisler?' tek siparişi /siparis?no= kaçırıyordu)
     if (!izinli && !okuma) return json(403, { ok: false });
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     uzantiSon = Date.now();
@@ -1254,7 +1258,8 @@ function ipcKur() {
   ipcMain.handle('pano-izle', (e, b) => { ayar.panoIzle = !!b; ayarKaydet(); tepsiMenu(); if (b) panoIlkDurum(); return true; });
   ipcMain.handle('baslangic', (e, b) => { ayar.acilistaBaslat = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
   ipcMain.handle('acilis-goster', (e, b) => { ayar.acilistaGoster = !!b; ayarKaydet(); baslangicAyarla(); tepsiMenu(); return true; });
-  ipcMain.handle('bilgi', () => { const a = arayuz(); return { surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, acilistaGoster: ayar.acilistaGoster !== false, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus, gorevTus: ayar.gorevTus, kuryeUyari: ayar.kuryeUyari !== false }; });
+  ipcMain.handle('mica-ayar', (e, acik) => { ayar.mica = !!acik; ayarKaydet(); return ayar.mica; });
+  ipcMain.handle('bilgi', () => { const a = arayuz(); return { mica: micaAcik, win11: win11Mi, micaAyar: ayar.mica !== false, surum: app.getVersion(), arayuzSurum: a.surum, yama: !!a.yama, klasor: ayar.klasor, panoIzle: ayar.panoIzle, acilistaBaslat: ayar.acilistaBaslat, acilistaGoster: ayar.acilistaGoster !== false, kisayolTus: ayar.kisayolTus, notTus: ayar.notTus, gorevTus: ayar.gorevTus, kuryeUyari: ayar.kuryeUyari !== false }; });
   ipcMain.handle('guncelleme-yukle', async () => {
     const r = await dialog.showOpenDialog(pencere, { title: 'Güncelleme dosyasını seç', filters: [{ name: 'Ensar Asistan güncellemesi', extensions: ['ensar', 'html'] }], properties: ['openFile'] });
     if (r.canceled || !r.filePaths[0]) return { ok: false };

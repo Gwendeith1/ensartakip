@@ -916,6 +916,24 @@
     p.querySelector('.vaz').onclick = kapat;
     p.querySelector('.yine').onclick = () => { kapat(); izinli = b; dugmeyeBas(b); };
   }
+  let kontrolEdiliyor = false;
+  function kontrolBildir(metin) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483647;background:#1c1c1c;color:#fff;font:600 14px system-ui;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3)';
+    d.textContent = 'Ensar Asistan: ' + metin; (document.body || document.documentElement).appendChild(d); return d;
+  }
+  // program kapalı/yanıtsız ve tarayıcıda da kayıt yok: kör yazdırma yerine sor
+  function baglantiYokUyar(b, no) {
+    if (modalAcik) return; modalAcik = true;
+    const p = document.createElement('div'); p.id = 'ensar-asistan-modal';
+    const kok = p.attachShadow ? p.attachShadow({ mode: 'open' }) : p;
+    kok.innerHTML = `<style>.ar{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:2147483646;display:flex;align-items:center;justify-content:center;font:15px system-ui}.k{background:#fff;border-radius:18px;padding:22px 24px;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.k b{font-size:18px;display:block;margin-bottom:8px}.k p{color:#444;line-height:1.5;margin:0 0 16px}.a{display:flex;gap:10px;justify-content:flex-end}button{font:700 15px system-ui;border-radius:999px;padding:10px 20px;cursor:pointer}.y{background:#fff;color:#b3261e;border:2px solid #f1b9b2}.v{background:#1c1c1c;color:#FFC20E;border:0}</style><div class="ar"><div class="k"><b>Çıktı geçmişine bakılamadı</b><p>#${no} — Ensar Asistan programına ulaşılamadı (kapalı ya da açılıyor). Bu siparişin daha önce yazdırılıp yazdırılmadığını kontrol edemedim. Programı açıp tekrar dene ya da paketin hazırlanmadığından eminsen yazdır.</p><div class="a"><button class="y">Yine de yazdır</button><button class="v">Vazgeç</button></div></div></div>`;
+    document.documentElement.appendChild(p);
+    const kapat = () => { p.remove(); modalAcik = false; };
+    kok.querySelector('.v').onclick = kapat;
+    kok.querySelector('.y').onclick = () => { kapat(); izinli = b; dugmeyeBas(b); };
+    setTimeout(() => kok.querySelector('.v').focus(), 30);
+  }
   function ciftCiktiUyar(b, t, s, onceki) {
     if (modalAcik) return; modalAcik = true; rozetKur();
     const p = document.createElement('div'); p.className = 'perde';
@@ -942,13 +960,43 @@
     const t = temiz(b.innerText || b.textContent).replace(/^[^\p{L}\d(]+/u, '');
     if (!t || t.length > 60 || !/yazd[ıi]r|[çc][ıi]kt[ıi]/i.test(t)) return;
     const s = oku(); if (!s) return;
+    // çıktı geçmişine göre durdur: true dönerse uyarı açıldı, yazdırma yapılmaz
+    const engelle = k => {
+      if (!k) return false;
+      if (k.havale && k.havale.durum === 'bekliyor' && grup(t) === 'kargo') { havaleUyar(b, k); return true; }
+      const onceki = (k.cikti || []).filter(x => grup(x.b) === grup(t));
+      if (onceki.length) { ciftCiktiUyar(b, t, k, onceki); return true; }
+      const bd = (k.benzerDetay || []).filter(x => x.cikti);
+      if (bd.length && grup(t) === 'kargo' && !(k.cikti || []).length) { benzerUyar(b, k, bd); return true; }
+      return false;
+    };
     if (izinli === b) { izinli = null; }
     else if (sonKayit && sonKayit.no === s.no && baglanti) {
-      if (sonKayit.havale && sonKayit.havale.durum === 'bekliyor' && grup(t) === 'kargo') { e.preventDefault(); e.stopImmediatePropagation(); havaleUyar(b, sonKayit); return; }
-      const onceki = (sonKayit.cikti || []).filter(x => grup(x.b) === grup(t));
-      if (onceki.length) { e.preventDefault(); e.stopImmediatePropagation(); ciftCiktiUyar(b, t, sonKayit, onceki); return; }
-      const bd = (sonKayit.benzerDetay || []).filter(x => x.cikti);
-      if (bd.length && grup(t) === 'kargo' && !(sonKayit.cikti || []).length) { e.preventDefault(); e.stopImmediatePropagation(); benzerUyar(b, sonKayit, bd); return; }
+      if (engelle(sonKayit)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    } else {
+      // Sayfa yeni açıldı, kayıt henüz gelmedi (ya da başka siparişin kaydı duruyor): ESKİDEN tıklama kontrolsüz geçiyordu.
+      // Artık yazdırma bekletilir, çıktı geçmişi o an programa sorulur; temizse yazdırma kendiliğinden devam eder (tıklama 5 sn geçerli).
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (kontrolEdiliyor) return; kontrolEdiliyor = true;
+      const bil = kontrolBildir('Çıktı geçmişi kontrol ediliyor…');
+      (async () => {
+        try {
+          let k = null, ulasti = false;
+          // sayfanın her açılışta zaten gönderdiği "görüldü" bildirimi: kaydı (çıktı geçmişiyle) geri döndürür; eski programlarda da çalışır
+          const x = await Promise.race([yolla('/siparis', Object.assign({}, s, { uz: SURUM, host: location.hostname })), new Promise(r => setTimeout(() => r({ ok: false, zaman: true }), 3000))]);
+          if (x && x.ok && !x.yerel) { ulasti = true; k = x.veri || null; if (k && k.no === s.no) { sonKayit = k; baglanti = true; } }
+          else if (x && x.ok && x.veri) k = x.veri; // program kapalı: tarayıcıdaki kayıt
+          if (!ulasti) { // program yanıt vermedi: tarayıcıdaki son kayıtlara bak
+            try { const y = await chrome.storage.local.get('s:' + s.no); k = y['s:' + s.no] || null; } catch (er) {}
+            if (!k && listeKayit && listeKayit[s.no]) k = listeKayit[s.no];
+          }
+          bil.remove();
+          if (engelle(k)) return;
+          if (!ulasti && !(k && (k.cikti || []).length)) { baglantiYokUyar(b, s.no); return; }
+          izinli = b; dugmeyeBas(b);
+        } finally { kontrolEdiliyor = false; try { bil.remove(); } catch (er) {} }
+      })();
+      return;
     }
     if (Date.now() - sonFlas < 800) return; sonFlas = Date.now();
     gonder(Object.assign({ tur: 'cikti', buton: t }, s), true);

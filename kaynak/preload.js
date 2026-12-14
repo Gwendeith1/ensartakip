@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('ensar', {
   logoKontrol: () => ipcRenderer.invoke('logo-kontrol'),
   logoKontrolSon: () => ipcRenderer.invoke('logo-kontrol-son'),
   karne: () => ipcRenderer.invoke('karne'),
+  micaAyar: acik => ipcRenderer.invoke('mica-ayar', acik),
   kuryeAdaylar: () => ipcRenderer.invoke('kurye-adaylar'),
   kuryeAyar: acik => ipcRenderer.invoke('kurye-ayar', acik),
   desiUyari: () => ipcRenderer.invoke('desi-uyari'),
