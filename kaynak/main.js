@@ -133,33 +133,58 @@ async function indir(url, hedef, boyut, ilerle) {
 }
 // "Yeni sürüm hazır" Windows bildirimi: "Şimdi güncelle" düğmesi doğrudan kurar (arayüz önce kayıtları yazar), gövdeye tıklamak ayrıntıyı açar
 function guncellemeBildir() {
-  if (gDurum.durum !== 'hazir') return;
+  if (gDurum.durum !== 'hazir' && gDurum.durum !== 'var') return;
   const tam = gDurum.tur === 'tam';
-  bildir({ baslik: 'Yeni sürüm hazır: ' + (gDurum.surum || ''), metin: [(gDurum.notlar || []).slice(0, 2).map(n => '• ' + n.metin).join('\n'), tam ? 'Program kapanıp yeni sürümle açılır; kayıtların etkilenmez.' : 'Birkaç saniye sürer; kayıtların etkilenmez.'].filter(Boolean).join('\n'), gid: 'guncelleme', kalici: true, eylemler: ['guncelle'] });
+  bildir({ baslik: (gDurum.durum === 'var' ? 'Yeni sürüm var: ' : 'Yeni sürüm hazır: ') + (gDurum.surum || ''), metin: [(gDurum.notlar || []).slice(0, 2).map(n => '• ' + n.metin).join('\n'), tam ? 'Program kapanıp yeni sürümle açılır; kayıtların etkilenmez.' : 'Birkaç saniye sürer; kayıtların etkilenmez.'].filter(Boolean).join('\n'), gid: 'guncelleme', kalici: true, eylemler: ['guncelle'] });
 }
+// Denetim yalnızca sürüm bilgisini okur (küçük JSON). Yeni sürüm varsa "var" durumuna geçer ve sol menüde "Güncelle" düğmesi çıkar;
+// indirme kullanıcı basınca (ya da Ayarlar'dan elle denetimde / bildirimdeki "Şimdi güncelle" ile) başlar.
+let gBilgi = null;
 async function guncellemeKontrol(elle) {
   if (gKontrolde) return gDurum;
   if (gDurum.durum === 'hazir') { if (elle || Date.now() - (gDurum.ertelendi || 0) > 4 * 3600e3) { gYay({ goster: Date.now() }); if (!elle) guncellemeBildir(); } return gDurum; }
   gKontrolde = true;
-  gYay({ durum: 'kontrol', hata: '' });
+  const onceVar = gDurum.durum === 'var';
+  if (!onceVar) gYay({ durum: 'kontrol', hata: '' });
   try {
     const bilgi = await guncellemeBilgi();
     const mevcut = arayuz().surum;
-    if (!bilgi.surum || surumKarsilastir(bilgi.surum, mevcut) <= 0) { gYay({ durum: 'guncel', surum: mevcut, kontrol: Date.now() }); return gDurum; }
+    if (!bilgi.surum || surumKarsilastir(bilgi.surum, mevcut) <= 0) { gBilgi = null; gYay({ durum: 'guncel', surum: mevcut, kontrol: Date.now() }); return gDurum; }
     const tam = surumKarsilastir(bilgi.programSurum || '0', app.getVersion()) > 0;
     const paket = tam ? bilgi.kurulum : bilgi.arayuz;
     if (!paket || !paket.url) throw new Error('Güncelleme dosyası bulunamadı');
-    gYay({ durum: 'indiriliyor', surum: bilgi.surum, tarih: bilgi.tarih || '', notlar: bilgi.notlar || [], tur: tam ? 'tam' : 'arayuz', boyut: paket.boyut || 0, yuzde: 0, kontrol: Date.now() });
-    const hedef = path.join(app.getPath('temp'), 'ensar-guncelleme-' + bilgi.surum + (tam ? '.exe' : '.ensar'));
-    const tampon = await indir(paket.url, hedef, paket.boyut, y => gYay({ yuzde: y }));
-    const ozet = crypto.createHash('sha256').update(tampon).digest('hex');
-    if (paket.sha256 && ozet !== String(paket.sha256).toLowerCase()) throw new Error('İndirilen dosya doğrulanamadı, daha sonra tekrar denenecek');
-    gDosya = hedef;
-    gYay({ durum: 'hazir', yuzde: 100, goster: Date.now() });
-    guncellemeBildir();
+    gBilgi = bilgi;
+    if (!elle) {
+      const yeniSurum = !onceVar || gDurum.surum !== bilgi.surum;
+      gYay({ durum: 'var', surum: bilgi.surum, tarih: bilgi.tarih || '', notlar: bilgi.notlar || [], tur: tam ? 'tam' : 'arayuz', boyut: paket.boyut || 0, yuzde: 0, kontrol: Date.now(), hata: '' });
+      if (yeniSurum) guncellemeBildir();
+      return gDurum;
+    }
+    await guncellemeIndirIc(bilgi);
   } catch (e) {
-    gYay({ durum: 'hata', hata: String(e && e.message || e), kontrol: Date.now() });
+    gYay({ durum: onceVar && gBilgi ? 'var' : 'hata', hata: String(e && e.message || e), kontrol: Date.now() });
   } finally { gKontrolde = false; }
+  return gDurum;
+}
+async function guncellemeIndirIc(bilgi) {
+  const tam = surumKarsilastir(bilgi.programSurum || '0', app.getVersion()) > 0;
+  const paket = tam ? bilgi.kurulum : bilgi.arayuz;
+  gYay({ durum: 'indiriliyor', surum: bilgi.surum, tarih: bilgi.tarih || '', notlar: bilgi.notlar || [], tur: tam ? 'tam' : 'arayuz', boyut: paket.boyut || 0, yuzde: 0, kontrol: Date.now(), hata: '' });
+  const hedef = path.join(app.getPath('temp'), 'ensar-guncelleme-' + bilgi.surum + (tam ? '.exe' : '.ensar'));
+  const tampon = await indir(paket.url, hedef, paket.boyut, y => gYay({ yuzde: y }));
+  const ozet = crypto.createHash('sha256').update(tampon).digest('hex');
+  if (paket.sha256 && ozet !== String(paket.sha256).toLowerCase()) throw new Error('İndirilen dosya doğrulanamadı, daha sonra tekrar denenecek');
+  gDosya = hedef;
+  gYay({ durum: 'hazir', yuzde: 100, goster: 0 });
+}
+// sol menüdeki "Güncelle" düğmesi: bulunan sürümü indirir (bilgi yoksa baştan denetler)
+async function guncellemeIndir() {
+  if (gKontrolde) return gDurum;
+  if (gDurum.durum !== 'var' || !gBilgi) return guncellemeKontrol(true);
+  gKontrolde = true;
+  try { await guncellemeIndirIc(gBilgi); }
+  catch (e) { gYay({ durum: 'var', hata: String(e && e.message || e) }); }
+  finally { gKontrolde = false; }
   return gDurum;
 }
 async function guncellemeUygula() {
@@ -1269,6 +1294,7 @@ function ipcKur() {
   ipcMain.handle('cikis', () => { app.cikiliyor = true; app.quit(); });
   ipcMain.handle('guncelleme-durum', () => gDurum);
   ipcMain.handle('guncelleme-kontrol', () => guncellemeKontrol(true));
+  ipcMain.handle('guncelleme-indir', () => guncellemeIndir());
   ipcMain.handle('guncelleme-uygula', () => guncellemeUygula());
   ipcMain.handle('guncelleme-ertele', () => { gYay({ ertelendi: Date.now(), goster: 0 }); return true; });
   ipcMain.handle('yenilik-al', () => { const y = ayar.yenilik; if (y && y.surum === arayuz().surum) { delete ayar.yenilik; ayarKaydet(); return y; } return null; });
@@ -1380,7 +1406,7 @@ app.whenReady().then(() => {
   if (!TEST) setInterval(() => { try { kuryeZamanla(); } catch (e) {} }, 60000);
   if (!TEST) setInterval(() => { const h = new Date().getHours(); if (h >= 8 && h < 19 && new Date().getDay() !== 0) apiOtoTara(1000); }, 60 * 60000);
   tusKaydet();
-  if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 3 * 3600e3); }
+  if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
   if (TEST) { global.ensarTest = { apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }

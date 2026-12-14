@@ -1,30 +1,26 @@
 {
-  "surum": "1.30.0",
-  "programSurum": "1.30.0",
+  "surum": "1.31.0",
+  "programSurum": "1.31.0",
   "tarih": "2026-12-14",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Çift çıktı koruması sayfa yeni açıldığında devre dışı kalabiliyordu: eklenti siparişin kaydını almadan 'Kargo Bilgisini Yazdır'a basılırsa çıktı kontrolsüz geçiyordu. Artık yazdırma bekletilip çıktı geçmişi o an programa soruluyor; daha önce alınmışsa uyarı çıkıyor, alınmamışsa yazdırma kendiliğinden devam ediyor."
+      "tip": "yeni",
+      "metin": "Sol menünün altında güncelleme düğmesi: yeni sürüm çıkınca 'Güncelle' belirir; basınca çember dolarak indirir, sonra 'Yükle' olur; yüklenince bir sonraki sürüme kadar gizlenir. Ayarlar'daki yöntem de aynen duruyor."
     },
     {
       "tip": "iyilesti",
-      "metin": "Program kapalıyken ya da yanıt vermezken kör yazdırma yerine 'Çıktı geçmişine bakılamadı' diye soruluyor; tarayıcıdaki son kayıtta önceki çıktı görünüyorsa yine uyarıyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Windows 11 görünümü (Mica): pencere zemini ve sol menü yarı saydam. Ayarlar → Program'dan kapatılabilir."
+      "metin": "Yeni sürüm 15 dakikada bir denetleniyor (yalnızca küçük sürüm dosyası okunur); indirme artık sen basınca başlıyor. Windows bildirimindeki 'Şimdi güncelle' indirip tek seferde kurar."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.30.0.ensar",
-    "sha256": "876655665193cfa6b3692a3aae849af8659cf3bbea580f879393025e8d771018",
-    "boyut": 924288
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.31.0.ensar",
+    "sha256": "ba661e04f340b145e316de7925ec32be3449b6141a054a7eecd9b840d4876b23",
+    "boyut": 927279
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.30.0.exe",
-    "sha256": "58e103412ec5dd2ab5fe81845cd217b16600e5ae6bb56d5f7657f1a934c2f85f",
-    "boyut": 74741070,
-    "programSurum": "1.30.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.31.0.exe",
+    "sha256": "c1321f44f1e94222cdc75dfde8f1bfa40d993955f55093160ccc1c6312832540",
+    "boyut": 74715159,
+    "programSurum": "1.31.0"
   }
 }

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.30.0">
+<meta name="ensar-surum" content="1.31.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1195,6 +1195,13 @@
   html.mica body{background:rgba(237,238,234,.72)}
   html.mica .yan{background:rgba(21,21,20,.80)}
   html.mica header{background:rgba(237,238,234,.55)}
+  /* sol menü güncelleme düğmesi */
+  .yan .guncel-btn{border:0;cursor:pointer;min-height:38px}
+  .guncel-btn .g-ik{font-weight:900}
+  .guncel-btn.g-indiriliyor,.guncel-btn.g-kuruluyor{background:#2a2a28;color:var(--sari);animation:none;cursor:default}
+  .guncel-btn.g-hazir{background:#1E7A46;color:#fff}
+  .g-halka{flex:none} .g-halka.don{animation:gDon 1s linear infinite} @keyframes gDon{to{transform:rotate(360deg)}}
+  body.yan-dar .guncel-btn .gt{display:none}
 </style>
 </head>
 <body>
@@ -4346,10 +4353,26 @@ function isikKapat(){ el('isik').classList.remove('acik'); el('isik').innerHTML=
 let gDurum = {durum:'yok'}, gSonGoster = 0, gUyguluyor = false;
 const NOT_AD = {yeni:'Yeni', iyilesti:'İyileşti', duzeltme:'Düzeltme'};
 function boyutYaz(b){ b=+b||0; return b>=1048576 ? (b/1048576).toFixed(1).replace('.',',')+' MB' : Math.max(1,Math.round(b/1024))+' KB'; }
+// Sol menüde güncelleme düğmesi: Güncelle (indir) → dolan çember → Yükle → kurulunca bir sonraki sürüme kadar gizli
+function gHalka(yuzde, don){ const r = 8, c = 2*Math.PI*r, y = Math.max(0, Math.min(100, yuzde||0));
+  return `<svg class="g-halka ${don?'don':''}" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><circle cx="11" cy="11" r="${r}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="${don?c*0.3:c*y/100} ${c}" transform="rotate(-90 11 11)"/></svg>`; }
 function guncellemeRozet(){
   const b = el('guncelBtn'); if(!b) return;
-  b.hidden = gDurum.durum!=='hazir';
-  b.innerHTML = '⬆ '+esc(gDurum.surum||'')+' hazır';
+  const d = gDurum, du = gUyguluyor ? 'kuruluyor' : d.durum, sur = esc(d.surum||'');
+  const notlar = (d.notlar||[]).map(n=>'• '+n.metin).join('\n');
+  b.hidden = !['var','indiriliyor','hazir','kuruluyor'].includes(du);
+  b.className = 'guncel-btn g-'+du;
+  b.disabled = du==='indiriliyor' || du==='kuruluyor';
+  b.title = (du==='var' ? 'Yeni sürüm '+d.surum+' var — indirmek için tıkla' : du==='hazir' ? 'İndirildi — yüklemek için tıkla' : du==='indiriliyor' ? 'İndiriliyor…' : 'Kuruluyor…') + (notlar ? '\n\n'+notlar : '') + (d.hata ? '\n\n⚠ '+d.hata : '');
+  b.innerHTML = du==='var' ? `<span class="g-ik">⬆</span><span class="gt">Güncelle · ${sur}</span>`
+    : du==='indiriliyor' ? `${gHalka(d.yuzde)}<span class="gt">İndiriliyor %${d.yuzde||0}</span>`
+    : du==='hazir' ? `<span class="g-ik">✓</span><span class="gt">Yükle · ${sur}</span>`
+    : `${gHalka(0, true)}<span class="gt">${d.tur==='tam'?'Kuruluyor… yeniden açılacak':'Yükleniyor…'}</span>`;
+}
+async function guncelBtnTik(){
+  const du = gDurum.durum;
+  if(du==='var'){ const r = await M.guncellemeIndir(); if(r && r.durum==='var' && r.hata) toast('İndirilemedi: '+r.hata+' · Ayarlar\'dan da deneyebilirsin'); }
+  else if(du==='hazir') guncellemeSimdi();
 }
 function notlarHTML(notlar){
   if(!notlar || !notlar.length) return '<div class="g-not" style="color:var(--gri)">Küçük iyileştirmeler ve düzeltmeler.</div>';
@@ -4357,9 +4380,9 @@ function notlarHTML(notlar){
 }
 function guncellemeCiz(){
   const d = gDurum, k = el('guncellemeIc'); if(!k) return; k.dataset.tur = 'durum';
-  const indiriyor = d.durum==='indiriliyor', hazir = d.durum==='hazir', kuruluyor = d.durum==='kuruluyor' || gUyguluyor;
+  const indiriyor = d.durum==='indiriliyor', hazir = d.durum==='hazir', kuruluyor = d.durum==='kuruluyor' || gUyguluyor, varM = d.durum==='var';
   // indirme/kurulum yoksa (güncel, hata, denetleniyor) pencere donmuş gibi kalmasın: durumu yaz, kapatılabilir düğme göster
-  const bos = !indiriyor && !hazir && !kuruluyor;
+  const bos = !indiriyor && !hazir && !kuruluyor && !varM;
   if(bos){
     const guncel = d.durum!=='hata';
     k.innerHTML = `<div class="g-modal">
@@ -4374,10 +4397,10 @@ function guncellemeCiz(){
     return;
   }
   const durumMetni = kuruluyor ? (d.tur==='tam' ? 'Kuruluyor… program birkaç saniye içinde yeniden açılacak' : 'Güncelleniyor…')
-    : indiriyor ? `İndiriliyor… %${d.yuzde||0}` : hazir ? '✓ İndirildi, kuruluma hazır' : d.durum==='hata' ? '⚠ '+esc(d.hata||'Bir sorun oluştu') : '';
+    : varM ? 'Yeni sürüm var — "Şimdi güncelle" indirip kurar' : indiriyor ? `İndiriliyor… %${d.yuzde||0}` : hazir ? '✓ İndirildi, kuruluma hazır' : d.durum==='hata' ? '⚠ '+esc(d.hata||'Bir sorun oluştu') : '';
   k.innerHTML = `<div class="g-modal">
     <div class="g-bas"><div class="g-logo">E</div>
-      <div><div class="ust">${hazir||indiriyor||kuruluyor?'Yeni sürüm hazır':'Güncelleme'}</div><div class="ad">Ensar Asistan ${esc(d.surum||'')}</div></div>
+      <div><div class="ust">${varM?'Yeni sürüm var':hazir||indiriyor||kuruluyor?'Yeni sürüm hazır':'Güncelleme'}</div><div class="ad">Ensar Asistan ${esc(d.surum||'')}</div></div>
       <div class="eski">şu an<br><b>${esc(SURUM)}</b></div></div>
     <div class="g-ic"><h4>Bu sürümde neler var</h4>${notlarHTML(d.notlar)}</div>
     <div class="g-ilerleme">
@@ -4387,19 +4410,20 @@ function guncellemeCiz(){
     </div>
     <div class="g-dugmeler">
       <button class="btn btn-cizgi" id="gSonra" ${kuruluyor?'disabled':''}>Sonra hatırlat</button>
-      <button class="btn btn-sari" id="gSimdi" ${hazir&&!kuruluyor?'':'disabled style="opacity:.55;cursor:default"'}>${kuruluyor?'Güncelleniyor…':'⟳ Şimdi güncelle'}</button>
+      <button class="btn btn-sari" id="gSimdi" ${(hazir||varM)&&!kuruluyor?'':'disabled style="opacity:.55;cursor:default"'}>${kuruluyor?'Güncelleniyor…':'⟳ Şimdi güncelle'}</button>
     </div></div>`;
   el('gSonra').onclick = ()=>{ el('guncellemePerde').classList.remove('acik'); M.guncellemeErtele(); };
   el('gSimdi').onclick = ()=>guncellemeSimdi();
 }
 async function guncellemeSimdi(){
   {
+    if(gDurum.durum==='var'){ const r = await M.guncellemeIndir(); if(!r || r.durum!=='hazir'){ toast('İndirilemedi'+(r&&r.hata?': '+r.hata:'')); return; } gDurum = r; }
     if(gDurum.durum!=='hazir' || gUyguluyor) return;
     if(!el('guncellemePerde').classList.contains('acik')) guncellemePenceresiAc();
-    gUyguluyor = true; if(bekleyenJson){ clearTimeout(derinZaman); await derinKaydet(); }
+    gUyguluyor = true; guncellemeRozet(); if(bekleyenJson){ clearTimeout(derinZaman); await derinKaydet(); }
     guncellemeCiz();
     const r = await M.guncellemeUygula();
-    if(!r || !r.ok){ gUyguluyor = false; guncellemeCiz(); toast('Güncelleme uygulanamadı'); }
+    if(!r || !r.ok){ gUyguluyor = false; guncellemeCiz(); guncellemeRozet(); toast('Güncelleme uygulanamadı'); }
   };
 }
 function guncellemePenceresiAc(){ guncellemeCiz(); el('guncellemePerde').classList.add('acik'); }
@@ -4414,14 +4438,15 @@ function yeniliklerGoster(y){
 }
 function guncellemeDurumKarti(){
   const d = gDurum;
-  const nokta = d.durum==='hazir'||d.durum==='indiriliyor' ? 'sari' : d.durum==='hata' ? 'kirmizi' : '';
-  const metin = {yok:'Henüz denetlenmedi', kontrol:'Denetleniyor…', guncel:'Program güncel', indiriliyor:`Yeni sürüm (${d.surum}) indiriliyor… %${d.yuzde||0}`, hazir:`Yeni sürüm hazır: ${d.surum}`, kuruluyor:'Kuruluyor…', hata:'Denetlenemedi: '+(d.hata||'')}[d.durum] || '';
+  const nokta = d.durum==='hazir'||d.durum==='indiriliyor'||d.durum==='var' ? 'sari' : d.durum==='hata' ? 'kirmizi' : '';
+  const metin = {yok:'Henüz denetlenmedi', kontrol:'Denetleniyor…', guncel:'Program güncel', var:`Yeni sürüm var: ${d.surum}`, indiriliyor:`Yeni sürüm (${d.surum}) indiriliyor… %${d.yuzde||0}`, hazir:`Yeni sürüm hazır: ${d.surum}`, kuruluyor:'Kuruluyor…', hata:'Denetlenemedi: '+(d.hata||'')}[d.durum] || '';
   return `<div class="g-durum"><span class="nokta ${nokta}"></span><b>${esc(metin)}</b>${d.kontrol?`<span style="color:var(--gri);font-size:12.5px">Son denetim: ${zamanYaz(d.kontrol)}</span>`:''}</div>
-    <div class="satir" style="margin-top:10px">${d.durum==='hazir'?'<button class="btn btn-sari btn-kucuk" id="pGuncelGoster">Güncellemeyi yükle</button>':`<button class="btn btn-sari btn-kucuk" id="pDenetle" ${d.durum==='kontrol'||d.durum==='indiriliyor'?'disabled':''}>⟳ Güncellemeleri denetle</button>`}</div>`;
+    <div class="satir" style="margin-top:10px">${d.durum==='var'?'<button class="btn btn-sari btn-kucuk" id="pGuncelIndir">⬇ İndir ve yükle</button>':d.durum==='hazir'?'<button class="btn btn-sari btn-kucuk" id="pGuncelGoster">Güncellemeyi yükle</button>':`<button class="btn btn-sari btn-kucuk" id="pDenetle" ${d.durum==='kontrol'||d.durum==='indiriliyor'?'disabled':''}>⟳ Güncellemeleri denetle</button>`}</div>`;
 }
 function guncellemeKartBagla(){
   const a = el('pDenetle'); if(a) a.onclick = async ()=>{ a.disabled = true; a.textContent = 'Denetleniyor…'; const d = await M.guncellemeKontrol(); if(d.durum==='guncel') toast('Program güncel ('+SURUM+')'); else if(d.durum==='hata') toast('Denetlenemedi: '+d.hata); };
   const b = el('pGuncelGoster'); if(b) b.onclick = ()=>{ perdeKapat('ayarPerde'); guncellemePenceresiAc(); };
+  const gi = el('pGuncelIndir'); if(gi) gi.onclick = ()=>{ perdeKapat('ayarPerde'); guncellemePenceresiAc(); guncellemeSimdi(); };
 }
 
 /* ================= DEĞİŞKENLİ MESAJLAR ================= */
@@ -5737,7 +5762,7 @@ if(M){
   notSenkronPlanla();
   M.on('kisayol-kullanildi', id=>{ const k = veri.kisayollar.find(x=>x.id===id); if(k){ k.kullanim=(k.kullanim||0)+1; k.sonKullanim=Date.now(); kaydet(); } });
   kisayolSenkron();
-  el('guncelBtn').onclick = guncellemePenceresiAc;
+  el('guncelBtn').onclick = guncelBtnTik;
   const gGuncelle = d=>{
     gDurum = d || {durum:'yok'}; guncellemeRozet();
     const p = el('pGuncelDurum'); if(p){ p.innerHTML = guncellemeDurumKarti(); guncellemeKartBagla(); }

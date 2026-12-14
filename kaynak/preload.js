@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('ensar', {
   notTus: acc => ipcRenderer.invoke('not-tus', acc),
   guncellemeDurum: () => ipcRenderer.invoke('guncelleme-durum'),
   guncellemeKontrol: () => ipcRenderer.invoke('guncelleme-kontrol'),
+  guncellemeIndir: () => ipcRenderer.invoke('guncelleme-indir'),
   guncellemeUygula: () => ipcRenderer.invoke('guncelleme-uygula'),
   guncellemeErtele: () => ipcRenderer.invoke('guncelleme-ertele'),
   yenilikAl: () => ipcRenderer.invoke('yenilik-al'),

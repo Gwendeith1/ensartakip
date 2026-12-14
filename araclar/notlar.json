@@ -1,5 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Çift çıktı koruması sayfa yeni açıldığında devre dışı kalabiliyordu: eklenti siparişin kaydını almadan 'Kargo Bilgisini Yazdır'a basılırsa çıktı kontrolsüz geçiyordu. Artık yazdırma bekletilip çıktı geçmişi o an programa soruluyor; daha önce alınmışsa uyarı çıkıyor, alınmamışsa yazdırma kendiliğinden devam ediyor."},
-  {"tip": "iyilesti", "metin": "Program kapalıyken ya da yanıt vermezken kör yazdırma yerine 'Çıktı geçmişine bakılamadı' diye soruluyor; tarayıcıdaki son kayıtta önceki çıktı görünüyorsa yine uyarıyor."},
-  {"tip": "yeni", "metin": "Windows 11 görünümü (Mica): pencere zemini ve sol menü yarı saydam. Ayarlar → Program'dan kapatılabilir."}
+  {"tip": "yeni", "metin": "Sol menünün altında güncelleme düğmesi: yeni sürüm çıkınca 'Güncelle' belirir; basınca çember dolarak indirir, sonra 'Yükle' olur; yüklenince bir sonraki sürüme kadar gizlenir. Ayarlar'daki yöntem de aynen duruyor."},
+  {"tip": "iyilesti", "metin": "Yeni sürüm 15 dakikada bir denetleniyor (yalnızca küçük sürüm dosyası okunur); indirme artık sen basınca başlıyor. Windows bildirimindeki 'Şimdi güncelle' indirip tek seferde kurar."}
 ]

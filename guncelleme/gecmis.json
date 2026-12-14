@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.31.0",
+    "tarih": "2026-12-14",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Sol menünün altında güncelleme düğmesi: yeni sürüm çıkınca 'Güncelle' belirir; basınca çember dolarak indirir, sonra 'Yükle' olur; yüklenince bir sonraki sürüme kadar gizlenir. Ayarlar'daki yöntem de aynen duruyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Yeni sürüm 15 dakikada bir denetleniyor (yalnızca küçük sürüm dosyası okunur); indirme artık sen basınca başlıyor. Windows bildirimindeki 'Şimdi güncelle' indirip tek seferde kurar."
+      }
+    ]
+  },
+  {
     "surum": "1.30.0",
     "tarih": "2026-12-14",
     "notlar": [
