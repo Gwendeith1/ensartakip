@@ -401,6 +401,8 @@ function sipIsle(o) {
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
   al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40); al('kargoSecili', 40);
+  // fatura ≠ teslimat: sipariş sayfası okununca her seferinde güncellenir (düzeltilince işaret kalkar)
+  if (o.faturaAd !== undefined || o.teslimAdres !== undefined) { al('faturaAd', 120); al('faturaAdres', 300); al('teslimAdres', 300); if (o.faturaFark) s.faturaFark = String(o.faturaFark).slice(0, 20); else delete s.faturaFark; }
   if (s.kargoSecili) s.firmaSecili = FIRMA_KOD(s.kargoSecili);
   if (o.banka && typeof o.banka === 'object') s.banka = { ad: String(o.banka.ad || '').slice(0, 60), iban: String(o.banka.iban || '').replace(/\s/g, '').slice(0, 34) };
   let takipDegisti = false;
@@ -631,10 +633,14 @@ Gez $w 0
 }
 const tlSayi = t => { const m = String(t == null ? '' : t).replace(/[^\d,.-]/g, ''); if (!m) return null; const n = parseFloat(m.replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; };
 const tlYaz = n => n == null ? '?' : n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+// Logo'nun farklı listeleri aynı sütunu farklı yazıyor ("TARİH"/"TARIH", "AÇIKLAMA"/"ACIKLAMA", "ÖZELKOD 1"/"OZELKOD1"): hepsini tek ada indir
+const LOGO_SUTUN = { TARIH: 'TARİH', ACIKLAMA: 'AÇIKLAMA', OZELKOD1: 'ÖZELKOD 1', OZELKOD: 'ÖZELKOD', FATURATIPI: 'FATURA TIPI', CARIKODU: 'CARİ KODU', CARIUNVANI: 'CARİ ÜNVANI', BELGENO: 'BELGE NO', TOPLAMTUTAR: 'TOPLAM TUTAR', BAKIYE: 'BAKIYE' };
+const logoSutunNorm = k => String(k || '').replace(/[İIı]/g, 'I').replace(/[Çç]/g, 'C').replace(/[Ğğ]/g, 'G').replace(/[Öö]/g, 'O').replace(/[Şş]/g, 'S').replace(/[Üü]/g, 'U').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const logoSutun = k => LOGO_SUTUN[logoSutunNorm(k)] || k;
 function logoTablolar(v) {
   const fatura = [], cari = [];
   for (const t of (v.tablolar || [])) {
-    const K = t.sutun || [];
+    const K = (t.sutun || []).map(logoSutun);
     const nesne = satir => { const a = String(satir).replace(/;$/, '').split(';'); const o = {}; // satır değeri sonda ';' ile biter
       // bir değerin içinde ';' varsa (adres gibi) sütunlar kayar: o zaman sondaki sütunları sondan say
       const fazla = a.length - K.length;
@@ -659,7 +665,11 @@ async function logoKontrol(elle) {
     const bugun = KE.isoGun(Date.now()), dun = oncekiIsGunu(bugun);
     const gunler = elle ? [dun, bugun] : [dun];
     const S = sipYukle();
-    const web = fatura.filter(f => gunler.includes(trTarihIso(f['TARİH'])) && (/web/i.test(f['ÖZELKOD 1'] || '') || /^\s*shop/i.test(f['AÇIKLAMA'] || '')) && !/iade/i.test(f['FATURA TIPI'] || ''));
+    const webMi = f => /web|shop/i.test(f['ÖZELKOD 1'] || '') || /web|shop/i.test(f['ÖZELKOD'] || '') || /^\s*shop/i.test(f['AÇIKLAMA'] || '');
+    // entegrasyonun açtığı taslaklar (açıklaması henüz "SHOP - …" değil, fatura tipi boş) kesilmiş fatura değil: tutar/bakiye karşılaştırılmaz
+    const kesildi = f => /^\s*shop\s*-/i.test(f['AÇIKLAMA'] || '') || !!String(f['FATURA TIPI'] || '').trim();
+    const webGun = fatura.filter(f => gunler.includes(trTarihIso(f['TARİH'])) && webMi(f) && !/iade/i.test(f['FATURA TIPI'] || ''));
+    const web = webGun.filter(kesildi), taslak = webGun.length - web.length;
     const cariM = {}; cari.forEach(c => { if (c['CARİ KODU']) cariM[c['CARİ KODU']] = c; });
     const nolar = new Set();
     const satirlar = web.map(f => {
@@ -677,10 +687,19 @@ async function logoKontrol(elle) {
     const tarihler = fatura.map(f => trTarihIso(f['TARİH'])).filter(Boolean).sort(), sonLogo = tarihler[tarihler.length - 1] || '', ilkLogo = tarihler[0] || '';
     // listenin herhangi bir gününde faturası olan sipariş "faturasız" sayılmaz (fatura ertesi gün kesilmiş olabilir)
     const tumNo = new Set(nolar);
-    fatura.forEach(f => { if (!(/web/i.test(f['ÖZELKOD 1'] || '') || /^\s*shop/i.test(f['AÇIKLAMA'] || ''))) return; const n = ((f['AÇIKLAMA'] || '').match(/(\d{5,6})\s*$/) || [])[1] || ((f['BELGE NO'] || '').match(/(\d{5,6})/) || [])[1]; if (n) tumNo.add(n); });
-    const faturasiz = Object.values(S).filter(s => s && s.no && s.fatura && !s.fatura.ilkGorus && !s.fatura.el && !s.iptal && gunler.includes(KE.isoGun(s.fatura.z)) && (!ilkLogo || KE.isoGun(s.fatura.z) >= ilkLogo) && !tumNo.has(s.no)).map(s => ({ no: s.no, musteri: s.hesap || s.musteri || '', tutar: s.tutar || '' }));
+    fatura.forEach(f => { if (!webMi(f)) return; const n = ((f['AÇIKLAMA'] || '').match(/(\d{5,6})\s*$/) || [])[1] || ((f['BELGE NO'] || '').match(/(\d{5,6})/) || [])[1]; if (n) tumNo.add(n); });
+    // listede kontrol edilen günün hiç faturası yoksa (tarih aralığı/yanlış liste) herkesi 'faturasız' sayma: yalnızca uyar
+    // Liste süzülmüşse (ör. yalnızca gönderilmemiş faturalar) çoğu kesilmiş fatura görünmez: programda o gün faturalı sipariş sayısının yarısından azı listede varsa faturasız sayma
+    const progFaturali = Object.values(S).filter(s => s && s.no && s.fatura && !s.iptal && gunler.includes(KE.isoGun(s.fatura.z))).length;
+    const listedeGun = webGun.length;
+    const suzulmus = progFaturali >= 4 && listedeGun < progFaturali / 2;
+    const gunSatir = suzulmus ? 0 : web.length;
+    const faturasiz = !gunSatir ? [] : Object.values(S).filter(s => s && s.no && s.fatura && !s.fatura.ilkGorus && !s.fatura.el && !s.iptal && gunler.includes(KE.isoGun(s.fatura.z)) && (!ilkLogo || KE.isoGun(s.fatura.z) >= ilkLogo) && !tumNo.has(s.no)).map(s => ({ no: s.no, musteri: s.hesap || s.musteri || '', tutar: s.tutar || '' }));
     const uyari = [];
     if (sonLogo && sonLogo < gunler[gunler.length - 1]) uyari.push("Logo'daki Satış Faturaları listesi " + sonLogo + " tarihine kadar; Bitiş Tarihi'ni güncelleyip yenile.");
+    if (suzulmus) uyari.push("Logo'daki Satış Faturaları listesi süzülmüş görünüyor (" + gunler.join(', ') + ' için programda ' + progFaturali + ' faturalı sipariş var, listede ' + listedeGun + '): faturasız sipariş kontrolü yapılmadı. Listeyi filtresiz (tüm faturalar) açıp yenile.');
+    else if (!gunSatir) uyari.push("Logo'daki listede " + gunler.join(', ') + ' tarihli kesilmiş fatura görünmüyor: faturasız sipariş kontrolü yapılmadı. Satış Faturaları listesinin (tüm faturalar) tarih aralığını kontrol edip yenile.');
+    if (taslak) uyari.push(taslak + ' web siparişi Logo\'da henüz taslak (açıklama girilmemiş, fatura tipi boş): bunların tutarı ve bakiyesi kontrol edilmedi.');
     if (!cari.length) uyari.push("Cari Liste okunamadı: bakiyeler kontrol edilmedi (Cari Liste sekmesi açık ve dolu olmalı).");
     else if (satirlar.some(x => !x.bakiyeOkundu)) uyari.push("Bazı cariler Cari Liste'de görünmüyor: onların bakiyesi kontrol edilmedi.");
     const r = { z: Date.now(), elle: !!elle, gunler, satirlar, faturasiz, sorunSay: satirlar.filter(x => x.sorun.length).length + faturasiz.length, faturaOkunan: fatura.length, cariOkunan: cari.length, uyari, sure: v.sure || 0, yenilenen: v.yenilenen || 0 };

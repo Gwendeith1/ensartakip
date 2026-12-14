@@ -100,11 +100,22 @@
     const musteri = adGibi(alanOku(metin, ['adı soyadı', 'ad soyad'])) || adGibi(alanOku(metin, ['müşteri adı', 'müşteri adı soyadı', 'müşteri'], true));
     const telefon = alanOku(metin, ['cep telefonu', 'telefon']).replace(/[^\d+ ]/g, '').trim();
     // teslimat bölümü: kargo etiketindeki alıcı adı ve il (kargo eşleştirmesi için)
-    let alici = '', il = '';
+    let alici = '', il = '', teslimAdres = '', faturaAd = '', faturaAdres = '';
+    // adres birkaç satıra yayılır: etiketten sonra telefon/e-posta gibi bir sonraki etikete kadar topla
+    const adresAl = (bolum, etiketler) => {
+      const L = bolum.split('\n').map(temiz); const i = L.findIndex(x => etiketler.some(e => kucuk(x) === e || kucuk(x).startsWith(e + ' ') || kucuk(x).startsWith(e + ':') || kucuk(x).startsWith(e + '\t')));
+      if (i < 0) return ''; const out = []; const ilk = L[i].split(/\t|:/).slice(1).map(temiz).filter(Boolean).join(' '); if (ilk) out.push(ilk);
+      for (let j = i + 1; j < Math.min(i + 6, L.length); j++) { const t = L[j].replace(/^:\s*/, ''); if (!t) continue; if (/^(telefon|cep telefonu|e-?mail|e-?posta|vergi|tc|t\.c|adı soyadı|ad soyad|firma|posta kodu|fatura bilgileri|teslimat bilgileri)/i.test(t)) break; out.push(t); }
+      return temiz(out.join(' ')).slice(0, 300);
+    };
     const ti = k.indexOf('teslimat bilgileri');
+    // "Teslimat ve Fatura Bilgileri" başlığına değil, teslimattan sonraki "Fatura Bilgileri" bölümüne bak
+    const fbi = ti >= 0 ? k.indexOf('fatura bilgileri', ti + 10) : k.replace('teslimat ve fatura bilgileri', '#'.repeat(28)).indexOf('fatura bilgileri');
+    if (fbi >= 0) { let son = fbi + 1500; ['sipariş detayı', 'sepet detayı', 'hediye paketi'].forEach(e => { const x = k.indexOf(e, fbi + 10); if (x > fbi && x < son) son = x; }); const fb = metin.slice(fbi, son); faturaAd = alanOku(fb, ['adı soyadı', 'ad soyad', 'firma adı', 'ünvan']); faturaAdres = adresAl(fb, ['adres', 'fatura adresi']); }
     if (ti >= 0) {
       const fi = k.indexOf('fatura bilgileri', ti), bolum = metin.slice(ti, fi > ti ? fi : ti + 1500);
       alici = alanOku(bolum, ['adı soyadı', 'ad soyad']);
+      teslimAdres = adresAl(bolum, ['teslimat adresi', 'adres']);
       const adr = bolum.split('\n').map(temiz).find(x => /\/\s*t[üu]rkiye\s*$/i.test(x));
       if (adr) { const p = adr.split('/').map(temiz).filter(Boolean); if (p.length >= 3) il = p[p.length - 2]; }
     }
@@ -122,11 +133,18 @@
       const bi = k.indexOf('banka hesapları');
       if (bi >= 0) { const parca = metin.slice(bi, bi + 400); const ad = (/banka\s*:\s*([^\n-]+?)\s*-/i.exec(parca) || [])[1] || ''; const ib = (/TR\d{2}(?:\s?\d{4}){5}\s?\d{2}/i.exec(parca) || [])[0] || ''; if (ad || ib) banka = { ad: temiz(ad), iban: ib.replace(/\s/g, '').toUpperCase() }; }
     }
-    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili };
+    // fatura ile teslimat farklı mı (ad ya da adres): fatura keserken gözden kaçmasın
+    const adN = t => kucuk(t).replace(/[^a-zçğıöşü0-9]/g, '');
+    const adrN = t => kucuk(t).replace(/türkiye|turkiye/g, ' ').replace(/mahallesi|mahalle|\bmah\b\.?|\bmh\b\.?/g, ' mah ').replace(/caddesi|cadde|\bcad\b\.?|\bcd\b\.?/g, ' cad ').replace(/sokağı|sokak|\bsok\b\.?|\bsk\b\.?/g, ' sok ').replace(/numara|\bno\b/g, ' no ').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim().split(' ').filter(Boolean).sort().join(' ');
+    const fark = [];
+    if (alici && faturaAd && adN(alici) !== adN(faturaAd)) fark.push('ad');
+    if (teslimAdres && faturaAdres && adrN(teslimAdres) !== adrN(faturaAdres)) fark.push('adres');
+    const faturaFark = fark.join('+');
+    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
   }
 
   // ---------- sayfadaki küçük rozet ----------
-  let kok = null, govde = null, kucult = false, cakisKucuk = false, sonKayit = null, baglanti = true, yerel = false, bekleyen = 0, okunamadi = false, sonFlas = 0;
+  let sayfaOku = null, sunucuNo = '', kok = null, govde = null, kucult = false, cakisKucuk = false, sonKayit = null, baglanti = true, yerel = false, bekleyen = 0, okunamadi = false, sonFlas = 0;
   function rozetKur() {
     if (kok) return;
     const k = document.createElement('div'); k.id = 'ensar-asistan-rozet';
@@ -183,6 +201,7 @@
       /* detay kartı */
       .m{min-width:300px;max-width:440px}
       .ust2{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+      .ff{background:#FDE7E4;color:#7A1C12;border:2px solid #E5534B;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.ff b{color:#5c130b!important}.ff > b{display:block;font-size:13.5px;margin-bottom:2px;color:#B3261E!important}.ff .ffn{margin-top:3px;font-size:11.5px;opacity:.85}
       .ust2 b{font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
       .dl2{font:700 11.5px/1.6 'Segoe UI',system-ui,sans-serif;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e9e9e6}
       .dl2.yesil{border-color:rgba(110,210,150,.55);color:#9FE3B8} .dl2.turuncu{border-color:rgba(255,160,80,.6);color:#FFC48A} .dl2.kirmizi{border-color:rgba(255,107,91,.65);color:#FFB4A8} .dl2.mavi{border-color:rgba(130,170,255,.55);color:#B8CCFF}
@@ -290,7 +309,9 @@
         logoSatir(s, kac2),
         yerel ? `<span class="bl">💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ')' : ''}</span>` : ''
       ].filter(Boolean).join('');
-      m.innerHTML = `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
+      const ff = sayfaOku && sayfaOku.no === s.no && sayfaOku.faturaFark ? sayfaOku : (s.faturaFark ? s : null);
+      const ffHTML = ff ? `<div class="ff"><b>⚠ Fatura ile teslimat farklı</b>${/ad/.test(ff.faturaFark) ? `<div>Fatura adı: <b>${kac2(ff.faturaAd)}</b> · Teslimat: <b>${kac2(ff.alici)}</b></div>` : ''}${/adres/.test(ff.faturaFark) ? `<div>Fatura adresi: ${kac2(ff.faturaAdres)}</div><div>Teslimat adresi: ${kac2(ff.teslimAdres)}</div>` : ''}<div class="ffn">Faturayı keserken fatura bilgilerini, kargoyu teslimat adresine göre hazırla.</div></div>` : '';
+      m.innerHTML = ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
       kopBagla(m); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
     };
     const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
@@ -306,7 +327,7 @@
     else if (havaleBek && /onay bekliyor/i.test(s.durum || '')) kart('mavi', 'Havale bekleniyor', `Ödeme ${s.banka && s.banka.ad ? kac2(s.banka.ad) + ' hesabına ' : ''}gelince programda Havaleler → Geldi ile işaretle; sonra siparişi onayla.`, hBtn + araBtn);
     else if (havaleBek) kart('kirmizi', 'Havale onaylanmadı', `Sipariş "${kac2(s.durum)}" ama ödeme programda "Geldi" olarak işaretlenmedi. Para geldiyse programda işaretle; gelmediyse paketi hazırlama.`, hBtn + araBtn);
     else if (s.takipUyari) kart('kirmizi', 'Takip no başkasının', `${kac2(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${kac2(s.takipUyari.alici || '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt. Düzelttiysen uyarıyı kaldır.`, ukBtn + araBtn);
-    else if (CIKTISIZ(s)) kart('kirmizi', 'Faturalı, çıktı yok', `Durum "${kac2(s.durum)}" (${gunAdi(s.fatura.z)}), ama kargo bilgisi hiç yazdırılmadı. Paket hazırlandı mı kontrol et; etiketi yazdırınca uyarı kalkar.`, araBtn);
+    else if (CIKTISIZ(s)) kart('kirmizi', 'Faturalı, çıktı yok', `Durum "${kac2(s.durum)}" (${gunAdi(s.fatura.z)}), ama kargo bilgisi hiç yazdırılmadı. Paket hazırlandı mı kontrol et. Çıktıyı Logo'dan faturayla aldıysan aşağıdan işaretle.`, `<button class="git y lcik">🧾 Logo'dan faturayla çıktı aldım</button>` + araBtn);
     else if (s.faturaSor && !s.fatura && /kargo|teslim|tamamlan|gönderil|sevk/i.test(s.durum || '')) kart('kirmizi', 'Fatura kesildi mi?', `Durum Hazırlanıyor'a hiç geçmedi, bu yüzden fatura işaretlenmedi. Faturayı kestiysen bas; kesmediysen şimdi kes.`, fBtn + araBtn);
     else if (eskiBek) kart('kirmizi', 'Fatura kesilmedi', `Çıktısı ${gunAdi(c[0].z)} alındı, durum hâlâ "${kac2(s.durum || 'Onaylandı')}". Tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap ya da işaretle.`, fBtn + araBtn);
     else if (KARGO_BEK(s)) kart('turuncu', 'Kargoya verilmedi', `Faturası ${gunAdi(s.fatura.z)} kesildi, durum hâlâ "${kac2(s.durum)}". ${kg ? 'Takip numarası hazır: durumu Kargoya Verildi yap, numarayı yapıştır.' : 'Kargo takip bilgisini girip durumu Kargoya Verildi yap.'}`, araBtn);
@@ -315,6 +336,7 @@
     else if (kg && kg.teslim && !/teslim|tamamlan/i.test(s.durum || '')) kart('mavi', 'Teslim edildi', 'Kargo teslim edildi: durumu Teslim Edildi yap.', araBtn);
     else kart(d.r === 'kirmizi' ? 'kirmizi' : d.r === 'turuncu' ? 'turuncu' : d.r, d.dl || (c.length ? 'Çıktı alındı' : 'Çıktı alınmadı'), c.length ? '' : 'Yazdır düğmesine basınca çıktı kaydedilir.', araBtn);
     kopBagla(m);
+    const lc = m.querySelector('.lcik'); if (lc) lc.onclick = async e => { e.stopPropagation(); lc.disabled = true; lc.textContent = 'İşaretleniyor…'; const x = await gonder({ no: s.no, tur: 'cikti', buton: "Logo'dan fatura ile çıktı" }); if (!(x && x.ok)) { lc.disabled = false; lc.textContent = 'Kaydedilemedi, tekrar dene'; } else ciz(true); };
     const ab = m.querySelector('.arb'); if (ab) ab.onclick = e => { e.stopPropagation(); aramaFormAc(); };
     if (flas) { r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
   }
@@ -354,7 +376,7 @@
     if (!kok) { rozetKur(); ciz(); }
     const x = await yolla('/siparis', o);
     baglanti = !!x.ok; yerel = !!x.yerel; bekleyen = x.bekleyen || 0; okunamadi = false;
-    if (x.ok && x.veri) sonKayit = x.veri;
+    if (x.ok && x.veri) { sonKayit = x.veri; if (!x.yerel) sunucuNo = x.veri.no; }
     rozetKur(); ciz(flas);
     return x;
   }
@@ -576,6 +598,7 @@
       if (d.grup) (listeGrup[d.grup] ||= []).push(tr);
       if (!k && !d.dl) return;
       const cip = [];
+      if (k && k.faturaFark) cip.push(`<span class="ensar-fr" title="Fatura ile teslimat ${k.faturaFark === 'ad' ? 'adı' : k.faturaFark === 'adres' ? 'adresi' : 'adı ve adresi'} farklı: fatura keserken dikkat"><b class="fr" style="background:#E5534B;color:#fff">⚠ Fatura ≠ teslimat</b></span>`);
       if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${kg.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo'} · ${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala"><b class="fr ${kg.firma === 'dhl' ? 'dhl' : 'aras'}">${kg.firma === 'dhl' ? 'DHL' : 'Aras'}</b>${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
       else if (k && !k.firmaGirili && (k.firmaSecili === 'dhl' || k.firmaSecili === 'aras') && !/kargo|teslim|[iİ]ptal/i.test(durum)) cip.push(`<span class="ensar-fr" title="Müşterinin seçtiği kargo: bu firmayla gönder"><b class="fr ${k.firmaSecili}" style="opacity:.85">→ ${k.firmaSecili === 'dhl' ? 'DHL' : 'Aras'}</b></span>`);
       else if (k && k.firmaGirili) cip.push(`<span class="ensar-fr" title="Siparişe girilen kargo firması"><b class="fr ${/dhl/i.test(k.firmaGirili) ? 'dhl' : 'aras'}">${/dhl/i.test(k.firmaGirili) ? 'DHL' : /aras/i.test(k.firmaGirili) ? 'Aras' : kac(k.firmaGirili.slice(0, 10))}</b></span>`);
@@ -847,7 +870,7 @@
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
   const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-asistan-stil2');
-  let hemenZ = null; const hemen = () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, 120); };
+  let hemenZ = null; const hemen = () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, (kok && sonKayit) || listeOzet ? 60 : 20); }; // henüz bir şey gösterilmiyorsa daha çabuk bak
   const gozcu = new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet,#ensar-asistan-kart')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; hemen(); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   document.addEventListener('click', () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, 350); }, true); // tıklayınca açılan pencere için beklemeden bak
@@ -861,7 +884,7 @@
     const L = listeTablosu();
     if (L) { okunamadi = false; sonKayit = null; sonAnahtar = ''; listeTara(L); return; }
     if (listeAnahtar) { listeAnahtar = ''; listeOzet = null; } // listeKayit kalır: listeye dönünce etiketler beklemeden gelsin, sonra tazelenir
-    const s = oku();
+    const s = oku(); if (s) sayfaOku = s;
     if (!s) {
       // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin
       const k = kucuk(document.body ? document.body.innerText : '');
@@ -869,11 +892,15 @@
       if (benziyor) { okunamadi = true; rozetKur(); ciz(); sonAnahtar = 'okunamadi'; return; }
       if (kok) { kok.remove(); kok = null; sonKayit = null; } okunamadi = false; sonAnahtar = ''; return;
     }
-    const a = s.no + '|' + s.durum + '|' + (s.takipGirili || '') + '|' + (s.firmaGirili || '');
+    const a = s.no + '|' + s.durum + '|' + (s.takipGirili || '') + '|' + (s.firmaGirili || '') + '|' + (s.faturaFark || '');
     if (a === sonAnahtar) return;
     sonAnahtar = a;
     // başka siparişe geçildiyse eskisini gösterme: listeden bilinen hâli hemen çiz, program cevabıyla tazelenir
-    if (!sonKayit || sonKayit.no !== s.no) { const on = listeKayit[s.no]; sonKayit = on ? Object.assign({}, on, { durum: s.durum || on.durum }) : null; rozetKur(); ciz(); }
+    if (!sonKayit || sonKayit.no !== s.no) {
+      const on = listeKayit[s.no]; sonKayit = on ? Object.assign({}, on, { durum: s.durum || on.durum }) : null; rozetKur(); ciz();
+      // listede görülmemişse tarayıcıdaki son kaydı hemen göster (programın cevabı gelince tazelenir; servis çalışanını uyandırmayı beklemez)
+      if (!on) { const no = s.no; try { chrome.storage.local.get('s:' + no).then(y => { const k = y && y['s:' + no]; if (k && sunucuNo !== no && (!sonKayit || sonKayit.no !== no || !sonKayit.cikti)) { sonKayit = Object.assign({}, k, { durum: s.durum || k.durum }); ciz(); } }).catch(() => {}); } catch (e) {} }
+    }
     gonder(Object.assign({ tur: 'gorus' }, s));
   }
   const grup = t => { const k = kucuk(t); return k.includes('kargo') ? 'kargo' : k.includes('detay') ? 'detay' : k.includes('fatura') ? 'fatura' : 'diger'; };
@@ -1001,6 +1028,53 @@
     if (Date.now() - sonFlas < 800) return; sonFlas = Date.now();
     gonder(Object.assign({ tur: 'cikti', buton: t }, s), true);
   }, true);
+  // ---------- "Hazırlanıyor" yapılırken çıktı yoksa dur ----------
+  // Artık çıktı Logo'dan faturayla alınabiliyor: IdeaSoft'ta çıktı kaydı olmayan sipariş Hazırlanıyor yapılınca sor.
+  // Seçenekler: "Faturayı Logo'dan kestim" (çıktı + fatura birlikte işaretlenir, durum değişikliği sürer) · "Yine de devam" · "Vazgeç".
+  let hzSatir = { no: "", z: 0 };
+  window.addEventListener('click', e => { // listedeki satırın ⋮ menüsü sayfanın başka yerine açılabilir: son tıklanan satırı hatırla
+    try { const r = e.target && e.target.closest && e.target.closest('tr,[role=row]'); const et = r && r.querySelector('.ensar-etiket[data-no]'); if (et) hzSatir = { no: et.dataset.no, z: Date.now() }; } catch (x) {}
+  }, true);
+  let hzIzinli = null;
+  window.addEventListener('click', e => {
+    if (!canli()) return;
+    const b = e.target && e.target.closest && e.target.closest('li,button,a,[role=menuitem],[role=option],.dropdown-item,.ng-option');
+    if (!b || b.closest('#ensar-asistan-rozet,#ensar-asistan-kart,.ensar-etiket,#ensar-asistan-modal,thead,select,form[role=search]')) return;
+    if (!/^hazırlanıyor$/i.test(temiz(b.innerText || b.textContent || ''))) return;
+    if (hzIzinli === b) { hzIzinli = null; return; }
+    // hangi sipariş: detay sayfası ya da az önce tıklanan liste satırı
+    const d = oku(); let no = d && d.no, k = null;
+    if (no) k = sonKayit && sonKayit.no === no ? sonKayit : listeKayit[no];
+    else if (hzSatir.no && Date.now() - hzSatir.z < 15000) { no = hzSatir.no; k = listeKayit[no]; }
+    if (!no) return;
+    if (k && ((k.cikti || []).length || k.fatura || k.iptal)) return; // çıktısı/faturası zaten var
+    e.preventDefault(); e.stopImmediatePropagation();
+    hazirlaniyorSor(b, no, k || (d ? Object.assign({}, d) : { no }));
+  }, true);
+  function hazirlaniyorSor(b, no, k) {
+    if (modalAcik) return; modalAcik = true;
+    const p = document.createElement('div'); p.id = 'ensar-asistan-modal';
+    const kokM = p.attachShadow ? p.attachShadow({ mode: 'open' }) : p;
+    const ad = String(k.hesap || k.musteri || '').replace(/[<>&]/g, '');
+    kokM.innerHTML = `<style>.ar{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:2147483646;display:flex;align-items:center;justify-content:center;font:15px system-ui}.k{background:#fff;border-radius:18px;padding:22px 24px;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.k b.t{font-size:18px;display:block;margin-bottom:6px}.k p{color:#444;line-height:1.5;margin:0 0 14px}.a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}button{font:700 14px system-ui;border-radius:999px;padding:10px 16px;cursor:pointer}.kes{background:#1c1c1c;color:#FFC20E;border:0}.dev{background:#fff;color:#444;border:2px solid #ddd}.vaz{background:#fff;color:#b3261e;border:2px solid #f1b9b2}</style>
+      <div class="ar"><div class="k"><b class="t">Bu siparişin çıktısı alınmadı</b><p><b>#${String(no).replace(/[<>&]/g, '')}</b>${ad ? ' · ' + ad : ''}<br>Durumu Hazırlanıyor yapıyorsun ama programda çıktı kaydı yok. Faturayı Logo'dan kesip faturayla çıktı aldıysan "Faturayı Logo'dan kestim"e bas: çıktı ve fatura birlikte işaretlenir.</p>
+      <div class="a"><button class="vaz">Vazgeç</button><button class="dev">Yine de devam</button><button class="kes">🧾 Faturayı Logo'dan kestim</button></div></div></div>`;
+    document.documentElement.appendChild(p);
+    const kapat = () => { p.remove(); modalAcik = false; };
+    const devam = () => { kapat(); hzIzinli = b; dugmeyeBas(b); };
+    kokM.querySelector('.vaz').onclick = kapat;
+    kokM.querySelector('.dev').onclick = devam;
+    kokM.querySelector('.kes').onclick = async ev => {
+      const bt = ev.currentTarget; bt.disabled = true; bt.textContent = 'İşaretleniyor…';
+      const taban = { no, uz: SURUM, host: location.hostname };
+      await yolla('/siparis', Object.assign({}, taban, { tur: 'cikti', buton: "Logo'dan fatura ile çıktı" }));
+      const x = await yolla('/siparis', Object.assign({}, taban, { tur: 'fatura' }));
+      if (x && x.ok && x.veri) { if (sonKayit && sonKayit.no === no) sonKayit = x.veri; listeKayit[no] = x.veri; }
+      devam();
+      try { listeZaman = 0; listeAnahtar = ''; sonAnahtar = ''; degisti = true; hemen(); } catch (er) {}
+    };
+    setTimeout(() => kokM.querySelector('.kes').focus(), 30);
+  }
   try { chrome.runtime.onMessage.addListener(m => { if (m && m.ensarTazele === 'ideasoft' && canli()) { listeZaman = 0; listeAnahtar = ''; sonAnahtar = ''; degisti = true; hemen(); } }); } catch (e) {}
   const zaman = setInterval(() => { try { tara(); } catch (e) {} }, 1500);
   // sayfa açılınca beklemeden bak; IdeaSoft içeriği geç çizerse kısa aralıklarla tekrar dene

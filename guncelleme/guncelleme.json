@@ -1,22 +1,38 @@
 {
-  "surum": "1.31.1",
-  "programSurum": "1.31.1",
+  "surum": "1.32.0",
+  "programSurum": "1.32.0",
   "tarih": "2026-12-14",
   "notlar": [
     {
+      "tip": "yeni",
+      "metin": "Sipariş sayfasında fatura bilgileri teslimat bilgilerinden farklıysa (ad ya da adres) kırmızı uyarı çıkar, iki adres yan yana gösterilir. Listede de '⚠ Fatura ≠ teslimat' çipi görünür."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Çıktısı alınmamış siparişi Hazırlanıyor yaparken durdurma ekranı gelir: Vazgeç, Yine de devam ya da 'Faturayı Logo'dan kestim' (çıktı ve fatura birlikte işaretlenir, durum değişir)."
+    },
+    {
+      "tip": "yeni",
+      "metin": "'Faturalı, çıktı yok' uyarısında 'Logo'dan faturayla çıktı aldım' düğmesi."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Eklenti sipariş kartını ve liste etiketlerini daha hızlı gösteriyor (sipariş değişince kayıt hemen önbellekten çiziliyor)."
+    },
+    {
       "tip": "duzeltme",
-      "metin": "Windows 11 görünümü (Mica) kaldırıldı: pencerenin üst çubuğu ve küçült/büyüt/kapat düğmeleri görünmez oluyor, sol menünün rengi soluyordu. Pencere eski düz görünümüne döndü."
+      "metin": "Logo kontrolü gerçek sütun adlarını (TARIH, ACIKLAMA, OZELKOD1 gibi) tanıyor; taslak faturalar karşılaştırılmıyor, süzülmüş listede yanlış 'faturasız' uyarısı azaltıldı."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.31.1.ensar",
-    "sha256": "4fab26dd61c824e5e27910b148de62d0e78df565f75f636acd620d5807364486",
-    "boyut": 926264
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.32.0.ensar",
+    "sha256": "f122d359ff595c1dd8f79876bdc698d06ddf0bb54ec75f78eb7eebc1ab68da49",
+    "boyut": 935555
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.31.1.exe",
-    "sha256": "e0f2dd7b9486ad82e7fabe34c89f18c671651c22ef4498c2807fad98ee54b582",
-    "boyut": 74720122,
-    "programSurum": "1.31.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.32.0.exe",
+    "sha256": "1a4d28ecaf9f3efa48999aee3d17ae42e21227db5567776fa043acdeba6928ff",
+    "boyut": 74704901,
+    "programSurum": "1.32.0"
   }
 }
