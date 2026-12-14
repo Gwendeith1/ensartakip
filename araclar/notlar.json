@@ -1,3 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Sipariş sayfasında eklenti kartı bazen 20 saniye gecikiyordu: sayfa içeriği gizli çizilip sonra görünür olduğunda eklenti bunu fark etmiyordu. Artık sipariş adresi açılınca kart adresteki numarayla hemen çıkıyor, sayfa okunana kadar sık sık bakılıyor."}
+  {"tip": "yeni", "metin": "IdeaSoft API açıksa sipariş sayfası açılır açılmaz eklenti siparişi API'den alır: kart, sayfa daha yüklenmeden durum, müşteri, tutar ve müşterinin seçtiği kargo firmasıyla dolu gelir. Daha önce hiç görülmemiş siparişte de çalışır."},
+  {"tip": "iyilesti", "metin": "API kapalıysa ya da 2 saniyede cevap vermezse eklenti eskisi gibi sayfadan okur; elle sistem API'ye bağlı değil. Aynı sipariş 1 dakika içinde tekrar sorulmaz."}
 ]

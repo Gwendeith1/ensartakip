@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.33.0",
+    "tarih": "2026-12-14",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "IdeaSoft API açıksa sipariş sayfası açılır açılmaz eklenti siparişi API'den alır: kart, sayfa daha yüklenmeden durum, müşteri, tutar ve müşterinin seçtiği kargo firmasıyla dolu gelir. Daha önce hiç görülmemiş siparişte de çalışır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "API kapalıysa ya da 2 saniyede cevap vermezse eklenti eskisi gibi sayfadan okur; elle sistem API'ye bağlı değil. Aynı sipariş 1 dakika içinde tekrar sorulmaz."
+      }
+    ]
+  },
+  {
     "surum": "1.32.2",
     "tarih": "2026-12-14",
     "notlar": [

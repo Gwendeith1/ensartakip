@@ -288,9 +288,9 @@
   }
   function zmSatir() {
     const sn = v => (v / 1000).toFixed(1).replace('.', ',');
-    if (!ZM.no) return `<small class="zm">⏱ bekleniyor: ${ZM.bekle || '…'}</small>`;
+    if (!ZM.no) return `<small class="zm">⏱ sayfa bekleniyor (${ZM.bekle || '…'})${ZM.api ? ' · API ' + sn(ZM.api) + ' sn' : ''}</small>`;
     const p = [`okuma ${sn(ZM.oku - ZM.t0)}`]; if (ZM.betik) p.unshift(`betik ${sn(ZM.betik)}`);
-    if (ZM.kart) p.push(`kart ${sn(ZM.kart - ZM.t0)}`); if (ZM.prog) p.push(`program ${sn(ZM.prog)}`);
+    if (ZM.kart) p.push(`kart ${sn(ZM.kart - ZM.t0)}`); if (ZM.prog) p.push(`program ${sn(ZM.prog)}`); if (ZM.api) p.push(`API ${sn(ZM.api)}`);
     return `<small class="zm">⏱ ${p.join(' · ')} sn${ZM.bekle && ZM.oku - ZM.t0 > 1500 ? ' · bekledi: ' + ZM.bekle : ''}</small>`;
   }
   function ciz(flas) {
@@ -905,6 +905,8 @@
     const un = urlNo();
     // içerik henüz okunamıyorsa adresteki numarayla bilinen kaydı hemen göster
     if (un && !ZM.no && (!sonKayit || sonKayit.no !== un)) { const on = listeKayit[un]; if (on) { sonKayit = Object.assign({}, on); rozetKur(); ciz(); } else if (!ZM.stor) { ZM.stor = 1; try { chrome.storage.local.get('s:' + un).then(y => { const k = y && y['s:' + un]; if (k && !ZM.no && urlNo() === un && (!sonKayit || sonKayit.no !== un)) { sonKayit = Object.assign({}, k); rozetKur(); ciz(); } }).catch(() => {}); } catch (e) {} } }
+    // programa adresteki numarayı sor: API açıksa sipariş IdeaSoft'tan gelir, sayfa okunmadan kart dolar
+    if (un && ZM.sorulan !== un) { ZM.sorulan = un; const t1 = performance.now(); yolla('/siparis-url', { no: un, uz: SURUM, host: location.hostname }).then(x => { if (!x || !x.ok || !x.veri || urlNo() !== un) return; ZM.api = performance.now() - t1; listeKayit[un] = x.veri; if (!sonKayit || sonKayit.no !== un || !ZM.no) { sonKayit = Object.assign({}, x.veri, sayfaOku && sayfaOku.no === un && sayfaOku.durum ? { durum: sayfaOku.durum } : {}); rozetKur(); ciz(); } }).catch(() => {}); }
     const s = oku(); if (s) { sayfaOku = s; if (ZM.no !== s.no) { ZM.no = s.no; ZM.oku = performance.now(); ZM.kart = 0; ZM.prog = 0; } }
     if (!s) {
       // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin

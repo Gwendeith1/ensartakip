@@ -1,22 +1,26 @@
 {
-  "surum": "1.32.2",
-  "programSurum": "1.32.0",
+  "surum": "1.33.0",
+  "programSurum": "1.33.0",
   "tarih": "2026-12-14",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Sipariş sayfasında eklenti kartı bazen 20 saniye gecikiyordu: sayfa içeriği gizli çizilip sonra görünür olduğunda eklenti bunu fark etmiyordu. Artık sipariş adresi açılınca kart adresteki numarayla hemen çıkıyor, sayfa okunana kadar sık sık bakılıyor."
+      "tip": "yeni",
+      "metin": "IdeaSoft API açıksa sipariş sayfası açılır açılmaz eklenti siparişi API'den alır: kart, sayfa daha yüklenmeden durum, müşteri, tutar ve müşterinin seçtiği kargo firmasıyla dolu gelir. Daha önce hiç görülmemiş siparişte de çalışır."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "API kapalıysa ya da 2 saniyede cevap vermezse eklenti eskisi gibi sayfadan okur; elle sistem API'ye bağlı değil. Aynı sipariş 1 dakika içinde tekrar sorulmaz."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.32.2.ensar",
-    "sha256": "2a8b2728b69a7d9b991c9549c6315c0d1163240af984992da375e2d1abf41766",
-    "boyut": 938520
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.33.0.ensar",
+    "sha256": "29c1b9c18fe46e1c8200db6241328b12bc780bfdccb0ec2874cf4157c54e71de",
+    "boyut": 939693
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.32.0.exe",
-    "sha256": "1a4d28ecaf9f3efa48999aee3d17ae42e21227db5567776fa043acdeba6928ff",
-    "boyut": 74704901,
-    "programSurum": "1.32.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.33.0.exe",
+    "sha256": "83b78f1db305a2e285e8fba0674aa209ea116cf9313ec9e4883f411c7c73cd0e",
+    "boyut": 74712020,
+    "programSurum": "1.33.0"
   }
 }

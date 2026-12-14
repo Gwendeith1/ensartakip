@@ -903,6 +903,38 @@ function apiFirmaIsle(L) {
   return n;
 }
 const DURUM_TR = { approved: 'Onaylandı', being_prepared: 'Hazırlanıyor', fulfilled: 'Kargoya Verildi', delivered: 'Teslim Edildi', waiting_for_approval: 'Onay Bekliyor' };
+// Sipariş sayfası açılınca (eklenti adresteki numarayla sorar): API açıksa siparişi IdeaSoft'tan tek istekle al,
+// sayfa okunmadan kart dolu gelsin. API kapalı/hatalıysa yalnızca kayıtlı hâl döner (elle sistem API'ye bağlı değil).
+const API_SIP = {}; // no → sürmekte olan istek
+const apiTutar = v => { const n = Number(v); return isFinite(n) && n > 0 ? n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL' : ''; };
+async function apiSiparisGetir(no) {
+  const o = await apiIstek('GET', `/orders/${no}`);
+  if (!o || String(o.id) !== String(no)) return null;
+  const yer = v => v && typeof v === 'object' ? String(v.name || '') : String(v || '');
+  const kisi = a => a && typeof a === 'object' ? ((a.firstname || '') + ' ' + (a.surname || '')).trim() : '';
+  const sa = o.shippingAddress || null;
+  const urun = Array.isArray(o.orderItems) ? o.orderItems.map(x => x && (x.productName || x.name) ? String(x.productName || x.name) + (x.productQuantity > 1 ? ' x' + x.productQuantity : '') : '').filter(Boolean).join(' | ') : '';
+  const v = { musteri: ((o.customerFirstname || '') + ' ' + (o.customerSurname || '')).trim(), telefon: String(o.customerPhone || ''), alici: kisi(sa), il: sa ? yer(sa.location) : '', tutar: apiTutar(o.finalAmount), odeme: String(o.paymentTypeName || ''), kargoSecili: String(o.shippingCompanyName || '').slice(0, 40), urun };
+  if (DURUM_TR[o.status]) v.durum = DURUM_TR[o.status]; else if (/cancel/i.test(o.status || '')) v.durum = 'İptal Edildi';
+  const kod = String(o.shippingTrackingCode || '').replace(/\s/g, ''); if (kod) v.takipGirili = kod;
+  return v;
+}
+async function sipUrlIsle(o) {
+  const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
+  const S = sipYukle(), s = S[no];
+  if (!apiAcik() || (s && s.apiZ && Date.now() - s.apiZ < 60000)) return s ? Object.assign({}, benzerEkle(s)) : null;
+  try {
+    const is = API_SIP[no] || (API_SIP[no] = apiSiparisGetir(no).finally(() => { delete API_SIP[no]; }));
+    const v = await Promise.race([is, new Promise(r => setTimeout(() => r(undefined), 1800))]);
+    if (v) {
+      const once = s ? s.durum + '|' + (s.takipGirili || '') : '';
+      const r = sipIsle(Object.assign(v, { no, tur: 'api', host: o.host, uz: o.uz })); if (!r) return null;
+      r.apiZ = Date.now(); sipKaydet();
+      return Object.assign({}, benzerEkle(r), { apiDegisti: once !== r.durum + '|' + (r.takipGirili || '') });
+    }
+  } catch (e) { if (TEST) console.log('API URL HATA', e.message); }
+  const s2 = sipYukle()[no]; return s2 ? benzerEkle(s2) : null;
+}
 function apiAdayDegerlendir(o, s) {
   const no = String(o.id), kod = String(o.shippingTrackingCode || '').replace(/\s/g, ''), fr = FIRMA_KOD(o.shippingCompanyName);
   const g = s && s.kargo && (s.kargo.emin || s.kargo.onay) ? s.kargo : null;
@@ -1130,6 +1162,12 @@ function sunucuKur() {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 4096) req.destroy(); });
       req.on('end', async () => { try { json(200, await apiKod(JSON.parse(govde || '{}'))); } catch (e) { json(400, { ok: false }); } });
+      return;
+    }
+    if (req.method === 'POST' && u.pathname === '/siparis-url') {
+      let govde = '';
+      req.on('data', c => { govde += c; if (govde.length > 4096) req.destroy(); });
+      req.on('end', () => { let o; try { o = JSON.parse(govde || '{}'); } catch (e) { return json(400, { ok: false }); } if (!ideasoftMu(o)) return json(200, null); sipUrlIsle(o).then(v => json(200, v), () => json(200, null)); });
       return;
     }
     if (req.method === 'POST' && (u.pathname === '/siparis' || u.pathname === '/liste')) {
