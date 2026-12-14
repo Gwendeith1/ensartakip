@@ -883,14 +883,18 @@
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
   const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-asistan-stil2');
+  // sipariş sayfası adresi (/panel/orders/edit/123): içerik gelmeden de sipariş no bilinir
+  const urlNo = () => (/\/orders\/(?:edit|detail|show)\/(\d{3,12})/.exec(location.pathname) || [])[1] || '';
+  // bu adreste henüz sipariş okunamadıysa: sayfa gizli/yükleniyor olabilir (görünür olması yalnızca class/style değişimiyle olur)
+  const bekliyor = () => !!urlNo() && !ZM.no && performance.now() - ZM.t0 < 60000;
   let hemenZ = null; const hemen = () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, (kok && sonKayit) || listeOzet ? 60 : 20); }; // henüz bir şey gösterilmiyorsa daha çabuk bak
-  const gozcu = new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet,#ensar-asistan-kart')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; hemen(); } })
-    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  const gozcu = new MutationObserver(kay => { if (degisti) return; const bk = bekliyor(); if (kay.some(k => (k.type !== 'attributes' || bk) && !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet,#ensar-asistan-kart')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; hemen(); } })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] });
   document.addEventListener('click', () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, 350); }, true); // tıklayınca açılan pencere için beklemeden bak
   document.addEventListener('input', e => { if (!(e.target && e.target.closest && e.target.closest('.ensar-etiket'))) { degisti = true; hemen(); } }, true);
   function tara() {
     // uzantı güncellendi/yeniden yüklendi: bu kopya artık çalışmasın (yenisi sekmeye takılır)
-    if (!canli()) { clearInterval(zaman); try { gozcu.disconnect(); } catch (e) {} koptu = true; try { if (listeOzet) listeCiz(); else ciz(); } catch (e) {} return; }
+    if (!canli()) { clearInterval(zaman); clearInterval(zaman2); try { gozcu.disconnect(); } catch (e) {} koptu = true; try { if (listeOzet) listeCiz(); else ciz(); } catch (e) {} return; }
     if (location.href !== ZM.url) ZM = { t0: performance.now(), betik: 0, url: location.href, bekle: '' };
     try { doldurucu(); } catch (e) {} // pencere yalnızca görünürlüğü değişerek açılabilir: her turda bak (ön elemeli, hafif)
     if (!degisti && Date.now() - sonTam < 20000) return;
@@ -898,12 +902,16 @@
     const L = listeTablosu();
     if (L) { okunamadi = false; sonKayit = null; sonAnahtar = ''; listeTara(L); return; }
     if (listeAnahtar) { listeAnahtar = ''; listeOzet = null; } // listeKayit kalır: listeye dönünce etiketler beklemeden gelsin, sonra tazelenir
+    const un = urlNo();
+    // içerik henüz okunamıyorsa adresteki numarayla bilinen kaydı hemen göster
+    if (un && !ZM.no && (!sonKayit || sonKayit.no !== un)) { const on = listeKayit[un]; if (on) { sonKayit = Object.assign({}, on); rozetKur(); ciz(); } else if (!ZM.stor) { ZM.stor = 1; try { chrome.storage.local.get('s:' + un).then(y => { const k = y && y['s:' + un]; if (k && !ZM.no && urlNo() === un && (!sonKayit || sonKayit.no !== un)) { sonKayit = Object.assign({}, k); rozetKur(); ciz(); } }).catch(() => {}); } catch (e) {} } }
     const s = oku(); if (s) { sayfaOku = s; if (ZM.no !== s.no) { ZM.no = s.no; ZM.oku = performance.now(); ZM.kart = 0; ZM.prog = 0; } }
     if (!s) {
       // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin
       const k = kucuk(document.body ? document.body.innerText : '');
       const benziyor = k.includes('sipariş durumu') && /kargo bilgisini|sipariş detayını/.test(k);
       if (benziyor) { okunamadi = true; rozetKur(); ciz(); sonAnahtar = 'okunamadi'; return; }
+      if (bekliyor()) { okunamadi = false; if (kok) ciz(); return; } // sipariş adresi: içerik gelene dek bekle, kartı silme
       if (kok) { kok.remove(); kok = null; sonKayit = null; } okunamadi = false; sonAnahtar = ''; return;
     }
     const a = s.no + '|' + s.durum + '|' + (s.takipGirili || '') + '|' + (s.firmaGirili || '') + '|' + (s.faturaFark || '');
@@ -1091,6 +1099,7 @@
   }
   try { chrome.runtime.onMessage.addListener(m => { if (m && m.ensarTazele === 'ideasoft' && canli()) { listeZaman = 0; listeAnahtar = ''; sonAnahtar = ''; degisti = true; hemen(); } }); } catch (e) {}
   const zaman = setInterval(() => { try { tara(); } catch (e) {} }, 1500);
+  const zaman2 = setInterval(() => { try { if (bekliyor()) { degisti = true; tara(); } } catch (e) {} }, 250); // sipariş adresinde okunana dek sık bak (en fazla 60 sn)
   // sayfa açılınca beklemeden bak; IdeaSoft içeriği geç çizerse kısa aralıklarla tekrar dene
   [0, 250, 700].forEach(ms => setTimeout(() => { try { degisti = true; tara(); } catch (e) {} }, ms));
 })();

@@ -23,4 +23,6 @@ ${new URLSearchParams(location.search).get('ks')?`<div class="kart" style="width
 }, 400);
 </script><script>/* ?gec=ms : "Sipariş Durumu" kutusu geç gelsin (gerçek IdeaSoft'ta sağ sütun geç yükleniyor) */
 (()=>{const g=+new URLSearchParams(location.search).get('gec'); if(!g) return; const iv=setInterval(()=>{const d=document.getElementById('durum'); if(!d) return; clearInterval(iv); const k=d.closest('.kart'); const yer=k.parentNode, sonraki=k.nextSibling; k.remove(); setTimeout(()=>yer.insertBefore(k, sonraki), g);},5);})();</script>
+<style>.yuk #app{display:none}</style><script>/* ?gizli=ms : içerik çizilir ama gizli kalır, yalnızca class değişimiyle görünür olur */
+(()=>{const g=+new URLSearchParams(location.search).get('gizli'); if(!g) return; document.documentElement.classList.add('yuk'); setTimeout(()=>document.documentElement.classList.remove('yuk'), g);})();</script>
 </body></html>

@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.32.2",
+    "tarih": "2026-12-14",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Sipariş sayfasında eklenti kartı bazen 20 saniye gecikiyordu: sayfa içeriği gizli çizilip sonra görünür olduğunda eklenti bunu fark etmiyordu. Artık sipariş adresi açılınca kart adresteki numarayla hemen çıkıyor, sayfa okunana kadar sık sık bakılıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.32.1",
     "tarih": "2026-12-14",
     "notlar": [

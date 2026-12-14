@@ -1,21 +1,17 @@
 {
-  "surum": "1.32.1",
+  "surum": "1.32.2",
   "programSurum": "1.32.0",
   "tarih": "2026-12-14",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Sipariş sayfasında eklenti kartı, sayfanın 'Sipariş Durumu' kutusunu beklemeden hemen çıkıyor (kutu geç yüklenince kart da saniyelerce gecikiyordu). Durum gelince kart kendiliğinden tazelenir."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Eklenti sayfaya daha erken takılıyor. Kartın altındaki küçük ⏱ satırı, kartın kaç saniyede geldiğini gösterir (yavaşlık olursa ekran görüntüsüyle gönder)."
+      "metin": "Sipariş sayfasında eklenti kartı bazen 20 saniye gecikiyordu: sayfa içeriği gizli çizilip sonra görünür olduğunda eklenti bunu fark etmiyordu. Artık sipariş adresi açılınca kart adresteki numarayla hemen çıkıyor, sayfa okunana kadar sık sık bakılıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.32.1.ensar",
-    "sha256": "8980f886c34338d9b861aea91128eda2188c07ccd7edf44096b4800148d247a8",
-    "boyut": 937071
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.32.2.ensar",
+    "sha256": "2a8b2728b69a7d9b991c9549c6315c0d1163240af984992da375e2d1abf41766",
+    "boyut": 938520
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.32.0.exe",

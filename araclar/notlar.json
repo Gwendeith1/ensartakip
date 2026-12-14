@@ -1,4 +1,3 @@
 [
-  {"tip": "duzeltme", "metin": "Sipariş sayfasında eklenti kartı, sayfanın 'Sipariş Durumu' kutusunu beklemeden hemen çıkıyor (kutu geç yüklenince kart da saniyelerce gecikiyordu). Durum gelince kart kendiliğinden tazelenir."},
-  {"tip": "iyilesti", "metin": "Eklenti sayfaya daha erken takılıyor. Kartın altındaki küçük ⏱ satırı, kartın kaç saniyede geldiğini gösterir (yavaşlık olursa ekran görüntüsüyle gönder)."}
+  {"tip": "duzeltme", "metin": "Sipariş sayfasında eklenti kartı bazen 20 saniye gecikiyordu: sayfa içeriği gizli çizilip sonra görünür olduğunda eklenti bunu fark etmiyordu. Artık sipariş adresi açılınca kart adresteki numarayla hemen çıkıyor, sayfa okunana kadar sık sık bakılıyor."}
 ]
