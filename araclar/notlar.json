@@ -1,4 +1,3 @@
 [
-  {"tip": "yeni", "metin": "IdeaSoft API açıksa sipariş sayfası açılır açılmaz eklenti siparişi API'den alır: kart, sayfa daha yüklenmeden durum, müşteri, tutar ve müşterinin seçtiği kargo firmasıyla dolu gelir. Daha önce hiç görülmemiş siparişte de çalışır."},
-  {"tip": "iyilesti", "metin": "API kapalıysa ya da 2 saniyede cevap vermezse eklenti eskisi gibi sayfadan okur; elle sistem API'ye bağlı değil. Aynı sipariş 1 dakika içinde tekrar sorulmaz."}
+  {"tip": "duzeltme", "metin": "Bir siparişten ötekine geçerken eklenti ekranda kalan önceki siparişi yeni sipariş sanıyordu; kart siliniyor ve sayfa 20 saniye sonra okunuyordu. Artık adresteki sipariş numarası tutmayan ekran okunmuyor, kart beklemeden kalıyor."}
 ]

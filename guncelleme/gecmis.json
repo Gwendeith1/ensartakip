@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.33.1",
+    "tarih": "2026-12-15",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Bir siparişten ötekine geçerken eklenti ekranda kalan önceki siparişi yeni sipariş sanıyordu; kart siliniyor ve sayfa 20 saniye sonra okunuyordu. Artık adresteki sipariş numarası tutmayan ekran okunmuyor, kart beklemeden kalıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.33.0",
     "tarih": "2026-12-14",
     "notlar": [

@@ -886,7 +886,7 @@
   // sipariş sayfası adresi (/panel/orders/edit/123): içerik gelmeden de sipariş no bilinir
   const urlNo = () => (/\/orders\/(?:edit|detail|show)\/(\d{3,12})/.exec(location.pathname) || [])[1] || '';
   // bu adreste henüz sipariş okunamadıysa: sayfa gizli/yükleniyor olabilir (görünür olması yalnızca class/style değişimiyle olur)
-  const bekliyor = () => !!urlNo() && !ZM.no && performance.now() - ZM.t0 < 60000;
+  const bekliyor = () => { const u = urlNo(); return !!u && ZM.no !== u && performance.now() - ZM.t0 < 60000; };
   let hemenZ = null; const hemen = () => { clearTimeout(hemenZ); hemenZ = setTimeout(() => { try { tara(); } catch (e) {} }, (kok && sonKayit) || listeOzet ? 60 : 20); }; // henüz bir şey gösterilmiyorsa daha çabuk bak
   const gozcu = new MutationObserver(kay => { if (degisti) return; const bk = bekliyor(); if (kay.some(k => (k.type !== 'attributes' || bk) && !(k.target.closest && k.target.closest('.ensar-etiket,#ensar-asistan-rozet,#ensar-asistan-kart')) && !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; hemen(); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] });
@@ -904,10 +904,12 @@
     if (listeAnahtar) { listeAnahtar = ''; listeOzet = null; } // listeKayit kalır: listeye dönünce etiketler beklemeden gelsin, sonra tazelenir
     const un = urlNo();
     // içerik henüz okunamıyorsa adresteki numarayla bilinen kaydı hemen göster
-    if (un && !ZM.no && (!sonKayit || sonKayit.no !== un)) { const on = listeKayit[un]; if (on) { sonKayit = Object.assign({}, on); rozetKur(); ciz(); } else if (!ZM.stor) { ZM.stor = 1; try { chrome.storage.local.get('s:' + un).then(y => { const k = y && y['s:' + un]; if (k && !ZM.no && urlNo() === un && (!sonKayit || sonKayit.no !== un)) { sonKayit = Object.assign({}, k); rozetKur(); ciz(); } }).catch(() => {}); } catch (e) {} } }
+    if (un && ZM.no !== un && (!sonKayit || sonKayit.no !== un)) { const on = listeKayit[un]; if (on) { sonKayit = Object.assign({}, on); rozetKur(); ciz(); } else if (!ZM.stor) { ZM.stor = 1; try { chrome.storage.local.get('s:' + un).then(y => { const k = y && y['s:' + un]; if (k && !ZM.no && urlNo() === un && (!sonKayit || sonKayit.no !== un)) { sonKayit = Object.assign({}, k); rozetKur(); ciz(); } }).catch(() => {}); } catch (e) {} } }
     // programa adresteki numarayı sor: API açıksa sipariş IdeaSoft'tan gelir, sayfa okunmadan kart dolar
-    if (un && ZM.sorulan !== un) { ZM.sorulan = un; const t1 = performance.now(); yolla('/siparis-url', { no: un, uz: SURUM, host: location.hostname }).then(x => { if (!x || !x.ok || !x.veri || urlNo() !== un) return; ZM.api = performance.now() - t1; listeKayit[un] = x.veri; if (!sonKayit || sonKayit.no !== un || !ZM.no) { sonKayit = Object.assign({}, x.veri, sayfaOku && sayfaOku.no === un && sayfaOku.durum ? { durum: sayfaOku.durum } : {}); rozetKur(); ciz(); } }).catch(() => {}); }
-    const s = oku(); if (s) { sayfaOku = s; if (ZM.no !== s.no) { ZM.no = s.no; ZM.oku = performance.now(); ZM.kart = 0; ZM.prog = 0; } }
+    if (un && ZM.sorulan !== un) { ZM.sorulan = un; const t1 = performance.now(); yolla('/siparis-url', { no: un, uz: SURUM, host: location.hostname }).then(x => { if (!x || !x.ok || !x.veri || urlNo() !== un) return; ZM.api = performance.now() - t1; listeKayit[un] = x.veri; if (!sonKayit || sonKayit.no !== un || ZM.no !== un) { sonKayit = Object.assign({}, x.veri, sayfaOku && sayfaOku.no === un && sayfaOku.durum ? { durum: sayfaOku.durum } : {}); rozetKur(); ciz(); } }).catch(() => {}); }
+    // SPA geçişinde adres yeni siparişi gösterirken sayfada bir süre ÖNCEKİ sipariş durur: onu yeni sipariş sanma
+    let s = oku(); if (s && un && s.no !== un) { ZM.bekle = 'önceki sipariş ekranda'; s = null; }
+    if (s) { sayfaOku = s; if (ZM.no !== s.no) { ZM.no = s.no; ZM.oku = performance.now(); ZM.kart = 0; ZM.prog = 0; } }
     if (!s) {
       // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin
       const k = kucuk(document.body ? document.body.innerText : '');
