@@ -721,34 +721,42 @@ let logoSonDeneme = 0;
 // Hafif: yalnızca Logo Asistan süreçlerinin pencere başlıklarına bakar (Win32 EnumWindows, saniyede bir); Logo'ya dokunmaz, tıklamaz.
 const LOGO_IZLE_PS = `
 param([int]$ana = 0)
-$ErrorActionPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+try {
 Add-Type -TypeDefinition @"
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
-public static class EnsarPencere {
+public static class EnsarPencere2 {
   public delegate bool Gez(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(Gez f, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
-  public static List<string> Basliklar(HashSet<uint> pid) {
+  public static List<string> Hepsi() {
     var l = new List<string>();
-    EnumWindows((h, x) => { if (!IsWindowVisible(h)) return true; uint p; GetWindowThreadProcessId(h, out p); if (!pid.Contains(p)) return true;
-      var sb = new StringBuilder(1024); GetWindowText(h, sb, 1024); var t = sb.ToString(); if (t.Length > 0) l.Add(t); return true; }, IntPtr.Zero);
+    EnumWindows((h, x) => { if (!IsWindowVisible(h)) return true; uint p; GetWindowThreadProcessId(h, out p);
+      var sb = new StringBuilder(1024); GetWindowText(h, sb, 1024); var t = sb.ToString(); if (t.Length > 0) l.Add(p.ToString() + "|" + t); return true; }, IntPtr.Zero);
     return l;
   }
 }
 "@
-if (-not ('EnsarPencere' -as [type])) { [Console]::Out.WriteLine('{"hata":"pencere okuyucu derlenemedi"}'); exit 1 }
-$son = ''; $nabiz = [DateTime]::Now
+} catch { [Console]::Out.WriteLine((ConvertTo-Json -Compress -InputObject @{ hata = 'Add-Type: ' + $_.Exception.Message })); exit 1 }
+$son = ''; $nabiz = [DateTime]::MinValue
 while ($true) {
   if ($ana -gt 0 -and -not (Get-Process -Id $ana -ErrorAction SilentlyContinue)) { exit }
-  $set = New-Object 'System.Collections.Generic.HashSet[uint32]'
-  foreach ($p in (Get-Process -Name logoasistan -ErrorAction SilentlyContinue)) { [void]$set.Add([uint32]$p.Id) }
-  $w = @(); if ($set.Count -gt 0) { $w = @([EnsarPencere]::Basliklar($set)) }
-  $j = ConvertTo-Json -Compress -InputObject @{ w = $w }
-  if ($j -ne $son -or ([DateTime]::Now - $nabiz).TotalSeconds -gt 60) { [Console]::Out.WriteLine($j); [Console]::Out.Flush(); $son = $j; $nabiz = [DateTime]::Now }
-  Start-Sleep -Milliseconds 800
+  $pid2 = @{}
+  foreach ($p in (Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like '*logo*' })) { $pid2[[string]$p.Id] = 1 }
+  $hepsi = @()
+  try { $hepsi = @([EnsarPencere2]::Hepsi()) } catch { [Console]::Out.WriteLine((ConvertTo-Json -Compress -InputObject @{ hata = 'Enum: ' + $_.Exception.Message })); Start-Sleep -Seconds 5; continue }
+  $w = New-Object System.Collections.ArrayList
+  foreach ($x in $hepsi) { $i = $x.IndexOf('|'); $pp = $x.Substring(0, $i); $t = $x.Substring($i + 1)
+    if ($pid2.ContainsKey($pp) -or $t -match 'Logo Asistan|S[İI]PAR[İI][SŞ] *-|Fatura Tipi|rsaliye') { [void]$w.Add($t) } }
+  $j = ConvertTo-Json -Compress -InputObject @{ w = @($w) }
+  $simdi = [DateTime]::Now
+  if ($j -ne $son -or ($simdi - $nabiz).TotalSeconds -gt 60) {
+    $o = ConvertTo-Json -Compress -InputObject @{ w = @($w); p = $pid2.Count; n = $hepsi.Count }
+    [Console]::Out.WriteLine($o); [Console]::Out.Flush(); $son = $j; $nabiz = $simdi }
+  Start-Sleep -Milliseconds 700
 }
 `;
 let logoIzleSurec = null, logoIzleSon = 0;
@@ -765,7 +773,8 @@ function logoIzleBaslat() {
   logoIzleSon = Date.now();
   try {
     const gecici = path.join(app.getPath('temp'), 'ensar-logo-izle.ps1');
-    fs.writeFileSync(gecici, '﻿' + LOGO_IZLE_PS, 'utf8');
+    let ps = ''; try { ps = fs.readFileSync(arayuzDosya('logo-izle.ps1'), 'utf8'); } catch (e) {}
+    fs.writeFileSync(gecici, '﻿' + (ps || LOGO_IZLE_PS), 'utf8');
     const cp = require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gecici, String(process.pid)], { windowsHide: true });
     logoIzleSurec = cp; let tampon = '';
     cp.stdout.setEncoding('utf8');
@@ -778,6 +787,7 @@ function logoIzleBaslat() {
 function logoIzleSatir(satir) {
   let v; try { v = JSON.parse(satir.replace(/^﻿/, '')); } catch (e) { return; }
   if (v.hata) { logoIzleLog('hata: ' + v.hata); return; }
+  if (v.n !== undefined && (LIZ.nabiz = (LIZ.nabiz || 0) + 1) <= 6) logoIzleLog('nabız: logo süreci ' + v.p + ', pencere ' + v.n + ', izlenen ' + (Array.isArray(v.w) ? v.w.length : 0));
   const w = Array.isArray(v.w) ? v.w : (v.w ? [v.w] : []);
   const g = LI.cozumle(w), ozet = (g.fis ? g.fis.cari + ' ' + g.fis.ad : '-') + (g.diyalog ? ' +FATURA TİPİ' : '');
   // teşhis: ilk 40 değişimde başlıkları aynen yaz (Logo başlık biçimi farklıysa kalıbı buradan düzeltiriz)

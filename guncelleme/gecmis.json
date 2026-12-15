@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.34.1",
+    "tarih": "2026-12-15",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo izleme Logo Asistan penceresini bulamıyordu (fatura kesilince sipariş işaretlenmiyordu). Artık Logo penceresini başlığından da tanıyor; ne gördüğünü Raporlar\\logo-izle.log dosyasına daha ayrıntılı yazıyor."
+      }
+    ]
+  },
+  {
     "surum": "1.34.0",
     "tarih": "2026-12-15",
     "notlar": [
