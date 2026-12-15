@@ -1,21 +1,25 @@
 {
-  "surum": "1.34.2",
+  "surum": "1.35.0",
   "programSurum": "1.34.2",
   "tarih": "2026-12-15",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Logo izleme düzeltildi: Logo açık fişi pencere başlığında göstermiyordu. Artık fatura tipi seçilip 'Fatura Kayıt' penceresi açılınca faturalandı sayılıyor; hangi sipariş olduğu Logo'daki seçili sekmeden (SIPARIS-…) okunuyor. Vazgeç'te işaretlenmez."
+      "tip": "yeni",
+      "metin": "Siparişler sayfası yenilendi: üstte gün seçici (‹ Bugün ›). Seçili günde ne yaptığın tek satırda: gelen sipariş → çıktı/hazırlanan → fatura kesilen → kargoya verilen → teslim edilen. Sipariş dün gelmiş olsa da bugün çıktısını aldıysan bugünün sayısına girer; kutuya tıklayınca o siparişler listelenir."
     },
     {
       "tip": "iyilesti",
-      "metin": "Logo izlemedeki sonraki düzeltmeler kurulum gerektirmeden küçük güncellemeyle gelecek."
+      "metin": "Yapılacaklar tek sırada ve sayılı (fatura bekleyen, kargoya verilmedi, yazdırılmayan, kargo eşle…); sıfır olanlar gizli. API ile kargoya ver, Kontrol, Gün sonu raporu ve Logo kontrol 'Araçlar' menüsünde."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Gün listesi aşamalara bölündü: Bekleyen, Hazırlanıyor, Kargoda, Teslim edildi. Siparişler sayfasında görev ekleme çubuğu gizlendi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.34.2.ensar",
-    "sha256": "3bdd1582325f937283bc1f308ed6666fdaa7a0cc138a823a624f91eac8cd6952",
-    "boyut": 952918
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.35.0.ensar",
+    "sha256": "4b2c8fe6463a0d47dd848941eea54a9a47b77cebde8c50dab6b672b5a99efdc6",
+    "boyut": 961932
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

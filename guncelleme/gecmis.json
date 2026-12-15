@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.35.0",
+    "tarih": "2026-12-15",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Siparişler sayfası yenilendi: üstte gün seçici (‹ Bugün ›). Seçili günde ne yaptığın tek satırda: gelen sipariş → çıktı/hazırlanan → fatura kesilen → kargoya verilen → teslim edilen. Sipariş dün gelmiş olsa da bugün çıktısını aldıysan bugünün sayısına girer; kutuya tıklayınca o siparişler listelenir."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Yapılacaklar tek sırada ve sayılı (fatura bekleyen, kargoya verilmedi, yazdırılmayan, kargo eşle…); sıfır olanlar gizli. API ile kargoya ver, Kontrol, Gün sonu raporu ve Logo kontrol 'Araçlar' menüsünde."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Gün listesi aşamalara bölündü: Bekleyen, Hazırlanıyor, Kargoda, Teslim edildi. Siparişler sayfasında görev ekleme çubuğu gizlendi."
+      }
+    ]
+  },
+  {
     "surum": "1.34.2",
     "tarih": "2026-12-15",
     "notlar": [
