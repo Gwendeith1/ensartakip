@@ -260,6 +260,7 @@ function tepsiMenu() {
     { label: 'Hızlı not' + (ayar.notTus ? '  (' + tusAd(ayar.notTus) + ')' : ''), click: () => notGoster() },
     { label: 'Hızlı görev' + (ayar.gorevTus ? '  (' + tusAd(ayar.gorevTus) + ')' : ''), click: () => gorevGoster() },
     { type: 'separator' },
+    { label: "Logo'da kesilen faturaları izle", type: 'checkbox', checked: ayar.logoIzle !== false, click: m => { ayar.logoIzle = m.checked; ayarKaydet(); logoIzleBaslat(); } },
     { label: 'Kopyaladıklarımı kaydet (pano)', type: 'checkbox', checked: ayar.panoIzle, click: m => { ayar.panoIzle = m.checked; ayarKaydet(); if (pencere) pencere.webContents.send('pano-izle-degisti', ayar.panoIzle); } },
     { label: 'Windows açılışında başlat', type: 'checkbox', checked: ayar.acilistaBaslat, click: m => { ayar.acilistaBaslat = m.checked; ayarKaydet(); baslangicAyarla(); tepsiMenu(); } },
     { label: 'Linkleri Chrome\'da aç', type: 'checkbox', checked: ayar.chromeAc !== false, click: m => { ayar.chromeAc = m.checked; ayarKaydet(); } },
@@ -343,6 +344,7 @@ function gorevKonumla() {
 
 /* ---------------- sipariş takibi (tarayıcı uzantısı ↔ yerel sunucu) ---------------- */
 const KE = require('./kargo-esle');
+const LI = require('./logo-izle');
 const SIP_PORTLAR = [47321, 37321, 27321]; // ilki doluysa (ör. Windows'un ayırdığı aralık) sıradakiler denenir
 let sunucuDurum = { port: 0, hata: '' };
 let siparisler = null, uzantiSon = 0, uzantiSurum = '';
@@ -413,6 +415,7 @@ function sipIsle(o) {
   if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
   if (o.tur === 'liste' && !s.kaynak) s.kaynak = 'liste';
   if (o.tur === 'uyariKapat') { uyariKapat(s); try { const oz = kargoOzet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', oz); } catch (e) {} }
+  if (o.tur === 'logoKopya') s.logoKopya = z;
   if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true, d: 'eklenti' }; delete s.faturaSor; }
   if (o.tur === 'doldur' && o.sonuc && typeof o.sonuc === 'object') {
     const r = o.sonuc;
@@ -714,6 +717,88 @@ async function logoKontrol(elle) {
 }
 // her iş günü 08:30'dan sonra, Logo Asistan açıksa günde bir kez; açık değilse 12:00'ye kadar yeniden dener
 let logoSonDeneme = 0;
+// ---- Logo izleme: sipariş fişi faturaya çevrilince programda çıktı + fatura işaretlenir (logo-izle.js) ----
+// Hafif: yalnızca Logo Asistan süreçlerinin pencere başlıklarına bakar (Win32 EnumWindows, saniyede bir); Logo'ya dokunmaz, tıklamaz.
+const LOGO_IZLE_PS = `
+param([int]$ana = 0)
+$ErrorActionPreference = 'SilentlyContinue'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+Add-Type -TypeDefinition @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class EnsarPencere {
+  public delegate bool Gez(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Gez f, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  public static List<string> Basliklar(HashSet<uint> pid) {
+    var l = new List<string>();
+    EnumWindows((h, x) => { if (!IsWindowVisible(h)) return true; uint p; GetWindowThreadProcessId(h, out p); if (!pid.Contains(p)) return true;
+      var sb = new StringBuilder(1024); GetWindowText(h, sb, 1024); var t = sb.ToString(); if (t.Length > 0) l.Add(t); return true; }, IntPtr.Zero);
+    return l;
+  }
+}
+"@
+if (-not ('EnsarPencere' -as [type])) { [Console]::Out.WriteLine('{"hata":"pencere okuyucu derlenemedi"}'); exit 1 }
+$son = ''; $nabiz = [DateTime]::Now
+while ($true) {
+  if ($ana -gt 0 -and -not (Get-Process -Id $ana -ErrorAction SilentlyContinue)) { exit }
+  $set = New-Object 'System.Collections.Generic.HashSet[uint32]'
+  foreach ($p in (Get-Process -Name logoasistan -ErrorAction SilentlyContinue)) { [void]$set.Add([uint32]$p.Id) }
+  $w = @(); if ($set.Count -gt 0) { $w = @([EnsarPencere]::Basliklar($set)) }
+  $j = ConvertTo-Json -Compress -InputObject @{ w = $w }
+  if ($j -ne $son -or ([DateTime]::Now - $nabiz).TotalSeconds -gt 60) { [Console]::Out.WriteLine($j); [Console]::Out.Flush(); $son = $j; $nabiz = [DateTime]::Now }
+  Start-Sleep -Milliseconds 800
+}
+`;
+let logoIzleSurec = null, logoIzleSon = 0;
+const LIZ = {}; // durum makinesi
+let logoIzleOnceki = '';
+function logoIzleLog(satir) {
+  try { const d = path.join(klasor('Raporlar'), 'logo-izle.log'); try { if (fs.statSync(d).size > 300000) fs.renameSync(d, d + '.eski'); } catch (e) {} fs.appendFileSync(d, new Date().toLocaleString('tr-TR') + '  ' + satir + '\n'); } catch (e) {}
+}
+function logoIzleDur() { if (logoIzleSurec) { try { logoIzleSurec.kill(); } catch (e) {} logoIzleSurec = null; } }
+function logoIzleBaslat() {
+  logoIzleDur();
+  if (process.platform !== 'win32' || TEST || ayar.logoIzle === false || app.cikiliyor) return;
+  if (Date.now() - logoIzleSon < 60000) { setTimeout(logoIzleBaslat, 60000); return; } // çökmeye karşı en fazla dakikada bir
+  logoIzleSon = Date.now();
+  try {
+    const gecici = path.join(app.getPath('temp'), 'ensar-logo-izle.ps1');
+    fs.writeFileSync(gecici, '﻿' + LOGO_IZLE_PS, 'utf8');
+    const cp = require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gecici, String(process.pid)], { windowsHide: true });
+    logoIzleSurec = cp; let tampon = '';
+    cp.stdout.setEncoding('utf8');
+    cp.stdout.on('data', v => { tampon += v; let i; while ((i = tampon.indexOf('\n')) >= 0) { const satir = tampon.slice(0, i).trim(); tampon = tampon.slice(i + 1); if (satir) logoIzleSatir(satir); } });
+    let hata = ''; cp.stderr.setEncoding('utf8'); cp.stderr.on('data', v => { hata = (hata + v).slice(-600); });
+    cp.on('exit', k => { if (logoIzleSurec === cp) { logoIzleSurec = null; logoIzleLog('izleyici kapandı (' + k + ') ' + hata.replace(/\s+/g, ' ').slice(0, 300)); if (!app.cikiliyor && ayar.logoIzle !== false) setTimeout(logoIzleBaslat, 60000); } });
+    logoIzleLog('izleyici başladı');
+  } catch (e) { logoIzleLog('başlatılamadı: ' + e.message); }
+}
+function logoIzleSatir(satir) {
+  let v; try { v = JSON.parse(satir.replace(/^﻿/, '')); } catch (e) { return; }
+  if (v.hata) { logoIzleLog('hata: ' + v.hata); return; }
+  const w = Array.isArray(v.w) ? v.w : (v.w ? [v.w] : []);
+  const g = LI.cozumle(w), ozet = (g.fis ? g.fis.cari + ' ' + g.fis.ad : '-') + (g.diyalog ? ' +FATURA TİPİ' : '');
+  // teşhis: ilk 40 değişimde başlıkları aynen yaz (Logo başlık biçimi farklıysa kalıbı buradan düzeltiriz)
+  if (ozet !== logoIzleOnceki) { logoIzleOnceki = ozet; logoIzleLog('ekran: ' + ozet + ((LIZ.ham = (LIZ.ham || 0) + 1) <= 40 ? '   [' + w.map(x => String(x).slice(0, 90)).join(' | ') + ']' : '')); }
+  const f = LI.adim(LIZ, g, Date.now());
+  if (f) logoFaturaIsle(f);
+}
+function logoFaturaIsle(f) {
+  const S = sipYukle(), z = Date.now();
+  const b = LI.siparisBul(f, S, z);
+  logoIzleLog('faturalandı: ' + f.cari + ' ' + f.ad + ' → ' + (b.no ? '#' + b.no : 'sipariş yok') + ' (' + b.neden + ')');
+  if (!b.no || !S[b.no]) { bildir({ baslik: "Logo'da fatura kesildi", metin: f.ad + ' (' + f.cari + ')\nProgramda eşleşen sipariş bulunamadı (' + b.neden + '): faturayı elle işaretle.', gid: 'logo-izle' }); return; }
+  const s = S[b.no];
+  if (s.fatura) return;
+  s.fatura = { z, el: false, d: 'logo' }; delete s.faturaSor;
+  if (!(s.cikti || []).length) { s.cikti = s.cikti || []; s.cikti.push({ z, b: "Logo'dan fatura ile çıktı (otomatik)" }); }
+  s.logoFatura = { z, cari: f.cari, ad: String(f.ad || '').slice(0, 80), neden: b.neden };
+  sipKaydet(); sipYay(s);
+  const hv = s.havale && s.havale.durum === 'bekliyor';
+  bildir({ baslik: '#' + s.no + " faturalandı (Logo)", metin: (s.hesap || s.musteri || f.ad) + (s.tutar ? ' · ' + s.tutar : '') + '\nÇıktı ve fatura işaretlendi.' + (hv ? '\n⚠ Havalesi programda hâlâ gelmedi görünüyor!' : '') + (b.neden === 'ad' ? '\n(Ada göre eşleşti; yanlışsa programda fatura işaretini kaldır.)' : ''), gid: 'logo-izle' });
+}
 async function logoZamanla() {
   if (TEST || process.platform !== 'win32') return;
   const d = new Date(), bugun = KE.isoGun(d.getTime()), dk = d.getHours() * 60 + d.getMinutes();
@@ -1461,14 +1546,15 @@ app.whenReady().then(() => {
   panoIlkDurum();
   setInterval(panoKontrol, 1500);
   setTimeout(logoZamanla, 90000); setInterval(logoZamanla, 10 * 60000);
+  setTimeout(logoIzleBaslat, 5000);
   if (!TEST) setInterval(() => { try { kuryeZamanla(); } catch (e) {} }, 60000);
   if (!TEST) setInterval(() => { const h = new Date().getHours(); if (h >= 8 && h < 19 && new Date().getDay() !== 0) apiOtoTara(1000); }, 60 * 60000);
   tusKaydet();
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
-app.on('before-quit', () => { app.cikiliyor = true; });
+app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });

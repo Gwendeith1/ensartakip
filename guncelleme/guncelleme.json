@@ -1,22 +1,34 @@
 {
-  "surum": "1.33.1",
-  "programSurum": "1.33.0",
+  "surum": "1.34.0",
+  "programSurum": "1.34.0",
   "tarih": "2026-12-15",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Bir siparişten ötekine geçerken eklenti ekranda kalan önceki siparişi yeni sipariş sanıyordu; kart siliniyor ve sayfa 20 saniye sonra okunuyordu. Artık adresteki sipariş numarası tutmayan ekran okunmuyor, kart beklemeden kalıyor."
+      "tip": "yeni",
+      "metin": "Logo'da sipariş fişini faturaya çevirince (fatura tipi seçilip fiş kapanınca) program siparişi kendiliğinden 'çıktı + fatura' olarak işaretler ve bildirim gösterir. Eklentideki Logo açıklamasını kopyalaman eşleşmeyi kesinleştirir. Tepsi menüsünden kapatılabilir."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Havalesi programda gelmemiş siparişi Hazırlanıyor yaparken 'Havale programda gelmedi' ekranı çıkar: 'Havale geldi'ye basınca program teyit penceresiyle açılır, durum da değişir."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Hazırlanıyor durdurma ekranı açılmadan önce programa son durumu sorar: fatura Logo'da az önce kesildiyse ekran çıkmaz."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Logo'da faturalanan sipariş havalesi gelmemiş görünüyorsa bildirimde uyarır."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.33.1.ensar",
-    "sha256": "d7f5f8a05e4af02d6abf2914cf12dc5b062308c8dfd9945888beedaa0ddfdadb",
-    "boyut": 939944
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.34.0.ensar",
+    "sha256": "10fc34478b13c42cfbba1ae9e87d798bfbbee485baace4c17c1a0d59cb2ec3c2",
+    "boyut": 942267
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.33.0.exe",
-    "sha256": "83b78f1db305a2e285e8fba0674aa209ea116cf9313ec9e4883f411c7c73cd0e",
-    "boyut": 74712020,
-    "programSurum": "1.33.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.0.exe",
+    "sha256": "5878e76383f83c592f01305577ddc36ddb25950efe6e795e8346580d4b64bd17",
+    "boyut": 74705612,
+    "programSurum": "1.34.0"
   }
 }

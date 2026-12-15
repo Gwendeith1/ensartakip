@@ -1,3 +1,6 @@
 [
-  {"tip": "duzeltme", "metin": "Bir siparişten ötekine geçerken eklenti ekranda kalan önceki siparişi yeni sipariş sanıyordu; kart siliniyor ve sayfa 20 saniye sonra okunuyordu. Artık adresteki sipariş numarası tutmayan ekran okunmuyor, kart beklemeden kalıyor."}
+  {"tip": "yeni", "metin": "Logo'da sipariş fişini faturaya çevirince (fatura tipi seçilip fiş kapanınca) program siparişi kendiliğinden 'çıktı + fatura' olarak işaretler ve bildirim gösterir. Eklentideki Logo açıklamasını kopyalaman eşleşmeyi kesinleştirir. Tepsi menüsünden kapatılabilir."},
+  {"tip": "yeni", "metin": "Havalesi programda gelmemiş siparişi Hazırlanıyor yaparken 'Havale programda gelmedi' ekranı çıkar: 'Havale geldi'ye basınca program teyit penceresiyle açılır, durum da değişir."},
+  {"tip": "iyilesti", "metin": "Hazırlanıyor durdurma ekranı açılmadan önce programa son durumu sorar: fatura Logo'da az önce kesildiyse ekran çıkmaz."},
+  {"tip": "iyilesti", "metin": "Logo'da faturalanan sipariş havalesi gelmemiş görünüyorsa bildirimde uyarır."}
 ]

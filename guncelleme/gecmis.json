@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.34.0",
+    "tarih": "2026-12-15",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Logo'da sipariş fişini faturaya çevirince (fatura tipi seçilip fiş kapanınca) program siparişi kendiliğinden 'çıktı + fatura' olarak işaretler ve bildirim gösterir. Eklentideki Logo açıklamasını kopyalaman eşleşmeyi kesinleştirir. Tepsi menüsünden kapatılabilir."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Havalesi programda gelmemiş siparişi Hazırlanıyor yaparken 'Havale programda gelmedi' ekranı çıkar: 'Havale geldi'ye basınca program teyit penceresiyle açılır, durum da değişir."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Hazırlanıyor durdurma ekranı açılmadan önce programa son durumu sorar: fatura Logo'da az önce kesildiyse ekran çıkmaz."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Logo'da faturalanan sipariş havalesi gelmemiş görünüyorsa bildirimde uyarır."
+      }
+    ]
+  },
+  {
     "surum": "1.33.1",
     "tarih": "2026-12-15",
     "notlar": [

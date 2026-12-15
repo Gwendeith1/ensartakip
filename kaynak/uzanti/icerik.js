@@ -271,7 +271,7 @@
     return `<span class="krg">🚚 ${firma} takip: <b>${k.takip}</b><button class="kop" data-t="${k.takip}">Kopyala</button>${ok ? '' : ` <span style="color:#ffb37a">(emin değilim: ${String(k.alici || '').replace(/[<>&]/g, '')} · ${kisaT(k.tarih)})</span>`}${k.teslim ? `<br><span class="tsl">📬 Teslim edildi ${kisaT(k.teslim.tarih)} ${k.teslim.saat || ''}${tYap ? ' — durumu Teslim Edildi yap' : ''}</span>` : ''}</span>`;
   }
   function kopBagla(m) {
-    m.querySelectorAll('.kop').forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); const eski = b.dataset.e || (b.dataset.e = b.textContent); navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = 'Kopyalandı ✓'; setTimeout(() => { b.textContent = eski; }, 1500); }, () => { b.textContent = 'Kopyalanamadı'; }); });
+    m.querySelectorAll('.kop').forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); const eski = b.dataset.e || (b.dataset.e = b.textContent); navigator.clipboard.writeText(b.dataset.t).then(() => { const lm = /^SHOP\s*-\s*[A-Z]+\s*-\s*(\d{3,12})$/.exec(b.dataset.t || ''); if (lm) yolla('/siparis', { no: lm[1], tur: 'logoKopya', uz: SURUM, host: location.hostname }).catch(() => {}); b.textContent = 'Kopyalandı ✓'; setTimeout(() => { b.textContent = eski; }, 1500); }, () => { b.textContent = 'Kopyalanamadı'; }); });
   }
   // Logo fatura açıklaması: "SHOP - DHL - 22966". Firma yalnızca kesin bilgiden; belli değilse iki seçenek gösterilir.
   function logoSatir(s, kac2) {
@@ -1073,33 +1073,50 @@
     if (no) k = sonKayit && sonKayit.no === no ? sonKayit : listeKayit[no];
     else if (hzSatir.no && Date.now() - hzSatir.z < 15000) { no = hzSatir.no; k = listeKayit[no]; }
     if (!no) return;
-    if (k && ((k.cikti || []).length || k.fatura || k.iptal)) return; // çıktısı/faturası zaten var
+    const hvBek = !!(k && k.havale && k.havale.durum === 'bekliyor' && !k.iptal);
+    if (!hvBek && k && ((k.cikti || []).length || k.fatura || k.iptal)) return; // çıktısı/faturası zaten var, havale de beklemiyor
     e.preventDefault(); e.stopImmediatePropagation();
-    hazirlaniyorSor(b, no, k || (d ? Object.assign({}, d) : { no }));
+    // kart eski olabilir (fatura az önce Logo'da kesilip program kendiliğinden işaretlemiş olabilir): programa son hâlini sor
+    const yedek = k || (d ? Object.assign({}, d) : { no });
+    Promise.race([yolla('/siparis-url', { no, uz: SURUM, host: location.hostname }), new Promise(r => setTimeout(() => r(null), 2500))]).then(x => {
+      const k2 = x && x.ok && x.veri && x.veri.no === no ? x.veri : null;
+      if (k2) { listeKayit[no] = k2; if (sonKayit && sonKayit.no === no) { sonKayit = Object.assign({}, sonKayit, k2); try { ciz(); } catch (er) {} } }
+      const kk = k2 || yedek, hv = !!(kk.havale && kk.havale.durum === 'bekliyor' && !kk.iptal);
+      if (!hv && ((kk.cikti || []).length || kk.fatura || kk.iptal)) { hzIzinli = b; dugmeyeBas(b); return; }
+      hazirlaniyorSor(b, no, kk);
+    });
   }, true);
   function hazirlaniyorSor(b, no, k) {
     if (modalAcik) return; modalAcik = true;
     const p = document.createElement('div'); p.id = 'ensar-asistan-modal';
     const kokM = p.attachShadow ? p.attachShadow({ mode: 'open' }) : p;
     const ad = String(k.hesap || k.musteri || '').replace(/[<>&]/g, '');
-    kokM.innerHTML = `<style>.ar{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:2147483646;display:flex;align-items:center;justify-content:center;font:15px system-ui}.k{background:#fff;border-radius:18px;padding:22px 24px;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.k b.t{font-size:18px;display:block;margin-bottom:6px}.k p{color:#444;line-height:1.5;margin:0 0 14px}.a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}button{font:700 14px system-ui;border-radius:999px;padding:10px 16px;cursor:pointer}.kes{background:#1c1c1c;color:#FFC20E;border:0}.dev{background:#fff;color:#444;border:2px solid #ddd}.vaz{background:#fff;color:#b3261e;border:2px solid #f1b9b2}</style>
-      <div class="ar"><div class="k"><b class="t">Bu siparişin çıktısı alınmadı</b><p><b>#${String(no).replace(/[<>&]/g, '')}</b>${ad ? ' · ' + ad : ''}<br>Durumu Hazırlanıyor yapıyorsun ama programda çıktı kaydı yok. Faturayı Logo'dan kesip faturayla çıktı aldıysan "Faturayı Logo'dan kestim"e bas: çıktı ve fatura birlikte işaretlenir.</p>
-      <div class="a"><button class="vaz">Vazgeç</button><button class="dev">Yine de devam</button><button class="kes">🧾 Faturayı Logo'dan kestim</button></div></div></div>`;
+    const hvBek = !!(k.havale && k.havale.durum === 'bekliyor'), ciktisiz = !((k.cikti || []).length || k.fatura);
+    const bas = `<p><b>#${String(no).replace(/[<>&]/g, '')}</b>${ad ? ' · ' + ad : ''}${k.tutar ? ' · ' + String(k.tutar).replace(/[<>&]/g, '') : ''}<br>`;
+    const govde = hvBek
+      ? `<b class="t">Havale programda gelmedi görünüyor</b>${bas}Ödeme Havale/EFT ve programda "Geldi" işaretlenmedi. Para hesaba geçtiyse "Havale geldi"ye bas: program açılır, kimin teyit ettiğini yazıp kaydedersin; durum da Hazırlanıyor olur.${ciktisiz ? ' Faturayı da kestiysen programda çıktı + fatura birlikte işaretlenir.' : ''}</p><div class="a"><button class="vaz">Vazgeç</button><button class="dev">Yine de devam</button><button class="hv">💰 Havale geldi${ciktisiz ? '' : ''}</button>${ciktisiz ? '<button class="kes">💰 Havale geldi + 🧾 faturayı kestim</button>' : ''}</div>`
+      : `<b class="t">Bu siparişin çıktısı alınmadı</b>${bas}Durumu Hazırlanıyor yapıyorsun ama programda çıktı kaydı yok. Faturayı Logo'dan kesip faturayla çıktı aldıysan "Faturayı Logo'dan kestim"e bas: çıktı ve fatura birlikte işaretlenir.</p><div class="a"><button class="vaz">Vazgeç</button><button class="dev">Yine de devam</button><button class="kes">🧾 Faturayı Logo'dan kestim</button></div>`;
+    kokM.innerHTML = `<style>.ar{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:2147483646;display:flex;align-items:center;justify-content:center;font:15px system-ui}.k{background:#fff;border-radius:18px;padding:22px 24px;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.k b.t{font-size:18px;display:block;margin-bottom:6px}.k p{color:#444;line-height:1.5;margin:0 0 14px}.a{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}button{font:700 14px system-ui;border-radius:999px;padding:10px 16px;cursor:pointer}.kes,.hv{background:#1c1c1c;color:#FFC20E;border:0}.dev{background:#fff;color:#444;border:2px solid #ddd}.vaz{background:#fff;color:#b3261e;border:2px solid #f1b9b2}</style>
+      <div class="ar"><div class="k">${govde}</div></div>`;
     document.documentElement.appendChild(p);
     const kapat = () => { p.remove(); modalAcik = false; };
     const devam = () => { kapat(); hzIzinli = b; dugmeyeBas(b); };
     kokM.querySelector('.vaz').onclick = kapat;
     kokM.querySelector('.dev').onclick = devam;
-    kokM.querySelector('.kes').onclick = async ev => {
+    const taban = { no, uz: SURUM, host: location.hostname };
+    const hvBtn = kokM.querySelector('.hv');
+    if (hvBtn) hvBtn.onclick = async () => { hvBtn.disabled = true; await yolla('/siparis', Object.assign({}, taban, { tur: 'havaleAc' })); devam(); };
+    const kesBtn = kokM.querySelector('.kes');
+    if (kesBtn) kesBtn.onclick = async ev => {
       const bt = ev.currentTarget; bt.disabled = true; bt.textContent = 'İşaretleniyor…';
-      const taban = { no, uz: SURUM, host: location.hostname };
       await yolla('/siparis', Object.assign({}, taban, { tur: 'cikti', buton: "Logo'dan fatura ile çıktı" }));
       const x = await yolla('/siparis', Object.assign({}, taban, { tur: 'fatura' }));
+      if (hvBek) await yolla('/siparis', Object.assign({}, taban, { tur: 'havaleAc' }));
       if (x && x.ok && x.veri) { if (sonKayit && sonKayit.no === no) sonKayit = x.veri; listeKayit[no] = x.veri; }
       devam();
       try { listeZaman = 0; listeAnahtar = ''; sonAnahtar = ''; degisti = true; hemen(); } catch (er) {}
     };
-    setTimeout(() => kokM.querySelector('.kes').focus(), 30);
+    setTimeout(() => { const f = kokM.querySelector('.hv') || kokM.querySelector('.kes'); if (f) f.focus(); }, 30);
   }
   try { chrome.runtime.onMessage.addListener(m => { if (m && m.ensarTazele === 'ideasoft' && canli()) { listeZaman = 0; listeAnahtar = ''; sonAnahtar = ''; degisti = true; hemen(); } }); } catch (e) {}
   const zaman = setInterval(() => { try { tara(); } catch (e) {} }, 1500);
