@@ -344,7 +344,7 @@ function gorevKonumla() {
 
 /* ---------------- sipariş takibi (tarayıcı uzantısı ↔ yerel sunucu) ---------------- */
 const KE = require('./kargo-esle');
-const LI = require('./logo-izle');
+let LI = require('./app/logo-izle.js'); // arayüz paketiyle gelen sürüm varsa logoIzleBaslat'ta onu yükler
 const SIP_PORTLAR = [47321, 37321, 27321]; // ilki doluysa (ör. Windows'un ayırdığı aralık) sıradakiler denenir
 let sunucuDurum = { port: 0, hata: '' };
 let siparisler = null, uzantiSon = 0, uzantiSurum = '';
@@ -768,6 +768,7 @@ function logoIzleLog(satir) {
 function logoIzleDur() { if (logoIzleSurec) { try { logoIzleSurec.kill(); } catch (e) {} logoIzleSurec = null; } }
 function logoIzleBaslat() {
   logoIzleDur();
+  try { const y = arayuzDosya('logo-izle.js'); if (y && !y.startsWith(path.join(__dirname, 'app'))) { delete require.cache[require.resolve(y)]; LI = require(y); } } catch (e) { logoIzleLog('logo-izle.js yüklenemedi: ' + e.message); }
   if (process.platform !== 'win32' || TEST || ayar.logoIzle === false || app.cikiliyor) return;
   if (Date.now() - logoIzleSon < 60000) { setTimeout(logoIzleBaslat, 60000); return; } // çökmeye karşı en fazla dakikada bir
   logoIzleSon = Date.now();
@@ -787,6 +788,7 @@ function logoIzleBaslat() {
 function logoIzleSatir(satir) {
   let v; try { v = JSON.parse(satir.replace(/^﻿/, '')); } catch (e) { return; }
   if (v.hata) { logoIzleLog('hata: ' + v.hata); return; }
+  if (v.neden) { LIZ.sonSekme = { ad: String(v.sekme || ''), z: Date.now() }; logoIzleLog('sekme (' + v.neden + '): ' + (v.sekme || '-') + (v.sekmeHata ? ' HATA ' + v.sekmeHata : '') + ' · ' + (v.sekmeler || []).slice(0, 12).join(' | ') + ' · ' + (v.dugum || 0) + ' düğüm ' + (v.sure || 0) + ' ms'); return; }
   if (v.n !== undefined && (LIZ.nabiz = (LIZ.nabiz || 0) + 1) <= 6) logoIzleLog('nabız: logo süreci ' + v.p + ', pencere ' + v.n + ', izlenen ' + (Array.isArray(v.w) ? v.w.length : 0));
   const w = Array.isArray(v.w) ? v.w : (v.w ? [v.w] : []);
   const g = LI.cozumle(w), ozet = (g.fis ? g.fis.cari + ' ' + g.fis.ad : '-') + (g.diyalog ? ' +FATURA TİPİ' : '');
@@ -797,6 +799,7 @@ function logoIzleSatir(satir) {
 }
 function logoFaturaIsle(f) {
   const S = sipYukle(), z = Date.now();
+  if (!f.cari && LIZ.sonSekme && z - LIZ.sonSekme.z < 90000) { const k = LI.sekmeCoz && LI.sekmeCoz(LIZ.sonSekme.ad); if (k) f = Object.assign({}, f, k); }
   const b = LI.siparisBul(f, S, z);
   logoIzleLog('faturalandı: ' + f.cari + ' ' + f.ad + ' → ' + (b.no ? '#' + b.no : 'sipariş yok') + ' (' + b.neden + ')');
   if (!b.no || !S[b.no]) { bildir({ baslik: "Logo'da fatura kesildi", metin: f.ad + ' (' + f.cari + ')\nProgramda eşleşen sipariş bulunamadı (' + b.neden + '): faturayı elle işaretle.', gid: 'logo-izle' }); return; }

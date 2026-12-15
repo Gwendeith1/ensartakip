@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.34.2",
+    "tarih": "2026-12-15",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo izleme düzeltildi: Logo açık fişi pencere başlığında göstermiyordu. Artık fatura tipi seçilip 'Fatura Kayıt' penceresi açılınca faturalandı sayılıyor; hangi sipariş olduğu Logo'daki seçili sekmeden (SIPARIS-…) okunuyor. Vazgeç'te işaretlenmez."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Logo izlemedeki sonraki düzeltmeler kurulum gerektirmeden küçük güncellemeyle gelecek."
+      }
+    ]
+  },
+  {
     "surum": "1.34.1",
     "tarih": "2026-12-15",
     "notlar": [

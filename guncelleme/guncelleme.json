@@ -1,22 +1,26 @@
 {
-  "surum": "1.34.1",
-  "programSurum": "1.34.1",
+  "surum": "1.34.2",
+  "programSurum": "1.34.2",
   "tarih": "2026-12-15",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Logo izleme Logo Asistan penceresini bulamıyordu (fatura kesilince sipariş işaretlenmiyordu). Artık Logo penceresini başlığından da tanıyor; ne gördüğünü Raporlar\\logo-izle.log dosyasına daha ayrıntılı yazıyor."
+      "metin": "Logo izleme düzeltildi: Logo açık fişi pencere başlığında göstermiyordu. Artık fatura tipi seçilip 'Fatura Kayıt' penceresi açılınca faturalandı sayılıyor; hangi sipariş olduğu Logo'daki seçili sekmeden (SIPARIS-…) okunuyor. Vazgeç'te işaretlenmez."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Logo izlemedeki sonraki düzeltmeler kurulum gerektirmeden küçük güncellemeyle gelecek."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.34.1.ensar",
-    "sha256": "1aa1030c2058c2e31627ab1950fd082e94a2c2b7cea52a3c7126c253d84bcf2a",
-    "boyut": 944710
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.34.2.ensar",
+    "sha256": "3bdd1582325f937283bc1f308ed6666fdaa7a0cc138a823a624f91eac8cd6952",
+    "boyut": 952918
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.1.exe",
-    "sha256": "b69a73a5f9ad8312d1de221c3aa8b79167482cb9fc6d55036a5af78d990f15a2",
-    "boyut": 74750447,
-    "programSurum": "1.34.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",
+    "sha256": "5ab23c0f41ca7f41abb0785db55a1dc63c8d8184b23820b635f0d394d59418d1",
+    "boyut": 74726062,
+    "programSurum": "1.34.2"
   }
 }

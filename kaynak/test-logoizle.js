@@ -8,16 +8,14 @@ module.exports = (win, app) => {
       S['23182'] = { no: '23182', ilk: z, cikti: [], durumlar: [], musteri: 'Serkan Çetin', durum: 'Onay Bekliyor', havale: { durum: 'bekliyor' } };
       S['23184'] = { no: '23184', ilk: z, cikti: [], durumlar: [], musteri: 'Özgür Enes Elibol', durum: 'Onaylandı' };
       T.sipKaydetHemen();
-      const ANA = f => JSON.stringify({ w: [(f ? f + ' - ' : '') + '|| Esbi || Logo Asistan    DB: TIGERDB'] });
-      const DY = f => JSON.stringify({ w: [(f ? f + ' - ' : '') + '|| Esbi || Logo Asistan    DB: TIGERDB', 'İrsaliye / Fatura Tipi'] });
-      // 23183: diyalog → Vazgeç → tekrar diyalog → seçim → sonraki fiş
-      for (const l of [ANA('SIPARIS-ES30760 -TAMER KONYA'), DY('SIPARIS-ES30760 -TAMER KONYA'), ANA('SIPARIS-ES30760 -TAMER KONYA'), DY('SIPARIS-ES30760 -TAMER KONYA'), ANA('SIPARIS-ES30759 -Özgür Enes Elibol')]) { T.logoIzleSatir(l); await bekle(50); }
-      // 23182 (EST, havale bekliyor)
-      for (const l of [DY('SIPARIS-EST23182 -Serkan Çetin'), ANA('')]) { T.logoIzleSatir(l); await bekle(50); }
-      // 23184: yalnızca sekme değişti (diyalog yok) → işaretlenmemeli
-      T.logoIzleSatir(ANA('SIPARIS-ES30759 -Özgür Enes Elibol')); T.logoIzleSatir(ANA(''));
-      const S2 = T.sipYukle(); const o = n => ({ fatura: S2[n].fatura && S2[n].fatura.d, cikti: (S2[n].cikti || []).map(x => x.b), logo: S2[n].logoFatura && S2[n].logoFatura.neden });
-      console.log('SONUC ' + JSON.stringify({ a23183: o('23183'), a23182: o('23182'), a23184: o('23184') }, null, 1));
+      const ANA = '|| Esbi || Logo Asistan    DB: TIGERDB      Şirket: 225      Dönem: 01     v.1.0.0.369';
+      const W = (...l) => JSON.stringify({ w: l.concat([ANA]) }), SK = ad => JSON.stringify({ neden: 'diyalog', sekme: ad, sekmeler: ['OĞUZ ÖZKAP', 'Satış Siparişleri', ad], dugum: 120, sure: 300 });
+      const oyna = async l => { for (const x of l) { T.logoIzleSatir(x); await bekle(60); } };
+      await oyna([W('Ürün Seç'), SK('SIPARIS-ES30760 -TAMER KONYA'), W('İrsaliye / Fatura Tipi'), W(), SK('SIPARIS-ES30760 -TAMER KONYA'), W('İrsaliye / Fatura Tipi'), W('Fatura Kayıt'), W()]);
+      await oyna([SK('SIPARIS-EST23182 -Serkan Çetin'), W('İrsaliye / Fatura Tipi'), W('Fatura Kayıt'), W()]);
+      await oyna([SK('SIPARIS-ES30759 -Özgür Enes Elibol'), W('İrsaliye / Fatura Tipi'), W()]);
+      const S2 = T.sipYukle(); const o = n => ({ fatura: S2[n].fatura && S2[n].fatura.d, cikti: (S2[n].cikti || []).length, neden: S2[n].logoFatura && S2[n].logoFatura.neden });
+      console.log('SONUC ' + JSON.stringify({ a23183: o('23183'), a23182: o('23182'), a23184: o('23184') }));
     } catch (e) { console.log('TEST HATA', e.stack); }
     app.cikiliyor = true; app.exit(0);
   });

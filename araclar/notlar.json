@@ -1,3 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Logo izleme Logo Asistan penceresini bulamıyordu (fatura kesilince sipariş işaretlenmiyordu). Artık Logo penceresini başlığından da tanıyor; ne gördüğünü Raporlar\\logo-izle.log dosyasına daha ayrıntılı yazıyor."}
+  {"tip": "duzeltme", "metin": "Logo izleme düzeltildi: Logo açık fişi pencere başlığında göstermiyordu. Artık fatura tipi seçilip 'Fatura Kayıt' penceresi açılınca faturalandı sayılıyor; hangi sipariş olduğu Logo'daki seçili sekmeden (SIPARIS-…) okunuyor. Vazgeç'te işaretlenmez."},
+  {"tip": "iyilesti", "metin": "Logo izlemedeki sonraki düzeltmeler kurulum gerektirmeden küçük güncellemeyle gelecek."}
 ]
