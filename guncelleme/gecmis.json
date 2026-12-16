@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.37.1",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "N11 çubuğu artık yalnızca GTIN ya da stok kodu tutan ürünün fiyatını kullanıyor. Önceden ürünün sayfası açılmamışsa en son açılan başka ürünün fiyatını alabiliyordu (113005 yerine 150030'un 3.360 TL'si); bu tamamen kaldırıldı. Eşleşme yoksa doldurmaz, 'Ürün eşleşmedi' der."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Fiyat artık IdeaSoft ürün düzenleme sayfasından da okunuyor (Fiyat 1, İndirim, KDV dahil/hariç): ürünü IdeaSoft'ta açman yeterli, siteyi açmana gerek yok. Çubukta fiyatın nereden geldiği yazar."
+      }
+    ]
+  },
+  {
     "surum": "1.37.0",
     "tarih": "2026-12-16",
     "notlar": [

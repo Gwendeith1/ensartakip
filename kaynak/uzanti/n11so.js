@@ -53,18 +53,28 @@
     }
     return { n11In, piyIn, stok: stokIn ? stokIn.value.trim() : '', gtin, kom };
   }
+  // Fiyat kaynağı: ensarshop ürün sayfası (gz) ya da IdeaSoft ürün düzenleme sayfası (idea.z) — hangisi yeniyse.
+  function fiyatSec(x) {
+    const a = x.site > 0 ? { f: x.site, z: x.gz || 0, ne: 'site sayfası' } : null;
+    const b = x.idea && x.idea.fiyat > 0 ? { f: x.idea.fiyat, z: x.idea.z || 0, ne: 'IdeaSoft (' + x.idea.not + ')' } : null;
+    if (!a && !b) return null;
+    const s = !a ? b : !b ? a : (b.z > a.z ? b : a);
+    const fark = a && b && Math.abs(a.f - b.f) >= 0.5 ? (s === a ? b : a) : null;
+    return Object.assign({}, s, { fark });
+  }
+  // Yalnızca kesin eşleşme: GTIN aynı, ya da stok kodu aynı/tek benzer ve GTIN'ler çelişmiyor. Tahmin YOK (yanlış ürünün fiyatı yazılmasın).
   async function urunBul(o) {
-    const hepsi = await stAl(null), K = Object.keys(hepsi).filter(k => k.startsWith('n11:')).map(k => hepsi[k]).filter(x => x && x.site);
+    const hepsi = await stAl(null), K = Object.keys(hepsi).filter(k => k.startsWith('n11:')).map(k => hepsi[k]).filter(x => x && fiyatSec(x));
+    const celismez = x => !(o.gtin && x.gtin && o.gtin !== x.gtin);
     if (o.gtin) { const g = K.find(x => x.gtin === o.gtin); if (g) return { k: g, nasil: 'GTIN' }; }
     const s = kodN(o.stok);
     if (s) {
-      const t = K.find(x => kodN(x.kod) === s); if (t) return { k: t, nasil: 'stok kodu' };
-      const b = K.filter(x => { const a = kodN(x.kod); return a.length >= 6 && s.length >= 6 && (a.startsWith(s) || s.startsWith(a)); }).sort((a, b) => (b.gz || 0) - (a.gz || 0));
-      if (b.length === 1) return { k: b[0], nasil: 'stok kodu (benzer)' };
-      if (b.length > 1) return { k: b[0], nasil: 'stok kodu (benzer, ' + b.length + ' aday — en son açılan)', suphe: true };
+      const t = K.find(x => kodN(x.kod) === s && celismez(x)); if (t) return { k: t, nasil: 'stok kodu' };
+      const b = K.filter(x => { const a = kodN(x.kod); return a.length >= 6 && s.length >= 6 && (a.startsWith(s) || s.startsWith(a)) && celismez(x); });
+      if (b.length === 1) return { k: b[0], nasil: 'stok kodu (' + b[0].kod + ')' };
     }
-    const son = K.filter(x => Date.now() - (x.gz || 0) < 20 * 60000).sort((a, b) => b.gz - a.gz)[0];
-    if (son) return { k: son, nasil: 'en son açılan ürün sayfası', suphe: true };
+    const h = Object.keys(hepsi).filter(k => k.startsWith('n11:')).map(k => hepsi[k]).find(x => x && x.idea && x.idea.hata && ((o.gtin && x.gtin === o.gtin) || (s && kodN(x.kod) === s)));
+    if (h) urunBul.hata = 'IdeaSoft sayfası okunamadı: ' + h.idea.hata; else urunBul.hata = '';
     return null;
   }
   // alanı kullanıcı yazmış gibi doldur: önce insertText (maskeli alanlar bunu sever), tutmazsa yerel setter + olaylar
@@ -120,14 +130,15 @@
     const komOk = o.kom >= 0 && o.kom < 90;
     let elleSite = NaN;
     const ciz = (durum) => {
-      const site = bul ? bul.k.site : elleSite;
+      const fs = bul ? fiyatSec(bul.k) : null;
+      const site = fs ? fs.f : elleSite;
       const kargo = kargoBul(ay.desi, ay.kargoElle);
       const s = komOk && site > 0 ? hesap(site, kargo, o.kom) : null;
       const ds = Object.keys(ARAS).map(d => `<option value="${d}" ${String(ay.desi) === d ? 'selected' : ''}>${d} desi · ${tl(ARAS[d])}</option>`).join('') + `<option value="elle" ${ay.desi === 'elle' ? 'selected' : ''}>Elle (${tl(+ay.kargoElle || 0)})</option>`;
-      K.k.className = 'k' + (durum && durum.tur ? ' ' + durum.tur : (!bul || bul.suphe || !komOk) ? ' uy' : '');
+      K.k.className = 'k' + (durum && durum.tur ? ' ' + durum.tur : (!bul || (fs && fs.fark) || !komOk) ? ' uy' : '');
       K.k.innerHTML = `
-        <div><div class="ad" title="${esc(bul ? bul.k.ad : '')}">${bul ? esc(bul.k.ad) : 'Ürün ensarshop kaydında yok'}</div>
-          <small>${bul ? 'Site ' + tl(bul.k.site) + ' TL · ' + esc(bul.nasil) + (bul.suphe ? ' — <b style="color:#C77700">ürünü kontrol et</b>' : '') : 'Ürünün ensarshop sayfasını bir kez aç ya da site fiyatını yaz: <input id="es" placeholder="3360">'}</small></div>
+        <div><div class="ad" title="${esc(bul ? (bul.k.ad || bul.k.kod) : '')}">${bul ? esc(bul.k.ad || bul.k.kod) : '<span style="color:#B3261E">Ürün eşleşmedi</span>'}</div>
+          <small>${bul ? 'Site fiyatı <b>' + tl(fs.f) + ' TL</b> · ' + esc(fs.ne) + ' · ' + esc(bul.nasil) + (fs.fark ? '<br><b style="color:#C77700">⚠ ' + esc(fs.fark.ne) + ' ' + tl(fs.fark.f) + ' TL diyor — hangisi doğru, kontrol et</b>' : '') : (urunBul.hata ? '<b style="color:#B3261E">' + esc(urunBul.hata) + '</b><br>' : '') + 'Bu ürünün fiyatı bende yok (GTIN ' + esc(o.gtin || '—') + ', stok kodu ' + esc(o.stok || '—') + ').<br>IdeaSoft\'ta ürünü aç ya da site fiyatını yaz: <input id="es" placeholder="6580">'}</small></div>
         <div><small>Komisyon</small><b>${komOk ? '%' + String(o.kom).replace('.', ',') : '<span style="color:#B3261E">okunamadı</span>'}</b></div>
         <div><small>Aras (N11 özel)</small><select id="ds">${ds}</select></div>
         <div><small>N11 fiyatı</small><span class="f">${s ? tam(s.n11) + ' TL' : '—'}</span></div>
@@ -139,7 +150,8 @@
       const es = K.g.getElementById('es');
       if (es) { es.value = elleSite > 0 ? String(elleSite) : ''; es.oninput = () => { elleSite = sayi(es.value); const f = K.g.querySelector('.f'); const s2 = komOk && elleSite > 0 ? hesap(elleSite, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; f.textContent = s2 ? tam(s2.n11) + ' TL' : '—'; const d = K.g.getElementById('dol'); d.disabled = !s2; d.style.opacity = s2 ? '' : '.5'; }; }
       K.g.getElementById('dol').onclick = async () => {
-        const site = bul ? bul.k.site : elleSite;
+        const fs2 = bul ? fiyatSec(bul.k) : null;
+        const site = fs2 ? fs2.f : elleSite;
         const s2 = komOk && site > 0 ? hesap(site, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; if (!s2) return;
         const o2 = oku(P), v = yapistir(s2.n11);
         const a = o2.piyIn ? await yaz(o2.piyIn, v) : false, b = await yaz(o2.n11In, v);
@@ -159,6 +171,7 @@
     };
     ciz();
   }
+  try { chrome.storage.onChanged.addListener(ch => { if (Object.keys(ch).some(k => k.startsWith('n11:'))) { const d = kutu && kutu.k.querySelector('.durum.ok'); if (!d) { son = ''; tara().catch(() => {}); } } }); } catch (e) {}
   let zm = null;
   const gozcu = new MutationObserver(() => { clearTimeout(zm); zm = setTimeout(() => tara().catch(() => {}), 400); });
   gozcu.observe(document.documentElement, { childList: true, subtree: true, characterData: true });

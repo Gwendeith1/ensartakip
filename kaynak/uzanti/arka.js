@@ -135,7 +135,7 @@ chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(surumDenetle);
 surumDenetle();
 // Güncellemeden (yeniden yüklemeden) sonra açık sekmelerdeki eski betik kopar: yenisini kendimiz takalım, F5 gerekmesin
 const SEKMELER = [[['icerik.js'], ['https://*.myideasoft.com/*'], false], [['kargo.js'], ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'], true],
-  [['n11-hesap.js', 'n11.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js'], ['https://so.n11.com/*'], false]];
+  [['n11-hesap.js', 'n11.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js'], ['https://so.n11.com/*'], false], [['n11-hesap.js', 'urun-ideasoft.js'], ['https://*.myideasoft.com/*'], false]];
 async function yenidenTak() {
   for (const [dosya, url, hepsi] of SEKMELER) {
     let sekmeler = []; try { sekmeler = await chrome.tabs.query({ url }); } catch (e) {}
