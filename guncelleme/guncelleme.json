@@ -1,17 +1,21 @@
 {
-  "surum": "1.35.4",
+  "surum": "1.36.0",
   "programSurum": "1.34.2",
   "tarih": "2026-12-16",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Destekte birden fazla 'İlgilenen' eklenebiliyor: ismi yazıp Enter'a bas (ya da listeden seç), kişi etiket olarak eklenir; × ile çıkarılır. Hızlı formda isimleri virgülle ayırabilirsin. Kayıtta '👤 İbrahim Nizam, Oğuz ilgileniyor' diye görünür."
+      "tip": "yeni",
+      "metin": "N11 fiyat hesabı: ensarshop.com'da bir ürün sayfası açınca sol altta mor 'N11 … TL' hapı çıkar. Site fiyatına N11 komisyonunu ve N11 Özel Kargo (Aras) desi ücretini ekler; komisyon ve kargo düştükten sonra elinde site fiyatı kalır."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Hapa tıklayınca komisyon % (varsayılan 17) ve desi seçilir, 'Kopyala' N11'e yapıştırılacak fiyatı (ör. 4157,23) panoya alır. Son seçimler hatırlanır."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.35.4.ensar",
-    "sha256": "f986b8f3da276528907793b87f9c5333cef4238fb2f49f274997f7adfe7b4445",
-    "boyut": 969768
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.36.0.ensar",
+    "sha256": "22f438791b08fd25461cba3cbba29c66ace118bab8cdae2553ab37d564a93662",
+    "boyut": 978474
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

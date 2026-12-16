@@ -1,3 +1,4 @@
 [
-  {"tip": "iyilesti", "metin": "Destekte birden fazla 'İlgilenen' eklenebiliyor: ismi yazıp Enter'a bas (ya da listeden seç), kişi etiket olarak eklenir; × ile çıkarılır. Hızlı formda isimleri virgülle ayırabilirsin. Kayıtta '👤 İbrahim Nizam, Oğuz ilgileniyor' diye görünür."}
+  {"tip": "yeni", "metin": "N11 fiyat hesabı: ensarshop.com'da bir ürün sayfası açınca sol altta mor 'N11 … TL' hapı çıkar. Site fiyatına N11 komisyonunu ve N11 Özel Kargo (Aras) desi ücretini ekler; komisyon ve kargo düştükten sonra elinde site fiyatı kalır."},
+  {"tip": "yeni", "metin": "Hapa tıklayınca komisyon % (varsayılan 17) ve desi seçilir, 'Kopyala' N11'e yapıştırılacak fiyatı (ör. 4157,23) panoya alır. Son seçimler hatırlanır."}
 ]

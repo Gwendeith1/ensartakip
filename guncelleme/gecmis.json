@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.36.0",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "N11 fiyat hesabı: ensarshop.com'da bir ürün sayfası açınca sol altta mor 'N11 … TL' hapı çıkar. Site fiyatına N11 komisyonunu ve N11 Özel Kargo (Aras) desi ücretini ekler; komisyon ve kargo düştükten sonra elinde site fiyatı kalır."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Hapa tıklayınca komisyon % (varsayılan 17) ve desi seçilir, 'Kopyala' N11'e yapıştırılacak fiyatı (ör. 4157,23) panoya alır. Son seçimler hatırlanır."
+      }
+    ]
+  },
+  {
     "surum": "1.35.4",
     "tarih": "2026-12-16",
     "notlar": [
