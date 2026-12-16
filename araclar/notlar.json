@@ -1,3 +1,3 @@
 [
-  {"tip": "yeni", "metin": "N11 Doldur artık Teslimat Şablonu olarak 'ensarkargo'yu da seçiyor (hazırlık süresi 1 gün)."}
+  {"tip": "duzeltme", "metin": "N11 penceresinde GTIN okunamıyordu ('Ürün eşleşmedi · GTIN —'). GTIN hücresi artık doğru okunuyor; ayrıca ürün N11 başlığındaki koddan da bulunuyor ('Stryı 112005 …' → STRYI.112005)."}
 ]

@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.37.4",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "N11 penceresinde GTIN okunamıyordu ('Ürün eşleşmedi · GTIN —'). GTIN hücresi artık doğru okunuyor; ayrıca ürün N11 başlığındaki koddan da bulunuyor ('Stryı 112005 …' → STRYI.112005)."
+      }
+    ]
+  },
+  {
     "surum": "1.37.3",
     "tarih": "2026-12-16",
     "notlar": [

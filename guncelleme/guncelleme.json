@@ -1,17 +1,17 @@
 {
-  "surum": "1.37.3",
+  "surum": "1.37.4",
   "programSurum": "1.34.2",
   "tarih": "2026-12-16",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "N11 Doldur artık Teslimat Şablonu olarak 'ensarkargo'yu da seçiyor (hazırlık süresi 1 gün)."
+      "tip": "duzeltme",
+      "metin": "N11 penceresinde GTIN okunamıyordu ('Ürün eşleşmedi · GTIN —'). GTIN hücresi artık doğru okunuyor; ayrıca ürün N11 başlığındaki koddan da bulunuyor ('Stryı 112005 …' → STRYI.112005)."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.37.3.ensar",
-    "sha256": "ee025e201f2cba95c6a475b7dc7bba2684114c0f98abd32537efb9b764ce11f7",
-    "boyut": 1016400
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.37.4.ensar",
+    "sha256": "5ef89efa3c25ed1fca033c0dbbca72e181c7d1e38272765c2d64a0192ebbdc0e",
+    "boyut": 1018044
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

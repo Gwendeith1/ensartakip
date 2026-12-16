@@ -45,7 +45,19 @@
     const n11In = altindaki(kok, n11Bas, 'input'), piyIn = piyBas && altindaki(kok, piyBas, 'input');
     const stokIn = stokBas && altindaki(kok, stokBas, 'input');
     let gtin = '';
-    if (gtinBas) { const g = altindaki(kok, gtinBas, 'input,td,div,span'); const t = g && (g.value || metin(g)); if (t && /^\d{8,14}$/.test(t.trim())) gtin = t.trim(); }
+    // GTIN hücresi: başlığın sütununda, altında, yalnızca 8–14 rakam yazan en yakın yaprak (ya da alan)
+    if (gtinBas) {
+      const b = gtinBas.getBoundingClientRect(), orta = (b.left + b.right) / 2; let enM = 1e9;
+      for (const e of kok.querySelectorAll('*')) {
+        if (e.children.length && e.tagName !== 'INPUT') continue;
+        const t = (e.tagName === 'INPUT' ? e.value : metin(e)).trim(); if (!/^\d{8,14}$/.test(t) || !gorunur(e)) continue;
+        const r = e.getBoundingClientRect(); if (r.top < b.bottom - 2 || r.top - b.bottom > 160 || r.right < b.left - 4 || r.left > b.right + 4) continue;
+        const m = r.top - b.bottom + Math.abs((r.left + r.right) / 2 - orta) / 10; if (m < enM) { enM = m; gtin = t; }
+      }
+    }
+    // N11 ürün başlığı (pencerenin üstündeki büyük bağlantı: 'Stryı 112005 Uzun ...')
+    let baslik = '';
+    for (const e of kok.querySelectorAll('a,h1,h2,h3,h4')) { const t = metin(e); if (t.length > 10 && t.length < 160 && /\d{4,}/.test(t) && gorunur(e)) { baslik = t; break; } }
     // komisyon pencerenin sol sütununda olabilir: bulunana dek birkaç kat yukarı çık
     let kom = NaN, kk = kok;
     for (let i = 0; kk && kk !== document.documentElement && i < 6; i++, kk = kk.parentElement) {
@@ -55,7 +67,7 @@
     const adetIn = adetBas && altindaki(kok, adetBas, 'input'), hazIn = hazBas && altindaki(kok, hazBas, 'input');
     // KDV: yerel <select> ya da açılır kutu (sütundaki, başlığa en yakın kutu)
     const kdvEl = kdvBas && (altindaki(kok, kdvBas, 'select') || altindaki(kok, kdvBas, '[role=combobox],[class*=select],[class*=Select],[class*=dropdown],[class*=Dropdown]'));
-    return { n11In, piyIn, stokIn, stok: stokIn ? stokIn.value.trim() : '', gtin, kom, adetIn, hazIn, kdvEl };
+    return { n11In, piyIn, stokIn, stok: stokIn ? stokIn.value.trim() : '', gtin, baslik, kom, adetIn, hazIn, kdvEl };
   }
   // Fiyat kaynağı: ensarshop ürün sayfası (gz) ya da IdeaSoft ürün düzenleme sayfası (idea.z) — hangisi yeniyse.
   function fiyatSec(x) {
@@ -76,6 +88,12 @@
       const t = K.find(x => kodN(x.kod) === s && celismez(x)); if (t) return { k: t, nasil: 'stok kodu' };
       const b = K.filter(x => { const a = kodN(x.kod); return a.length >= 6 && s.length >= 6 && (a.startsWith(s) || s.startsWith(a)) && celismez(x); });
       if (b.length === 1) return { k: b[0], nasil: 'stok kodu (' + b[0].kod + ')' };
+    }
+    // N11 başlığındaki ürün kodu (ör. 'Stryı 112005 …' ↔ STRYI.112005): rakam kısmı başlıkta ayrı bir sözcük olarak geçen TEK kayıt
+    if (o.baslik) {
+      const sozler = new Set(o.baslik.toLocaleUpperCase('tr').split(/[^A-Z0-9ĞÜŞİÖÇ]+/).filter(Boolean));
+      const c = K.filter(x => { const r = String(x.kod || '').match(/\d{4,}/g); return r && r.some(d => sozler.has(d)) && celismez(x); });
+      if (c.length === 1) return { k: c[0], nasil: 'N11 başlığındaki kod (' + c[0].kod + ')' };
     }
     const h = Object.keys(hepsi).filter(k => k.startsWith('n11:')).map(k => hepsi[k]).find(x => x && x.idea && x.idea.hata && ((o.gtin && x.gtin === o.gtin) || (s && kodN(x.kod) === s)));
     if (h) urunBul.hata = 'IdeaSoft sayfası okunamadı: ' + h.idea.hata; else urunBul.hata = '';
@@ -160,7 +178,8 @@
     if (!P) return kutuKaldir();
     const o = oku(P);
     if (!o.n11In) return kutuKaldir();
-    const anahtar = [o.gtin, o.stok, o.kom].join('|');
+    const anahtar = [o.gtin, o.gtin ? '' : o.stok, o.kom, o.baslik].join('|');
+    if (kutu && anahtar !== son && Date.now() - sonDoldur < 8000 && o.gtin && son.startsWith(o.gtin + '|')) return; // kendi doldurduğumuz alanlar yüzünden yeniden çizme
     if (anahtar === son && kutu) return;
     son = anahtar;
     const ay = Object.assign({ desi: 1 }, (await stAl('n11Ayar')).n11Ayar || {});
