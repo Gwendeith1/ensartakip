@@ -102,6 +102,20 @@
     await new Promise(r => setTimeout(r, 300));
     return tut(metin(el));
   }
+  // Teslimat Şablonu: 'Teslimat Şablonu Seç' kutusunu aç, listeden adı tam tutanı seç ('ensarkargo'); Escape GÖNDERME
+  async function sablonSec(kok, ad) {
+    const yap = () => [...kok.querySelectorAll('*')].filter(e => !e.children.length && gorunur(e));
+    const tik = e => { for (const t of ['mousedown', 'mouseup', 'click']) e.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window })); };
+    const yer = yap().find(e => /^teslimat şablonu seç$/i.test(metin(e)));
+    if (!yer) return yap().some(e => metin(e).toLowerCase() === ad) ? true : false; // zaten seçili (ya da kutu yok)
+    tik(yer); await new Promise(r => setTimeout(r, 400));
+    const L = [...document.querySelectorAll('*')].filter(e => !e.children.length && gorunur(e) && metin(e).toLowerCase() === ad);
+    if (L.length !== 1) return false;
+    const satir = L[0].closest('li,label,[role=option],[class*=option],[class*=item]') || L[0];
+    tik(satir); await new Promise(r => setTimeout(r, 400));
+    const radyo = satir.querySelector && satir.querySelector('input[type=radio]'); if (radyo && !radyo.checked) { tik(radyo); await new Promise(r => setTimeout(r, 300)); }
+    return !yap().some(e => /^teslimat şablonu seç$/i.test(metin(e)));
+  }
   async function yaz(el, deger, tamMi) {
     el.focus(); try { el.select(); } catch (e) {}
     let ok = false;
@@ -177,6 +191,7 @@
       if (es) { es.value = elleSite > 0 ? String(elleSite) : ''; es.oninput = () => { elleSite = sayi(es.value); const f = K.g.querySelector('.f'); const s2 = komOk && elleSite > 0 ? hesap(elleSite, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; f.textContent = s2 ? tam(s2.n11) + ' TL' : '—'; const d = K.g.getElementById('dol'); d.disabled = !s2; d.style.opacity = s2 ? '' : '.5'; }; }
       K.g.getElementById('dol').onclick = async () => {
         sonDoldur = Date.now();
+        const db = K.g.getElementById('dol'); db.disabled = true; db.textContent = 'Dolduruluyor…';
         const fs2 = bul ? fiyatSec(bul.k) : null;
         const site = fs2 ? fs2.f : elleSite;
         const s2 = komOk && site > 0 ? hesap(site, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; if (!s2) return;
@@ -189,9 +204,10 @@
         if (idea && idea.stok != null && o2.adetIn) { if (!(await yaz(o2.adetIn, String(idea.stok)))) sorun.push('stok adedi'); } else sorun.push('stok adedi (' + (o2.adetIn ? 'IdeaSoft\'ta ürünü aç' : 'alan yok') + ')');
         if (o2.hazIn) { if (!(await yaz(o2.hazIn, '1'))) sorun.push('hazırlık süresi'); } else sorun.push('hazırlık süresi (alan yok)');
         if (!(await kdvSec(o2.kdvEl, '20'))) sorun.push('KDV %20');
+        if (!(await sablonSec(P.kok, 'ensarkargo'))) sorun.push('Teslimat Şablonu (ensarkargo)');
         if (a && b) {
           if (bul) { const k = bul.k; k.acik = { z: Date.now(), site, n11: s2.n11, kom: o.kom, desi: ay.desi, kargo: s2.kargo, nereden: 'n11' }; delete k.degisti; await stYaz({ ['n11:' + kodN(k.kod)]: k }); }
-          ciz({ tur: sorun.length ? 'uy' : 'ok', m: '✓ Fiyat ' + tam(s2.n11) + ' TL' + (idea && idea.stok != null ? ', stok ' + idea.stok : '') + ', hazırlık 1, KDV %20' + (sorun.length ? '<br><span style="color:#B3261E">Elle doldur: ' + esc(sorun.join(', ')) + '</span>' : '') + '<br>Kontrol edip "Ürünü Satışa Aç"a sen bas.' });
+          ciz({ tur: sorun.length ? 'uy' : 'ok', m: '✓ Fiyat ' + tam(s2.n11) + ' TL' + (idea && idea.stok != null ? ', stok ' + idea.stok : '') + ', hazırlık 1, KDV %20, şablon ensarkargo' + (sorun.length ? '<br><span style="color:#B3261E">Elle doldur: ' + esc(sorun.join(', ')) + '</span>' : '') + '<br>Kontrol edip "Ürünü Satışa Aç"a sen bas.' });
         } else ciz({ tur: 'hata', m: '✗ Fiyat alanlarına yazılamadı — elle yaz: ' + v + (sorun.length ? '<br>Ayrıca: ' + esc(sorun.join(', ')) : '') });
       };
       K.g.getElementById('tsh').onclick = async () => {

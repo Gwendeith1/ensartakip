@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.37.3",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "N11 Doldur artık Teslimat Şablonu olarak 'ensarkargo'yu da seçiyor (hazırlık süresi 1 gün)."
+      }
+    ]
+  },
+  {
     "surum": "1.37.2",
     "tarih": "2026-12-16",
     "notlar": [
