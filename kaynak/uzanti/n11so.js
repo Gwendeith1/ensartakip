@@ -51,7 +51,11 @@
     for (let i = 0; kk && kk !== document.documentElement && i < 6; i++, kk = kk.parentElement) {
       const km = metin(kk).match(/Komisyon\s*:?\s*%\s*([\d.,]+)/i); if (km) { kom = parseFloat(km[1].replace(',', '.')); break; }
     }
-    return { n11In, piyIn, stok: stokIn ? stokIn.value.trim() : '', gtin, kom };
+    const adetBas = baslikBul(kok, /^stok\s*\(?adet\)?$/i), hazBas = baslikBul(kok, /^haz[ıi]rl[ıi]k\s*s[üu]resi/i), kdvBas = baslikBul(kok, /^kdv\s*oran[ıi]$/i);
+    const adetIn = adetBas && altindaki(kok, adetBas, 'input'), hazIn = hazBas && altindaki(kok, hazBas, 'input');
+    // KDV: yerel <select> ya da açılır kutu (sütundaki, başlığa en yakın kutu)
+    const kdvEl = kdvBas && (altindaki(kok, kdvBas, 'select') || altindaki(kok, kdvBas, '[role=combobox],[class*=select],[class*=Select],[class*=dropdown],[class*=Dropdown]'));
+    return { n11In, piyIn, stokIn, stok: stokIn ? stokIn.value.trim() : '', gtin, kom, adetIn, hazIn, kdvEl };
   }
   // Fiyat kaynağı: ensarshop ürün sayfası (gz) ya da IdeaSoft ürün düzenleme sayfası (idea.z) — hangisi yeniyse.
   function fiyatSec(x) {
@@ -78,22 +82,43 @@
     return null;
   }
   // alanı kullanıcı yazmış gibi doldur: önce insertText (maskeli alanlar bunu sever), tutmazsa yerel setter + olaylar
-  async function yaz(el, deger) {
+  // KDV %20 seç: yerel select ise seçeneği ata; değilse kutuya tıkla, açılan listeden '%20' yazanı tıkla; sonra doğrula
+  async function kdvSec(el, hedef) {
+    if (!el) return false;
+    const tut = t => new RegExp('^%?\\s*' + hedef + '$').test(String(t || '').replace(/\s+/g, ''));
+    if (el.tagName === 'SELECT') {
+      const op = [...el.options].find(o => tut(o.text) || tut(o.value)); if (!op) return false;
+      const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(el, op.value);
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 150)); return tut(el.options[el.selectedIndex] && el.options[el.selectedIndex].text);
+    }
+    if (tut(metin(el))) return true;
+    for (const t of ['mousedown', 'mouseup', 'click']) el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
+    await new Promise(r => setTimeout(r, 350));
+    const sec = [...document.querySelectorAll('li,[role=option],div,span,a')].filter(e => !e.children.length && gorunur(e) && tut(metin(e)) && !(e.matches && e.matches('.deger,[class*=value],[class*=Value]')));
+    if (sec.length !== 1 && !sec.some(e => e.closest('[role=listbox],ul,[class*=menu],[class*=option],[class*=dropdown]'))) return false;
+    const h = sec.find(e => e.closest('[role=listbox],ul,[class*=menu],[class*=option],[class*=dropdown]')) || sec[0];
+    for (const t of ['mousedown', 'mouseup', 'click']) h.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
+    await new Promise(r => setTimeout(r, 300));
+    return tut(metin(el));
+  }
+  async function yaz(el, deger, tamMi) {
     el.focus(); try { el.select(); } catch (e) {}
     let ok = false;
     try { ok = document.execCommand('insertText', false, deger); } catch (e) {}
     await new Promise(r => setTimeout(r, 60));
-    if (!ok || (el.value || '').replace(/\D/g, '') !== deger) {
+    const ayni = () => tamMi ? (el.value || '').trim() === deger : (el.value || '').replace(/\D/g, '') === deger;
+    if (!ok || !ayni()) {
       const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set;
       set.call(el, deger);
       el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
     }
     el.dispatchEvent(new Event('blur', { bubbles: true })); el.blur();
     await new Promise(r => setTimeout(r, 250));
-    return (el.value || '').replace(/\D/g, '') === deger;
+    return ayni();
   }
 
-  let kutu = null, son = '';
+  let kutu = null, son = '', sonDoldur = 0;
   function kutuKur() {
     if (kutu) return kutu;
     const h = document.createElement('div'); h.id = 'ensar-n11so';
@@ -142,7 +167,8 @@
         <div><small>Komisyon</small><b>${komOk ? '%' + String(o.kom).replace('.', ',') : '<span style="color:#B3261E">okunamadı</span>'}</b></div>
         <div><small>Aras (N11 özel)</small><select id="ds">${ds}</select></div>
         <div><small>N11 fiyatı</small><span class="f">${s ? tam(s.n11) + ' TL' : '—'}</span></div>
-        <button id="dol" ${s ? '' : 'disabled style="opacity:.5;cursor:default"'}>Fiyatları doldur</button>
+        <div><small>Stok</small><b>${fs && bul.k.idea && bul.k.idea.stok != null ? bul.k.idea.stok : '<span style="color:#C77700" title="IdeaSoft\'ta ürün sayfasını aç">?</span>'}</b></div>
+        <button id="dol" ${s ? '' : 'disabled style="opacity:.5;cursor:default"'}>Doldur</button>
         ${durum ? `<span class="durum ${durum.tur || ''}">${durum.m}</span>` : ''}
         <button class="ik" id="tsh" title="Çalışmazsa bunu kopyalayıp Claude'a gönder">Yapıyı kopyala</button>`;
       const dsE = K.g.getElementById('ds');
@@ -150,15 +176,23 @@
       const es = K.g.getElementById('es');
       if (es) { es.value = elleSite > 0 ? String(elleSite) : ''; es.oninput = () => { elleSite = sayi(es.value); const f = K.g.querySelector('.f'); const s2 = komOk && elleSite > 0 ? hesap(elleSite, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; f.textContent = s2 ? tam(s2.n11) + ' TL' : '—'; const d = K.g.getElementById('dol'); d.disabled = !s2; d.style.opacity = s2 ? '' : '.5'; }; }
       K.g.getElementById('dol').onclick = async () => {
+        sonDoldur = Date.now();
         const fs2 = bul ? fiyatSec(bul.k) : null;
         const site = fs2 ? fs2.f : elleSite;
         const s2 = komOk && site > 0 ? hesap(site, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; if (!s2) return;
-        const o2 = oku(P), v = yapistir(s2.n11);
+        const o2 = oku(P), v = yapistir(s2.n11), sorun = [];
         const a = o2.piyIn ? await yaz(o2.piyIn, v) : false, b = await yaz(o2.n11In, v);
+        if (!a) sorun.push('piyasa fiyatı'); if (!b) sorun.push('n11 fiyatı');
+        // diğer alanlar: stok kodu ve stok IdeaSoft'tan, hazırlık 1 gün, KDV %20 (kullanıcının sabit kuralı)
+        const idea = bul && bul.k.idea && !bul.k.idea.hata ? bul.k.idea : null;
+        if (bul && bul.k.kod && o2.stokIn) { if (!(await yaz(o2.stokIn, bul.k.kod, true))) sorun.push('stok kodu'); } else sorun.push('stok kodu (bilinmiyor)');
+        if (idea && idea.stok != null && o2.adetIn) { if (!(await yaz(o2.adetIn, String(idea.stok)))) sorun.push('stok adedi'); } else sorun.push('stok adedi (' + (o2.adetIn ? 'IdeaSoft\'ta ürünü aç' : 'alan yok') + ')');
+        if (o2.hazIn) { if (!(await yaz(o2.hazIn, '1'))) sorun.push('hazırlık süresi'); } else sorun.push('hazırlık süresi (alan yok)');
+        if (!(await kdvSec(o2.kdvEl, '20'))) sorun.push('KDV %20');
         if (a && b) {
           if (bul) { const k = bul.k; k.acik = { z: Date.now(), site, n11: s2.n11, kom: o.kom, desi: ay.desi, kargo: s2.kargo, nereden: 'n11' }; delete k.degisti; await stYaz({ ['n11:' + kodN(k.kod)]: k }); }
-          ciz({ tur: 'ok', m: '✓ İki alan da ' + tam(s2.n11) + ' TL. Kontrol edip "Ürünü Satışa Aç"a sen bas.' });
-        } else ciz({ tur: 'hata', m: '✗ ' + (!a && !b ? 'Alanlara yazılamadı' : !a ? 'Piyasa fiyatı yazılamadı' : 'N11 fiyatı yazılamadı') + ' — elle yaz: ' + v });
+          ciz({ tur: sorun.length ? 'uy' : 'ok', m: '✓ Fiyat ' + tam(s2.n11) + ' TL' + (idea && idea.stok != null ? ', stok ' + idea.stok : '') + ', hazırlık 1, KDV %20' + (sorun.length ? '<br><span style="color:#B3261E">Elle doldur: ' + esc(sorun.join(', ')) + '</span>' : '') + '<br>Kontrol edip "Ürünü Satışa Aç"a sen bas.' });
+        } else ciz({ tur: 'hata', m: '✗ Fiyat alanlarına yazılamadı — elle yaz: ' + v + (sorun.length ? '<br>Ayrıca: ' + esc(sorun.join(', ')) : '') });
       };
       K.g.getElementById('tsh').onclick = async () => {
         const sat = [];
@@ -171,7 +205,7 @@
     };
     ciz();
   }
-  try { chrome.storage.onChanged.addListener(ch => { if (Object.keys(ch).some(k => k.startsWith('n11:'))) { const d = kutu && kutu.k.querySelector('.durum.ok'); if (!d) { son = ''; tara().catch(() => {}); } } }); } catch (e) {}
+  try { chrome.storage.onChanged.addListener(ch => { if (Object.keys(ch).some(k => k.startsWith('n11:')) && Date.now() - sonDoldur > 8000) { const d = kutu && kutu.k.querySelector('.durum.ok'); if (!d) { son = ''; tara().catch(() => {}); } } }); } catch (e) {}
   let zm = null;
   const gozcu = new MutationObserver(() => { clearTimeout(zm); zm = setTimeout(() => tara().catch(() => {}), 400); });
   gozcu.observe(document.documentElement, { childList: true, subtree: true, characterData: true });

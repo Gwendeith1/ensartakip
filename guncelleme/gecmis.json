@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.37.2",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "N11 çubuğundaki 'Doldur' artık fiyatlarla birlikte Stok Kodu ve Stok (Adet) alanlarını IdeaSoft ürün sayfasından, Hazırlık Süresi'ni 1 gün, KDV'yi %20 olarak dolduruyor. Dolduramadığı alanı kırmızıyla 'Elle doldur' diye söyler. 'Ürünü Satışa Aç' yine sende."
+      }
+    ]
+  },
+  {
     "surum": "1.37.1",
     "tarih": "2026-12-16",
     "notlar": [

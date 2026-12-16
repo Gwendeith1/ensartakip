@@ -1,4 +1,3 @@
 [
-  {"tip": "duzeltme", "metin": "N11 çubuğu artık yalnızca GTIN ya da stok kodu tutan ürünün fiyatını kullanıyor. Önceden ürünün sayfası açılmamışsa en son açılan başka ürünün fiyatını alabiliyordu (113005 yerine 150030'un 3.360 TL'si); bu tamamen kaldırıldı. Eşleşme yoksa doldurmaz, 'Ürün eşleşmedi' der."},
-  {"tip": "yeni", "metin": "Fiyat artık IdeaSoft ürün düzenleme sayfasından da okunuyor (Fiyat 1, İndirim, KDV dahil/hariç): ürünü IdeaSoft'ta açman yeterli, siteyi açmana gerek yok. Çubukta fiyatın nereden geldiği yazar."}
+  {"tip": "yeni", "metin": "N11 çubuğundaki 'Doldur' artık fiyatlarla birlikte Stok Kodu ve Stok (Adet) alanlarını IdeaSoft ürün sayfasından, Hazırlık Süresi'ni 1 gün, KDV'yi %20 olarak dolduruyor. Dolduramadığı alanı kırmızıyla 'Elle doldur' diye söyler. 'Ürünü Satışa Aç' yine sende."}
 ]

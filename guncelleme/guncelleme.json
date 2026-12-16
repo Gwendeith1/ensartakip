@@ -1,21 +1,17 @@
 {
-  "surum": "1.37.1",
+  "surum": "1.37.2",
   "programSurum": "1.34.2",
   "tarih": "2026-12-16",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "N11 çubuğu artık yalnızca GTIN ya da stok kodu tutan ürünün fiyatını kullanıyor. Önceden ürünün sayfası açılmamışsa en son açılan başka ürünün fiyatını alabiliyordu (113005 yerine 150030'un 3.360 TL'si); bu tamamen kaldırıldı. Eşleşme yoksa doldurmaz, 'Ürün eşleşmedi' der."
-    },
-    {
       "tip": "yeni",
-      "metin": "Fiyat artık IdeaSoft ürün düzenleme sayfasından da okunuyor (Fiyat 1, İndirim, KDV dahil/hariç): ürünü IdeaSoft'ta açman yeterli, siteyi açmana gerek yok. Çubukta fiyatın nereden geldiği yazar."
+      "metin": "N11 çubuğundaki 'Doldur' artık fiyatlarla birlikte Stok Kodu ve Stok (Adet) alanlarını IdeaSoft ürün sayfasından, Hazırlık Süresi'ni 1 gün, KDV'yi %20 olarak dolduruyor. Dolduramadığı alanı kırmızıyla 'Elle doldur' diye söyler. 'Ürünü Satışa Aç' yine sende."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.37.1.ensar",
-    "sha256": "ef922975cb42411a47f07f3ab62ff364abf142a395b3387f6802939fe87998d3",
-    "boyut": 1011001
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.37.2.ensar",
+    "sha256": "a401aaa3254269112e2aba9f138f27240e7b1e16d1935a6fbef2b4024ba42033",
+    "boyut": 1014908
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

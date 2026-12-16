@@ -41,6 +41,7 @@
     if (!kod || !(f1 > 0)) return null;
     let fiyat = f1, not = 'Fiyat 1';
     const gtin = barIn ? barIn.value.trim() : '';
+    const stokIn = alan(/^stok$/i), stokAdet = stokIn && /^\d+$/.test(stokIn.value.trim()) ? parseInt(stokIn.value.trim(), 10) : null;
     const indIn = alan(/^[iİ]ndirim$/i);
     if (!indIn) return { kod, gtin, hata: 'İndirim alanı bulunamadı' };
     {
@@ -58,7 +59,7 @@
       if (/hariç|haric/i.test(tur) && oran > 0) { fiyat = fiyat * (1 + oran / 100); not += ' + KDV %' + oran; }
       else if (!/dahil/i.test(tur)) return { kod, gtin, hata: 'KDV dahil/hariç okunamadı' };
     }
-    return { kod, gtin, fiyat: Math.round(fiyat * 100) / 100, not };
+    return { kod, gtin, stok: stokAdet, fiyat: Math.round(fiyat * 100) / 100, not };
   }
   let son = '';
   async function kaydet() {
@@ -67,7 +68,7 @@
     const k = 'n11:' + kodN(o.kod);
     const x = (await chrome.storage.local.get(k))[k] || { kod: o.kod };
     x.kod = x.kod || o.kod; if (o.gtin) x.gtin = o.gtin;
-    x.idea = o.hata ? { z: Date.now(), hata: o.hata } : { z: Date.now(), fiyat: o.fiyat, not: o.not };
+    x.idea = o.hata ? { z: Date.now(), hata: o.hata } : { z: Date.now(), fiyat: o.fiyat, not: o.not, stok: o.stok };
     await chrome.storage.local.set({ [k]: x });
   }
   let zm = null;
