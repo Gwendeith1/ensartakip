@@ -1,4 +1,3 @@
 [
-  {"tip": "yeni", "metin": "Destekte servis süreci ayrıntılandı: 'Servis ne diyor?' (ücretsiz yapacak / ücret istiyor / yapmadan geri yolladı / yapmayacak), istenen ücret ve nedeni, 'Müşteriye' (henüz söylenmedi / anlatıldı, cevap bekleniyor / onayladı / istemedi). Bunlar nota karışmadan ayrı tutulur, kayıtta etiket olarak görünür ve her değişiklik tarihiyle geçmişe yazılır."},
-  {"tip": "iyilesti", "metin": "Servis ücret istediği halde müşteriye söylenmediyse kayıtta kırmızı '📞 Müşteriye söylenecek' etiketi çıkar. Servisin yorumu artık servis sürerken de yazılabilir. Excel (CSV) çıktısına servis kararı, ücret nedeni ve müşteri cevabı sütunları eklendi."}
+  {"tip": "iyilesti", "metin": "Destekte birden fazla 'İlgilenen' eklenebiliyor: ismi yazıp Enter'a bas (ya da listeden seç), kişi etiket olarak eklenir; × ile çıkarılır. Hızlı formda isimleri virgülle ayırabilirsin. Kayıtta '👤 İbrahim Nizam, Oğuz ilgileniyor' diye görünür."}
 ]

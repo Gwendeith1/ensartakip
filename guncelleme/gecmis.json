@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.35.4",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Destekte birden fazla 'İlgilenen' eklenebiliyor: ismi yazıp Enter'a bas (ya da listeden seç), kişi etiket olarak eklenir; × ile çıkarılır. Hızlı formda isimleri virgülle ayırabilirsin. Kayıtta '👤 İbrahim Nizam, Oğuz ilgileniyor' diye görünür."
+      }
+    ]
+  },
+  {
     "surum": "1.35.3",
     "tarih": "2026-12-16",
     "notlar": [

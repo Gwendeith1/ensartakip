@@ -1,21 +1,17 @@
 {
-  "surum": "1.35.3",
+  "surum": "1.35.4",
   "programSurum": "1.34.2",
   "tarih": "2026-12-16",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Destekte servis süreci ayrıntılandı: 'Servis ne diyor?' (ücretsiz yapacak / ücret istiyor / yapmadan geri yolladı / yapmayacak), istenen ücret ve nedeni, 'Müşteriye' (henüz söylenmedi / anlatıldı, cevap bekleniyor / onayladı / istemedi). Bunlar nota karışmadan ayrı tutulur, kayıtta etiket olarak görünür ve her değişiklik tarihiyle geçmişe yazılır."
-    },
-    {
       "tip": "iyilesti",
-      "metin": "Servis ücret istediği halde müşteriye söylenmediyse kayıtta kırmızı '📞 Müşteriye söylenecek' etiketi çıkar. Servisin yorumu artık servis sürerken de yazılabilir. Excel (CSV) çıktısına servis kararı, ücret nedeni ve müşteri cevabı sütunları eklendi."
+      "metin": "Destekte birden fazla 'İlgilenen' eklenebiliyor: ismi yazıp Enter'a bas (ya da listeden seç), kişi etiket olarak eklenir; × ile çıkarılır. Hızlı formda isimleri virgülle ayırabilirsin. Kayıtta '👤 İbrahim Nizam, Oğuz ilgileniyor' diye görünür."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.35.3.ensar",
-    "sha256": "a2fb828352015cdbcadee758f2bf0a0dc2c78943564d1ca163affc7b9a5388d2",
-    "boyut": 967168
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.35.4.ensar",
+    "sha256": "f986b8f3da276528907793b87f9c5333cef4238fb2f49f274997f7adfe7b4445",
+    "boyut": 969768
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",
