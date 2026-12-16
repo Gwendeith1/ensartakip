@@ -1,17 +1,21 @@
 {
-  "surum": "1.35.2",
+  "surum": "1.35.3",
   "programSurum": "1.34.2",
   "tarih": "2026-12-16",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Fatura ile teslimat uyarısı: yalnızca adres farklıysa kutuda gereksiz yere isim satırı da çıkıyordu; artık sadece farklı olan (ad ya da adres) gösteriliyor."
+      "tip": "yeni",
+      "metin": "Destekte servis süreci ayrıntılandı: 'Servis ne diyor?' (ücretsiz yapacak / ücret istiyor / yapmadan geri yolladı / yapmayacak), istenen ücret ve nedeni, 'Müşteriye' (henüz söylenmedi / anlatıldı, cevap bekleniyor / onayladı / istemedi). Bunlar nota karışmadan ayrı tutulur, kayıtta etiket olarak görünür ve her değişiklik tarihiyle geçmişe yazılır."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Servis ücret istediği halde müşteriye söylenmediyse kayıtta kırmızı '📞 Müşteriye söylenecek' etiketi çıkar. Servisin yorumu artık servis sürerken de yazılabilir. Excel (CSV) çıktısına servis kararı, ücret nedeni ve müşteri cevabı sütunları eklendi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.35.2.ensar",
-    "sha256": "8a77c6927bd571a2530b5039b37b0779b741f8e26cefca6f05f773f3267d585c",
-    "boyut": 963470
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.35.3.ensar",
+    "sha256": "a2fb828352015cdbcadee758f2bf0a0dc2c78943564d1ca163affc7b9a5388d2",
+    "boyut": 967168
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

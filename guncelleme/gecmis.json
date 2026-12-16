@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.35.3",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Destekte servis süreci ayrıntılandı: 'Servis ne diyor?' (ücretsiz yapacak / ücret istiyor / yapmadan geri yolladı / yapmayacak), istenen ücret ve nedeni, 'Müşteriye' (henüz söylenmedi / anlatıldı, cevap bekleniyor / onayladı / istemedi). Bunlar nota karışmadan ayrı tutulur, kayıtta etiket olarak görünür ve her değişiklik tarihiyle geçmişe yazılır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Servis ücret istediği halde müşteriye söylenmediyse kayıtta kırmızı '📞 Müşteriye söylenecek' etiketi çıkar. Servisin yorumu artık servis sürerken de yazılabilir. Excel (CSV) çıktısına servis kararı, ücret nedeni ve müşteri cevabı sütunları eklendi."
+      }
+    ]
+  },
+  {
     "surum": "1.35.2",
     "tarih": "2026-12-16",
     "notlar": [

@@ -1,3 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Fatura ile teslimat uyarısı: yalnızca adres farklıysa kutuda gereksiz yere isim satırı da çıkıyordu; artık sadece farklı olan (ad ya da adres) gösteriliyor."}
+  {"tip": "yeni", "metin": "Destekte servis süreci ayrıntılandı: 'Servis ne diyor?' (ücretsiz yapacak / ücret istiyor / yapmadan geri yolladı / yapmayacak), istenen ücret ve nedeni, 'Müşteriye' (henüz söylenmedi / anlatıldı, cevap bekleniyor / onayladı / istemedi). Bunlar nota karışmadan ayrı tutulur, kayıtta etiket olarak görünür ve her değişiklik tarihiyle geçmişe yazılır."},
+  {"tip": "iyilesti", "metin": "Servis ücret istediği halde müşteriye söylenmediyse kayıtta kırmızı '📞 Müşteriye söylenecek' etiketi çıkar. Servisin yorumu artık servis sürerken de yazılabilir. Excel (CSV) çıktısına servis kararı, ücret nedeni ve müşteri cevabı sütunları eklendi."}
 ]

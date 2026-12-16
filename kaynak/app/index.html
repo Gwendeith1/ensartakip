@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.35.2">
+<meta name="ensar-surum" content="1.35.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1608,9 +1608,12 @@
       <div class="alan-t tam"><label>Ürün mağazaya</label><div class="tc" id="dsUrunC"></div></div>
       <div class="alan-t tam"><label>Servis süreci</label><div class="tc" id="dsServisC"></div></div>
       <div class="alan-t tam ds-sv" id="dsSvYerA"><label>Nereye gönderildi</label><input id="dsSvYer" autocomplete="off" placeholder="Örn. Bosch yetkili servis, distribütör, kendi atölyemiz…"></div>
+      <div class="alan-t tam ds-sv"><label>Servis ne diyor?</label><div class="tc" id="dsSvUC"></div></div>
+      <div class="alan-t ds-sv ds-sv-ucr"><label>İstenen ücret</label><input id="dsSvUcret" autocomplete="off" placeholder="örn. 450 TL"></div>
+      <div class="alan-t ds-sv ds-sv-ucr"><label>Neden istiyor?</label><input id="dsSvNeden" autocomplete="off" placeholder="örn. garanti dışı, kullanıcı hatası, kömür değişimi…"></div>
+      <div class="alan-t tam ds-sv ds-sv-mus"><label>Müşteriye</label><div class="tc" id="dsSvMC"></div></div>
       <div class="alan-t ds-sv ds-sv-don"><label>Sonuç</label><select id="dsSvSonuc"></select></div>
-      <div class="alan-t ds-sv ds-sv-don"><label>Servisin ücret talebi</label><input id="dsSvUcret" autocomplete="off" placeholder="Yoksa boş bırak · örn. 450 TL"></div>
-      <div class="alan-t tam ds-sv ds-sv-don"><label>Servisin yorumu / raporu</label><textarea id="dsSvYorum" placeholder="Servisin yazdığını aynen gir: ileride sorun çıkarsa 'servis bu yorumla gönderdi' diye bakarsın"></textarea></div>
+      <div class="alan-t tam ds-sv"><label>Servisin yorumu / raporu</label><textarea id="dsSvYorum" placeholder="Servisin yazdığını aynen gir: ileride sorun çıkarsa 'servis bu yorumla gönderdi' diye bakarsın"></textarea></div>
       <div class="alan-t tam"><label>Durum</label><div class="tc" id="dsDurumC"></div></div>
       <div class="alan-t tam"><label>Müşteriye ne zaman dönülecek</label><div class="tc" id="dsTakipC"></div></div>
       <div class="alan-t tam"><label>Not</label><textarea id="dsNot" placeholder="Servise gönderildi, kargo kodu, müşteriyle konuşulanlar…"></textarea></div>
@@ -4005,13 +4008,26 @@ const destekSip = d => d.sipNo && (!d.kanal || d.kanal==='ensarshop') ? SIP[Stri
 const DESTEK_URUN = {'':'Ürün gelmeyecek', bekleniyor:'Ürün bekleniyor', geldi:'Ürün geldi'};
 // servis süreci: ürün garantiye/tamire/servise gider, döner, müşteriye teslim edilir
 const DESTEK_SERVIS = {'':'Servis yok', serviste:'🔧 Serviste', geldi:'📥 Servisten geldi', teslim:'📤 Müşteriye teslim edildi'};
+const DESTEK_SVUCRET = {'':'Henüz bilgi yok', ucretsiz:'✅ Ücretsiz yapacak', ucretli:'💰 Ücret istiyor', direkt:'↩ Yapmadan geri yolladı', yapmaz:'⛔ Yapmayacak'};
+const DESTEK_SVMUS = {'':'Henüz söylenmedi', anlatildi:'Anlatıldı, cevap bekleniyor', onay:'✅ Onayladı', red:'❌ İstemedi'};
+const svEt = (T, k) => String(T[k]||'').replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü]+\s*/,'');
 const DESTEK_SONUC = {'':'— seç —', tamir:'Tamir edildi', tamirsiz:'Tamir edilmedi', degisim:'Değişim yapıldı', sorunyok:'Arıza bulunamadı', garantidisi:'Garanti dışı', diger:'Diğer'};
 const svGun = ms => ms ? Math.max(0, Math.floor((Date.now()-ms)/86400000)) : 0;
 function destekServisRozet(d){
   const v = d.servis; if(!v || !v.durum) return '';
-  if(v.durum==='serviste'){ const g = svGun(v.gonderildi); return `<span class="etiket ${g>=14?'e-gecikti':'e-devam'}" title="${esc(v.yer||'')}">🔧 Serviste${v.yer?' · '+esc(v.yer.slice(0,30)):''}${v.gonderildi?' · '+(g?g+' gün':'bugün'):''}</span>`; }
+  const ek = destekSvUcretRozet(v);
+  if(v.durum==='serviste'){ const g = svGun(v.gonderildi); return `<span class="etiket ${g>=14?'e-gecikti':'e-devam'}" title="${esc(v.yer||'')}">🔧 Serviste${v.yer?' · '+esc(v.yer.slice(0,30)):''}${v.gonderildi?' · '+(g?g+' gün':'bugün'):''}</span>`+ek; }
   const sonuc = v.sonuc ? DESTEK_SONUC[v.sonuc] : '';
-  return `<span class="etiket ${v.sonuc==='tamir'||v.sonuc==='degisim'||v.sonuc==='sorunyok'?'e-plan':'e-yakin'}">${v.durum==='teslim'?'📤 Müşteriye teslim':'📥 Servisten geldi'}${sonuc?' · '+esc(sonuc):''}${v.ucret?' · ücret '+esc(v.ucret):''}</span>`;
+  return `<span class="etiket ${v.sonuc==='tamir'||v.sonuc==='degisim'||v.sonuc==='sorunyok'?'e-plan':'e-yakin'}">${v.durum==='teslim'?'📤 Müşteriye teslim':'📥 Servisten geldi'}${sonuc?' · '+esc(sonuc):''}${v.ucret && !v.ucretDurum?' · ücret '+esc(v.ucret):''}</span>`+ek;
+}
+// servisin ücret / karar bilgisi ve müşteriye söylenip söylenmediği
+function destekSvUcretRozet(v){
+  const u = v.ucretDurum || (v.ucret ? 'ucretli' : ''); if(!u) return '';
+  if(u==='ucretsiz') return '<span class="etiket e-plan">✅ Servis ücretsiz yapacak</span>';
+  const ana = u==='ucretli' ? `💰 Servis ${v.ucret?esc(v.ucret)+' ':''}ücret istiyor${v.neden?' · '+esc(v.neden.slice(0,50)):''}` : u==='direkt' ? '↩ Servis yapmadan geri yolladı' : '⛔ Servis yapmayacak';
+  const m = v.musteri||'';
+  const mus = m==='onay' ? '<span class="etiket e-plan">✅ Müşteri onayladı</span>' : m==='red' ? '<span class="etiket e-yakin">❌ Müşteri istemedi</span>' : m==='anlatildi' ? '<span class="etiket e-sure">⏳ Müşteriden cevap bekleniyor</span>' : (v.durum!=='teslim' ? '<span class="etiket e-gecikti">📞 Müşteriye söylenecek</span>' : '');
+  return `<span class="etiket e-bekle" title="${esc(v.neden||'')}">${ana}</span>${mus}`;
 }
 // servis ya da ürün dönünce: müşteriyi aramak için kısa süre sonra hatırlat (mesai bittiyse ertesi iş günü sabah)
 function destekAramaKur(d){
@@ -4187,7 +4203,8 @@ function destekAc(d, on, ops){
   dsDurum = d.durum||'acik'; dsDurumCiz();
   const sv = d.servis || {};
   dsSv = (ops && ops.servis) || sv.durum || '';
-  el('dsSvYer').value = sv.yer||''; el('dsSvUcret').value = sv.ucret||''; el('dsSvYorum').value = sv.yorum||'';
+  el('dsSvYer').value = sv.yer||''; el('dsSvUcret').value = sv.ucret||''; el('dsSvNeden').value = sv.neden||''; el('dsSvYorum').value = sv.yorum||'';
+  dsSvU = sv.ucretDurum || (sv.ucret ? 'ucretli' : ''); dsSvM = sv.musteri || '';
   el('dsSvSonuc').innerHTML = Object.entries(DESTEK_SONUC).map(([k,a])=>`<option value="${k}" ${k===(sv.sonuc||'')?'selected':''}>${a}</option>`).join('');
   dsServisCiz();
   dsTakip = {t:d.takip||'', s:d.takipSaat||''};
@@ -4199,11 +4216,21 @@ function destekAc(d, on, ops){
   setTimeout(()=>{ const odak = ops && ops.servis==='serviste' ? (el('dsSvYer').value ? 'dsSvYer' : 'dsSvYer') : ops && ops.servis==='geldi' ? 'dsSvSonuc' : (yeni && !d.musteri ? 'dsMusteri' : 'dsAciklama'); el(odak).focus(); if(ops && ops.servis) el(odak).scrollIntoView({block:'center'}); }, 40);
 }
 let dsSv = '';
+let dsSvU = '', dsSvM = '';
 function dsServisCiz(){
   const k = el('dsServisC');
   k.innerHTML = Object.entries(DESTEK_SERVIS).map(([v,a])=>`<button type="button" class="chip ${dsSv===v?'sec':''}" data-v="${v}">${a}</button>`).join('');
   k.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ dsSv = b.dataset.v; dsServisCiz(); });
-  document.querySelectorAll('#destekPerde .ds-sv').forEach(x=>x.style.display = !dsSv ? 'none' : (x.classList.contains('ds-sv-don') && dsSv==='serviste') ? 'none' : '');
+  const cz = (id, T, cur, set) => { const c = el(id); c.innerHTML = Object.entries(T).map(([v,a])=>`<button type="button" class="chip ${cur===v?'sec':''}" data-v="${v}">${a}</button>`).join(''); c.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ set(b.dataset.v); dsServisCiz(); }); };
+  cz('dsSvUC', DESTEK_SVUCRET, dsSvU, v=>{ dsSvU = v; });
+  cz('dsSvMC', DESTEK_SVMUS, dsSvM, v=>{ dsSvM = v; });
+  document.querySelectorAll('#destekPerde .ds-sv').forEach(x=>{
+    let g = !!dsSv;
+    if(x.classList.contains('ds-sv-don') && dsSv==='serviste') g = false;
+    if(x.classList.contains('ds-sv-ucr') && dsSvU!=='ucretli') g = false;
+    if(x.classList.contains('ds-sv-mus') && !['ucretli','yapmaz','direkt'].includes(dsSvU)) g = false;
+    x.style.display = g ? '' : 'none';
+  });
 }
 let dsUrunD = '';
 function dsUrunCiz(){
@@ -4243,7 +4270,14 @@ function destekKaydet(){
   if(dsUrunD==='geldi' && urunOnce!=='geldi') destekUrunGeldi(d);
   else if(dsUrunD!==urunOnce) log(d, DESTEK_URUN[dsUrunD]);
   // servis süreci
-  const svO = d.servis || {}, svY = Object.assign({}, svO, {durum:dsSv, yer:el('dsSvYer').value.trim(), sonuc:el('dsSvSonuc').value, ucret:el('dsSvUcret').value.trim(), yorum:el('dsSvYorum').value.trim()});
+  const svO = d.servis || {}, svY = Object.assign({}, svO, {durum:dsSv, yer:el('dsSvYer').value.trim(), sonuc:el('dsSvSonuc').value, ucretDurum:dsSvU, ucret:dsSvU==='ucretli'?el('dsSvUcret').value.trim():'', neden:dsSvU==='ucretli'?el('dsSvNeden').value.trim():'', musteri:['ucretli','yapmaz','direkt'].includes(dsSvU)?dsSvM:'', yorum:el('dsSvYorum').value.trim()});
+  // servis görüşmeleri geçmişe ayrı satır olarak (tarihli)
+  if(dsSv){
+    if(svY.ucretDurum!==(svO.ucretDurum||(svO.ucret?'ucretli':''))) log(d, 'Servis: '+svEt(DESTEK_SVUCRET, svY.ucretDurum)+(svY.ucretDurum==='ucretli'?(svY.ucret?' · '+svY.ucret:'')+(svY.neden?' · neden: '+svY.neden:''):''));
+    else if(svY.ucretDurum==='ucretli' && (svY.ucret!==(svO.ucret||'') || svY.neden!==(svO.neden||''))) log(d, 'Servis ücreti: '+(svY.ucret||'-')+(svY.neden?' · neden: '+svY.neden:''));
+    if(svY.musteri!==(svO.musteri||'') && svY.musteri) log(d, 'Müşteri: '+svEt(DESTEK_SVMUS, svY.musteri));
+    if(svY.yorum!==(svO.yorum||'') && svY.yorum && dsSv==='serviste') log(d, 'Servis yorumu: “'+svY.yorum.slice(0,140)+(svY.yorum.length>140?'…':'')+'”');
+  }
   if(!dsSv){ if(svO.durum) log(d, 'Servis süreci kaldırıldı'); d.servis = svO.durum ? Object.assign({}, svO, {durum:''}) : svO.yer||svO.yorum ? svO : undefined; if(!d.servis) delete d.servis; }
   else {
     if(dsSv!==(svO.durum||'')){
@@ -4253,7 +4287,7 @@ function destekKaydet(){
         if(dsSv==='geldi'){ if(d.durum==='cozuldu'){ d.durum = 'acik'; d.cozum = 0; } else if(d.durum==='donuldu') d.durum = 'acik'; destekAramaKur(d); log(d, 'Müşteri aranacak ('+tarihEtiketi(d.takip)+' '+d.takipSaat+')'); } }
       if(dsSv==='teslim'){ svY.teslim = Date.now(); log(d, 'Ürün müşteriye teslim edildi'); }
     } else {
-      const deg = [svY.sonuc!==(svO.sonuc||'') && svY.sonuc ? 'sonuç: '+DESTEK_SONUC[svY.sonuc] : '', svY.ucret!==(svO.ucret||'') ? 'ücret: '+(svY.ucret||'yok') : '', svY.yorum!==(svO.yorum||'') && svY.yorum ? 'servis yorumu güncellendi' : '', svY.yer!==(svO.yer||'') && svY.yer ? 'servis: '+svY.yer : ''].filter(Boolean);
+      const deg = [svY.sonuc!==(svO.sonuc||'') && svY.sonuc ? 'sonuç: '+DESTEK_SONUC[svY.sonuc] : '', svY.yorum!==(svO.yorum||'') && svY.yorum ? 'servis yorumu güncellendi' : '', svY.yer!==(svO.yer||'') && svY.yer ? 'servis: '+svY.yer : ''].filter(Boolean);
       if(deg.length) log(d, 'Servis · '+deg.join(' · '));
     }
     d.servis = svY;
@@ -4274,8 +4308,8 @@ function spDestekSatir(x){
 }
 function destekCsv(){
   const s = v => '"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows = [['Müşteri','Telefon','Takip fişi','Kanal','Sipariş no','Konu','Durum','Ürün mağazaya','Açıklama','Ürün','Servis durumu','Servis yeri','Servise gönderildi','Servisten geldi','Servis sonucu','Servis ücret talebi','Servis yorumu','Dönülecek gün','Saat','İlgilenen','Not','Açılış','Çözülme']]
-    .concat(veri.destek.slice().sort((a,b)=>b.olusturma-a.olusturma).map(d=>[d.musteri,d.telefon||'',d.fis||'',DESTEK_KANAL[d.kanal]||'',d.sipNo,(DESTEK_TUR[d.tur]||'').replace(/^\S+\s/,''),DESTEK_DURUM[d.durum]||'',d.urunDurum?DESTEK_URUN[d.urunDurum]:'',d.aciklama,d.urun,...(()=>{ const v = d.servis||{}; return [v.durum?DESTEK_SERVIS[v.durum].replace(/^\S+\s/,''):'', v.yer||'', v.gonderildi?zamanYaz(v.gonderildi):'', v.geldi?zamanYaz(v.geldi):'', v.sonuc?DESTEK_SONUC[v.sonuc]:'', v.ucret||'', v.yorum||'']; })(),d.takip,d.takipSaat,d.ilgilenen||'',d.not,zamanYaz(d.olusturma),d.cozum?zamanYaz(d.cozum):'']));
+  const rows = [['Müşteri','Telefon','Takip fişi','Kanal','Sipariş no','Konu','Durum','Ürün mağazaya','Açıklama','Ürün','Servis durumu','Servis yeri','Servise gönderildi','Servisten geldi','Servis sonucu','Servis kararı','Servis ücret talebi','Ücret nedeni','Müşteri cevabı','Servis yorumu','Dönülecek gün','Saat','İlgilenen','Not','Açılış','Çözülme']]
+    .concat(veri.destek.slice().sort((a,b)=>b.olusturma-a.olusturma).map(d=>[d.musteri,d.telefon||'',d.fis||'',DESTEK_KANAL[d.kanal]||'',d.sipNo,(DESTEK_TUR[d.tur]||'').replace(/^\S+\s/,''),DESTEK_DURUM[d.durum]||'',d.urunDurum?DESTEK_URUN[d.urunDurum]:'',d.aciklama,d.urun,...(()=>{ const v = d.servis||{}; return [v.durum?DESTEK_SERVIS[v.durum].replace(/^\S+\s/,''):'', v.yer||'', v.gonderildi?zamanYaz(v.gonderildi):'', v.geldi?zamanYaz(v.geldi):'', v.sonuc?DESTEK_SONUC[v.sonuc]:'', (v.ucretDurum||v.ucret ? svEt(DESTEK_SVUCRET, v.ucretDurum||'ucretli') : ''), v.ucret||'', v.neden||'', v.musteri?svEt(DESTEK_SVMUS, v.musteri):'', v.yorum||'']; })(),d.takip,d.takipSaat,d.ilgilenen||'',d.not,zamanYaz(d.olusturma),d.cozum?zamanYaz(d.cozum):'']));
   indir('ensar-destek-'+bugunISO()+'.csv','﻿'+rows.map(r=>r.map(s).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 }
 
