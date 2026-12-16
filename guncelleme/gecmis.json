@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.35.2",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Fatura ile teslimat uyarısı: yalnızca adres farklıysa kutuda gereksiz yere isim satırı da çıkıyordu; artık sadece farklı olan (ad ya da adres) gösteriliyor."
+      }
+    ]
+  },
+  {
     "surum": "1.35.1",
     "tarih": "2026-12-16",
     "notlar": [

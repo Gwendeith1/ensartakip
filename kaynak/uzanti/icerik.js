@@ -322,7 +322,7 @@
         yerel ? `<span class="bl">💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ')' : ''}</span>` : ''
       ].filter(Boolean).join('');
       const ff = sayfaOku && sayfaOku.no === s.no && sayfaOku.faturaFark ? sayfaOku : (s.faturaFark ? s : null);
-      const ffHTML = ff ? `<div class="ff"><b>⚠ Fatura ile teslimat farklı</b>${/ad/.test(ff.faturaFark) ? `<div>Fatura adı: <b>${kac2(ff.faturaAd)}</b> · Teslimat: <b>${kac2(ff.alici)}</b></div>` : ''}${/adres/.test(ff.faturaFark) ? `<div>Fatura adresi: ${kac2(ff.faturaAdres)}</div><div>Teslimat adresi: ${kac2(ff.teslimAdres)}</div>` : ''}<div class="ffn">Faturayı keserken fatura bilgilerini, kargoyu teslimat adresine göre hazırla.</div></div>` : '';
+      const ffHTML = ff ? `<div class="ff"><b>⚠ Fatura ile teslimat farklı</b>${ff.faturaFark.split('+').includes('ad') ? `<div>Fatura adı: <b>${kac2(ff.faturaAd)}</b> · Teslimat: <b>${kac2(ff.alici)}</b></div>` : ''}${ff.faturaFark.split('+').includes('adres') ? `<div>Fatura adresi: ${kac2(ff.faturaAdres)}</div><div>Teslimat adresi: ${kac2(ff.teslimAdres)}</div>` : ''}<div class="ffn">Faturayı keserken fatura bilgilerini, kargoyu teslimat adresine göre hazırla.</div></div>` : '';
       m.innerHTML = ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
       kopBagla(m); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
     };

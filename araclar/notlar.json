@@ -1,3 +1,3 @@
 [
-  {"tip": "yeni", "metin": "Destek kayıtlarına ayrı 'İlgilenen' alanı eklendi: mağazada kimin ilgilendiğini yaz, kayıtta '👤 … ilgileniyor' olarak görünür. Daha önce yazılan isimler öneri olarak çıkar; aramada ve Excel çıktısında da var. Değişiklikler geçmişe yazılır."}
+  {"tip": "duzeltme", "metin": "Fatura ile teslimat uyarısı: yalnızca adres farklıysa kutuda gereksiz yere isim satırı da çıkıyordu; artık sadece farklı olan (ad ya da adres) gösteriliyor."}
 ]
