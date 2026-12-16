@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.35.1",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Destek kayıtlarına ayrı 'İlgilenen' alanı eklendi: mağazada kimin ilgilendiğini yaz, kayıtta '👤 … ilgileniyor' olarak görünür. Daha önce yazılan isimler öneri olarak çıkar; aramada ve Excel çıktısında da var. Değişiklikler geçmişe yazılır."
+      }
+    ]
+  },
+  {
     "surum": "1.35.0",
     "tarih": "2026-12-15",
     "notlar": [
