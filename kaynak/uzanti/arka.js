@@ -1,5 +1,6 @@
 // Ensar Asistan uzantısı — sayfadaki betikten gelen bilgiyi bilgisayardaki programa (127.0.0.1) iletir.
 // Program kapalıysa kayıt tarayıcıda tutulur (çift çıktı kilidi yine çalışır) ve program açılınca sırayla aktarılır.
+try { importScripts('n11-hesap.js'); } catch (e) {}
 const PORTLAR = [47321, 37321, 27321]; // program ilki doluysa sıradakini kullanır
 let portSira = 0;
 const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i;
@@ -82,6 +83,7 @@ async function duyur2(hedef, haric) {
 }
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
+    if (m && m.n11 === 'kontrol') { cevap(await n11Kontrol(true)); return; }
     const yol = String(m && m.yol || '');
     if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet|api-kod|siparis-url)(\?|$)/.test(yol)) return cevap({ ok: false });
     // sipariş adresi açılınca: program (API açıksa IdeaSoft'tan) kaydı hemen verir; kayıt oluşturmaz, kuyruğa girmez
@@ -132,11 +134,12 @@ async function surumDenetle() {
 chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(surumDenetle);
 surumDenetle();
 // Güncellemeden (yeniden yüklemeden) sonra açık sekmelerdeki eski betik kopar: yenisini kendimiz takalım, F5 gerekmesin
-const SEKMELER = [['icerik.js', ['https://*.myideasoft.com/*'], false], ['kargo.js', ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'], true]];
+const SEKMELER = [[['icerik.js'], ['https://*.myideasoft.com/*'], false], [['kargo.js'], ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'], true],
+  [['n11-hesap.js', 'n11.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js'], ['https://so.n11.com/*'], false]];
 async function yenidenTak() {
   for (const [dosya, url, hepsi] of SEKMELER) {
     let sekmeler = []; try { sekmeler = await chrome.tabs.query({ url }); } catch (e) {}
-    for (const t of sekmeler) { try { await chrome.scripting.executeScript({ target: { tabId: t.id, allFrames: hepsi }, files: [dosya] }); } catch (e) {} }
+    for (const t of sekmeler) { try { await chrome.scripting.executeScript({ target: { tabId: t.id, allFrames: hepsi }, files: dosya }); } catch (e) {} }
   }
 }
 chrome.runtime.onInstalled && chrome.runtime.onInstalled.addListener(d => { if (d.reason === 'update' || d.reason === 'install') yenidenTak(); });
@@ -152,3 +155,47 @@ chrome.alarms && chrome.alarms.onAlarm.addListener(async a => {
   const sil = Object.keys(hepsi).filter(k => k.startsWith('s:') && (hepsi[k].son || 0) < sinir);
   if (sil.length) await chrome.storage.local.remove(sil);
 });
+
+// N11'de açılan ürünlerin site fiyatını izle: ürün sayfasını (çerezsiz) okur, fiyat N11'de açıldığı günden farklıysa işaretler ve bildirir.
+// Hiçbir yere yazmaz; yalnızca okur. Yeni N11 fiyatı aynı komisyon ve kargoyla hesaplanır.
+chrome.alarms && chrome.alarms.create('n11fiyat', { periodInMinutes: 180, delayInMinutes: 2 });
+chrome.alarms && chrome.alarms.onAlarm.addListener(a => { if (a.name === 'n11fiyat') n11Kontrol(false); });
+let n11Suruyor = null;
+function n11Kontrol(elle) {
+  if (n11Suruyor) return n11Suruyor;
+  n11Suruyor = (async () => {
+    const E = globalThis.ENSAR_N11; if (!E) return { ok: false };
+    const hepsi = await chrome.storage.local.get(null);
+    const L = Object.keys(hepsi).filter(k => k.startsWith('n11:') && hepsi[k] && hepsi[k].acik && hepsi[k].url);
+    let degisen = [], hata = 0;
+    for (const k of L) {
+      const x = hepsi[k];
+      try {
+        const r = await fetch(x.url, { credentials: 'omit', cache: 'no-store' });
+        const f = r.ok ? E.fiyatHtml(await r.text()) : NaN;
+        if (!(f > 0)) throw new Error(r.ok ? 'fiyat okunamadı' : 'sayfa ' + r.status);
+        x.site = f; x.kontrol = { z: Date.now(), ok: true };
+        if (Math.abs(f - x.acik.site) >= 0.01) {
+          const y = E.hesap(f, x.acik.kargo, x.acik.kom);
+          const yeniMi = !x.degisti || x.degisti.yeni !== f;
+          x.degisti = { z: yeniMi ? Date.now() : x.degisti.z, eski: x.acik.site, yeni: f, yeniN11: y && y.n11, bildirildi: yeniMi ? false : x.degisti.bildirildi };
+          if (!x.degisti.bildirildi) degisen.push(x);
+        } else delete x.degisti;
+      } catch (e) { hata++; x.kontrol = { z: Date.now(), ok: false, hata: String(e.message || e) }; }
+      await chrome.storage.local.set({ [k]: x });
+      await new Promise(r => setTimeout(r, 800));
+    }
+    await chrome.storage.local.set({ n11SonKontrol: Date.now() });
+    if (degisen.length) {
+      for (const x of degisen) { x.degisti.bildirildi = true; await chrome.storage.local.set({ ['n11:' + E.kodN(x.kod)]: x }); }
+      try {
+        chrome.notifications.create('n11-' + Date.now(), { type: 'basic', iconUrl: 'ikon128.png', title: 'N11 fiyatı güncellenmeli · ' + degisen.length + ' ürün',
+          message: degisen.slice(0, 3).map(x => (x.ad || x.kod).slice(0, 38) + ': site ' + E.tl(x.degisti.eski) + ' → ' + E.tl(x.degisti.yeni) + ' · yeni N11 ' + E.tam(x.degisti.yeniN11)).join('\n') + (degisen.length > 3 ? '\n… ve ' + (degisen.length - 3) + ' ürün' : ''),
+          priority: 2, requireInteraction: true });
+      } catch (e) {}
+    }
+    return { ok: true, sayi: L.length, degisen: degisen.length, hata };
+  })().finally(() => { n11Suruyor = null; });
+  return n11Suruyor;
+}
+chrome.notifications && chrome.notifications.onClicked.addListener(id => { if (String(id).startsWith('n11-')) { chrome.tabs.create({ url: chrome.runtime.getURL('n11-liste.html') }); chrome.notifications.clear(id); } });

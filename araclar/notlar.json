@@ -1,3 +1,6 @@
 [
-  {"tip": "iyilesti", "metin": "N11 fiyat hesabında 1 desi kargo artık 150 TL sayılıyor (KDV ve pay için güvenli değer). Örnek: 3.360 TL ürün → 4.228,92 TL."}
+  {"tip": "yeni", "metin": "N11 Satıcı Ofisi'nde 'Ürünü Satışa Aç' penceresi açılınca üstte Ensar çubuğu çıkar: komisyonu pencereden okur (ör. Hobi Ürünleri %13,5), ürünü GTIN/stok kodundan bulur, N11 fiyatını hesaplar. 'Fiyatları doldur' piyasa ve n11 fiyat alanlarını doldurur; 'Ürünü Satışa Aç'a yine sen basarsın."},
+  {"tip": "iyilesti", "metin": "N11 fiyatı artık tam liraya yukarı yuvarlanıyor (N11 kuruş kabul etmiyor): 3.360 TL, %17, 1 desi → 4.229 TL."},
+  {"tip": "yeni", "metin": "N11'de açılan ürünler kaydediliyor; site fiyatı 3 saatte bir kontrol edilir, değişirse Chrome bildirimi gelir. Uzantı penceresindeki 'N11'de açılan ürünler' kartından listeyi açıp yeni fiyatı kopyalayabilirsin."},
+  {"tip": "iyilesti", "metin": "Ürün sayfasının N11 kutusunda komisyon artık 'tahmini' yazıyor; ürün N11'de açıldıysa tarihi ve fiyatı, site fiyatı değiştiyse kırmızı uyarı gösteriliyor."}
 ]

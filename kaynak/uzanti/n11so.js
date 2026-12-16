@@ -1,0 +1,166 @@
+// N11 Satıcı Ofisi (so.n11.com): "Ürünü Satışa Aç" penceresinde komisyonu (sol alttaki "Komisyon: %13.5") okur, ürünü GTIN / stok kodu ile
+// ensarshop kaydında bulur (ürün sayfası bir kez açılmış olmalı), N11 fiyatını hesaplar; kullanıcı "Fiyatları doldur"a basınca yalnızca
+// "Piyasa Satış Fiyatı" ve "n11 Satış Fiyatı" alanlarına yazar ve geri okuyup doğrular. Başka alana dokunmaz, "Ürünü Satışa Aç"a basmaz.
+(() => {
+  if (window.__ensarN11so) return; window.__ensarN11so = true;
+  const E = globalThis.ENSAR_N11; if (!E) return;
+  const { ARAS, tl, tam, sayi, hesap, kargoBul, kodN, yapistir } = E;
+  const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const stAl = k => new Promise(r => { try { chrome.storage.local.get(k, x => r(x || {})); } catch (e) { r({}); } });
+  const stYaz = o => new Promise(r => { try { chrome.storage.local.set(o, () => r()); } catch (e) { r(); } });
+  const metin = e => (e && (e.innerText || e.textContent) || '').replace(/\s+/g, ' ').trim();
+  const gorunur = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+
+  // başlık yazısını taşıyan en küçük öğe
+  function baslikBul(kok, re) {
+    let en = null;
+    for (const e of kok.querySelectorAll('th,td,div,span,p,label,b,strong')) {
+      const t = metin(e); if (!t || t.length > 40 || !re.test(t) || !gorunur(e)) continue;
+      if (!en || en.contains(e)) en = e;
+    }
+    return en && (en.closest('th,[role=columnheader]') || en);
+  }
+  // başlığın sütununda, altında kalan en yakın öğe (geometri: tablo yapısı bilinmese de çalışır)
+  function altindaki(kok, bas, secici) {
+    const b = bas.getBoundingClientRect(), orta = (b.left + b.right) / 2;
+    let en = null, enM = 1e9;
+    for (const e of kok.querySelectorAll(secici)) {
+      if (!gorunur(e)) continue;
+      const r = e.getBoundingClientRect();
+      if (r.top < b.bottom - 2 || r.top - b.bottom > 160) continue;
+      if (orta < r.left - 4 || orta > r.right + 4) continue;
+      const m = r.top - b.bottom; if (m < enM) { enM = m; en = e; }
+    }
+    return en;
+  }
+  function pencereBul() {
+    const RE = /^n11\s*sat[ıi]ş\s*fiyat[ıi]$/i;
+    const h = baslikBul(document.body, RE); if (!h) return null;
+    let p = h; while (p && p !== document.body && !/ürünü\s*satışa\s*aç/i.test(metin(p))) p = p.parentElement;
+    return p && p !== document.body ? { kok: p, n11Bas: h } : null;
+  }
+  function oku(P) {
+    const { kok, n11Bas } = P;
+    const piyBas = baslikBul(kok, /^piyasa\s*sat[ıi]ş\s*fiyat[ıi]$/i), stokBas = baslikBul(kok, /^stok\s*kodu$/i), gtinBas = baslikBul(kok, /^(gtin|barkod)/i);
+    const n11In = altindaki(kok, n11Bas, 'input'), piyIn = piyBas && altindaki(kok, piyBas, 'input');
+    const stokIn = stokBas && altindaki(kok, stokBas, 'input');
+    let gtin = '';
+    if (gtinBas) { const g = altindaki(kok, gtinBas, 'input,td,div,span'); const t = g && (g.value || metin(g)); if (t && /^\d{8,14}$/.test(t.trim())) gtin = t.trim(); }
+    // komisyon pencerenin sol sütununda olabilir: bulunana dek birkaç kat yukarı çık
+    let kom = NaN, kk = kok;
+    for (let i = 0; kk && kk !== document.documentElement && i < 6; i++, kk = kk.parentElement) {
+      const km = metin(kk).match(/Komisyon\s*:?\s*%\s*([\d.,]+)/i); if (km) { kom = parseFloat(km[1].replace(',', '.')); break; }
+    }
+    return { n11In, piyIn, stok: stokIn ? stokIn.value.trim() : '', gtin, kom };
+  }
+  async function urunBul(o) {
+    const hepsi = await stAl(null), K = Object.keys(hepsi).filter(k => k.startsWith('n11:')).map(k => hepsi[k]).filter(x => x && x.site);
+    if (o.gtin) { const g = K.find(x => x.gtin === o.gtin); if (g) return { k: g, nasil: 'GTIN' }; }
+    const s = kodN(o.stok);
+    if (s) {
+      const t = K.find(x => kodN(x.kod) === s); if (t) return { k: t, nasil: 'stok kodu' };
+      const b = K.filter(x => { const a = kodN(x.kod); return a.length >= 6 && s.length >= 6 && (a.startsWith(s) || s.startsWith(a)); }).sort((a, b) => (b.gz || 0) - (a.gz || 0));
+      if (b.length === 1) return { k: b[0], nasil: 'stok kodu (benzer)' };
+      if (b.length > 1) return { k: b[0], nasil: 'stok kodu (benzer, ' + b.length + ' aday — en son açılan)', suphe: true };
+    }
+    const son = K.filter(x => Date.now() - (x.gz || 0) < 20 * 60000).sort((a, b) => b.gz - a.gz)[0];
+    if (son) return { k: son, nasil: 'en son açılan ürün sayfası', suphe: true };
+    return null;
+  }
+  // alanı kullanıcı yazmış gibi doldur: önce insertText (maskeli alanlar bunu sever), tutmazsa yerel setter + olaylar
+  async function yaz(el, deger) {
+    el.focus(); try { el.select(); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('insertText', false, deger); } catch (e) {}
+    await new Promise(r => setTimeout(r, 60));
+    if (!ok || (el.value || '').replace(/\D/g, '') !== deger) {
+      const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set;
+      set.call(el, deger);
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    el.dispatchEvent(new Event('blur', { bubbles: true })); el.blur();
+    await new Promise(r => setTimeout(r, 250));
+    return (el.value || '').replace(/\D/g, '') === deger;
+  }
+
+  let kutu = null, son = '';
+  function kutuKur() {
+    if (kutu) return kutu;
+    const h = document.createElement('div'); h.id = 'ensar-n11so';
+    h.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483647';
+    const g = h.attachShadow({ mode: 'open' });
+    g.innerHTML = `<style>:host{all:initial}*{box-sizing:border-box;font-family:system-ui,Segoe UI,sans-serif}
+      .k{display:flex;align-items:center;gap:12px;background:#fff;color:#1d1d1f;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.3);padding:10px 12px;border-left:6px solid #5B2C83;max-width:1000px;font-size:13px}
+      .k.uy{border-left-color:#C77700}.k.hata{border-left-color:#B3261E}.k.ok{border-left-color:#1E7B3A}
+      .ad{font-weight:600;max-width:270px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      small{display:block;color:#666;font-size:11.5px;font-weight:400}
+      .f{font-size:20px;font-weight:700;color:#3A1458;white-space:nowrap}
+      select,input{padding:4px 6px;border:1px solid #ccc;border-radius:7px;font:600 12.5px system-ui}
+      input{width:84px;text-align:right}
+      button{border:0;border-radius:9px;padding:9px 14px;font:600 13.5px system-ui;cursor:pointer;background:#5B2C83;color:#fff;white-space:nowrap}
+      button.ik{background:#eee;color:#333;padding:6px 9px;font-size:12px}
+      .durum{font-size:12px;font-weight:600;min-width:200px;max-width:240px;line-height:1.35}.durum.ok{color:#1E7B3A}.durum.hata{color:#B3261E}</style><div class="k" id="k"></div>`;
+    (document.body || document.documentElement).appendChild(h);
+    kutu = { h, g, k: g.getElementById('k') };
+    return kutu;
+  }
+  function kutuKaldir() { if (kutu) { kutu.h.remove(); kutu = null; son = ''; } }
+
+  async function tara() {
+    const P = pencereBul();
+    if (!P) return kutuKaldir();
+    const o = oku(P);
+    if (!o.n11In) return kutuKaldir();
+    const anahtar = [o.gtin, o.stok, o.kom].join('|');
+    if (anahtar === son && kutu) return;
+    son = anahtar;
+    const ay = Object.assign({ desi: 1 }, (await stAl('n11Ayar')).n11Ayar || {});
+    const bul = await urunBul(o);
+    const K = kutuKur();
+    const komOk = o.kom >= 0 && o.kom < 90;
+    let elleSite = NaN;
+    const ciz = (durum) => {
+      const site = bul ? bul.k.site : elleSite;
+      const kargo = kargoBul(ay.desi, ay.kargoElle);
+      const s = komOk && site > 0 ? hesap(site, kargo, o.kom) : null;
+      const ds = Object.keys(ARAS).map(d => `<option value="${d}" ${String(ay.desi) === d ? 'selected' : ''}>${d} desi · ${tl(ARAS[d])}</option>`).join('') + `<option value="elle" ${ay.desi === 'elle' ? 'selected' : ''}>Elle (${tl(+ay.kargoElle || 0)})</option>`;
+      K.k.className = 'k' + (durum && durum.tur ? ' ' + durum.tur : (!bul || bul.suphe || !komOk) ? ' uy' : '');
+      K.k.innerHTML = `
+        <div><div class="ad" title="${esc(bul ? bul.k.ad : '')}">${bul ? esc(bul.k.ad) : 'Ürün ensarshop kaydında yok'}</div>
+          <small>${bul ? 'Site ' + tl(bul.k.site) + ' TL · ' + esc(bul.nasil) + (bul.suphe ? ' — <b style="color:#C77700">ürünü kontrol et</b>' : '') : 'Ürünün ensarshop sayfasını bir kez aç ya da site fiyatını yaz: <input id="es" placeholder="3360">'}</small></div>
+        <div><small>Komisyon</small><b>${komOk ? '%' + String(o.kom).replace('.', ',') : '<span style="color:#B3261E">okunamadı</span>'}</b></div>
+        <div><small>Aras (N11 özel)</small><select id="ds">${ds}</select></div>
+        <div><small>N11 fiyatı</small><span class="f">${s ? tam(s.n11) + ' TL' : '—'}</span></div>
+        <button id="dol" ${s ? '' : 'disabled style="opacity:.5;cursor:default"'}>Fiyatları doldur</button>
+        ${durum ? `<span class="durum ${durum.tur || ''}">${durum.m}</span>` : ''}
+        <button class="ik" id="tsh" title="Çalışmazsa bunu kopyalayıp Claude'a gönder">Yapıyı kopyala</button>`;
+      const dsE = K.g.getElementById('ds');
+      dsE.onchange = async () => { ay.desi = dsE.value === 'elle' ? 'elle' : +dsE.value; const t = (await stAl('n11Ayar')).n11Ayar || {}; await stYaz({ n11Ayar: Object.assign(t, { desi: ay.desi }) }); ciz(); };
+      const es = K.g.getElementById('es');
+      if (es) { es.value = elleSite > 0 ? String(elleSite) : ''; es.oninput = () => { elleSite = sayi(es.value); const f = K.g.querySelector('.f'); const s2 = komOk && elleSite > 0 ? hesap(elleSite, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; f.textContent = s2 ? tam(s2.n11) + ' TL' : '—'; const d = K.g.getElementById('dol'); d.disabled = !s2; d.style.opacity = s2 ? '' : '.5'; }; }
+      K.g.getElementById('dol').onclick = async () => {
+        const site = bul ? bul.k.site : elleSite;
+        const s2 = komOk && site > 0 ? hesap(site, kargoBul(ay.desi, ay.kargoElle), o.kom) : null; if (!s2) return;
+        const o2 = oku(P), v = yapistir(s2.n11);
+        const a = o2.piyIn ? await yaz(o2.piyIn, v) : false, b = await yaz(o2.n11In, v);
+        if (a && b) {
+          if (bul) { const k = bul.k; k.acik = { z: Date.now(), site, n11: s2.n11, kom: o.kom, desi: ay.desi, kargo: s2.kargo, nereden: 'n11' }; delete k.degisti; await stYaz({ ['n11:' + kodN(k.kod)]: k }); }
+          ciz({ tur: 'ok', m: '✓ İki alan da ' + tam(s2.n11) + ' TL. Kontrol edip "Ürünü Satışa Aç"a sen bas.' });
+        } else ciz({ tur: 'hata', m: '✗ ' + (!a && !b ? 'Alanlara yazılamadı' : !a ? 'Piyasa fiyatı yazılamadı' : 'N11 fiyatı yazılamadı') + ' — elle yaz: ' + v });
+      };
+      K.g.getElementById('tsh').onclick = async () => {
+        const sat = [];
+        const gez = (e, d) => { if (sat.length > 400 || d > 14) return; const t = e.children.length ? '' : metin(e).slice(0, 40); sat.push('  '.repeat(d) + e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : '') + (e.tagName === 'INPUT' ? ' [' + (e.type || '') + ' name=' + (e.name || '') + ' ph=' + (e.placeholder || '') + ' val=' + (e.value || '') + ']' : '') + (t ? ' "' + t + '"' : '')); for (const c of e.children) gez(c, d + 1); };
+        gez(P.kok, 0);
+        const ozet = 'Ensar N11 teşhis\nokunan: ' + JSON.stringify({ gtin: o.gtin, stok: o.stok, kom: o.kom, piy: !!o.piyIn, n11: !!o.n11In }) + '\n' + sat.join('\n');
+        try { await navigator.clipboard.writeText(ozet); } catch (e) {}
+        ciz({ m: 'Yapı panoya kopyalandı' });
+      };
+    };
+    ciz();
+  }
+  let zm = null;
+  const gozcu = new MutationObserver(() => { clearTimeout(zm); zm = setTimeout(() => tara().catch(() => {}), 400); });
+  gozcu.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  tara().catch(() => {});
+})();

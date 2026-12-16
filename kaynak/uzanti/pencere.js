@@ -25,6 +25,13 @@ async function ciz() {
   if (son) { $('son').innerHTML = `<div class="sat" data-url="${esc(son.s.url)}"><div><b>#${esc(son.s.no)}</b> ${esc(son.s.musteri || son.s.urun || '')}</div><span>⎙ ${gunSaat(son.z)}</span></div>`; }
   $('bek').innerHTML = bek.length ? bek.slice(0, 7).map(s => `<div class="sat" data-url="${esc(s.url)}"><div><b>#${esc(s.no)}</b> ${esc(s.musteri || s.urun || '')}</div><span>⎙ ${gunSaat(s.cikti[0].z)}</span></div>`).join('') + (bek.length > 7 ? `<div class="bos">… ve ${bek.length - 7} sipariş daha</div>` : '') : '<div class="bos">Faturası kesilmemiş sipariş yok 🎉</div>';
   document.querySelectorAll('[data-url]').forEach(x => x.onclick = () => ac(x.dataset.url));
+  const N = Object.keys(hepsi).filter(k => k.startsWith('n11:') && hepsi[k] && hepsi[k].acik).map(k => hepsi[k]);
+  if (N.length) {
+    const uy = N.filter(x => x.degisti).length;
+    $('n11K').hidden = false;
+    $('n11').innerHTML = uy ? `<div class="sat"><div style="color:#B3261E"><b>${uy} ürünün</b> N11 fiyatı güncellenmeli</div><span>${N.length} ürün</span></div>` : `<div class="sat"><div>✓ ${N.length} ürünün fiyatı güncel</div></div>`;
+    $('n11K').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('n11-liste.html') });
+  }
 
   if (d.ok) {
     const k = await new Promise(r => chrome.runtime.sendMessage({ yol: '/kargo-ozet' }, x => { void chrome.runtime.lastError; r(x || { ok: false }); }));
