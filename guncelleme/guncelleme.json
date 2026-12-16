@@ -1,21 +1,17 @@
 {
-  "surum": "1.36.0",
+  "surum": "1.36.1",
   "programSurum": "1.34.2",
   "tarih": "2026-12-16",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "N11 fiyat hesabı: ensarshop.com'da bir ürün sayfası açınca sol altta mor 'N11 … TL' hapı çıkar. Site fiyatına N11 komisyonunu ve N11 Özel Kargo (Aras) desi ücretini ekler; komisyon ve kargo düştükten sonra elinde site fiyatı kalır."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Hapa tıklayınca komisyon % (varsayılan 17) ve desi seçilir, 'Kopyala' N11'e yapıştırılacak fiyatı (ör. 4157,23) panoya alır. Son seçimler hatırlanır."
+      "tip": "iyilesti",
+      "metin": "N11 fiyat hesabında 1 desi kargo artık 150 TL sayılıyor (KDV ve pay için güvenli değer). Örnek: 3.360 TL ürün → 4.228,92 TL."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.36.0.ensar",
-    "sha256": "22f438791b08fd25461cba3cbba29c66ace118bab8cdae2553ab37d564a93662",
-    "boyut": 978474
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.36.1.ensar",
+    "sha256": "b12f511c9066c1f1d12e9038e7fb0a0ca8f3276c7b61deea03ee2a572b338f29",
+    "boyut": 978577
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

@@ -1,4 +1,3 @@
 [
-  {"tip": "yeni", "metin": "N11 fiyat hesabı: ensarshop.com'da bir ürün sayfası açınca sol altta mor 'N11 … TL' hapı çıkar. Site fiyatına N11 komisyonunu ve N11 Özel Kargo (Aras) desi ücretini ekler; komisyon ve kargo düştükten sonra elinde site fiyatı kalır."},
-  {"tip": "yeni", "metin": "Hapa tıklayınca komisyon % (varsayılan 17) ve desi seçilir, 'Kopyala' N11'e yapıştırılacak fiyatı (ör. 4157,23) panoya alır. Son seçimler hatırlanır."}
+  {"tip": "iyilesti", "metin": "N11 fiyat hesabında 1 desi kargo artık 150 TL sayılıyor (KDV ve pay için güvenli değer). Örnek: 3.360 TL ürün → 4.228,92 TL."}
 ]

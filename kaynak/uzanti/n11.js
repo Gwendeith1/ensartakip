@@ -3,8 +3,9 @@
 // elde site fiyatı kalır. Sayfaya yalnızca küçük bir kutu ekler; sitenin hiçbir şeyine dokunmaz, hiçbir yere veri göndermez.
 (() => {
   if (window.__ensarN11) return; window.__ensarN11 = true;
-  // n11.com/kampanyalar/ozel-kargo-kampanyasi — Aras Kargo, desi → TL (16.12.2026'da okundu)
-  const ARAS = { 1: 90.50, 2: 92.14, 3: 102.81, 4: 113.82, 5: 122.05, 6: 132.97, 7: 141.02, 8: 150.45, 9: 159.07, 10: 170.09, 11: 179.27, 12: 185.87, 13: 194.30 };
+  // n11.com/kampanyalar/ozel-kargo-kampanyasi — Aras Kargo, desi → TL (16.12.2026'da okundu).
+  // 1 desi: tabloda 90,50 (KDV belirsiz); kullanıcı isteğiyle şimdilik 150 TL güvenli değer.
+  const ARAS = { 1: 150.00, 2: 92.14, 3: 102.81, 4: 113.82, 5: 122.05, 6: 132.97, 7: 141.02, 8: 150.45, 9: 159.07, 10: 170.09, 11: 179.27, 12: 185.87, 13: 194.30 };
   const TARIH = '16.12.2026';
   const tl = n => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sayi = t => { t = String(t || '').replace(/[^\d.,]/g, ''); if (!t) return NaN; if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.'); else t = t.replace(/,/g, ''); return parseFloat(t); };

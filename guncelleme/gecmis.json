@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.36.1",
+    "tarih": "2026-12-16",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "N11 fiyat hesabında 1 desi kargo artık 150 TL sayılıyor (KDV ve pay için güvenli değer). Örnek: 3.360 TL ürün → 4.228,92 TL."
+      }
+    ]
+  },
+  {
     "surum": "1.36.0",
     "tarih": "2026-12-16",
     "notlar": [
