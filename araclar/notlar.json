@@ -1,3 +1,3 @@
 [
-  {"tip": "duzeltme", "metin": "N11 penceresinde GTIN okunamıyordu ('Ürün eşleşmedi · GTIN —'). GTIN hücresi artık doğru okunuyor; ayrıca ürün N11 başlığındaki koddan da bulunuyor ('Stryı 112005 …' → STRYI.112005)."}
+  {"tip": "iyilesti", "metin": "Logo izleyici artık Logo'yu meşgul etmiyor: pencere başlıkları Logo'ya mesaj göndermeden okunuyor, sekme okuma yalnızca fatura tipi penceresi açılınca kısa süreli ayrı bir işlemde yapılıyor. Logo ile Chrome arasında Alt+Tab geçişindeki takılma için. Programı bir kez kapatıp açınca devreye girer."}
 ]

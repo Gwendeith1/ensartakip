@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.37.5",
+    "tarih": "2026-12-17",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Logo izleyici artık Logo'yu meşgul etmiyor: pencere başlıkları Logo'ya mesaj göndermeden okunuyor, sekme okuma yalnızca fatura tipi penceresi açılınca kısa süreli ayrı bir işlemde yapılıyor. Logo ile Chrome arasında Alt+Tab geçişindeki takılma için. Programı bir kez kapatıp açınca devreye girer."
+      }
+    ]
+  },
+  {
     "surum": "1.37.4",
     "tarih": "2026-12-16",
     "notlar": [
