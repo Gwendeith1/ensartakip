@@ -1,17 +1,25 @@
 {
-  "surum": "1.37.5",
+  "surum": "1.37.6",
   "programSurum": "1.34.2",
   "tarih": "2026-12-17",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Logo izleyici artık Logo'yu meşgul etmiyor: pencere başlıkları Logo'ya mesaj göndermeden okunuyor, sekme okuma yalnızca fatura tipi penceresi açılınca kısa süreli ayrı bir işlemde yapılıyor. Logo ile Chrome arasında Alt+Tab geçişindeki takılma için. Programı bir kez kapatıp açınca devreye girer."
+      "tip": "yeni",
+      "metin": "Destek: Servis sürecine '📦 Servise gidecek' eklendi. Henüz gönderilmemiş ürünü işaretlersin (nereye gideceğini de yazabilirsin), listede ayrı süzgeç ve '🔧 Servise gönderildi' düğmesi çıkar."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Destek: Bir kayda birden fazla ürün eklenebiliyor. Ürünü yaz, Enter'a bas; her biri ayrı etiket olur, × ile çıkarılır."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Destek: Kısa açıklamanın altında hazır cevaplar var (Hasarlı geldi, Kırık, Bozuldu çalışmıyor, Eksik parça…). Tıklayınca eklenir, tekrar tıklayınca çıkar; sık yazdığın açıklamalar da listeye kendiliğinden gelir."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.37.5.ensar",
-    "sha256": "12cd523d5802a848f83d856bf5982d3888df5be15d6d15e64e28a48b08891e8b",
-    "boyut": 1019456
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.37.6.ensar",
+    "sha256": "568ba27424b7e10eb12a2a2fb63bea0921e4874472ce956c74bf76ba22be121e",
+    "boyut": 1025363
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

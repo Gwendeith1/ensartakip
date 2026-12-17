@@ -1,3 +1,5 @@
 [
-  {"tip": "iyilesti", "metin": "Logo izleyici artık Logo'yu meşgul etmiyor: pencere başlıkları Logo'ya mesaj göndermeden okunuyor, sekme okuma yalnızca fatura tipi penceresi açılınca kısa süreli ayrı bir işlemde yapılıyor. Logo ile Chrome arasında Alt+Tab geçişindeki takılma için. Programı bir kez kapatıp açınca devreye girer."}
+  {"tip": "yeni", "metin": "Destek: Servis sürecine '📦 Servise gidecek' eklendi. Henüz gönderilmemiş ürünü işaretlersin (nereye gideceğini de yazabilirsin), listede ayrı süzgeç ve '🔧 Servise gönderildi' düğmesi çıkar."},
+  {"tip": "yeni", "metin": "Destek: Bir kayda birden fazla ürün eklenebiliyor. Ürünü yaz, Enter'a bas; her biri ayrı etiket olur, × ile çıkarılır."},
+  {"tip": "yeni", "metin": "Destek: Kısa açıklamanın altında hazır cevaplar var (Hasarlı geldi, Kırık, Bozuldu çalışmıyor, Eksik parça…). Tıklayınca eklenir, tekrar tıklayınca çıkar; sık yazdığın açıklamalar da listeye kendiliğinden gelir."}
 ]

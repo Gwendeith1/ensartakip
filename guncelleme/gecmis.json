@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.37.6",
+    "tarih": "2026-12-17",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Destek: Servis sürecine '📦 Servise gidecek' eklendi. Henüz gönderilmemiş ürünü işaretlersin (nereye gideceğini de yazabilirsin), listede ayrı süzgeç ve '🔧 Servise gönderildi' düğmesi çıkar."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Destek: Bir kayda birden fazla ürün eklenebiliyor. Ürünü yaz, Enter'a bas; her biri ayrı etiket olur, × ile çıkarılır."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Destek: Kısa açıklamanın altında hazır cevaplar var (Hasarlı geldi, Kırık, Bozuldu çalışmıyor, Eksik parça…). Tıklayınca eklenir, tekrar tıklayınca çıkar; sık yazdığın açıklamalar da listeye kendiliğinden gelir."
+      }
+    ]
+  },
+  {
     "surum": "1.37.5",
     "tarih": "2026-12-17",
     "notlar": [
