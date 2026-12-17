@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.37.6">
+<meta name="ensar-surum" content="1.38.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1253,6 +1253,135 @@
   .guncel-btn.g-hazir{background:#1E7A46;color:#fff}
   .g-halka{flex:none} .g-halka.don{animation:gDon 1s linear infinite} @keyframes gDon{to{transform:rotate(360deg)}}
   body.yan-dar .guncel-btn .gt{display:none}
+  /* ===== Destek masası (1.38) ===== */
+  .dsm{display:flex;flex-direction:column;gap:14px}
+  .dsm-ust{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  .dsm-baslik h2{font-size:22px;font-weight:800;margin:0;letter-spacing:-.3px}
+  .dsm-baslik span{font-size:13px;color:var(--gri)}
+  .dsm-ustsag{display:flex;gap:8px;align-items:center}
+  .dsm-gor{display:inline-flex;background:var(--gri-acik);border-radius:10px;padding:3px}
+  .dsm-gor button{border:0;background:transparent;padding:7px 13px;border-radius:8px;font-weight:700;font-size:13px;color:var(--gri);cursor:pointer}
+  .dsm-gor button.sec{background:#fff;color:var(--siyah);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .dsm-kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .dsm-kpi{position:relative;text-align:left;background:#fff;border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px 11px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;transition:transform .12s,box-shadow .12s,border-color .12s;overflow:hidden}
+  .dsm-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--k,#bbb)}
+  .dsm-kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.07)}
+  .dsm-kpi.sec{border-color:var(--k,#999);box-shadow:0 0 0 2px var(--k,#999) inset}
+  .dsm-kpi.sifir{opacity:.55}
+  .dsm-kpii{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;background:color-mix(in srgb,var(--k,#999) 14%,#fff)}
+  .dsm-kpin{font-size:24px;font-weight:800;line-height:1;color:var(--k,#222)}
+  .dsm-kpia{font-size:12px;font-weight:700;color:var(--gri-koyu)}
+  .dsm-kpiy{grid-column:1/3;font-size:11.5px;color:var(--gri);margin-top:5px}
+  .dsm-kpiy b.kirmizi{color:var(--kirmizi)}
+  .r-turuncu{--k:var(--turuncu)} .r-mor{--k:var(--mor)} .r-mavi{--k:var(--mavi)} .r-sari{--k:#D49A00} .r-gri{--k:#55595F} .r-kirmizi{--k:var(--kirmizi)} .r-yesil{--k:var(--yesil)}
+  .dsm-hizli[hidden]{display:none}
+  .dsm-hhazir{margin-top:0}
+  .dsm-arac{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .dsm-sekmeler{display:inline-flex;gap:4px;background:var(--gri-acik);padding:3px;border-radius:10px}
+  .dsm-sekmeler button{border:0;background:transparent;padding:6px 13px;border-radius:8px;font-weight:700;font-size:13px;color:var(--gri);cursor:pointer}
+  .dsm-sekmeler button.sec{background:var(--siyah);color:#fff}
+  .dsm-govde{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px;align-items:start}
+  .dsm-liste{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 330px);min-height:300px;overflow:auto;padding:2px 4px 8px 2px}
+  .dsm-grup{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--gri);text-transform:uppercase;letter-spacing:.4px;padding:8px 6px 2px}
+  .dsm-grup span{background:var(--gri-acik);border-radius:8px;padding:0 7px}
+  .dsm-kart{display:flex;gap:10px;background:#fff;border:1px solid var(--cizgi);border-radius:12px;padding:10px 11px;cursor:pointer;transition:border-color .12s,box-shadow .12s,transform .12s;outline:0}
+  .dsm-kart:hover{border-color:var(--cizgi2);transform:translateX(2px)}
+  .dsm-kart.sec{border-color:var(--siyah);box-shadow:0 0 0 1px var(--siyah),0 6px 16px rgba(0,0,0,.08)}
+  .dsm-kart.gec{border-left:4px solid var(--kirmizi)}
+  .dsm-kart.kapali{opacity:.7}
+  .dsm-av{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#E9E6F3;color:var(--mor)}
+  .dsm-av.b{flex-basis:48px;width:48px;height:48px;font-size:17px}
+  .dsm-av.k-ensarshop{background:#FFF1C4;color:#6E5200} .dsm-av.k-trendyol{background:#FFE7D6;color:#A84A0B} .dsm-av.k-hepsiburada{background:#FFE9DC;color:#B4400E} .dsm-av.k-amazon{background:#E8EEF6;color:#23395B} .dsm-av.k-n11{background:#F4E4F7;color:#7A2A8C} .dsm-av.k-pazarama{background:#E1F1FB;color:#155D8B} .dsm-av.k-magaza{background:#E4F3EA;color:#1D6B40}
+  .dsm-kic{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .dsm-k1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .dsm-k1 b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dsm-k2{font-size:12.5px;color:var(--gri-koyu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dsm-arti{background:var(--gri-acik);border-radius:6px;padding:0 5px;font-size:11px;font-weight:700}
+  .dsm-k3{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--gri);flex-wrap:wrap}
+  .dsm-nokta{display:inline-flex;gap:3px}
+  .dsm-nokta i{width:7px;height:7px;border-radius:50%;background:#DADBD5}
+  .dsm-nokta i.ok{background:var(--yesil)} .dsm-nokta i.simdi{background:var(--sari);box-shadow:0 0 0 2px rgba(255,194,14,.35)}
+  .dsm-asama{font-weight:700;color:var(--gri-koyu)}
+  .dsm-uyari{color:var(--kirmizi);font-weight:700}
+  .dsm-fis{color:var(--gri)}
+  .dsm-zc{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:var(--gri-acik);color:var(--gri-koyu);white-space:nowrap}
+  .dsm-zc.gec{background:#FDE6E4;color:var(--kirmizi)} .dsm-zc.bug{background:#FFF1C4;color:#6E5200} .dsm-zc.ok{background:#E2F3E8;color:var(--yesil)}
+  .dsm-sag{background:#fff;border:1px solid var(--cizgi);border-radius:16px;min-height:300px;max-height:calc(100vh - 330px);overflow:auto;position:sticky;top:0}
+  .dsm-bosay{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:70px 30px;color:var(--gri)}
+  .dsm-bosay-i{font-size:40px} .dsm-bosay b{color:var(--siyah);font-size:16px}
+  .dsm-ay{padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px;animation:dsmGir .18s ease-out}
+  @keyframes dsmGir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .dsm-ayb{display:flex;gap:12px;align-items:center}
+  .dsm-ayad{flex:1;min-width:0} .dsm-ayad h3{margin:0;font-size:19px;font-weight:800}
+  .dsm-aysub{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;align-items:center}
+  .dsm-aysub .ds-kanal{margin-left:0}
+  .dsm-ayil{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .dsm-ik{border:1px solid var(--cizgi);background:#fff;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .dsm-ik:hover{border-color:var(--siyah)}
+  .dsm-ik.wa,.dsm-wabtn{background:#25D366;border-color:#25D366;color:#fff} .dsm-ik.wa:hover,.dsm-wabtn:hover{background:#1EBE5A}
+  .dsm-yol{display:flex;align-items:flex-start;background:var(--yuzey2,#F6F7F4);border-radius:12px;padding:12px 10px;overflow-x:auto}
+  .dsm-adim{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:74px;text-align:center}
+  .dsm-ai{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:#fff;border:2px solid #D7D8D2;color:var(--gri)}
+  .dsm-adim.ok .dsm-ai{background:var(--yesil);border-color:var(--yesil);color:#fff;font-weight:800}
+  .dsm-adim.simdi .dsm-ai{border-color:var(--sari);background:#FFF4CC;box-shadow:0 0 0 4px rgba(255,194,14,.25);animation:dsmNabiz 1.8s ease-in-out infinite}
+  @keyframes dsmNabiz{50%{box-shadow:0 0 0 7px rgba(255,194,14,.12)}}
+  @media (prefers-reduced-motion:reduce){.dsm-adim.simdi .dsm-ai,.dsm-ay{animation:none}}
+  .dsm-aa{font-size:11.5px;font-weight:700;color:var(--gri-koyu);line-height:1.2}
+  .dsm-adim.simdi .dsm-aa{color:var(--siyah)}
+  .dsm-az{font-size:10.5px;color:var(--gri);min-height:12px}
+  .dsm-cizgi{flex:1;min-width:16px;height:2px;background:#D7D8D2;margin-top:15px}
+  .dsm-cizgi.ok{background:var(--yesil)}
+  .dsm-eylem{display:flex;gap:8px;flex-wrap:wrap}
+  .dsm-ana{font-size:14px;padding:9px 16px}
+  .dsm-takip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--gri);border-top:1px dashed var(--cizgi);border-bottom:1px dashed var(--cizgi);padding:9px 0}
+  .dsm-tg{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+  .dsm-mini{border:1px solid var(--cizgi);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--gri-koyu)}
+  .dsm-mini:hover{border-color:var(--siyah)} .dsm-mini.sec{background:var(--siyah);color:#fff;border-color:var(--siyah)}
+  .dsm-izgara{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dsm-blok{border:1px solid var(--cizgi);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .dsm-bb{font-size:12px;font-weight:800;color:var(--gri);text-transform:uppercase;letter-spacing:.4px}
+  .dsm-acik{font-size:15px;font-weight:600;line-height:1.4}
+  .dsm-urunler{display:flex;flex-wrap:wrap;gap:5px} .dsm-urunler span{background:#F1EEF8;color:#4A2C77;border-radius:7px;padding:3px 8px;font-size:12.5px;font-weight:600}
+  .dsm-bilgi{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:2px}
+  .dsm-bilgi div{display:flex;flex-direction:column;font-size:12px} .dsm-bilgi span{color:var(--gri)} .dsm-bilgi b{font-weight:700;font-size:13px}
+  .dsm-lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--mavi);cursor:pointer;text-align:left}
+  .dsm-not{background:#FFFBEA;border-radius:8px;padding:7px 10px;font-size:13px;white-space:pre-wrap}
+  .dsm-msec{display:flex;flex-wrap:wrap;gap:5px}
+  .dsm-mtxt{width:100%;border:1px solid var(--cizgi);border-radius:9px;padding:9px 10px;font:inherit;font-size:13px;resize:vertical;min-height:84px}
+  .dsm-mtxt:focus{outline:none;border-color:var(--sari);box-shadow:0 0 0 3px rgba(255,194,14,.25)}
+  .dsm-mdug{display:flex;gap:6px;align-items:center}
+  .dsm-ipucu{font-size:11.5px;color:var(--gri)}
+  .dsm-sv{grid-column:1/-1;background:#FAFAF8}
+  .dsm-svs{display:flex;flex-wrap:wrap;gap:5px}
+  .dsm-svy{font-size:13px;color:var(--gri-koyu)}
+  .dsm-svyorum{font-size:13px;font-style:italic;background:#fff;border-left:3px solid var(--mor);padding:6px 10px;border-radius:0 8px 8px 0}
+  .dsm-cevap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--kirmizi);background:#FDF0EF;border-radius:9px;padding:7px 10px}
+  .dsm-gecmis{grid-column:1/-1}
+  .dsm-notekle{display:flex;gap:6px} .dsm-notekle input{flex:1;border:1px solid var(--cizgi);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px}
+  .dsm-notekle input:focus{outline:none;border-color:var(--sari);box-shadow:0 0 0 3px rgba(255,194,14,.25)}
+  .dsm-tl{display:flex;flex-direction:column;position:relative;margin-left:5px;border-left:2px solid var(--cizgi);padding-left:14px;gap:7px;max-height:260px;overflow:auto}
+  .dsm-tli{position:relative;display:flex;gap:10px;font-size:12.5px;line-height:1.35}
+  .dsm-tli i{position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--cizgi2)}
+  .dsm-tli.not i{border-color:var(--sari);background:var(--sari)}
+  .dsm-tli:first-child i{border-color:var(--siyah);background:var(--siyah)}
+  .dsm-tlz{flex:0 0 92px;color:var(--gri);font-variant-numeric:tabular-nums}
+  .dsm-tlm{flex:1}
+  .dsm-pano{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
+  .dsm-kol{background:var(--gri-acik);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:7px;min-height:240px}
+  .dsm-kolb{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:13px}
+  .dsm-kolb span{background:#fff;border-radius:8px;padding:1px 8px;font-weight:800;font-size:12px}
+  .dsm-kol.k-urun{background:#EEF3FC} .dsm-kol.k-servis{background:#F4EFE4} .dsm-kol.k-don{background:#EDF1F7} .dsm-kol.k-coz{background:#EAF4EE}
+  .dsm-kolic{display:flex;flex-direction:column;gap:7px;max-height:calc(100vh - 360px);overflow:auto}
+  .dsm-pk{background:#fff;border-radius:11px;padding:9px 10px;border:1px solid transparent;cursor:pointer;display:flex;flex-direction:column;gap:5px;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:border-color .12s,transform .12s}
+  .dsm-pk:hover{border-color:var(--siyah);transform:translateY(-1px)}
+  .dsm-pk.gec{border-left:4px solid var(--kirmizi)}
+  .dsm-pk1{display:flex;justify-content:space-between;gap:6px;align-items:center} .dsm-pk1 b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dsm-pk2{font-size:12px;color:var(--gri-koyu)}
+  .dsm-pk3{display:flex;flex-wrap:wrap;gap:4px} .dsm-pk3 .etiket{font-size:11px;white-space:normal;max-width:100%}
+  .dsm-pkb{align-self:flex-start}
+  .dsm-kbos{text-align:center;color:var(--gri);padding:14px 0;font-size:13px}
+  @media (max-width:1250px){ .dsm-kpis{grid-template-columns:repeat(4,1fr)} .dsm-izgara{grid-template-columns:1fr} }
+  @media (max-width:980px){ .dsm-govde{grid-template-columns:1fr} .dsm-sag{position:static;max-height:none} .dsm-liste{max-height:340px} }
 </style>
 </head>
 <body>
@@ -4060,56 +4189,6 @@ const destekTakipMs = d => d.takip ? new Date(d.takip+'T'+(d.takipSaat||'10:00')
 let destekFiltre = 'acik', destekKanalF = '', destekTurF = '', dForm = null, destekDuzen = null, dsTakip = {t:'',s:''}, dsDurum = 'acik';
 function dFormBos(){ return {musteri:'', kanal:veri.ayar.sonKanal||'ensarshop', sipNo:'', tur:'ariza', urun:'', aciklama:'', fis:'', telefon:'', urunBekle:false, takip:bugunISO()}; }
 
-function destekCiz(){
-  const kap = el('gorunum'), D = veri.destek, b = bugunISO(), ay = b.slice(0,7);
-  if(!dForm) dForm = dFormBos();
-  sekmeSayCiz();
-  const acik = D.filter(destekAcik), vade = acik.filter(destekVadeli), gec = acik.filter(destekGecikti);
-  const ayCoz = D.filter(d=>d.durum==='cozuldu' && d.cozum && tsGun(d.cozum).startsWith(ay)).length;
-  const musL = [...new Set(D.map(d=>d.musteri).concat(Object.values(SIP).slice(-300).map(x=>x.musteri)).filter(Boolean))].slice(0,400);
-  kap.innerHTML = `<div class="stats havale-stat">
-      <button class="stat mor" data-df="acik"><div class="n">${acik.length}</div><div class="l">Açık kayıt</div></button>
-      <button class="stat turuncu" data-df="bugun"><div class="n">${vade.length}</div><div class="l">Bugün dönülecek${gec.length?' · '+gec.length+' gecikti':''}</div></button>
-      <button class="stat kirmizi" data-df="geciken"><div class="n">${gec.length}</div><div class="l">Günü geçen</div></button>
-      <button class="stat yesil" data-df="cozuldu"><div class="n">${ayCoz}</div><div class="l">Bu ay çözülen</div></button>
-    </div>
-    <div class="havale-form">
-      <div class="hf-satir">
-        <input id="dMusteri" placeholder="Müşteri adı" list="dMusteriListe" autocomplete="off" value="${esc(dForm.musteri)}">
-        <datalist id="dMusteriListe">${musL.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
-        <select id="dKanal" title="Hangi kanaldan">${Object.entries(DESTEK_KANAL).map(([k,a])=>`<option value="${k}" ${k===dForm.kanal?'selected':''}>${a}</option>`).join('')}</select>
-        <input id="dSipNo" placeholder="Sipariş no (isteğe bağlı)" autocomplete="off" value="${esc(dForm.sipNo)}" style="max-width:190px">
-        <select id="dTur" title="Konu türü">${Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===dForm.tur?'selected':''}>${a}</option>`).join('')}</select>
-      </div>
-      <div class="hf-satir"><input id="dUrun" placeholder="Ürün (ne?)" autocomplete="off" value="${esc(dForm.urun||'')}" style="flex:1" title="Hangi ürün — sipariş no yazarsan siparişteki ürün kendiliğinden gelir"><input id="dAciklama" placeholder="Kısa açıklama (ne oldu, ne istiyor?)" autocomplete="off" value="${esc(dForm.aciklama)}" style="flex:2">
-        <input id="dFis" placeholder="Takip fişi no (${fisYil()}- eklenir)" autocomplete="off" value="${esc(dForm.fis)}" style="max-width:170px" title="Başına yıl otomatik eklenir (${fisYil()}-). Mağazada verilen kağıt arıza/takip fişinin numarası">
-        <input id="dTel" placeholder="Telefon" autocomplete="off" inputmode="tel" value="${esc(dForm.telefon)}" style="max-width:160px">
-        <input id="dIlgi" placeholder="İlgilenen (virgülle birden fazla)" list="dIlgiListe" autocomplete="off" value="${esc(dForm.ilgilenen||'')}" style="max-width:170px" title="Mağazada kim ilgileniyor? Müşteri gelince ona sorulur"><datalist id="dIlgiListe">${destekIlgiliL().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
-      <div class="hf-satir"><div class="tc" id="dTakip"></div><button type="button" class="chip ${dForm.urunBekle?'sec':''}" id="dUrunBekle" title="Ürün tamir/kontrol için mağazaya gelecek; gelince işaretlersin, program o gün aramanı hatırlatır">📦 Ürün bize gelecek</button><button class="btn btn-sari" id="dEkle">＋ Kayıt ekle</button></div>
-      <div class="ds-ipucu" id="dSipBilgi"></div>
-    </div>
-    <div class="satir arali" style="margin:14px 0 10px;gap:8px;flex-wrap:wrap">
-      <div class="grup">${[['acik','Açık',acik.length],['bugun','Bugün dönülecek',vade.length],...(D.some(d=>d.urunDurum==='bekleniyor')||destekFiltre==='urun'?[['urun','📦 Ürün bekleniyor',D.filter(d=>d.urunDurum==='bekleniyor').length]]:[]),...(D.some(d=>d.servis&&d.servis.durum==='gidecek')||destekFiltre==='svgidecek'?[['svgidecek','📦 Servise gidecek',D.filter(d=>d.servis&&d.servis.durum==='gidecek').length]]:[]),...(D.some(d=>d.servis&&d.servis.durum==='serviste')||destekFiltre==='servis'?[['servis','🔧 Serviste',D.filter(d=>d.servis&&d.servis.durum==='serviste').length]]:[]),['cozuldu','Çözülen',D.length-acik.length],['tumu','Tümü',D.length]].map(([v,a,n])=>`<button class="chip ${destekFiltre===v?'sec':''}" data-df="${v}">${a} · ${n}</button>`).join('')}</div>
-      <div class="grup">
-        <select id="dKanalF" class="ds-sec ${destekKanalF?'dolu':''}"><option value="">Tüm kanallar</option>${Object.entries(DESTEK_KANAL).map(([k,a])=>`<option value="${k}" ${k===destekKanalF?'selected':''}>${a} (${D.filter(d=>d.kanal===k).length})</option>`).join('')}</select>
-        <select id="dTurF" class="ds-sec ${destekTurF?'dolu':''}"><option value="">Tüm konular</option>${Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===destekTurF?'selected':''}>${a}</option>`).join('')}</select>
-        ${D.length?'<button class="btn btn-cizgi btn-kucuk" id="dCsv">⬇ Excel için CSV</button>':''}
-      </div>
-    </div>
-    <div id="destekListe"></div>`;
-  tarihChipleri(el('dTakip'),{etiket:'Ne zaman dönülecek',kisa:true,baslik:'Müşteriye ne zaman dönülecek?',saatli:true,al:()=>({t:dForm.takip,s:dForm.takipSaat||''}),ver:(t,s)=>{ dForm.takip=t; dForm.takipSaat=s||''; }});
-  const alan = {dMusteri:'musteri',dSipNo:'sipNo',dUrun:'urun',dAciklama:'aciklama',dFis:'fis',dTel:'telefon',dIlgi:'ilgilenen'};
-  el('dUrunBekle').onclick = ()=>{ dForm.urunBekle = !dForm.urunBekle; el('dUrunBekle').classList.toggle('sec', dForm.urunBekle); };
-  Object.keys(alan).forEach(i=>{ el(i).oninput = ()=>{ dForm[alan[i]] = el(i).value; if(i==='dSipNo') destekSipBilgi(); }; el(i).onkeydown = e=>{ if(e.key==='Enter') destekEkle(); }; });
-  el('dKanal').onchange = ()=>{ dForm.kanal = el('dKanal').value; destekSipBilgi(); };
-  el('dTur').onchange = ()=>{ dForm.tur = el('dTur').value; };
-  el('dEkle').onclick = destekEkle;
-  el('dKanalF').onchange = ()=>{ destekKanalF = el('dKanalF').value; destekCiz(); };
-  el('dTurF').onchange = ()=>{ destekTurF = el('dTurF').value; destekCiz(); };
-  kap.querySelectorAll('[data-df]').forEach(x=>x.onclick=()=>{ destekFiltre = x.dataset.df==='geciken' ? 'bugun' : x.dataset.df; destekCiz(); });
-  const cs = el('dCsv'); if(cs) cs.onclick = destekCsv;
-  destekSipBilgi(); destekListeCiz();
-}
 // sipariş no yazılınca: EnsarShop siparişiyse müşteri adını doldur, eşleşmeyi göster
 function destekSipBilgi(){
   const k = el('dSipBilgi'); if(!k) return;
@@ -4158,22 +4237,270 @@ function destekSatir(d){
     </div>
   </div>`;
 }
+// ===== Destek masası (1.38): KPI kutuları + liste/ayrıntı (iki bölme) + pano (kanban) =====
+let dsSecili = null, dsHizliAcik = null;
+const dsGorunum = () => (veri.ayar.dsGorunum==='pano' ? 'pano' : 'liste');
+// müşteri cevabı bekleyen / müşteriye söylenecek servis kararı
+const dsCevap = d => { const v = d.servis||{}; const u = v.ucretDurum || (v.ucret?'ucretli':''); return destekAcik(d) && ['ucretli','yapmaz','direkt'].includes(u) && v.musteri!=='onay' && v.musteri!=='red' && v.durum!=='teslim'; };
+const DS_FILTRE = {
+  bugun:{a:'Bugün dönülecek', i:'⏰', r:'turuncu', f:destekVadeli},
+  acik:{a:'Açık kayıt', i:'📂', r:'mor', f:destekAcik},
+  urun:{a:'Ürün bekleniyor', i:'📦', r:'mavi', f:d=>destekAcik(d)&&d.urunDurum==='bekleniyor'},
+  svgidecek:{a:'Servise gidecek', i:'🗂', r:'sari', f:d=>destekAcik(d)&&d.servis&&d.servis.durum==='gidecek'},
+  servis:{a:'Serviste', i:'🔧', r:'gri', f:d=>destekAcik(d)&&d.servis&&d.servis.durum==='serviste'},
+  cevap:{a:'Müşteri cevabı', i:'💬', r:'kirmizi', f:dsCevap},
+  cozuldu:{a:'Çözülen', i:'✓', r:'yesil', f:d=>!destekAcik(d)},
+  tumu:{a:'Tümü', i:'≡', r:'', f:()=>true}
+};
+function dsAra(d, q){
+  if(!q) return true;
+  return [d.musteri,d.sipNo,d.urun,(d.urunler||[]).join(' '),d.aciklama,d.not,d.ilgilenen,d.servis&&d.servis.yorum,d.servis&&d.servis.yer,d.fis,d.telefon,telRakam(d.telefon),DESTEK_KANAL[d.kanal],DESTEK_TUR[d.tur]].join(' ').toLocaleLowerCase('tr').includes(q) || (telRakam(q).length>=4 && telRakam(q).length===q.replace(/\s/g,'').length && telRakam(d.telefon).includes(telRakam(q)));
+}
+function dsListe(){
+  const q = (el('ara') ? el('ara').value : '').trim().toLocaleLowerCase('tr');
+  const F = DS_FILTRE[destekFiltre] || DS_FILTRE.acik;
+  let l = veri.destek.filter(d=>(!destekKanalF || d.kanal===destekKanalF) && (!destekTurF || d.tur===destekTurF) && dsAra(d, q) && F.f(d));
+  const sira = (a,b)=>(destekGecikti(b)-destekGecikti(a)) || (a.takip||'9999').localeCompare(b.takip||'9999') || (a.takipSaat||'99').localeCompare(b.takipSaat||'99') || a.olusturma-b.olusturma;
+  if(destekFiltre==='cozuldu') l.sort((a,b)=>(b.cozum||0)-(a.cozum||0));
+  else if(destekFiltre==='tumu') l.sort((a,b)=>(destekAcik(b)-destekAcik(a)) || b.olusturma-a.olusturma);
+  else if(destekFiltre==='servis') l.sort((a,b)=>(a.servis.gonderildi||0)-(b.servis.gonderildi||0));
+  else l.sort(sira);
+  return l;
+}
+// aşama şeridi: kaydın gerçekten geçtiği/geçeceği adımlar
+function dsAdimlar(d){
+  const v = d.servis||{}, A = [];
+  A.push({k:'kayit', a:'Kayıt', i:'📝', ok:true, z:d.olusturma});
+  if(d.urunDurum) A.push({k:'urun', a:d.urunDurum==='geldi'?'Ürün geldi':'Ürün bekleniyor', i:'📦', ok:d.urunDurum==='geldi', z:d.urunGeldi});
+  if(v.durum){
+    const sira = ['gidecek','serviste','geldi','teslim'], s = sira.indexOf(v.durum);
+    // tamamlanma şimdiki duruma göre (eski zaman damgaları geri dönüşlerde yanıltmasın); s<0: süreç kaldırılmış
+    if(v.gidecek || v.durum==='gidecek') A.push({k:'gidecek', a:'Servise gidecek', i:'🗂', ok:s>=1, z:v.gidecek});
+    A.push({k:'serviste', a:'Serviste', i:'🔧', ok:s>=2, z:s>=1?v.gonderildi:0});
+    A.push({k:'svgeldi', a:'Servisten geldi', i:'📥', ok:s>=3, z:s>=2?v.geldi:0});
+    A.push({k:'teslim', a:'Teslim', i:'📤', ok:s>=3, z:s>=3?v.teslim:0});
+  }
+  if(d.durum==='donuldu' || (d.gecmis||[]).some(x=>/^Müşteriye dönüldü/.test(x.m))) A.push({k:'donuldu', a:'Dönüldü', i:'↪', ok:true, z:((d.gecmis||[]).filter(x=>/^Müşteriye dönüldü/.test(x.m)).pop()||{}).z});
+  A.push({k:'cozuldu', a:'Çözüldü', i:'✓', ok:d.durum==='cozuldu', z:d.cozum});
+  const ilk = A.findIndex(x=>!x.ok); if(ilk>=0) A[ilk].simdi = true;
+  return A;
+}
+// bir sonraki mantıklı adım (ana düğme)
+function dsSonraki(d){
+  const v = d.servis||{};
+  if(!destekAcik(d)) return {da:'ac', a:'↺ Yeniden aç', t:'Kaydı yeniden aç'};
+  if(d.urunDurum==='bekleniyor') return {da:'geldi', a:'📦 Ürün geldi', t:'Ürün mağazaya geldi; bugün müşteriyi aramanı hatırlatır'};
+  if(v.durum==='gidecek') return {da:'svgonder', a:'🔧 Servise gönderildi', t:'Nereye gönderildiğini gir'};
+  if(v.durum==='serviste') return {da:'svgeldi', a:'📥 Servisten geldi', t:'Sonuç, ücret ve servis yorumunu gir'};
+  if(v.durum==='geldi') return {da:'svteslim', a:'📤 Müşteriye teslim edildi', t:'Ürün müşteriye verildi'};
+  return {da:'cozuldu', a:'✓ Çözüldü', t:'Kaydı kapat'};
+}
+const dsBasHarf = ad => String(ad||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('tr') || '?';
+function dsZamanCip(d){
+  if(d.durum==='cozuldu') return `<span class="dsm-zc ok">✓ ${d.cozum?kisaTarih(tsGun(d.cozum)):'çözüldü'}</span>`;
+  if(!d.takip) return '<span class="dsm-zc">tarihsiz</span>';
+  if(destekGecikti(d)) return `<span class="dsm-zc gec">${-gunFarki(d.takip)} gün gecikti</span>`;
+  if(d.takip===bugunISO()) return `<span class="dsm-zc bug">Bugün${d.takipSaat?' '+d.takipSaat:''}</span>`;
+  return `<span class="dsm-zc">${tarihEtiketi(d.takip)}${d.takipSaat?' '+d.takipSaat:''}</span>`;
+}
+function dsKart(d){
+  const A = dsAdimlar(d), U = urunAyir(d), son = A.filter(x=>x.ok).pop();
+  const durumY = d.durum==='cozuldu' ? '✓ Çözüldü' : son && son.k!=='kayit' ? son.i+' '+son.a : '🆕 Yeni kayıt';
+  return `<div class="dsm-kart ${dsSecili===d.id?'sec':''} ${destekGecikti(d)?'gec':''} ${destekAcik(d)?'':'kapali'}" data-dk="${d.id}" tabindex="-1">
+    <div class="dsm-av k-${esc(d.kanal||'diger')}" title="${esc(DESTEK_KANAL[d.kanal]||'Diğer')}">${esc(dsBasHarf(d.musteri))}</div>
+    <div class="dsm-kic">
+      <div class="dsm-k1"><b>${esc(d.musteri)}</b>${dsZamanCip(d)}</div>
+      <div class="dsm-k2">${U.length?`📦 ${esc(U[0].slice(0,48))}${U.length>1?` <span class="dsm-arti">+${U.length-1}</span>`:''}`:esc((d.aciklama||'').slice(0,60))}</div>
+      <div class="dsm-k3"><span class="dsm-nokta">${A.map(x=>`<i class="${x.ok?'ok':x.simdi?'simdi':''}" title="${esc(x.a)}"></i>`).join('')}</span><span class="dsm-asama">${esc(durumY)}</span>${dsCevap(d)?'<span class="dsm-uyari">💬 cevap</span>':''}${d.fis?`<span class="dsm-fis">🧾 ${esc(d.fis)}</span>`:''}</div>
+    </div></div>`;
+}
+// müşteriye hazır mesajlar (duruma göre)
+function dsMesajlar(d){
+  const ad = String(d.musteri||'').trim().split(/\s+/)[0] || '', U = urunAyir(d), urun = U.length ? U.join(', ') : 'ürününüz', v = d.servis||{};
+  const L = [];
+  if(d.urunDurum==='geldi' && !v.durum) L.push(['Ürün bize ulaştı', `Merhaba ${ad} Bey/Hanım, ${urun} bize ulaştı. İnceleme sonrası sizi bilgilendireceğiz. İyi günler dileriz, EnsarShop`]);
+  if(v.durum==='gidecek' || v.durum==='serviste') L.push(['Servise gönderildi', `Merhaba ${ad} Bey/Hanım, ${urun} ${v.yer?v.yer+' servisine':'yetkili servise'} gönderildi. Servisten bilgi gelince size dönüş yapacağız. EnsarShop`]);
+  if((v.ucretDurum==='ucretli' || v.ucret) && v.durum!=='teslim') L.push(['Servis ücret bilgisi', `Merhaba ${ad} Bey/Hanım, servis ${urun} için ${v.ucret||'ücret'} talep ediyor${v.neden?' ('+v.neden+')':''}. Onaylarsanız işleme devam edilecektir; onay ya da red bilginizi bekliyoruz. EnsarShop`]);
+  if(v.ucretDurum==='yapmaz' || v.ucretDurum==='direkt') L.push(['Servis yapmayacak', `Merhaba ${ad} Bey/Hanım, servis ${urun} için işlem yapmayacağını bildirdi${v.neden?' ('+v.neden+')':''}. Ürünün size nasıl ulaştırılmasını istersiniz? EnsarShop`]);
+  if(v.durum==='geldi') L.push(['Servisten geldi', `Merhaba ${ad} Bey/Hanım, ${urun} servisten döndü${v.sonuc?' ('+DESTEK_SONUC[v.sonuc].toLocaleLowerCase('tr')+')':''}. Mağazamızdan teslim alabilir ya da kargo ile gönderim için bize dönüş yapabilirsiniz. EnsarShop`]);
+  if(d.urunDurum==='bekleniyor') L.push(['Ürünü gönderin', `Merhaba ${ad} Bey/Hanım, talebinizle ilgilenebilmemiz için ${urun} ürününü mağazamıza ulaştırmanızı rica ederiz. Ürün bize ulaşınca sizi bilgilendireceğiz. EnsarShop`]);
+  L.push(['İlgileniyoruz', `Merhaba ${ad} Bey/Hanım, talebinizi aldık, ilgileniyoruz. En kısa sürede size dönüş yapacağız. EnsarShop`]);
+  return L;
+}
+function dsWaNo(t){ let r = telRakam(t); if(!r) return ''; if(r.startsWith('0')) r = r.slice(1); if(r.length===10 && r[0]==='5') r = '90'+r; return r.length>=11 ? r : ''; }
+function dsAyrinti(d){
+  if(!d) return `<div class="dsm-bosay"><div class="dsm-bosay-i">🎧</div><b>Bir kayıt seç</b><span>Soldan bir kaydı seçince ayrıntısı, adımları, müşteriye hazır mesajlar ve geçmiş burada açılır.<br>↑ ↓ tuşlarıyla kayıtlar arasında gezebilirsin.</span></div>`;
+  const A = dsAdimlar(d), S = dsSonraki(d), v = d.servis||{}, U = urunAyir(d), x = destekSip(d), wa = dsWaNo(d.telefon);
+  const bilgi = [
+    ['Konu', esc(DESTEK_TUR[d.tur]||'Diğer')],
+    d.sipNo ? ['Sipariş', x ? `<button class="dsm-lnk" data-da="sip">#${esc(d.sipNo)} ↗</button>` : `<button class="dsm-lnk" data-da="nokop">#${esc(d.sipNo)} ⧉</button>`] : null,
+    d.fis ? ['Takip fişi', `<button class="dsm-lnk" data-da="fiskop">🧾 ${esc(d.fis)} ⧉</button>`] : null,
+    d.ilgilenen ? ['İlgilenen', esc(ilgiAyir(d.ilgilenen).join(', '))] : null,
+    ['Açıldı', zamanYaz(d.olusturma)]
+  ].filter(Boolean);
+  const svKart = v.durum ? `<div class="dsm-blok dsm-sv"><div class="dsm-bb">🔧 Servis</div>
+      <div class="dsm-svs">${destekServisRozet(d)}</div>
+      ${v.yer?`<div class="dsm-svy">📍 ${esc(v.yer)}${v.gonderildi?' · '+svGun(v.gonderildi)+' gündür'+(v.durum==='serviste'?' serviste':''):''}</div>`:''}
+      ${v.yorum?`<div class="dsm-svyorum">“${esc(v.yorum)}”</div>`:''}
+      ${dsCevap(d)?`<div class="dsm-cevap">💬 Müşteriye ${v.musteri==='anlatildi'?'anlatıldı, cevabı bekleniyor':'henüz söylenmedi'} <button class="dsm-mini" data-mus="onay">✅ Onayladı</button><button class="dsm-mini" data-mus="red">❌ İstemedi</button>${v.musteri!=='anlatildi'?'<button class="dsm-mini" data-mus="anlatildi">📞 Anlattım</button>':''}</div>`:''}
+    </div>` : '';
+  const M = dsMesajlar(d);
+  return `<div class="dsm-ay" data-id="${d.id}">
+    <div class="dsm-ayb">
+      <div class="dsm-av b k-${esc(d.kanal||'diger')}">${esc(dsBasHarf(d.musteri))}</div>
+      <div class="dsm-ayad"><h3>${esc(d.musteri)}</h3><div class="dsm-aysub"><span class="ds-kanal k-${esc(d.kanal||'diger')}">${esc(DESTEK_KANAL[d.kanal]||'Diğer')}</span>${destekRozet(d)}</div></div>
+      <div class="dsm-ayil">${d.telefon?`<button class="dsm-ik" data-da="telkop" title="Telefonu kopyala">☎ ${esc(d.telefon)}</button>`:''}${wa?`<button class="dsm-ik wa" data-wa="" title="WhatsApp'ta sohbet aç">WhatsApp</button>`:''}<button class="dsm-ik" data-da="duzen" title="Tüm alanları düzenle">✎ Düzenle</button></div>
+    </div>
+    <div class="dsm-yol">${A.map((s,i)=>`<div class="dsm-adim ${s.ok?'ok':''} ${s.simdi?'simdi':''}"><span class="dsm-ai">${s.ok?'✓':s.i}</span><span class="dsm-aa">${esc(s.a)}</span><span class="dsm-az">${s.z?kisaTarih(tsGun(s.z)):''}</span></div>${i<A.length-1?'<div class="dsm-cizgi '+(s.ok?'ok':'')+'"></div>':''}`).join('')}</div>
+    <div class="dsm-eylem">
+      <button class="btn btn-sari dsm-ana" data-da="${S.da}" title="${esc(S.t)}">${S.a}</button>
+      ${destekAcik(d)&&d.durum!=='donuldu'?'<button class="btn btn-cizgi" data-da="donuldu" title="Müşteriye dönüş yapıldı">↪ Dönüldü</button>':''}
+      ${destekAcik(d)&&S.da!=='cozuldu'?'<button class="btn btn-cizgi" data-da="cozuldu">✓ Çözüldü</button>':''}
+      ${destekAcik(d)&&(!v.durum)&&d.urunDurum==='geldi'?'<button class="btn btn-cizgi" data-da="svgidecek">🗂 Servise gidecek</button><button class="btn btn-cizgi" data-da="svgonder">🔧 Servise gönder</button>':''}
+      ${destekAcik(d)&&!d.urunDurum&&!v.durum?'<button class="btn btn-cizgi" data-da="urunbekle" title="Ürün mağazaya gelecek">📦 Ürün gelecek</button>':''}
+    </div>
+    ${destekAcik(d)?`<div class="dsm-takip"><span>Müşteriye dönüş:</span>${dsZamanCip(d)}<span class="dsm-tg">${[['0','Bugün'],['1','Yarın'],['3','3 gün'],['7','1 hafta'],['-','Tarihsiz']].map(([g,a])=>`<button class="dsm-mini" data-tk="${g}">${a}</button>`).join('')}</span></div>`:''}
+    <div class="dsm-izgara">
+      <div class="dsm-blok"><div class="dsm-bb">📝 Ne oldu</div><div class="dsm-acik">${esc(d.aciklama||'—')}</div>
+        ${U.length?`<div class="dsm-urunler">${U.map(u=>`<span>📦 ${esc(u)}</span>`).join('')}</div>`:''}
+        <div class="dsm-bilgi">${bilgi.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+        ${d.not?`<div class="dsm-not">${esc(d.not)}</div>`:''}
+      </div>
+      <div class="dsm-blok"><div class="dsm-bb">💬 Müşteriye hazır mesaj</div>
+        <div class="dsm-msec">${M.map((m,i)=>`<button class="dsm-mini ${i===0?'sec':''}" data-ms="${i}">${esc(m[0])}</button>`).join('')}</div>
+        <textarea class="dsm-mtxt" id="dsmMesaj" rows="4">${esc(M[0][1])}</textarea>
+        <div class="dsm-mdug"><button class="btn btn-cizgi btn-kucuk" data-mk="kop">⧉ Kopyala</button>${wa?'<button class="btn btn-kucuk dsm-wabtn" data-mk="wa">WhatsApp\'ta gönder</button>':''}<span class="dsm-ipucu">${wa?'':'Telefon yoksa yalnızca kopyalanır'}</span></div>
+      </div>
+      ${svKart}
+      <div class="dsm-blok dsm-gecmis"><div class="dsm-bb">🕘 Geçmiş</div>
+        <div class="dsm-notekle"><input id="dsmNot" placeholder="Hızlı not ekle (müşteriyle konuşulan, kargo kodu…) ve Enter" autocomplete="off"><button class="btn btn-sari btn-kucuk" id="dsmNotBtn">Ekle</button></div>
+        <div class="dsm-tl">${(d.gecmis||[]).slice().reverse().map(g=>`<div class="dsm-tli ${/^📝/.test(g.m)?'not':''}"><i></i><span class="dsm-tlz">${zamanYaz(g.z)}</span><span class="dsm-tlm">${esc(g.m)}</span></div>`).join('') || '<div class="dsm-ipucu">Henüz kayıt yok</div>'}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function dsPano(l){
+  const K = [
+    ['yeni','📂 Açık', d=>destekAcik(d) && d.durum!=='donuldu' && !d.urunDurum && !(d.servis&&d.servis.durum)],
+    ['donuldu','↪ Dönüldü, bekleniyor', d=>destekAcik(d) && d.durum==='donuldu' && !(d.servis&&d.servis.durum) && d.urunDurum!=='bekleniyor'],
+    ['urun','📦 Ürün', d=>destekAcik(d) && !!d.urunDurum && !(d.servis&&d.servis.durum)],
+    ['servis','🔧 Servis süreci', d=>destekAcik(d) && d.servis && ['gidecek','serviste'].includes(d.servis.durum)],
+    ['don','📥 Servisten döndü', d=>destekAcik(d) && d.servis && ['geldi','teslim'].includes(d.servis.durum)],
+    ['coz','✓ Çözüldü (14 gün)', d=>!destekAcik(d) && d.cozum && Date.now()-d.cozum < 14*86400000]
+  ];
+  return `<div class="dsm-pano">${K.map(([k,a,f])=>{ const c = l.filter(f); return `<div class="dsm-kol k-${k}"><div class="dsm-kolb"><b>${a}</b><span>${c.length}</span></div><div class="dsm-kolic">${c.map(d=>{ const S = dsSonraki(d); return `<div class="dsm-pk ${destekGecikti(d)?'gec':''}" data-pk="${d.id}" data-id="${d.id}"><div class="dsm-pk1"><b>${esc(d.musteri)}</b>${dsZamanCip(d)}</div><div class="dsm-pk2">${esc((urunAyir(d)[0]||d.aciklama||'').slice(0,60))}</div><div class="dsm-pk3">${d.servis&&d.servis.durum?destekServisRozet(d):''}</div>${destekAcik(d)?`<button class="dsm-mini dsm-pkb" data-da="${S.da}">${S.a}</button>`:''}</div>`; }).join('') || '<div class="dsm-kbos">—</div>'}</div></div>`; }).join('')}</div>`;
+}
+function destekCiz(){
+  const kap = el('gorunum'), D = veri.destek;
+  if(!dForm) dForm = dFormBos();
+  if(dsHizliAcik===null) dsHizliAcik = veri.ayar.dsHizli === true;
+  sekmeSayCiz();
+  const musL = [...new Set(D.map(d=>d.musteri).concat(Object.values(SIP).slice(-300).map(x=>x.musteri)).filter(Boolean))].slice(0,400);
+  const say = k => D.filter(DS_FILTRE[k].f).length, gec = D.filter(destekGecikti).length;
+  const ay = bugunISO().slice(0,7), ayCoz = D.filter(d=>d.durum==='cozuldu' && d.cozum && tsGun(d.cozum).startsWith(ay)).length;
+  const enEski = D.filter(DS_FILTRE.servis.f).reduce((m,d)=>Math.max(m, svGun(d.servis.gonderildi)), 0);
+  const kutu = (k, alt) => { const F = DS_FILTRE[k], n = say(k); return `<button class="dsm-kpi r-${F.r} ${destekFiltre===k?'sec':''} ${n?'':'sifir'}" data-df="${k}"><span class="dsm-kpii">${F.i}</span><span class="dsm-kpin">${n}</span><span class="dsm-kpia">${F.a}</span>${alt?`<span class="dsm-kpiy">${alt}</span>`:''}</button>`; };
+  kap.innerHTML = `<div class="dsm">
+    <div class="dsm-ust">
+      <div class="dsm-baslik"><h2>Destek masası</h2><span>${say('acik')} açık · bu ay ${ayCoz} çözüldü</span></div>
+      <div class="dsm-ustsag">
+        <div class="dsm-gor"><button class="${dsGorunum()==='liste'?'sec':''}" data-gor="liste">☰ Liste</button><button class="${dsGorunum()==='pano'?'sec':''}" data-gor="pano">▦ Pano</button></div>
+        <button class="btn btn-cizgi" id="dHizliBtn">${dsHizliAcik?'▴ Hızlı ekleme':'▾ Hızlı ekleme'}</button>
+        <button class="btn btn-sari" id="dYeni">＋ Yeni kayıt</button>
+      </div>
+    </div>
+    <div class="dsm-kpis">${kutu('bugun', gec?`<b class="kirmizi">${gec} gecikti</b>`:'')}${kutu('acik')}${kutu('urun')}${kutu('svgidecek')}${kutu('servis', enEski?`en uzun ${enEski} gün`:'')}${kutu('cevap', say('cevap')?'söylenecek / bekleniyor':'')}${kutu('cozuldu', ayCoz?`bu ay ${ayCoz}`:'')}</div>
+    <div class="havale-form dsm-hizli" ${dsHizliAcik?'':'hidden'}>
+      <div class="hf-satir">
+        <input id="dMusteri" placeholder="Müşteri adı" list="dMusteriListe" autocomplete="off" value="${esc(dForm.musteri)}">
+        <datalist id="dMusteriListe">${musL.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+        <select id="dKanal" title="Hangi kanaldan">${Object.entries(DESTEK_KANAL).map(([k,a])=>`<option value="${k}" ${k===dForm.kanal?'selected':''}>${a}</option>`).join('')}</select>
+        <input id="dSipNo" placeholder="Sipariş no (isteğe bağlı)" autocomplete="off" value="${esc(dForm.sipNo)}" style="max-width:190px">
+        <select id="dTur" title="Konu türü">${Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===dForm.tur?'selected':''}>${a}</option>`).join('')}</select>
+      </div>
+      <div class="hf-satir"><input id="dUrun" placeholder="Ürün (ne?)" autocomplete="off" value="${esc(dForm.urun||'')}" style="flex:1" title="Hangi ürün — sipariş no yazarsan siparişteki ürün kendiliğinden gelir"><input id="dAciklama" placeholder="Kısa açıklama (ne oldu, ne istiyor?)" autocomplete="off" value="${esc(dForm.aciklama)}" style="flex:2">
+        <input id="dFis" placeholder="Takip fişi no (${fisYil()}- eklenir)" autocomplete="off" value="${esc(dForm.fis)}" style="max-width:170px" title="Başına yıl otomatik eklenir (${fisYil()}-). Mağazada verilen kağıt arıza/takip fişinin numarası">
+        <input id="dTel" placeholder="Telefon" autocomplete="off" inputmode="tel" value="${esc(dForm.telefon)}" style="max-width:160px">
+        <input id="dIlgi" placeholder="İlgilenen (virgülle birden fazla)" list="dIlgiListe" autocomplete="off" value="${esc(dForm.ilgilenen||'')}" style="max-width:170px" title="Mağazada kim ilgileniyor? Müşteri gelince ona sorulur"><datalist id="dIlgiListe">${destekIlgiliL().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div class="ac-hazir dsm-hhazir">${DESTEK_HAZIR.slice(0,7).map(h=>`<button type="button" data-hh="${esc(h)}">${esc(h)}</button>`).join('')}</div>
+      <div class="hf-satir"><div class="tc" id="dTakip"></div><button type="button" class="chip ${dForm.urunBekle?'sec':''}" id="dUrunBekle" title="Ürün tamir/kontrol için mağazaya gelecek; gelince işaretlersin, program o gün aramanı hatırlatır">📦 Ürün bize gelecek</button><button class="btn btn-sari" id="dEkle">＋ Kayıt ekle</button></div>
+      <div class="ds-ipucu" id="dSipBilgi"></div>
+    </div>
+    <div class="dsm-arac">
+      <div class="dsm-sekmeler">${['bugun','acik','tumu'].map(k=>`<button class="${destekFiltre===k?'sec':''}" data-df="${k}">${DS_FILTRE[k].a}</button>`).join('')}${['bugun','acik','tumu'].includes(destekFiltre)?'':`<button class="sec" data-df="${destekFiltre}">${DS_FILTRE[destekFiltre]?DS_FILTRE[destekFiltre].a:''} ✕</button>`}</div>
+      <div class="grup">
+        <select id="dKanalF" class="ds-sec ${destekKanalF?'dolu':''}"><option value="">Tüm kanallar</option>${Object.entries(DESTEK_KANAL).map(([k,a])=>`<option value="${k}" ${k===destekKanalF?'selected':''}>${a} (${D.filter(d=>d.kanal===k).length})</option>`).join('')}</select>
+        <select id="dTurF" class="ds-sec ${destekTurF?'dolu':''}"><option value="">Tüm konular</option>${Object.entries(DESTEK_TUR).map(([k,a])=>`<option value="${k}" ${k===destekTurF?'selected':''}>${a}</option>`).join('')}</select>
+        ${D.length?'<button class="btn btn-cizgi btn-kucuk" id="dCsv">⬇ CSV</button>':''}
+      </div>
+    </div>
+    <div id="destekListe"></div>
+  </div>`;
+  tarihChipleri(el('dTakip'),{etiket:'Ne zaman dönülecek',kisa:true,baslik:'Müşteriye ne zaman dönülecek?',saatli:true,al:()=>({t:dForm.takip,s:dForm.takipSaat||''}),ver:(t,s)=>{ dForm.takip=t; dForm.takipSaat=s||''; }});
+  const alan = {dMusteri:'musteri',dSipNo:'sipNo',dUrun:'urun',dAciklama:'aciklama',dFis:'fis',dTel:'telefon',dIlgi:'ilgilenen'};
+  el('dUrunBekle').onclick = ()=>{ dForm.urunBekle = !dForm.urunBekle; el('dUrunBekle').classList.toggle('sec', dForm.urunBekle); };
+  Object.keys(alan).forEach(i=>{ el(i).oninput = ()=>{ dForm[alan[i]] = el(i).value; if(i==='dSipNo') destekSipBilgi(); }; el(i).onkeydown = e=>{ if(e.key==='Enter') destekEkle(); }; });
+  kap.querySelectorAll('[data-hh]').forEach(b=>b.onclick=()=>{ const g = el('dAciklama'), h = b.dataset.hh, v = g.value.trim(); if(!v.toLocaleLowerCase('tr').includes(h.toLocaleLowerCase('tr'))) g.value = v ? v.replace(/[,\s]+$/,'')+', '+h : h; dForm.aciklama = g.value; g.focus(); });
+  el('dKanal').onchange = ()=>{ dForm.kanal = el('dKanal').value; destekSipBilgi(); };
+  el('dTur').onchange = ()=>{ dForm.tur = el('dTur').value; };
+  el('dEkle').onclick = destekEkle;
+  el('dYeni').onclick = ()=>destekAc(null);
+  el('dHizliBtn').onclick = ()=>{ dsHizliAcik = !dsHizliAcik; veri.ayar.dsHizli = dsHizliAcik; kaydet(); destekCiz(); if(dsHizliAcik) el('dMusteri').focus(); };
+  el('dKanalF').onchange = ()=>{ destekKanalF = el('dKanalF').value; destekCiz(); };
+  el('dTurF').onchange = ()=>{ destekTurF = el('dTurF').value; destekCiz(); };
+  kap.querySelectorAll('[data-df]').forEach(x=>x.onclick=()=>{ const v = x.dataset.df; destekFiltre = (destekFiltre===v && !['bugun','acik','tumu'].includes(v)) ? 'acik' : v; destekCiz(); });
+  kap.querySelectorAll('[data-gor]').forEach(x=>x.onclick=()=>{ veri.ayar.dsGorunum = x.dataset.gor; kaydet(); destekCiz(); });
+  const cs = el('dCsv'); if(cs) cs.onclick = destekCsv;
+  destekSipBilgi(); destekListeCiz();
+}
 function destekListeCiz(){
   const k = el('destekListe'); if(!k) return;
-  const q = el('ara').value.trim().toLocaleLowerCase('tr');
-  let l = veri.destek.filter(d=>(!destekKanalF || d.kanal===destekKanalF) && (!destekTurF || d.tur===destekTurF) && (!q || [d.musteri,d.sipNo,d.urun,d.aciklama,d.not,d.ilgilenen,d.servis&&d.servis.yorum,d.servis&&d.servis.yer,d.fis,d.telefon,telRakam(d.telefon),DESTEK_KANAL[d.kanal],DESTEK_TUR[d.tur]].join(' ').toLocaleLowerCase('tr').includes(q) || (telRakam(q).length>=4 && telRakam(q).length===q.replace(/\s/g,'').length && telRakam(d.telefon).includes(telRakam(q)))));
-  const sira = (a,b)=>(a.takip||'9999').localeCompare(b.takip||'9999') || (a.takipSaat||'99').localeCompare(b.takipSaat||'99') || a.olusturma-b.olusturma;
-  if(destekFiltre==='acik') l = l.filter(destekAcik).sort(sira);
-  else if(destekFiltre==='bugun') l = l.filter(destekVadeli).sort(sira);
-  else if(destekFiltre==='cozuldu') l = l.filter(d=>!destekAcik(d)).sort((a,b)=>(b.cozum||0)-(a.cozum||0));
-  else if(destekFiltre==='urun') l = l.filter(d=>d.urunDurum==='bekleniyor').sort((a,b)=>a.olusturma-b.olusturma);
-  else if(destekFiltre==='svgidecek') l = l.filter(d=>d.servis&&d.servis.durum==='gidecek').sort((a,b)=>(a.servis.gidecek||0)-(b.servis.gidecek||0));
-  else if(destekFiltre==='servis') l = l.filter(d=>d.servis&&d.servis.durum==='serviste').sort((a,b)=>(a.servis.gonderildi||0)-(b.servis.gonderildi||0));
-  else l = l.sort((a,b)=>b.olusturma-a.olusturma);
-  if(!l.length){ k.innerHTML = bos(veri.destek.length ? (destekFiltre==='bugun' ? 'Bugün dönülecek destek kaydı yok 🎉' : destekFiltre==='urun' ? 'Gelmesi beklenen ürün yok.' : destekFiltre==='servis' ? 'Serviste ürün yok.' : destekFiltre==='svgidecek' ? 'Servise gidecek ürün yok.' : 'Bu listede kayıt yok.') : 'Henüz destek kaydı yok.<br>Arıza, şikayet, yorum ya da iade talebi gelince yukarıdan ekle; dönülecek günü gelince program hatırlatır.'); return; }
-  k.innerHTML = l.map(destekSatir).join('');
-  destekSatirBagla(k);
+  const l = dsListe();
+  if(dsGorunum()==='pano'){
+    const q = (el('ara') ? el('ara').value : '').trim().toLocaleLowerCase('tr');
+    const P = veri.destek.filter(d=>(!destekKanalF || d.kanal===destekKanalF) && (!destekTurF || d.tur===destekTurF) && dsAra(d, q));
+    k.innerHTML = dsPano(P);
+    k.querySelectorAll('[data-pk]').forEach(c=>c.onclick=()=>{ dsSecili = c.dataset.pk; veri.ayar.dsGorunum = 'liste'; if(!dsListe().some(d=>d.id===dsSecili)) destekFiltre = 'tumu'; destekCiz(); });
+    destekSatirBagla(k); return;
+  }
+  if(!l.length){ dsSecili = null; k.innerHTML = `<div class="dsm-govde"><div class="dsm-liste">${bos(veri.destek.length ? (destekFiltre==='bugun' ? 'Bugün dönülecek destek kaydı yok 🎉' : 'Bu listede kayıt yok.') : 'Henüz destek kaydı yok.<br>Arıza, şikayet, yorum ya da iade talebi gelince <b>＋ Yeni kayıt</b> ile ekle; dönülecek günü gelince program hatırlatır.')}</div><div class="dsm-sag">${dsAyrinti(null)}</div></div>`; return; }
+  if(!dsSecili || !l.some(d=>d.id===dsSecili)) dsSecili = l[0].id;
+  const d = veri.destek.find(x=>x.id===dsSecili);
+  const gruplar = destekFiltre==='bugun' || destekFiltre==='acik' ? [['⚠ Günü geçen', l.filter(destekGecikti)], ['⏰ Bugün', l.filter(x=>!destekGecikti(x) && x.takip===bugunISO())], ['📅 Sonra', l.filter(x=>x.takip && x.takip>bugunISO())], ['Tarihsiz', l.filter(x=>!x.takip)]].filter(g=>g[1].length) : [['', l]];
+  k.innerHTML = `<div class="dsm-govde"><div class="dsm-liste">${gruplar.map(([a,g])=>(a?`<div class="dsm-grup">${a}<span>${g.length}</span></div>`:'')+g.map(dsKart).join('')).join('')}</div><div class="dsm-sag" id="dsmSag">${dsAyrinti(d)}</div></div>`;
+  k.querySelectorAll('[data-dk]').forEach(c=>c.onclick=()=>{ dsSecili = c.dataset.dk; k.querySelectorAll('.dsm-kart.sec').forEach(x=>x.classList.remove('sec')); c.classList.add('sec'); dsAyrintiCiz(); });
+  dsAyrintiBagla();
 }
+function dsAyrintiCiz(){ const s = el('dsmSag'); if(!s) return; s.innerHTML = dsAyrinti(veri.destek.find(x=>x.id===dsSecili)); s.scrollTop = 0; dsAyrintiBagla(); }
+function dsAyrintiBagla(){
+  const s = el('dsmSag'); if(!s) return; const d = veri.destek.find(x=>x.id===dsSecili); if(!d) return;
+  destekSatirBagla(s);
+  const M = dsMesajlar(d);
+  s.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{ s.querySelectorAll('[data-ms]').forEach(x=>x.classList.remove('sec')); b.classList.add('sec'); el('dsmMesaj').value = M[+b.dataset.ms][1]; });
+  s.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{ const t = el('dsmMesaj').value.trim(); if(!t) return;
+    if(b.dataset.mk==='kop') metinKopyala(t); else { const no = dsWaNo(d.telefon); if(no) window.open('https://wa.me/'+no+'?text='+encodeURIComponent(t),'_blank','noopener'); }
+    log(d, '💬 Mesaj '+(b.dataset.mk==='wa'?'WhatsApp\'ta açıldı':'kopyalandı')+': “'+t.slice(0,80)+(t.length>80?'…':'')+'”'); d.guncelleme = Date.now(); kaydet(); dsTlTazele(d); });
+  s.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{ const no = dsWaNo(d.telefon); if(no) window.open('https://wa.me/'+no,'_blank','noopener'); });
+  s.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{ const g = b.dataset.tk, b0 = bugunISO();
+    if(g==='-'){ d.takip = ''; d.takipSaat = ''; log(d,'Dönüş tarihi kaldırıldı'); }
+    else { d.takip = g==='0' ? b0 : g==='1' ? sonrakiMesaiGunu(b0) : gunEkle(b0, +g); if(g!=='0') d.takipSaat = ''; log(d,'Dönüş: '+tarihEtiketi(d.takip)); }
+    d.guncelleme = Date.now(); kaydet(); destekCiz(); });
+  s.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{ d.servis = Object.assign({}, d.servis, {musteri:b.dataset.mus}); log(d,'Müşteri: '+svEt(DESTEK_SVMUS, b.dataset.mus)); d.guncelleme = Date.now(); kaydet(); destekCiz(); });
+  const ni = el('dsmNot'), nb = el('dsmNotBtn');
+  const notEkle = ()=>{ const t = ni.value.trim(); if(!t) return; log(d, '📝 '+t); d.guncelleme = Date.now(); kaydet(); ni.value = ''; dsTlTazele(d); toast('Not eklendi'); };
+  if(nb) nb.onclick = notEkle; if(ni) ni.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); notEkle(); } };
+}
+function dsTlTazele(d){ const t = document.querySelector('#dsmSag .dsm-tl'); if(t) t.innerHTML = (d.gecmis||[]).slice().reverse().map(g=>`<div class="dsm-tli ${/^📝/.test(g.m)?'not':''}"><i></i><span class="dsm-tlz">${zamanYaz(g.z)}</span><span class="dsm-tlm">${esc(g.m)}</span></div>`).join(''); }
+// ↑ ↓ ile kayıtlar arasında gezinme (yazı alanında ya da pencere açıkken değil)
+document.addEventListener('keydown', e=>{
+  if(gorunum!=='destek' || dsGorunum()!=='liste' || !['ArrowDown','ArrowUp'].includes(e.key)) return;
+  const t = e.target; if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT' || t.isContentEditable)) return;
+  if(document.querySelector('.perde.acik')) return;
+  const L = [...document.querySelectorAll('.dsm-kart')]; if(!L.length) return;
+  let i = L.findIndex(x=>x.dataset.dk===dsSecili); i = Math.max(0, Math.min(L.length-1, i + (e.key==='ArrowDown'?1:-1)));
+  e.preventDefault(); L[i].click(); L[i].scrollIntoView({block:'nearest'});
+});
+
 function destekSatirBagla(kap){
   kap.querySelectorAll('[data-id] [data-da]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
@@ -4198,6 +4525,7 @@ function destekEylem(d, a){
   else if(a==='ertele'){ d.takip = sonrakiMesaiGunu(b); log(d,'Takip '+kisaTarih(d.takip)+' gününe alındı'); toast('Takip '+tarihEtiketi(d.takip).toLocaleLowerCase('tr')+' gününe alındı', true); }
   else if(a==='ac'){ d.durum = 'acik'; d.cozum = 0; log(d,'Yeniden açıldı'); toast('Kayıt yeniden açıldı'); }
   else if(a==='svteslim'){ d.servis = Object.assign({}, d.servis, {durum:'teslim', teslim:Date.now()}); log(d,'Ürün müşteriye teslim edildi'); toast('Müşteriye teslim edildi · iş bittiyse ✓ Çözüldü de', true); }
+  else if(a==='urunbekle'){ d.urunDurum = 'bekleniyor'; log(d,'Ürün bekleniyor'); toast('Ürün bekleniyor olarak işaretlendi · gelince 📦 Ürün geldi de', true); }
   else if(a==='geldi'){ destekUrunGeldi(d); toast('Ürün geldi · '+d.musteri+(d.telefon?' ('+d.telefon+')':'')+' için '+(d.takip===b?'bugün '+d.takipSaat:tarihEtiketi(d.takip).toLocaleLowerCase('tr')+' '+d.takipSaat)+' arama hatırlatması kuruldu', true); }
   d.guncelleme = Date.now(); kaydet(); destekYenile();
 }
