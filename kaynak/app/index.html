@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.38.0">
+<meta name="ensar-surum" content="1.38.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1340,7 +1340,8 @@
   .dsm-izgara{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .dsm-blok{border:1px solid var(--cizgi);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
   .dsm-bb{font-size:12px;font-weight:800;color:var(--gri);text-transform:uppercase;letter-spacing:.4px}
-  .dsm-acik{font-size:15px;font-weight:600;line-height:1.4}
+  .dsm-acik{font-size:15px;font-weight:600;line-height:1.4;cursor:text;border-radius:7px;padding:2px 4px;margin:-2px -4px}
+  .dsm-acik:hover{background:var(--gri-acik)} .dsm-kalem{font-size:12px;color:var(--gri);opacity:0} .dsm-acik:hover .dsm-kalem{opacity:1}
   .dsm-urunler{display:flex;flex-wrap:wrap;gap:5px} .dsm-urunler span{background:#F1EEF8;color:#4A2C77;border-radius:7px;padding:3px 8px;font-size:12.5px;font-weight:600}
   .dsm-bilgi{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:2px}
   .dsm-bilgi div{display:flex;flex-direction:column;font-size:12px} .dsm-bilgi span{color:var(--gri)} .dsm-bilgi b{font-weight:700;font-size:13px}
@@ -1366,6 +1367,11 @@
   .dsm-tli:first-child i{border-color:var(--siyah);background:var(--siyah)}
   .dsm-tlz{flex:0 0 92px;color:var(--gri);font-variant-numeric:tabular-nums}
   .dsm-tlm{flex:1}
+  .dsm-tlb{display:flex;gap:2px;opacity:0;transition:opacity .12s}
+  .dsm-tli:hover .dsm-tlb{opacity:1}
+  .dsm-tlb button{border:0;background:transparent;cursor:pointer;font-size:12px;padding:1px 4px;border-radius:5px;color:var(--gri)}
+  .dsm-tlb button:hover{background:var(--gri-acik);color:var(--siyah)}
+  .dsm-geri{background:#FFF4CC;border-color:var(--sari)} .dsm-geri small{font-weight:600;color:var(--gri);margin-left:4px}
   .dsm-pano{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
   .dsm-kol{background:var(--gri-acik);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:7px;min-height:240px}
   .dsm-kolb{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:13px}
@@ -4239,6 +4245,15 @@ function destekSatir(d){
 }
 // ===== Destek masası (1.38): KPI kutuları + liste/ayrıntı (iki bölme) + pano (kanban) =====
 let dsSecili = null, dsHizliAcik = null;
+// geri alma: kayıt başına son 20 değişikliğin önceki hâli (oturum boyunca); yanlış tıklamayı istediğin zaman geri alırsın
+const DS_GERI = {};
+function dsYedek(d, m){ const L = DS_GERI[d.id] = DS_GERI[d.id] || []; L.push({z:Date.now(), m, k:kopya(d)}); if(L.length>20) L.shift(); }
+function dsGeriAl(id){
+  const L = DS_GERI[id]; if(!L || !L.length) return;
+  const y = L.pop(), i = veri.destek.findIndex(x=>x.id===id);
+  if(i>=0) veri.destek[i] = y.k; else veri.destek.unshift(y.k);
+  kaydet(); destekCiz(); toast('Geri alındı: '+y.m);
+}
 const dsGorunum = () => (veri.ayar.dsGorunum==='pano' ? 'pano' : 'liste');
 // müşteri cevabı bekleyen / müşteriye söylenecek servis kararı
 const dsCevap = d => { const v = d.servis||{}; const u = v.ucretDurum || (v.ucret?'ucretli':''); return destekAcik(d) && ['ucretli','yapmaz','direkt'].includes(u) && v.musteri!=='onay' && v.musteri!=='red' && v.durum!=='teslim'; };
@@ -4349,7 +4364,7 @@ function dsAyrinti(d){
     <div class="dsm-ayb">
       <div class="dsm-av b k-${esc(d.kanal||'diger')}">${esc(dsBasHarf(d.musteri))}</div>
       <div class="dsm-ayad"><h3>${esc(d.musteri)}</h3><div class="dsm-aysub"><span class="ds-kanal k-${esc(d.kanal||'diger')}">${esc(DESTEK_KANAL[d.kanal]||'Diğer')}</span>${destekRozet(d)}</div></div>
-      <div class="dsm-ayil">${d.telefon?`<button class="dsm-ik" data-da="telkop" title="Telefonu kopyala">☎ ${esc(d.telefon)}</button>`:''}${wa?`<button class="dsm-ik wa" data-wa="" title="WhatsApp'ta sohbet aç">WhatsApp</button>`:''}<button class="dsm-ik" data-da="duzen" title="Tüm alanları düzenle">✎ Düzenle</button></div>
+      <div class="dsm-ayil">${d.telefon?`<button class="dsm-ik" data-da="telkop" title="Telefonu kopyala">☎ ${esc(d.telefon)}</button>`:''}${wa?`<button class="dsm-ik wa" data-wa="" title="WhatsApp'ta sohbet aç">WhatsApp</button>`:''}<button class="dsm-ik dsm-geri" data-geri="" hidden title="Bu kayıttaki son değişikliği geri al (yanlışlıkla bastıysan)"></button><button class="dsm-ik" data-da="duzen" title="Tüm alanları düzenle">✎ Düzenle</button></div>
     </div>
     <div class="dsm-yol">${A.map((s,i)=>`<div class="dsm-adim ${s.ok?'ok':''} ${s.simdi?'simdi':''}"><span class="dsm-ai">${s.ok?'✓':s.i}</span><span class="dsm-aa">${esc(s.a)}</span><span class="dsm-az">${s.z?kisaTarih(tsGun(s.z)):''}</span></div>${i<A.length-1?'<div class="dsm-cizgi '+(s.ok?'ok':'')+'"></div>':''}`).join('')}</div>
     <div class="dsm-eylem">
@@ -4361,7 +4376,7 @@ function dsAyrinti(d){
     </div>
     ${destekAcik(d)?`<div class="dsm-takip"><span>Müşteriye dönüş:</span>${dsZamanCip(d)}<span class="dsm-tg">${[['0','Bugün'],['1','Yarın'],['3','3 gün'],['7','1 hafta'],['-','Tarihsiz']].map(([g,a])=>`<button class="dsm-mini" data-tk="${g}">${a}</button>`).join('')}</span></div>`:''}
     <div class="dsm-izgara">
-      <div class="dsm-blok"><div class="dsm-bb">📝 Ne oldu</div><div class="dsm-acik">${esc(d.aciklama||'—')}</div>
+      <div class="dsm-blok"><div class="dsm-bb">📝 Ne oldu</div><div class="dsm-acik" data-acduz="" title="Tıkla, düzelt">${esc(d.aciklama||'—')} <span class="dsm-kalem">✎</span></div>
         ${U.length?`<div class="dsm-urunler">${U.map(u=>`<span>📦 ${esc(u)}</span>`).join('')}</div>`:''}
         <div class="dsm-bilgi">${bilgi.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
         ${d.not?`<div class="dsm-not">${esc(d.not)}</div>`:''}
@@ -4374,7 +4389,7 @@ function dsAyrinti(d){
       ${svKart}
       <div class="dsm-blok dsm-gecmis"><div class="dsm-bb">🕘 Geçmiş</div>
         <div class="dsm-notekle"><input id="dsmNot" placeholder="Hızlı not ekle (müşteriyle konuşulan, kargo kodu…) ve Enter" autocomplete="off"><button class="btn btn-sari btn-kucuk" id="dsmNotBtn">Ekle</button></div>
-        <div class="dsm-tl">${(d.gecmis||[]).slice().reverse().map(g=>`<div class="dsm-tli ${/^📝/.test(g.m)?'not':''}"><i></i><span class="dsm-tlz">${zamanYaz(g.z)}</span><span class="dsm-tlm">${esc(g.m)}</span></div>`).join('') || '<div class="dsm-ipucu">Henüz kayıt yok</div>'}</div>
+        <div class="dsm-tl">${dsTlHtml(d)}</div>
       </div>
     </div>
   </div>`;
@@ -4479,18 +4494,31 @@ function dsAyrintiBagla(){
   s.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{ s.querySelectorAll('[data-ms]').forEach(x=>x.classList.remove('sec')); b.classList.add('sec'); el('dsmMesaj').value = M[+b.dataset.ms][1]; });
   s.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{ const t = el('dsmMesaj').value.trim(); if(!t) return;
     if(b.dataset.mk==='kop') metinKopyala(t); else { const no = dsWaNo(d.telefon); if(no) window.open('https://wa.me/'+no+'?text='+encodeURIComponent(t),'_blank','noopener'); }
-    log(d, '💬 Mesaj '+(b.dataset.mk==='wa'?'WhatsApp\'ta açıldı':'kopyalandı')+': “'+t.slice(0,80)+(t.length>80?'…':'')+'”'); d.guncelleme = Date.now(); kaydet(); dsTlTazele(d); });
+    dsYedek(d, 'Mesaj kaydı'); log(d, '💬 Mesaj '+(b.dataset.mk==='wa'?'WhatsApp\'ta açıldı':'kopyalandı')+': “'+t.slice(0,80)+(t.length>80?'…':'')+'”'); d.guncelleme = Date.now(); kaydet(); dsTlTazele(d); });
   s.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{ const no = dsWaNo(d.telefon); if(no) window.open('https://wa.me/'+no,'_blank','noopener'); });
-  s.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{ const g = b.dataset.tk, b0 = bugunISO();
+  s.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{ const g = b.dataset.tk, b0 = bugunISO(); dsYedek(d, 'Dönüş tarihi');
     if(g==='-'){ d.takip = ''; d.takipSaat = ''; log(d,'Dönüş tarihi kaldırıldı'); }
     else { d.takip = g==='0' ? b0 : g==='1' ? sonrakiMesaiGunu(b0) : gunEkle(b0, +g); if(g!=='0') d.takipSaat = ''; log(d,'Dönüş: '+tarihEtiketi(d.takip)); }
     d.guncelleme = Date.now(); kaydet(); destekCiz(); });
-  s.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{ d.servis = Object.assign({}, d.servis, {musteri:b.dataset.mus}); log(d,'Müşteri: '+svEt(DESTEK_SVMUS, b.dataset.mus)); d.guncelleme = Date.now(); kaydet(); destekCiz(); });
+  s.querySelectorAll('[data-mus]').forEach(b=>b.onclick=()=>{ dsYedek(d, 'Müşteri cevabı'); d.servis = Object.assign({}, d.servis, {musteri:b.dataset.mus}); log(d,'Müşteri: '+svEt(DESTEK_SVMUS, b.dataset.mus)); d.guncelleme = Date.now(); kaydet(); destekCiz(); });
+  dsTlBagla(d); dsGeriDugme(d);
+  s.querySelectorAll('[data-geri]').forEach(b=>b.onclick=()=>dsGeriAl(d.id));
+  s.querySelectorAll('[data-acduz]').forEach(b=>b.onclick=async()=>{ const y = await soruSor('Kısa açıklamayı düzelt', d.aciklama||'', DESTEK_HAZIR); if(y===null || y===undefined) return; const t = String(y).trim(); if(!t || t===d.aciklama) return; dsYedek(d, 'Açıklama'); log(d, 'Açıklama: '+t); d.aciklama = t; d.guncelleme = Date.now(); kaydet(); destekCiz(); });
   const ni = el('dsmNot'), nb = el('dsmNotBtn');
-  const notEkle = ()=>{ const t = ni.value.trim(); if(!t) return; log(d, '📝 '+t); d.guncelleme = Date.now(); kaydet(); ni.value = ''; dsTlTazele(d); toast('Not eklendi'); };
+  const notEkle = ()=>{ const t = ni.value.trim(); if(!t) return; dsYedek(d, 'Not'); log(d, '📝 '+t); d.guncelleme = Date.now(); kaydet(); ni.value = ''; dsTlTazele(d); toast('Not eklendi'); };
   if(nb) nb.onclick = notEkle; if(ni) ni.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); notEkle(); } };
 }
-function dsTlTazele(d){ const t = document.querySelector('#dsmSag .dsm-tl'); if(t) t.innerHTML = (d.gecmis||[]).slice().reverse().map(g=>`<div class="dsm-tli ${/^📝/.test(g.m)?'not':''}"><i></i><span class="dsm-tlz">${zamanYaz(g.z)}</span><span class="dsm-tlm">${esc(g.m)}</span></div>`).join(''); }
+function dsTlHtml(d){ const G = d.gecmis||[]; return G.map((g,i)=>[g,i]).reverse().map(([g,i])=>`<div class="dsm-tli ${/^📝/.test(g.m)?'not':''}"><i></i><span class="dsm-tlz">${zamanYaz(g.z)}</span><span class="dsm-tlm">${esc(g.m)}</span><span class="dsm-tlb"><button data-tld="duz" data-gi="${i}" title="Bu satırı düzelt">✎</button><button data-tld="sil" data-gi="${i}" title="Bu satırı sil">🗑</button></span></div>`).join('') || '<div class="dsm-ipucu">Henüz kayıt yok</div>'; }
+function dsTlTazele(d){ const t = document.querySelector('#dsmSag .dsm-tl'); if(t){ t.innerHTML = dsTlHtml(d); dsTlBagla(d); } dsGeriDugme(d); }
+function dsTlBagla(d){
+  document.querySelectorAll('#dsmSag [data-tld]').forEach(b=>b.onclick=async e=>{ e.stopPropagation();
+    const i = +b.dataset.gi, g = (d.gecmis||[])[i]; if(!g) return;
+    if(b.dataset.tld==='sil'){ dsYedek(d, 'Geçmiş satırı silindi'); d.gecmis.splice(i,1); kaydet(); dsTlTazele(d); toast('Satır silindi · ↶ Geri al ile geri getirebilirsin'); return; }
+    const y = await soruSor('Geçmiş satırını düzelt', g.m); if(y===null || y===undefined) return; const t = String(y).trim();
+    if(!t || t===g.m) return; dsYedek(d, 'Geçmiş satırı düzeltildi'); g.m = t; kaydet(); dsTlTazele(d); toast('Düzeltildi');
+  });
+}
+function dsGeriDugme(d){ const b = document.querySelector('#dsmSag [data-geri]'); const L = DS_GERI[d.id]||[]; if(!b) return; b.hidden = !L.length; if(L.length) b.innerHTML = `↶ Geri al <small>${esc(L[L.length-1].m)}</small>`; }
 // ↑ ↓ ile kayıtlar arasında gezinme (yazı alanında ya da pencere açıkken değil)
 document.addEventListener('keydown', e=>{
   if(gorunum!=='destek' || dsGorunum()!=='liste' || !['ArrowDown','ArrowUp'].includes(e.key)) return;
@@ -4520,6 +4548,7 @@ function destekEylem(d, a){
   if(a==='fiskop'){ metinKopyala(d.fis); return; }
   if(a==='telkop'){ metinKopyala(d.telefon); return; }
   const yedek = kopya(d); notGeriAl = ()=>{ const i = veri.destek.findIndex(x=>x.id===d.id); if(i>=0) veri.destek[i] = yedek; }; geriAlYedek = null;
+  dsYedek(d, ({donuldu:'Dönüldü',cozuldu:'Çözüldü',ertele:'Yarına alındı',ac:'Yeniden açıldı',svteslim:'Teslim edildi',geldi:'Ürün geldi',urunbekle:'Ürün bekleniyor'})[a]||a);
   if(a==='donuldu'){ d.durum = 'donuldu'; if(d.takip && d.takip<=b){ d.takip = ''; d.takipSaat = ''; } log(d,'Müşteriye dönüldü'); toast('Müşteriye dönüldü olarak işaretlendi'+(d.takip?'':' · tekrar bakılacaksa ✎ ile gün ver'), true); }
   else if(a==='cozuldu'){ d.durum = 'cozuldu'; d.cozum = Date.now(); log(d,'Çözüldü'); toast('Destek kaydı çözüldü ✓', true); }
   else if(a==='ertele'){ d.takip = sonrakiMesaiGunu(b); log(d,'Takip '+kisaTarih(d.takip)+' gününe alındı'); toast('Takip '+tarihEtiketi(d.takip).toLocaleLowerCase('tr')+' gününe alındı', true); }
@@ -4639,7 +4668,7 @@ function destekKaydet(){
   let d = destekDuzen ? veri.destek.find(x=>x.id===destekDuzen) : null;
   const yeni = !d;
   if(yeni){ d = {id:yeniId(), olusturma:Date.now(), cozum:0, gecmis:[]}; log(d,'Kayıt açıldı'); veri.destek.unshift(d); }
-  else {
+  else { dsYedek(d, 'Düzenleme');
     if(d.durum!==dsDurum) log(d,'Durum: '+DESTEK_DURUM[dsDurum]);
     if((d.takip||'')!==dsTakip.t || (d.takipSaat||'')!==dsTakip.s) log(d, dsTakip.t ? 'Takip: '+kisaTarih(dsTakip.t)+(dsTakip.s?' '+dsTakip.s:'') : 'Takip günü kaldırıldı');
   }

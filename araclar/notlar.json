@@ -1,7 +1,5 @@
 [
-  {"tip": "yeni", "metin": "Destek ekranı baştan yenilendi: 'Destek masası'. Üstte tıklanabilir kutular (Bugün dönülecek, Açık, Ürün bekleniyor, Servise gidecek, Serviste, Müşteri cevabı, Çözülen); solda kayıt listesi, sağda seçili kaydın ayrıntısı."},
-  {"tip": "yeni", "metin": "Ayrıntıda adım şeridi (Kayıt → Ürün geldi → Servise gidecek → Serviste → Servisten geldi → Teslim → Çözüldü) ve sıradaki işi yapan büyük düğme; dönüş gününü tek tıkla değiştirme (Bugün, Yarın, 3 gün, 1 hafta)."},
-  {"tip": "yeni", "metin": "Müşteriye hazır mesajlar: duruma göre metin (ürün ulaştı, servise gönderildi, ücret bilgisi, servisten geldi…) hazırlanır; düzenleyip kopyalarsın ya da tek tıkla WhatsApp'ta açarsın. Gönderilen mesaj geçmişe yazılır."},
-  {"tip": "yeni", "metin": "Hızlı not: kayda not yaz, Enter; geçmiş zaman çizelgesi olarak görünür. Servis ücret kararında 'Onayladı / İstemedi / Anlattım' tek tık."},
-  {"tip": "yeni", "metin": "Pano görünümü: kayıtlar aşamalarına göre sütunlarda (Açık, Dönüldü, Ürün, Servis süreci, Servisten döndü, Çözüldü). ↑ ↓ tuşlarıyla listede gezinebilirsin; hızlı ekleme satırı istersen açılır, '＋ Yeni kayıt' tam formu açar."}
+  {"tip": "yeni", "metin": "Destek: Her kayıtta '↶ Geri al' düğmesi. Yanlışlıkla Çözüldü, Dönüldü, Ürün geldi, tarih değiştirme, not ya da düzenleme yaptıysan son değişikliği geri alırsın; art arda basınca daha önceki adımlara da döner (program açık kaldıkça son 20 değişiklik)."},
+  {"tip": "yeni", "metin": "Destek: Geçmiş satırlarının üzerine gelince ✎ ile düzeltebilir, 🗑 ile silebilirsin (silme de geri alınabilir)."},
+  {"tip": "yeni", "metin": "Destek: 'Ne oldu' açıklamasına tıklayınca yerinde düzeltilir; hazır cevaplar da listede çıkar."}
 ]

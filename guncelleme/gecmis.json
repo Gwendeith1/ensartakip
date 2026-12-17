@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.38.1",
+    "tarih": "2026-12-17",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Destek: Her kayıtta '↶ Geri al' düğmesi. Yanlışlıkla Çözüldü, Dönüldü, Ürün geldi, tarih değiştirme, not ya da düzenleme yaptıysan son değişikliği geri alırsın; art arda basınca daha önceki adımlara da döner (program açık kaldıkça son 20 değişiklik)."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Destek: Geçmiş satırlarının üzerine gelince ✎ ile düzeltebilir, 🗑 ile silebilirsin (silme de geri alınabilir)."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Destek: 'Ne oldu' açıklamasına tıklayınca yerinde düzeltilir; hazır cevaplar da listede çıkar."
+      }
+    ]
+  },
+  {
     "surum": "1.38.0",
     "tarih": "2026-12-17",
     "notlar": [
