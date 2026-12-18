@@ -1,5 +1,31 @@
 [
   {
+    "surum": "1.38.4",
+    "tarih": "2026-12-18",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Logo paneli: Logo'da açık fişin toplamı sitedeki genel toplamla karşılaştırılır. Eşitse yeşil '✓ Toplamlar eşit', değilse kırmızı fark gösterilir."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Logo paneli: Fark varsa '⤢ Hesapla' büyük bir hesap penceresi açar. Satır satır Logo ile siteyi karşılaştırır, hangi satırın birim fiyatının ya da miktarının ne olması gerektiğini söyler (Kopyala ile) ve sen Logo'da değiştirdikçe 1,5 saniyede bir yeniden hesaplar."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Vergi Numarası alanına 11 haneli TC kimlik yazılmış siparişlerde uyarı: IdeaSoft sipariş kartında, listede ('⚠ Vergi no = TC') ve Logo panelinde."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Logo paneli yenilendi: sipariş tarihi (Kopyala), Belge No (1-<no>), kargo artık KDV hariç birim fiyat olarak (155 ÷ 1,2 = 129,16667) kopyalanır; açılır 'Sipariş ayrıntısı' bölümünde ürünler, müşteri, fatura adı, telefon, ödeme ve Ref No."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo paneli sürüklendikçe büyüyordu, düzeltildi."
+      }
+    ]
+  },
+  {
     "surum": "1.38.3",
     "tarih": "2026-12-18",
     "notlar": [

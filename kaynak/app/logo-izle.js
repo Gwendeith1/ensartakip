@@ -109,4 +109,114 @@ const logoAciklama = (s, f) => 'SHOP - ' + (f === 'dhl' ? 'DHL' : 'ARAS') + ' - 
 // "155,00 TL" → 155 ; KDV hariç (%20)
 function tlSayi(t) { const m = /([\d.]+(?:,\d+)?)/.exec(String(t || '')); if (!m) return null; const v = Number(m[1].replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : null; }
 
-module.exports = { cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };
+// panelde gösterilecek sipariş özeti (programın kendisi değil bu dosya belirler: arayüz paketiyle güncellenir)
+function panelOzet(s) {
+  if (!s) return null;
+  const f = logoFirma(s), ku = tlSayi(s.kargoUcret), top = tlSayi(s.tutar);
+  return { no: s.no, ad: s.faturaAd || s.musteri || s.alici || s.hesap || '', musteri: s.musteri || '', faturaAd: s.faturaAd || '', alici: s.alici || '', ref: s.ref || '', tarih: s.tarih || '', durum: s.durum || '', iptal: !!s.iptal,
+    firma: f, aciklama: f ? logoAciklama(s, f) : '', aciklamaDhl: logoAciklama(s, 'dhl'), aciklamaAras: logoAciklama(s, 'aras'),
+    kargo: ku, kargoHaric: ku == null ? null : Math.round(ku / 1.2 * 100000) / 100000, toplam: top, ziraat: /^ORDER-/i.test(s.ref || ''),
+    havale: !!(s.havale && s.havale.durum === 'bekliyor'), faturaFark: s.faturaFark || '', faturali: !!s.fatura, logoKopya: s.logoKopya || 0,
+    vergiNo: s.vergiNo || '', vergiTc: s.vergiTc || '',
+    tarihGun: tarihGun(s.tarih), belgeNo: '1-' + s.no, kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
+    kalemler: (s.kalemler || []).map(k => ({ ad: k.ad, adet: k.adet, stok: k.stok, tutar: tlSayi(k.tutar) })) };
+}
+// "17/12/2026 14:35:27" → "17.12.2026"
+function tarihGun(t) { const m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(String(t || '')); return m ? m[1].padStart(2, '0') + '.' + m[2].padStart(2, '0') + '.' + m[3] : ''; }
+
+// ---- Logo fişi ↔ site toplamı hesabı ----
+// Logo'daki sayılar karışık biçimde: "1.505.00", "818,1800", "1.505,00", "204,54545"
+function sayi(t) {
+  t = String(t == null ? '' : t).trim().replace(/\s|TL/gi, ''); if (!t) return null;
+  if (/[^\d.,-]/.test(t)) return null;
+  const isr = t.match(/[.,]/g); if (!isr) return Number(t);
+  const son = Math.max(t.lastIndexOf('.'), t.lastIndexOf(',')), ond = t.length - son - 1, ch = t[son];
+  let kesir;
+  if (isr.length === 1) kesir = ch === ',' ? true : ond !== 3;
+  else if (new Set(isr).size === 1) kesir = ond !== 3; // "1.505.00" → son nokta kesir
+  else kesir = true; // karışık: sondaki kesir
+  const v = kesir ? Number(t.slice(0, son).replace(/[.,]/g, '') + '.' + t.slice(son + 1)) : Number(t.replace(/[.,]/g, ''));
+  return isFinite(v) ? v : null;
+}
+const yuv = (v, n = 2) => Math.round(v * Math.pow(10, n)) / Math.pow(10, n);
+const kodN = t => norm(t).replace(/ /g, '');
+// Logo tablosundan satırlar: {stok, ad, barkod, miktar, birim, kdv, haric, toplam, kargo}
+function fisSatirlari(v) {
+  if (!v || !Array.isArray(v.sutun) || !Array.isArray(v.satir)) return null;
+  const S = v.sutun.map(norm), bul = (...l) => { for (const x of l) { const i = S.findIndex(c => typeof x === 'string' ? c === x : x.test(c)); if (i >= 0) return i; } return -1; };
+  const iK = bul('STOK KODU'), iC = bul('STOK CINSI', /^ACIKLAMA/), iB = bul('BARKOD'), iM = bul(/^MIKT/), iF = bul('BIRIM FIYAT', 'NET FIYAT', /FIYAT/),
+    iT = bul('TUTAR'), iKdv = bul('KDV', 'KDV %', /^KDV ?%?$/), iD = bul('KDV DURUMU'), iTop = bul('TOPLAM TUTAR'), iI = bul(/^ISK ?1? ?%|^ISK %|^ISK1/);
+  const out = [];
+  for (const ham of v.satir) {
+    const h = String(ham).split(';'), al = i => i >= 0 ? (h[i] || '').trim() : '';
+    const stok = al(iK), ad = al(iC), miktar = sayi(al(iM)) || 0, birim = sayi(al(iF)), kdv = sayi(al(iKdv)) || 0, isk = sayi(al(iI)) || 0, dahil = /DAHIL/i.test(norm(al(iD)));
+    let toplam = sayi(al(iTop)), haric = sayi(al(iT));
+    if (!stok && !ad && !miktar) continue;
+    if (haric == null && birim != null) haric = dahil ? birim * miktar * (1 - isk / 100) / (1 + kdv / 100) : birim * miktar * (1 - isk / 100);
+    if (toplam == null && haric != null) toplam = haric * (1 + kdv / 100);
+    if (haric == null && toplam != null) haric = toplam / (1 + kdv / 100);
+    if (!miktar && !toplam) continue;
+    out.push({ stok, ad, barkod: al(iB), miktar, birim, kdv, haric: haric || 0, toplam: toplam || 0, kargo: /KARGO/.test(norm(ad)) || (/^NA$/i.test(stok) && /GONDERI/.test(norm(ad))) });
+  }
+  return out;
+}
+// fis: logo-fis.ps1 çıktısı, s: sipariş kaydı → karşılaştırma ve öneriler
+function fisHesap(v, s) {
+  const L = fisSatirlari(v); if (!L || !s) return null;
+  const hedef = tlSayi(s.tutar), siteKargo = tlSayi(s.kargoUcret), siteKdv = tlSayi(s.kdvTutar);
+  const K = (s.kalemler || []).map((k, i) => ({ i, ad: k.ad, adet: +k.adet || 1, stok: k.stok, barkod: k.barkod, haric: tlSayi(k.tutar), kul: false }));
+  const logoToplam = yuv(L.reduce((a, x) => a + x.toplam, 0)), logoHaric = yuv(L.reduce((a, x) => a + x.haric, 0));
+  const satirlar = [], oneriler = [];
+  const sec = x => {
+    const ac = K.filter(k => !k.kul), e = (k, f) => { const r = ac.find(f); if (r) r.kul = true; return r; };
+    return e(0, k => k.stok && x.stok && kodN(k.stok) === kodN(x.stok)) || e(0, k => k.barkod && x.barkod && k.barkod === x.barkod)
+      || e(0, k => k.stok && x.stok && kodN(x.stok).length >= 4 && (kodN(k.stok).startsWith(kodN(x.stok).replace(/\.+$/, '')) || kodN(x.stok).startsWith(kodN(k.stok))))
+      || e(0, k => k.ad && x.ad && norm(k.ad).slice(0, 14) === norm(x.ad).slice(0, 14)) || null;
+  };
+  const urunler = L.filter(x => !x.kargo);
+  urunler.forEach(x => { x.site = sec(x); });
+  // eşleşmeyenleri sırayla eşle (sayılar tutuyorsa)
+  const kalanL = urunler.filter(x => !x.site), kalanK = K.filter(k => !k.kul);
+  if (kalanL.length && kalanL.length === kalanK.length) kalanL.forEach((x, i) => { x.site = kalanK[i]; kalanK[i].kul = true; x.siraIle = true; });
+  for (const x of L) {
+    const r = { stok: x.stok, ad: x.ad, miktar: x.miktar, birim: x.birim, kdv: x.kdv, haric: yuv(x.haric, 4), toplam: yuv(x.toplam), kargo: x.kargo, oneri: [] };
+    if (x.kargo) {
+      if (siteKargo != null) {
+        const hh = siteKargo / 1.2, bh = yuv(hh / (x.miktar || 1), 5);
+        r.site = { haric: yuv(hh, 4), toplam: siteKargo }; r.fark = yuv(x.toplam - siteKargo);
+        if (x.kdv !== 20) r.oneri.push({ metin: 'KDV %20 olmalı', deger: '20' });
+        if (Math.abs(r.fark) > 0.009) r.oneri.push({ metin: 'Birim fiyat ' + tl(bh, 5) + ' olmalı', deger: tl(bh, 5) });
+      }
+    } else if (x.site) {
+      const sh = x.site.haric, adet = x.site.adet;
+      const hd = sh == null ? null : yuv(sh * (1 + x.kdv / 100)); // sitedeki satırın KDV dahil karşılığı (kuruşa yuvarlı)
+      r.site = { ad: x.site.ad, adet, haric: sh, toplam: hd, siraIle: !!x.siraIle };
+      if (sh != null) {
+        r.fark = yuv(x.toplam - hd);
+        if (adet && x.miktar !== adet) r.oneri.push({ metin: 'Miktar ' + adet + ' olmalı (sitede ' + adet + ' adet)', deger: String(adet) });
+        const m = adet || x.miktar || 1, bh = yuv(hd / (1 + x.kdv / 100) / m, 5);
+        if (Math.abs(r.fark) > 0.009) r.oneri.push({ metin: 'Birim fiyat ' + tl(bh, 5) + ' olmalı (KDV hariç)', deger: tl(bh, 5) });
+      }
+    }
+    satirlar.push(r);
+  }
+  if (siteKargo && !L.some(x => x.kargo)) oneriler.push({ metin: 'Kargo satırı yok: KARGO GÖNDERİM BEDELİ, 1 adet, birim ' + tl(yuv(siteKargo / 1.2, 5), 5) + ', KDV %20', deger: tl(yuv(siteKargo / 1.2, 5), 5) });
+  K.filter(k => !k.kul).forEach(k => oneriler.push({ metin: "Logo'da yok: " + k.ad + ' (' + k.adet + ' adet, KDV hariç ' + tl(k.haric) + ')', deger: '' }));
+  const logoKdv = yuv(logoToplam - logoHaric);
+  const fark = hedef == null ? null : yuv(logoToplam - hedef);
+  const tamam = fark != null && Math.abs(fark) < 0.005;
+  if (fark != null && !tamam) {
+    if (siteKdv != null && Math.abs(logoKdv - siteKdv) > 0.05 && satirlar.every(r => r.kargo || r.fark == null || Math.abs(r.fark) < 0.01))
+      oneriler.push({ metin: 'Tutarlar tutuyor ama KDV farklı (Logo ' + tl(logoKdv) + ', site ' + tl(siteKdv) + '): satırların KDV oranlarını kontrol et', deger: '' });
+    // farkı tek satırda kapatma: o satırın birim fiyatı ne olmalı
+    L.filter(x => x.miktar).sort((a, b) => b.toplam - a.toplam).slice(0, 3).forEach(x => {
+      const yeni = (x.toplam - fark) / (1 + x.kdv / 100) / x.miktar;
+      if (yeni > 0) oneriler.push({ genel: true, metin: 'Farkı "' + (x.ad || x.stok).slice(0, 34) + '" satırında kapat: birim fiyat ' + tl(yuv(yeni, 5), 5), deger: tl(yuv(yeni, 5), 5) });
+    });
+    if (fark > 0) oneriler.push({ genel: true, metin: "Ya da Genel İskonto'ya " + tl(fark) + ' yaz (Logo fazla)', deger: tl(fark) });
+  }
+  return { logoToplam, logoHaric, logoKdv, hedef, siteKdv, siteKargo, fark, tamam, satirlar, oneriler, siteHaric: K.length ? yuv(K.reduce((a, k) => a + (k.haric || 0), 0)) : null };
+}
+const tl = (v, n = 2) => v == null ? '' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
+
+module.exports = { panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };

@@ -1,0 +1,123 @@
+param([int]$x = 0)
+# Ensar Asistan - Logo yanı paneli: Logo'da AÇIK fişin (sipariş/fatura) satır tablosunu okur. Yalnızca OKUR (MSAA / IAccessible).
+# Program "oku" satırı yolladıkça bir kez okur ve tek satır JSON yazar; boşta bekler (işlemci harcamaz). Program kapanınca (stdin kapanır) çıkar.
+# Yalnızca GÖRÜNÜR pencerelere bakar (gizli sekmelerdeki büyük listeler okunmaz); bulunan tablonun penceresi hatırlanır, sonraki okumalar yalnız ona bakar.
+$ErrorActionPreference = 'Continue'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$kod = @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using Accessibility;
+
+public static class LogoFis {
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, EnumProc f, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int InternalGetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h, uint id, ref Guid g, [MarshalAs(UnmanagedType.IUnknown)] out object o);
+  [DllImport("oleacc.dll")] static extern int AccessibleChildren(IAccessible p, int start, int n, [Out] object[] arr, out int got);
+
+  static readonly Regex SATIR = new Regex(@"^(Satır|Satir|Row)\s+\d+$", RegexOptions.IgnoreCase);
+  static readonly Regex HUCRE1 = new Regex(@"^(.*)\s+(satır|satir|row)\s+1$", RegexOptions.IgnoreCase);
+  static string J(string s) {
+    if (s == null) return "";
+    var b = new StringBuilder();
+    foreach (char c in s) { if (c == '"' || c == '\\') { b.Append('\\'); b.Append(c); } else if (c < 32) b.Append(' '); else b.Append(c); }
+    return b.ToString();
+  }
+  static string Ad(IAccessible a, object id) { try { return a.get_accName(id) ?? ""; } catch { return ""; } }
+  static string Deger(IAccessible a, object id) { try { return a.get_accValue(id) ?? ""; } catch { return ""; } }
+  static int Rol(IAccessible a, object id) { try { return Convert.ToInt32(a.get_accRole(id)); } catch { return 0; } }
+  static int Durum(IAccessible a, object id) { try { return Convert.ToInt32(a.get_accState(id)); } catch { return 0; } }
+  static object[] Cocuklar(IAccessible a, int sinir) {
+    int n = 0; try { n = a.accChildCount; } catch { return new object[0]; }
+    if (n <= 0) return new object[0];
+    if (n > sinir) n = sinir;
+    var arr = new object[n]; int got = 0;
+    try { AccessibleChildren(a, 0, n, arr, out got); } catch { return new object[0]; }
+    if (got < n) Array.Resize(ref arr, got);
+    return arr;
+  }
+  class Tablo { public List<string> sutun = new List<string>(); public List<string> satir = new List<string>(); }
+  static List<Tablo> tablolar;
+  static System.Diagnostics.Stopwatch saat;
+  static int dugum;
+  static void Gez(IAccessible a, int d, Tablo t) {
+    if (a == null || d > 14 || saat.ElapsedMilliseconds > 5000 || dugum > 6000) return;
+    foreach (object c in Cocuklar(a, 400)) {
+      dugum++;
+      IAccessible ca = c as IAccessible; object id = ca != null ? (object)0 : c; IAccessible kaynak = ca ?? a;
+      if ((Durum(kaynak, id) & 0x8000) != 0) continue; // görünmez
+      string ad = Ad(kaynak, id); int rol = Rol(kaynak, id);
+      if ((rol == 28 || rol == 34) && SATIR.IsMatch(ad.Trim())) {
+        if (t == null) { t = new Tablo(); tablolar.Add(t); }
+        if (t.satir.Count >= 200) continue;
+        t.satir.Add(Deger(kaynak, id));
+        if (t.sutun.Count == 0 && ca != null) {
+          foreach (object h in Cocuklar(ca, 200)) {
+            IAccessible ha = h as IAccessible; object hid = ha != null ? (object)0 : h; IAccessible hk = ha ?? ca;
+            var m = HUCRE1.Match(Ad(hk, hid).Trim()); t.sutun.Add(m.Success ? m.Groups[1].Value.Trim() : "");
+          }
+        }
+        continue;
+      }
+      if (ca != null) Gez(ca, d + 1, rol == 24 || rol == 33 ? null : t);
+    }
+  }
+  static bool FisTablosu(Tablo t) {
+    string s = string.Join("|", t.sutun).ToUpperInvariant();
+    return s.Contains("TOPLAM TUTAR") && (s.Contains("BİRİM FİYAT") || s.Contains("BIRIM FIYAT") || s.Contains("NET FİYAT") || s.Contains("NET FIYAT"));
+  }
+  static IntPtr hatirla = IntPtr.Zero;
+  static Guid G = new Guid("618736E0-3C3D-11CF-810C-00AA00389B71");
+  static List<Tablo> PencereOku(IntPtr h) {
+    tablolar = new List<Tablo>();
+    object o; try { if (AccessibleObjectFromWindow(h, 0xFFFFFFFC, ref G, out o) == 0 && o is IAccessible) Gez((IAccessible)o, 0, null); } catch { }
+    return tablolar;
+  }
+  public static string Oku() {
+    saat = System.Diagnostics.Stopwatch.StartNew(); dugum = 0;
+    IntPtr ana = IntPtr.Zero;
+    EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; var s = new StringBuilder(512); InternalGetWindowText(h, s, 512); if (s.ToString().Contains("Logo Asistan")) { ana = h; return false; } return true; }, IntPtr.Zero);
+    if (ana == IntPtr.Zero) return "{\"hata\":\"Logo Asistan penceresi yok\"}";
+    Tablo bulunan = null; string kaynak = "hafiza";
+    if (hatirla != IntPtr.Zero && IsWindow(hatirla) && IsWindowVisible(hatirla)) { foreach (var t in PencereOku(hatirla)) if (FisTablosu(t)) { bulunan = t; break; } }
+    if (bulunan == null) {
+      kaynak = "arama"; hatirla = IntPtr.Zero;
+      var aday = new List<KeyValuePair<long, IntPtr>>();
+      EnumChildWindows(ana, (h, l) => { if (!IsWindowVisible(h)) return true; RECT r; GetWindowRect(h, out r); long w = r.R - r.L, y = r.B - r.T; if (w >= 300 && y >= 60) aday.Add(new KeyValuePair<long, IntPtr>(w * y, h)); return true; }, IntPtr.Zero);
+      aday.Sort((p, q) => p.Key.CompareTo(q.Key)); // küçükten büyüğe: önce tablonun kendi penceresi
+      foreach (var kv in aday) {
+        if (saat.ElapsedMilliseconds > 5000) break;
+        foreach (var t in PencereOku(kv.Value)) if (FisTablosu(t)) { bulunan = t; hatirla = kv.Value; break; }
+        if (bulunan != null) break;
+      }
+    }
+    var sb = new StringBuilder();
+    sb.Append("{\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\"");
+    if (bulunan != null) {
+      sb.Append(",\"sutun\":[");
+      for (int i = 0; i < bulunan.sutun.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.sutun[i]) + "\""); }
+      sb.Append("],\"satir\":[");
+      for (int i = 0; i < bulunan.satir.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.satir[i]) + "\""); }
+      sb.Append("]");
+    } else sb.Append(",\"yok\":true");
+    sb.Append("}");
+    return sb.ToString();
+  }
+}
+'@
+try { Add-Type -TypeDefinition $kod -ReferencedAssemblies 'Accessibility' } catch { [Console]::Out.WriteLine('{"hata":"Add-Type"}'); [Console]::Out.Flush(); exit 1 }
+[Console]::Out.WriteLine('{"hazir":true}'); [Console]::Out.Flush()
+while ($true) {
+  $l = [Console]::In.ReadLine()
+  if ($l -eq $null) { exit }
+  if ($l.Trim() -eq 'oku') { $s = '{"hata":"okuma"}'; try { $s = [LogoFis]::Oku() } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush() }
+}

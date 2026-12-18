@@ -76,5 +76,6 @@ contextBridge.exposeInMainWorld('ensar', {
   lpBoy: h => ipcRenderer.invoke('lp-boy', h),
   lpKapat: () => ipcRenderer.invoke('lp-kapat'),
   lpTasi: (dx, dy, bitti) => ipcRenderer.invoke('lp-tasi', dx, dy, bitti),
+  lpHesap: ac => ipcRenderer.invoke('lp-hesap', ac),
   on: (kanal, fn) => { if (KANALLAR.includes(kanal)) ipcRenderer.on(kanal, (e, ...a) => fn(...a)); }
 });

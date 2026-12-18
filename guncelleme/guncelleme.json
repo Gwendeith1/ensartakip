@@ -1,30 +1,38 @@
 {
-  "surum": "1.38.3",
-  "programSurum": "1.38.3",
+  "surum": "1.38.4",
+  "programSurum": "1.38.4",
   "tarih": "2026-12-18",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Logo yanı paneli: Logo Asistan öndeyken pencerenin sağ alt köşesinde küçük bir panel çıkar. IdeaSoft'ta açtığın siparişi gösterir; 'SHOP - DHL - <no>' açıklamasını ve kargo ücretini tek tıkla kopyalarsın. Panel odak almaz, kopyalayıp doğrudan Logo'ya yapıştırırsın."
+      "metin": "Logo paneli: Logo'da açık fişin toplamı sitedeki genel toplamla karşılaştırılır. Eşitse yeşil '✓ Toplamlar eşit', değilse kırmızı fark gösterilir."
     },
     {
       "tip": "yeni",
-      "metin": "Logo yanı paneli: Logo'da açık sipariş/fatura sekmesindeki ünvanı siparişteki adla karşılaştırır. Tutarsa yeşil ✓, tutmazsa kırmızı uyarı verir ve ünvana uyan siparişe tek tıkla geçirir. Ziraat Bankası, havale ve fatura ≠ teslimat uyarıları da panelde görünür."
+      "metin": "Logo paneli: Fark varsa '⤢ Hesapla' büyük bir hesap penceresi açar. Satır satır Logo ile siteyi karşılaştırır, hangi satırın birim fiyatının ya da miktarının ne olması gerektiğini söyler (Kopyala ile) ve sen Logo'da değiştirdikçe 1,5 saniyede bir yeniden hesaplar."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Vergi Numarası alanına 11 haneli TC kimlik yazılmış siparişlerde uyarı: IdeaSoft sipariş kartında, listede ('⚠ Vergi no = TC') ve Logo panelinde."
     },
     {
       "tip": "iyilesti",
-      "metin": "Panel başlığından sürükleyip yerini değiştirebilirsin, Logo'ya göre yeri hatırlanır. × ile Logo'ya bir sonraki geçişe kadar gizlenir; tepsi menüsündeki 'Logo yanında sipariş paneli' ile tamamen kapatılır."
+      "metin": "Logo paneli yenilendi: sipariş tarihi (Kopyala), Belge No (1-<no>), kargo artık KDV hariç birim fiyat olarak (155 ÷ 1,2 = 129,16667) kopyalanır; açılır 'Sipariş ayrıntısı' bölümünde ürünler, müşteri, fatura adı, telefon, ödeme ve Ref No."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Logo paneli sürüklendikçe büyüyordu, düzeltildi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.3.ensar",
-    "sha256": "50f0bc00530b093c4f513feb6f05701deb2de3276326a6d24e449ef6202da771",
-    "boyut": 1079470
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.4.ensar",
+    "sha256": "3e071a319c6c89388845250df96d155599821c6bad7db2ec0ae72b2ed8b28728",
+    "boyut": 1114247
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.3.exe",
-    "sha256": "30d178d09a638361c6b256e0dc169afecba5ab7d84d43d1ed8791d333479234c",
-    "boyut": 74758403,
-    "programSurum": "1.38.3"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.4.exe",
+    "sha256": "b834125201c6839cfc0f41ab78526efa98522187501ecbf5bbbf7973a54129f5",
+    "boyut": 74760440,
+    "programSurum": "1.38.4"
   }
 }

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Ensar · Toplam hesabı</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--zem:#1C1C1F;--kart:#25252A;--cizgi:#323238;--yazi:#ECECEE;--soluk:#9A9AA3;--sari:#FFC21A;--yesil:#2EA043;--yesilZ:#11301C;--kirmizi:#E5534B;--kirmiziZ:#3D1512}
+  html,body{margin:0;height:100%;background:var(--zem);color:var(--yazi);font:500 12.5px/1.4 "Segoe UI",system-ui,sans-serif;user-select:none;overflow:hidden}
+  #kok{display:flex;flex-direction:column;height:100%;border:1px solid #34343B}
+  .bas{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 11px;background:#141417;cursor:grab;flex:none}
+  .bas:active{cursor:grabbing}
+  .e{width:20px;height:20px;border-radius:6px;background:var(--sari);color:#1A1A1A;font:800 14px/20px "Segoe UI",sans-serif;text-align:center;flex:none}
+  .bas .t{flex:1;min-width:0}.bas .t b{color:#fff}.bas .t small{color:var(--soluk);margin-left:6px}
+  .bas button{background:none;border:0;color:#8E8E97;font-size:15px;width:26px;height:26px;border-radius:6px;cursor:pointer}
+  .bas button:hover{background:#2C2C31;color:#fff}
+  .ic{flex:1;overflow:auto;padding:12px 14px 14px}
+  .ic::-webkit-scrollbar{width:8px;height:8px}.ic::-webkit-scrollbar-thumb{background:#3A3A42;border-radius:4px}
+  .ozet{display:grid;grid-template-columns:1fr 1fr 1.1fr;border-radius:12px;overflow:hidden;border:1px solid var(--cizgi);margin-bottom:12px}
+  .ozet div{padding:10px 13px;background:var(--kart)}
+  .ozet div+div{border-left:1px solid var(--cizgi)}
+  .ozet small{display:block;color:var(--soluk);font-size:11px}
+  .ozet b{font-size:20px;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .ozet .f.esit{background:var(--yesil)}.ozet .f.esit small,.ozet .f.esit b{color:#fff}
+  .ozet .f.fark{background:var(--kirmiziZ)}.ozet .f.fark b{color:#FF9C94}
+  h3{font-size:11px;color:var(--soluk);margin:14px 0 6px;font-weight:700;letter-spacing:.2px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--soluk);font-weight:600;font-size:10.5px;padding:4px 6px;border-bottom:1px solid var(--cizgi);white-space:nowrap}
+  td{padding:6px;border-bottom:1px solid #2A2A30;vertical-align:top;font-variant-numeric:tabular-nums}
+  td.s{text-align:right;white-space:nowrap}
+  td .ad{color:#fff;font-weight:600}td .ad small{display:block;color:var(--soluk);font-weight:500}
+  tr.ok td.fk{color:#7EE2A0}tr.no td.fk{color:#FF9C94;font-weight:700}
+  tr.no{background:rgba(229,83,75,.07)}
+  .on{display:flex;align-items:center;gap:6px;margin-top:4px;color:#FFD38A;font-size:11.5px}
+  .on.genel{color:#CFCFD6}
+  .lst .on{padding:6px 8px;background:var(--kart);border-radius:8px;margin-top:5px}
+  .lst .on span{flex:1}
+  button.k{background:var(--sari);color:#1A1A1A;border:0;border-radius:7px;font:700 11px "Segoe UI",sans-serif;padding:3px 8px;cursor:pointer;white-space:nowrap}
+  button.k:hover{background:#FFD24D}button.k.ok{background:var(--yesil);color:#fff}
+  .kdv{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px 14px;font-size:12px}
+  .kdv i{font-style:normal;color:var(--soluk)}.kdv b{font-variant-numeric:tabular-nums}
+  .bos{color:var(--soluk);padding:20px 4px;line-height:1.6}
+  .not{color:#6E6E77;font-size:10.5px;margin-top:10px}
+  .kose{position:fixed;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#4A4A54 50%)}
+</style></head>
+<body>
+<div id="kok">
+<div class="bas" id="bas"><span class="e">e</span><span class="t"><b id="bsl">Toplam hesabı</b><small id="ust"></small></span><button id="kap" title="Kapat">×</button></div>
+<div class="ic" id="ic"><div class="bos">Logo'daki fiş okunuyor…</div></div>
+</div>
+<script>
+const E = window.ensar;
+const ic = document.getElementById('ic'), ust = document.getElementById('ust'), bsl = document.getElementById('bsl');
+const kac = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tl = (v, n = 2) => v == null || v === '' ? '—' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
+const isaret = v => v == null ? '—' : (v > 0 ? '+' : '') + tl(v);
+const kop = (deger, no) => deger ? `<button class="k" data-kop="${kac(deger)}" data-no="${kac(no || '')}">Kopyala ${kac(deger)}</button>` : '';
+function ciz(d) {
+  const s = d && d.s, h = d && d.hesap;
+  bsl.textContent = s ? `#${s.no} · Toplam hesabı` : 'Toplam hesabı';
+  ust.textContent = d && d.logo && d.logo.okundu ? 'Logo’dan okundu ' + new Date(d.logo.z).toLocaleTimeString('tr-TR') : (d && d.logo && d.logo.yok ? 'Logo’da fiş tablosu görünmüyor' : 'okunuyor…');
+  if (!s) { ic.innerHTML = '<div class="bos">Önce IdeaSoft’ta siparişi aç ya da Logo’da sipariş fişini aç.</div>'; return; }
+  if (!h) {
+    ic.innerHTML = `<div class="bos">${d.logo && d.logo.hata ? 'Logo okunamadı: ' + kac(d.logo.hata) : d.logo && d.logo.yok ? 'Logo’da açık fişin satır tablosu bulunamadı. Fişin ürün satırları ekranda görünür olsun (sipariş ya da fatura sekmesi açık).' : 'Logo’daki fiş okunuyor…'}<br>Sitede genel toplam: <b>${tl(s.toplam)} TL</b></div>`;
+    return;
+  }
+  const ozet = `<div class="ozet"><div><small>Sitede genel toplam</small><b>${tl(h.hedef)}</b></div><div><small>Logo fiş toplamı</small><b>${tl(h.logoToplam)}</b></div>
+    <div class="f ${h.tamam ? 'esit' : 'fark'}"><small>${h.tamam ? 'Durum' : 'Fark (Logo − site)'}</small><b>${h.tamam ? '✓ Eşit' : isaret(h.fark) + ' TL'}</b></div></div>`;
+  const satir = h.satirlar.map(r => {
+    const ok = r.fark == null ? '' : Math.abs(r.fark) < 0.01 ? 'ok' : 'no';
+    const on = r.oneri.map(o => `<div class="on">→ ${kac(o.metin)} ${kop(o.deger, s.no)}</div>`).join('');
+    const sit = r.site ? `${r.site.adet != null ? kac(r.site.adet) + ' ad. · ' : ''}${tl(r.site.haric, r.kargo ? 4 : 2)}<br><small style="color:var(--soluk)">KDV dahil ${tl(r.site.toplam)}</small>` : '<span style="color:var(--soluk)">sitede karşılığı yok</span>';
+    return `<tr class="${ok}"><td><div class="ad">${kac(r.ad || r.stok)}<small>${kac(r.stok)}${r.site && r.site.siraIle ? ' · sıraya göre eşlendi' : ''}</small></div>${on}</td>
+      <td class="s">${tl(r.miktar, 0)}</td><td class="s">${tl(r.birim, 5)}</td><td class="s">%${tl(r.kdv, 0)}</td><td class="s">${tl(r.toplam)}</td><td class="s">${sit}</td><td class="s fk">${r.fark == null ? '—' : Math.abs(r.fark) < 0.01 ? '✓' : isaret(r.fark)}</td></tr>`;
+  }).join('');
+  const tablo = `<h3>SATIR SATIR (Logo ↔ site)</h3><table><thead><tr><th>Logo satırı</th><th class="s">Miktar</th><th class="s">Birim fiyat</th><th class="s">KDV</th><th class="s">Logo toplam</th><th class="s">Site (KDV hariç)</th><th class="s">Fark</th></tr></thead><tbody>${satir}</tbody></table>`;
+  const ozel = h.oneriler.filter(o => !o.genel), genel = h.oneriler.filter(o => o.genel);
+  const oner = (ozel.length || genel.length) && !h.tamam
+    ? `<h3>NE YAPMALI</h3><div class="lst">${ozel.map(o => `<div class="on"><span>⚠ ${kac(o.metin)}</span>${kop(o.deger, s.no)}</div>`).join('')}${genel.length ? `<div class="not">Satırlarda bulunamadıysa farkı tek yerde kapatma yolları:</div>${genel.map(o => `<div class="on genel"><span>${kac(o.metin)}</span>${kop(o.deger, s.no)}</div>`).join('')}` : ''}</div>`
+    : '';
+  const kdv = `<h3>KDV VE ARA TOPLAM</h3><div class="kdv"><i></i><i>Logo</i><i>Site</i>
+    <i>KDV hariç</i><b>${tl(h.logoHaric)}</b><b>${h.siteHaric != null ? tl(h.siteHaric + (h.siteKargo != null ? h.siteKargo / 1.2 : 0)) : '—'}</b>
+    <i>KDV</i><b>${tl(h.logoKdv)}</b><b>${tl(h.siteKdv != null ? h.siteKdv + (h.siteKargo != null ? h.siteKargo - h.siteKargo / 1.2 : 0) : null)}</b>
+    <i>Genel toplam</i><b>${tl(h.logoToplam)}</b><b>${tl(h.hedef)}</b></div>`;
+  ic.innerHTML = ozet + tablo + oner + kdv + `<div class="not">Logo’da satırı değiştirdikçe bu ekran kendiliğinden yenilenir (1,5 sn). Site tutarları IdeaSoft sipariş sayfasından okunur; kargo satırı KDV %20 ile hesaplanır.</div>`;
+}
+ic.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-kop]'); if (!b) return;
+  await E.lpKopyala(b.dataset.kop, b.dataset.no, 'hesap');
+  const t = b.textContent; b.classList.add('ok'); b.textContent = '✓ Kopyalandı'; setTimeout(() => { b.classList.remove('ok'); b.textContent = t; }, 1200);
+});
+document.getElementById('kap').onclick = () => E.lpHesap(false);
+const bas = document.getElementById('bas'); let sk = null;
+bas.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sk = { x: e.screenX, y: e.screenY }; bas.setPointerCapture(e.pointerId); });
+bas.addEventListener('pointermove', e => { if (!sk) return; const dx = e.screenX - sk.x, dy = e.screenY - sk.y; if (!dx && !dy) return; sk = { x: e.screenX, y: e.screenY }; E.lpTasi(dx, dy, false); });
+bas.addEventListener('pointerup', () => { if (!sk) return; sk = null; E.lpTasi(0, 0, true); });
+E.on('lp-durum', ciz);
+E.lpDurum().then(ciz);
+</script>
+</body></html>

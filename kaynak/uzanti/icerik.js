@@ -77,6 +77,21 @@
       .filter(a => !/^(miktar|stok kodu|barkod kodu|tutar)$/.test(kucuk(a)) && a.length > 3);
     return adlar.slice(0, 5).join(', ');
   }
+  // sepet satırları: {ad, adet, stok, barkod, tutar (KDV hariç satır tutarı, TL)} — Logo'daki fişle satır satır karşılaştırmak için
+  function kalemler(metin) {
+    const k = kucuk(metin), i = k.indexOf('sepetim'); if (i < 0) return [];
+    const j = k.indexOf('ara toplam', i), parca = metin.slice(i + 7, j > i ? j : undefined), out = [];
+    for (const sat of parca.split('\n')) {
+      const h = sat.split('\t').map(temiz).filter(Boolean); if (h.length < 3) continue;
+      const ai = h.findIndex(c => /^x\s*\d+([.,]\d+)?$/i.test(c)); const ti = h.length - 1;
+      if (ai < 1 || !/[\d.,]+\s*tl$/i.test(h[ti])) continue;
+      const ad = h.slice(0, ai).find(c => /\p{L}{3,}/u.test(c)) || '';
+      const ara = h.slice(ai + 1, ti), barkod = ara.find(c => /^\d{8,14}$/.test(c)) || '', stok = ara.find(c => c !== barkod) || '';
+      out.push({ ad: ad.slice(0, 120), adet: Number(h[ai].replace(/[^\d.,]/g, '').replace(',', '.')) || 1, stok: stok.slice(0, 40), barkod, tutar: h[ti].replace(/\s*tl$/i, '') });
+      if (out.length >= 30) break;
+    }
+    return out;
+  }
   function alanOku(metin, etiketler, tam) {
     const satirlar = metin.split('\n');
     for (let i = 0; i < satirlar.length; i++) {
@@ -90,6 +105,16 @@
     return '';
   }
   // Ref No "ORDER-…" olan siparişler Ziraat Bankası sanal POS'undan geçer: virman girilecek, gözden kaçmasın
+  // Vergi Numarası alanına TC kimlik (11 hane) yazılmışsa: Logo vergi no'dan cari kurar, o TC'ye bağlı şirkete fatura kesilebilir
+  const tcGecerli = n => { if (!/^[1-9]\d{10}$/.test(n)) return false; const d = n.split('').map(Number); const t1 = (d[0] + d[2] + d[4] + d[6] + d[8]) * 7 - (d[1] + d[3] + d[5] + d[7]); return ((t1 % 10) + 10) % 10 === d[9] && d.slice(0, 10).reduce((a, b) => a + b, 0) % 10 === d[10]; };
+  // etiket satırından yalnızca rakamlı değer (boş alan bir sonraki satırı almasın)
+  const rakamAlan = (bolum, etiketler) => {
+    const L = bolum.split('\n').map(temiz);
+    for (let i = 0; i < L.length; i++) { const k = kucuk(L[i]); if (!etiketler.some(e => k === e || k.startsWith(e + ' ') || k.startsWith(e + ':') || k.startsWith(e + '\t'))) continue;
+      let v = L[i].split(/\t|:/).slice(1).join(' ').replace(/\s/g, ''); if (!v && L[i + 1] && /^:?\s*[\d\s]+$/.test(L[i + 1])) v = L[i + 1].replace(/[:\s]/g, '');
+      return /^\d{5,15}$/.test(v) ? v : ''; }
+    return '';
+  };
   const ziraatMi = ref => /^ORDER-/i.test(String(ref || '').trim());
   function oku() {
     if (!document.body) return null;
@@ -100,6 +125,7 @@
     const no = siparisNo(metin); if (!no) { ZM.bekle = 'sipariş no'; return null; }
     const ref = ((/ref\s*no\s*:\s*([a-z0-9-]{4,})/.exec(k) || [])[1] || '').toUpperCase();
     const tarih = (/ref\s*no\s*:\s*[a-z0-9-]+\s*-\s*(\d{2}[./]\d{2}[./]\d{4}\s+\d{2}:\d{2}(?::\d{2})?)/.exec(k) || [])[1] || '';
+    const kdvTutar = ((/(?:^|\n)\s*kdv\s*:?\s*([\d.,]+)\s*tl/.exec(k) || [])[1] || '');
     const kargoUcret = ((/kargo ücreti\s*:?\s*([\d.,]+)\s*tl/.exec(k) || [])[1] || '');
     const tutar = ((/genel toplam\s*:?\s*([\d.,]+\s*tl)/.exec(k) || /kdv dahil\s*:?\s*([\d.,]+\s*tl)/.exec(k) || [])[1] || '').replace(/tl$/, 'TL');
     // "Müşteri Notu" gibi satırlar ad sanılmasın; adres gibi görünen değer ad olarak alınmaz
@@ -107,7 +133,7 @@
     const musteri = adGibi(alanOku(metin, ['adı soyadı', 'ad soyad'])) || adGibi(alanOku(metin, ['müşteri adı', 'müşteri adı soyadı', 'müşteri'], true));
     const telefon = alanOku(metin, ['cep telefonu', 'telefon']).replace(/[^\d+ ]/g, '').trim();
     // teslimat bölümü: kargo etiketindeki alıcı adı ve il (kargo eşleştirmesi için)
-    let alici = '', il = '', teslimAdres = '', faturaAd = '', faturaAdres = '';
+    let alici = '', il = '', teslimAdres = '', faturaAd = '', faturaAdres = '', vergiNo = '';
     // adres birkaç satıra yayılır: etiketten sonra telefon/e-posta gibi bir sonraki etikete kadar topla
     const adresAl = (bolum, etiketler) => {
       const L = bolum.split('\n').map(temiz); const i = L.findIndex(x => etiketler.some(e => kucuk(x) === e || kucuk(x).startsWith(e + ' ') || kucuk(x).startsWith(e + ':') || kucuk(x).startsWith(e + '\t')));
@@ -118,7 +144,7 @@
     const ti = k.indexOf('teslimat bilgileri');
     // "Teslimat ve Fatura Bilgileri" başlığına değil, teslimattan sonraki "Fatura Bilgileri" bölümüne bak
     const fbi = ti >= 0 ? k.indexOf('fatura bilgileri', ti + 10) : k.replace('teslimat ve fatura bilgileri', '#'.repeat(28)).indexOf('fatura bilgileri');
-    if (fbi >= 0) { let son = fbi + 1500; ['sipariş detayı', 'sepet detayı', 'hediye paketi'].forEach(e => { const x = k.indexOf(e, fbi + 10); if (x > fbi && x < son) son = x; }); const fb = metin.slice(fbi, son); faturaAd = alanOku(fb, ['adı soyadı', 'ad soyad', 'firma adı', 'ünvan']); faturaAdres = adresAl(fb, ['adres', 'fatura adresi']); }
+    if (fbi >= 0) { let son = fbi + 1500; ['sipariş detayı', 'sepet detayı', 'hediye paketi'].forEach(e => { const x = k.indexOf(e, fbi + 10); if (x > fbi && x < son) son = x; }); const fb = metin.slice(fbi, son); faturaAd = alanOku(fb, ['adı soyadı', 'ad soyad', 'firma adı', 'ünvan']); faturaAdres = adresAl(fb, ['adres', 'fatura adresi']); vergiNo = rakamAlan(fb, ['vergi numarası', 'vergi no', 'vergi kimlik numarası']); }
     if (ti >= 0) {
       const fi = k.indexOf('fatura bilgileri', ti), bolum = metin.slice(ti, fi > ti ? fi : ti + 1500);
       alici = alanOku(bolum, ['adı soyadı', 'ad soyad']);
@@ -147,7 +173,8 @@
     if (alici && faturaAd && adN(alici) !== adN(faturaAd)) fark.push('ad');
     if (teslimAdres && faturaAdres && adrN(teslimAdres) !== adrN(faturaAdres)) fark.push('adres');
     const faturaFark = fark.join('+');
-    return { no, ref, tarih, tutar, kargoUcret, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
+    const vergiTc = vergiNo.length === 11 ? (tcGecerli(vergiNo) ? 'tc' : '11') : '';
+    return { no, ref, tarih, tutar, kargoUcret, kdvTutar, kalemler: kalemler(metin), vergiNo, vergiTc, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
   }
 
   // ---------- sayfadaki küçük rozet ----------
@@ -328,7 +355,9 @@
       const ffHTML = ff ? `<div class="ff"><b>⚠ Fatura ile teslimat farklı</b>${ff.faturaFark.split('+').includes('ad') ? `<div>Fatura adı: <b>${kac2(ff.faturaAd)}</b> · Teslimat: <b>${kac2(ff.alici)}</b></div>` : ''}${ff.faturaFark.split('+').includes('adres') ? `<div>Fatura adresi: ${kac2(ff.faturaAdres)}</div><div>Teslimat adresi: ${kac2(ff.teslimAdres)}</div>` : ''}<div class="ffn">Faturayı keserken fatura bilgilerini, kargoyu teslimat adresine göre hazırla.</div></div>` : '';
       const zRef = (sayfaOku && sayfaOku.no === s.no && sayfaOku.ref) || s.ref || '', zTar = (sayfaOku && sayfaOku.no === s.no && sayfaOku.tarih) || s.tarih || '';
       const zbHTML = ziraatMi(zRef) ? `<div class="zb"><b>🏦 Ziraat Bankası</b><div>Virmanı gir${zTar ? `, sipariş tarihi: <b>${kac2(String(zTar).split(/\s/)[0].replace(/\//g, '.'))}</b>` : ''}</div><div class="zbn">Ref No: ${kac2(zRef)}</div></div>` : '';
-      m.innerHTML = zbHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
+      const vt = sayfaOku && sayfaOku.no === s.no && sayfaOku.vergiNo !== undefined ? sayfaOku : s;
+      const vtHTML = vt.vergiTc ? `<div class="ff"><b>⚠ Vergi no yerine TC yazılmış</b><div>Vergi Numarası: <b>${kac2(vt.vergiNo)}</b> (11 hane${vt.vergiTc === 'tc' ? ', geçerli TC kimlik no' : ''})</div><div class="ffn">Logo bu numaraya bağlı şirkete fatura kesebilir: Logo'da carinin TCKN/VNo alanını ve ünvanı kontrol et.</div></div>` : '';
+      m.innerHTML = zbHTML + vtHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
       kopBagla(m); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
     };
     const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
@@ -618,6 +647,7 @@
       if (!k && !d.dl && !zir) return;
       const cip = [];
       if (zir) cip.push(`<span class="ensar-fr" title="Ref No ${kac(o.ref || k.ref)}: Ziraat Bankası, virman girilecek"><b class="fr" style="background:#C8102E;color:#fff">🏦 Ziraat Bankası</b></span>`);
+      if (k && k.vergiTc) cip.push(`<span class="ensar-fr" title="Vergi Numarası alanında 11 haneli numara (TC): ${kac(k.vergiNo || '')}. Logo'da cari kontrol et"><b class="fr" style="background:#E5534B;color:#fff">⚠ Vergi no = TC</b></span>`);
       if (k && k.faturaFark) cip.push(`<span class="ensar-fr" title="Fatura ile teslimat ${k.faturaFark === 'ad' ? 'adı' : k.faturaFark === 'adres' ? 'adresi' : 'adı ve adresi'} farklı: fatura keserken dikkat"><b class="fr" style="background:#E5534B;color:#fff">⚠ Fatura ≠ teslimat</b></span>`);
       if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${kg.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo'} · ${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala"><b class="fr ${kg.firma === 'dhl' ? 'dhl' : 'aras'}">${kg.firma === 'dhl' ? 'DHL' : 'Aras'}</b>${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
       else if (k && !k.firmaGirili && (k.firmaSecili === 'dhl' || k.firmaSecili === 'aras') && !/kargo|teslim|[iİ]ptal/i.test(durum)) cip.push(`<span class="ensar-fr" title="Müşterinin seçtiği kargo: bu firmayla gönder"><b class="fr ${k.firmaSecili}" style="opacity:.85">→ ${k.firmaSecili === 'dhl' ? 'DHL' : 'Aras'}</b></span>`);
