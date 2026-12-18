@@ -1,5 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Aras/DHL panelinde IdeaSoft'ta zaten Teslim Edildi yapılmış siparişler için 'Teslim Edildi yap' deniyordu: program o siparişin IdeaSoft'taki son durumunu bilmiyordu. Artık rapor okununca 'Teslim Edildi yap' ve 'takip no girilecek' denen siparişler IdeaSoft'tan (API) yeniden sorulur, durumu değişenler listeden düşer."},
-  {"tip": "iyilesti", "metin": "Saatlik IdeaSoft API taraması artık siparişlerin durumunu da (Teslim Edildi, Kargoya Verildi, İptal…) programa işler."},
-  {"tip": "yeni", "metin": "Aras/DHL raporundaki '#23250 · takip no girilecek' gibi sipariş etiketlerine tıklayınca sipariş IdeaSoft'ta açılır (zaten açıksa o sekmeye geçer)."}
+  {"tip": "duzeltme", "metin": "Sipariş durumu gidip geliyordu (Teslim Edildi ↔ Hazırlanıyor, Onaylandı ↔ Hazırlanıyor): açık kalmış eski bir IdeaSoft sekmesi ekranındaki bayat durumu tekrar tekrar programa yazıyordu. Bu yüzden listede 'kargoya verilmedi' ve 'Teslim Edildi yap' sayıları şişiyordu. Artık her sekme durumu ilk ne zaman gördüğünü bildirir; program daha yeni bilgiyi eski görüntüyle ezmez."},
+  {"tip": "iyilesti", "metin": "Yanlış kalmış durumlar, IdeaSoft API taramasıyla (kargo raporu okununca ve mesai içinde saatte bir) kendiliğinden düzelir."}
 ]

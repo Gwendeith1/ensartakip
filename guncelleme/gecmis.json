@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.38.9",
+    "tarih": "2026-12-18",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Sipariş durumu gidip geliyordu (Teslim Edildi ↔ Hazırlanıyor, Onaylandı ↔ Hazırlanıyor): açık kalmış eski bir IdeaSoft sekmesi ekranındaki bayat durumu tekrar tekrar programa yazıyordu. Bu yüzden listede 'kargoya verilmedi' ve 'Teslim Edildi yap' sayıları şişiyordu. Artık her sekme durumu ilk ne zaman gördüğünü bildirir; program daha yeni bilgiyi eski görüntüyle ezmez."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Yanlış kalmış durumlar, IdeaSoft API taramasıyla (kargo raporu okununca ve mesai içinde saatte bir) kendiliğinden düzelir."
+      }
+    ]
+  },
+  {
     "surum": "1.38.8",
     "tarih": "2026-12-18",
     "notlar": [

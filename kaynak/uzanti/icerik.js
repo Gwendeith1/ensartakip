@@ -57,6 +57,10 @@
     }
     return '';
   }
+  // gözlem zamanı: bu sekmede bir siparişin durumu ekranda İLK ne zaman böyle görüldü. Yeniden okumada (sekmeler arası tazeleme)
+  // değişmez → açık kalmış eski bir sekme bayat durumu programa 'yeni' diye yazamaz (Teslim Edildi ↔ Hazırlanıyor gidip gelmesi).
+  const GZ = {};
+  function gozlem(no, d) { if (!no) return 0; const k = GZ[no]; if (!k || k.d !== (d || '')) GZ[no] = { d: d || '', z: Date.now() }; return GZ[no].z; }
   function durumOku() {
     const etiketler = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,div,span,p,label,b,strong')]
       .filter(e => !e.children.length && kucuk(temiz(e.textContent)) === 'sipariş durumu');
@@ -454,7 +458,7 @@
   }
   const SURUM = (() => { try { return chrome.runtime.getManifest().version; } catch (e) { return ''; } })();
   async function gonder(o, flas) {
-    o.uz = SURUM; o.host = location.hostname;
+    o.uz = SURUM; o.host = location.hostname; if (o.no && o.durum) o.gz = gozlem(o.no, o.durum);
     if (!kok) { rozetKur(); ciz(); }
     const t1 = performance.now(); const x = await yolla('/siparis', o); if (o.tur === 'gorus' && ZM.no === o.no && !ZM.prog) ZM.prog = performance.now() - t1;
     baglanti = !!x.ok; yerel = !!x.yerel; bekleyen = x.bekleyen || 0; okunamadi = false;
@@ -731,7 +735,7 @@
     listeAnahtar = anahtar; listeZaman = Date.now();
     if (eksik) listeEtiketle(L, satirlar); // sayfa değişti: önce eldeki bilgiyle hemen göster, sonra tazele
     const sira = ++listeSira;
-    const x = await yolla('/liste', { satirlar: satirlar.map(y => y.o), uz: SURUM, host: location.hostname });
+    const x = await yolla('/liste', { satirlar: satirlar.map(y => Object.assign({}, y.o, { gz: gozlem(y.o.no, y.o.durum) })), uz: SURUM, host: location.hostname });
     if (sira !== listeSira) return; // bu arada daha yeni bir tarama başladı: eski (eksik satırlı) cevap üstüne yazmasın
     baglanti = !!x.ok; if (x.ok) { listeKayit = Object.assign({}, listeKayit, x.veri || {}); try { sessionStorage.setItem('ensarListeKayit', JSON.stringify(listeKayit)); } catch (e) {} }
     const simdi = listeSatirlari(L).filter(y => !ODEME_YOK.test(y.o.durum || ''));
@@ -1108,7 +1112,7 @@
         try {
           let k = null, ulasti = false;
           // sayfanın her açılışta zaten gönderdiği "görüldü" bildirimi: kaydı (çıktı geçmişiyle) geri döndürür; eski programlarda da çalışır
-          const x = await Promise.race([yolla('/siparis', Object.assign({}, s, { uz: SURUM, host: location.hostname })), new Promise(r => setTimeout(() => r({ ok: false, zaman: true }), 3000))]);
+          const x = await Promise.race([yolla('/siparis', Object.assign({}, s, { uz: SURUM, host: location.hostname, gz: gozlem(s.no, s.durum) })), new Promise(r => setTimeout(() => r({ ok: false, zaman: true }), 3000))]);
           if (x && x.ok && !x.yerel) { ulasti = true; k = x.veri || null; if (k && k.no === s.no) { sonKayit = k; baglanti = true; } }
           else if (x && x.ok && x.veri) k = x.veri; // program kapalı: tarayıcıdaki kayıt
           if (!ulasti) { // program yanıt vermedi: tarayıcıdaki son kayıtlara bak

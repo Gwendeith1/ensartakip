@@ -430,7 +430,12 @@ function sipIsle(o) {
   if (o.tur === 'cikti') { s.cikti.push({ z, b: String(o.buton || '').slice(0, 60) }); if (s.cikti.length > 20) s.cikti.shift(); }
   if (o.durum) {
     const d = durumTemiz(o.durum);
-    if (d && d !== s.durum) {
+    // bayat okuma: sayfa bu durumu son bilinen değişiklikten ÖNCE görmüş (açık kalmış eski sekme) → yok say
+    const gz = +o.gz || 0, sonDz = s.durumZ || ((s.durumlar || []).slice(-1)[0] || {}).z || 0;
+    const bayat = d && d !== s.durum && gz && sonDz && gz < sonDz - 1000;
+    if (bayat && (s.bayatLog = (s.bayatLog || 0) + 1) <= 3 && TEST) console.log('BAYAT', s.no, d, 'yok sayıldı');
+    if (d && d !== s.durum && !bayat) {
+      s.durumZ = gz && gz < z ? gz : z;
       s.durumlar.push({ z, d }); if (s.durumlar.length > 20) s.durumlar.shift();
       // Fatura işareti "Hazırlanıyor"dur. Onaylandı'dan doğrudan Kargoya Verildi/Teslim'e geçen siparişte fatura kesildiği varsayılmaz:
       // "fatura kesildi mi?" diye sorulur (kullanıcı 🧾 Faturayı kestim ile işaretler). İlk kez kapalı görülenler (takip öncesi) kesilmiş sayılır.
