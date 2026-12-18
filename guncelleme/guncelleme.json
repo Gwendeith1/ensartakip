@@ -1,29 +1,29 @@
 {
-  "surum": "1.38.6",
+  "surum": "1.38.7",
   "programSurum": "1.38.6",
   "tarih": "2026-12-18",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Vergi no = TC uyarısı: Logo Cari Kart'ta o siparişin 11 haneli numarasını Tck No alanına yazıp Vergi No'yu boş bırakarak kaydedince uyarı kendiliğinden kalkar ve '✓ TC doğru alana yazıldı' olur. Başka siparişin numarası, yanlış alan ya da kaydetmeden kapatma uyarıyı kaldırmaz."
+      "metin": "Logo paneli yenilendi: üstte iş akışı şeridi (Ünvan · TC · Açıklama · Kargo · Sevk · Toplam · Tahsilat). Kopyaladıkça ve kontroller geçtikçe adımlar yeşile döner, sıradaki adım sarı yanıp söner; adıma tıklayınca ilgili sekmeye gider."
     },
     {
       "tip": "yeni",
-      "metin": "Logo paneli: 'Logo'ya yazılacaklar' bölümünün başında tahsilat tarihi (siparişin geldiği gün, Ziraat ise belirtilir) ve tahsilat tutarı (ör. 1458) Kopyala ile."
+      "metin": "Panel üç sekmeye ayrıldı: Fatura (toplam kontrolü ve Logo'ya yazılacaklar), Cari & Sevk (uyarı varsa kırmızı nokta) ve Sipariş (sepet ve bilgiler). Panel kısa kalır."
     },
     {
-      "tip": "duzeltme",
-      "metin": "Logo paneli: bazı siparişlerde tarih görünmüyordu (liste/API tarih biçimi), düzeltildi."
+      "tip": "iyilesti",
+      "metin": "Satırın herhangi bir yerine tıklayınca kopyalanır; satır yeşil parlar, altta 'kopyalandı' yazısı çıkar, kopyalanan satırda ✓ kalır."
     },
     {
-      "tip": "duzeltme",
-      "metin": "Logo paneli: 'SAN VE TİC LTD ŞTİ' ile 'SANAYİ VE TİCARET LİMİTED ŞİRKETİ' gibi kısaltılmış şirket ünvanları artık aynı sayılır (yanlış 'ünvan farklı' uyarısı giderildi)."
+      "tip": "yeni",
+      "metin": "▁ düğmesiyle panel küçülür: yalnızca şerit ve sıradaki iş (ör. 'Kargo birim fiyat: 129,16667' + Kopyala) görünür."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.6.ensar",
-    "sha256": "6e3248825fc4399fa7c6f107cf5101ad87498134e8f5cb5d734c0f396f5808d4",
-    "boyut": 1130760
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.7.ensar",
+    "sha256": "69d22f0b350ee30a3f882a68db7a6aa316a4dd17b12a92ba832a2b459dc26399",
+    "boyut": 1136706
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.6.exe",
