@@ -1,25 +1,17 @@
 {
-  "surum": "1.38.1",
+  "surum": "1.38.2",
   "programSurum": "1.34.2",
-  "tarih": "2026-12-17",
+  "tarih": "2026-12-18",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Destek: Her kayıtta '↶ Geri al' düğmesi. Yanlışlıkla Çözüldü, Dönüldü, Ürün geldi, tarih değiştirme, not ya da düzenleme yaptıysan son değişikliği geri alırsın; art arda basınca daha önceki adımlara da döner (program açık kaldıkça son 20 değişiklik)."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Destek: Geçmiş satırlarının üzerine gelince ✎ ile düzeltebilir, 🗑 ile silebilirsin (silme de geri alınabilir)."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Destek: 'Ne oldu' açıklamasına tıklayınca yerinde düzeltilir; hazır cevaplar da listede çıkar."
+      "metin": "Siparişler: Ref No'su 'ORDER-' ile başlayan siparişlerde IdeaSoft listesinde kırmızı '🏦 Ziraat Bankası' etiketi, sipariş sayfasındaki kartın üstünde de 'Virmanı gir' kutusu (sipariş tarihiyle) çıkar. NT ile başlayanlarda çıkmaz."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.1.ensar",
-    "sha256": "60ae6b21b6e25b088bf1112cac541b1bd91e090e91314684d62fdf671c795dbb",
-    "boyut": 1062055
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.2.ensar",
+    "sha256": "8ce620fc3405b39b7293d7d5e1d86bfa7d40f2e8fe588b396b5aa0f7ac73fe5b",
+    "boyut": 1063251
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.34.2.exe",

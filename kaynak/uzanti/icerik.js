@@ -89,6 +89,8 @@
     }
     return '';
   }
+  // Ref No "ORDER-…" olan siparişler Ziraat Bankası sanal POS'undan geçer: virman girilecek, gözden kaçmasın
+  const ziraatMi = ref => /^ORDER-/i.test(String(ref || '').trim());
   function oku() {
     if (!document.body) return null;
     const metin = document.body.innerText || '', k = kucuk(metin);
@@ -205,7 +207,7 @@
       /* detay kartı */
       .m{min-width:300px;max-width:440px}
       .ust2{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-      .ff{background:#FDE7E4;color:#7A1C12;border:2px solid #E5534B;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.ff b{color:#5c130b!important}.ff > b{display:block;font-size:13.5px;margin-bottom:2px;color:#B3261E!important}.ff .ffn{margin-top:3px;font-size:11.5px;opacity:.85}
+      .zb{background:#C8102E;color:#fff;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.zb b{color:#fff!important}.zb > b{display:block;font-size:14px;margin-bottom:2px}.zb .zbn{margin-top:3px;font-size:11.5px;opacity:.85}.ff{background:#FDE7E4;color:#7A1C12;border:2px solid #E5534B;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.ff b{color:#5c130b!important}.ff > b{display:block;font-size:13.5px;margin-bottom:2px;color:#B3261E!important}.ff .ffn{margin-top:3px;font-size:11.5px;opacity:.85}
       .ust2 b{font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
       .dl2{font:700 11.5px/1.6 'Segoe UI',system-ui,sans-serif;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e9e9e6}
       .dl2.yesil{border-color:rgba(110,210,150,.55);color:#9FE3B8} .dl2.turuncu{border-color:rgba(255,160,80,.6);color:#FFC48A} .dl2.kirmizi{border-color:rgba(255,107,91,.65);color:#FFB4A8} .dl2.mavi{border-color:rgba(130,170,255,.55);color:#B8CCFF}
@@ -323,7 +325,9 @@
       ].filter(Boolean).join('');
       const ff = sayfaOku && sayfaOku.no === s.no && sayfaOku.faturaFark ? sayfaOku : (s.faturaFark ? s : null);
       const ffHTML = ff ? `<div class="ff"><b>⚠ Fatura ile teslimat farklı</b>${ff.faturaFark.split('+').includes('ad') ? `<div>Fatura adı: <b>${kac2(ff.faturaAd)}</b> · Teslimat: <b>${kac2(ff.alici)}</b></div>` : ''}${ff.faturaFark.split('+').includes('adres') ? `<div>Fatura adresi: ${kac2(ff.faturaAdres)}</div><div>Teslimat adresi: ${kac2(ff.teslimAdres)}</div>` : ''}<div class="ffn">Faturayı keserken fatura bilgilerini, kargoyu teslimat adresine göre hazırla.</div></div>` : '';
-      m.innerHTML = ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
+      const zRef = (sayfaOku && sayfaOku.no === s.no && sayfaOku.ref) || s.ref || '', zTar = (sayfaOku && sayfaOku.no === s.no && sayfaOku.tarih) || s.tarih || '';
+      const zbHTML = ziraatMi(zRef) ? `<div class="zb"><b>🏦 Ziraat Bankası</b><div>Virmanı gir${zTar ? `, sipariş tarihi: <b>${kac2(String(zTar).split(/\s/)[0].replace(/\//g, '.'))}</b>` : ''}</div><div class="zbn">Ref No: ${kac2(zRef)}</div></div>` : '';
+      m.innerHTML = zbHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
       kopBagla(m); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
     };
     const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
@@ -609,8 +613,10 @@
       const d = satirDurum(k, o); x.d = d;
       if (d.grup === 'fatura') nB++; if (d.grup === 'yaz') nY++; if (d.grup === 'kargo') nK++; if (d.grup === 'ciktisiz') nX++;
       if (d.grup) (listeGrup[d.grup] ||= []).push(tr);
-      if (!k && !d.dl) return;
+      const zir = ziraatMi(o.ref || (k && k.ref));
+      if (!k && !d.dl && !zir) return;
       const cip = [];
+      if (zir) cip.push(`<span class="ensar-fr" title="Ref No ${kac(o.ref || k.ref)}: Ziraat Bankası, virman girilecek"><b class="fr" style="background:#C8102E;color:#fff">🏦 Ziraat Bankası</b></span>`);
       if (k && k.faturaFark) cip.push(`<span class="ensar-fr" title="Fatura ile teslimat ${k.faturaFark === 'ad' ? 'adı' : k.faturaFark === 'adres' ? 'adresi' : 'adı ve adresi'} farklı: fatura keserken dikkat"><b class="fr" style="background:#E5534B;color:#fff">⚠ Fatura ≠ teslimat</b></span>`);
       if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${kg.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo'} · ${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala"><b class="fr ${kg.firma === 'dhl' ? 'dhl' : 'aras'}">${kg.firma === 'dhl' ? 'DHL' : 'Aras'}</b>${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
       else if (k && !k.firmaGirili && (k.firmaSecili === 'dhl' || k.firmaSecili === 'aras') && !/kargo|teslim|[iİ]ptal/i.test(durum)) cip.push(`<span class="ensar-fr" title="Müşterinin seçtiği kargo: bu firmayla gönder"><b class="fr ${k.firmaSecili}" style="opacity:.85">→ ${k.firmaSecili === 'dhl' ? 'DHL' : 'Aras'}</b></span>`);
@@ -653,7 +659,7 @@
     if (odemeSayfasi()) { document.querySelectorAll('.ensar-etiket').forEach(e => e.remove()); listeOzet = null; return; }
     const satirlar = listeSatirlari(L).filter(x => !ODEME_YOK.test(x.o.durum || '')); if (!satirlar.length) return;
     listeSon = satirlar;
-    const anahtar = satirlar.map(x => x.o.no + ':' + x.o.durum).join('|');
+    const anahtar = satirlar.map(x => x.o.no + ':' + x.o.durum + (ziraatMi(x.o.ref) ? ':z' : '')).join('|');
     const eksik = satirlar.some(({ tr }) => !tr.querySelector('.ensar-etiket')) && Object.keys(listeKayit).length;
     if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); else etiketTemizle(satirlar, listeOzet && listeOzet.son); return; }
     listeAnahtar = anahtar; listeZaman = Date.now();

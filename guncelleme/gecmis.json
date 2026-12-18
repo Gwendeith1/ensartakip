@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.38.2",
+    "tarih": "2026-12-18",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Siparişler: Ref No'su 'ORDER-' ile başlayan siparişlerde IdeaSoft listesinde kırmızı '🏦 Ziraat Bankası' etiketi, sipariş sayfasındaki kartın üstünde de 'Virmanı gir' kutusu (sipariş tarihiyle) çıkar. NT ile başlayanlarda çıkmaz."
+      }
+    ]
+  },
+  {
     "surum": "1.38.1",
     "tarih": "2026-12-17",
     "notlar": [

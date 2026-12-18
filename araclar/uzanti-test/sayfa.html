@@ -8,7 +8,7 @@ button{padding:8px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;
 const NO = new URLSearchParams(location.search).get('no')||'22884'; const DURUM = new URLSearchParams(location.search).get('durum')||'Onaylandı'; window.__basildi = 0;
 setTimeout(()=>{ document.getElementById('app').innerHTML = `
 <a href="#">‹ Siparişler</a>
-<div class="bas"><h1>#${NO}</h1><span>Ref No: NT38262P0004373620 - 05/12/2026 16:25:54</span></div>
+<div class="bas"><h1>#${NO}</h1><span>Ref No: ${new URLSearchParams(location.search).get('ref')||'NT38262P0004373620'} - 05/12/2026 16:25:54</span></div>
 <div style="margin-top:14px"><button><i>🖶</i> Sipariş Detayını Yazdır</button><button><i>🖶</i> Kargo Bilgisini Yazdır</button><button id="kargo"><i>🖶</i> Kargo Bilgisini (Ürün Özellikli) Yazdır</button><button>Fatura Çıktısı</button></div>
 <div class="kart"><div class="up">Sepet Detayı</div>
 <table><tr><th></th><th class="up">Sepetim</th><th class="up">Miktar</th><th class="up">Stok Kodu</th><th class="up">Barkod Kodu</th><th class="up">Tutar</th></tr>
