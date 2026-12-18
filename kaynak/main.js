@@ -404,6 +404,8 @@ function sipIsle(o) {
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
   al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40); al('kargoSecili', 40); al('kargoUcret', 20); al('kdvTutar', 20);
+  // sayfadan okunan ek bilgiler (fatura/sevk alanları vb.): yeni alan eklenince kurulum gerekmesin diye genel nesne, boyut sınırlı
+  if (o.ek && typeof o.ek === 'object') { try { const j = JSON.stringify(o.ek); if (j.length <= 8000) s.ek = Object.assign({}, s.ek || {}, JSON.parse(j)); } catch (e) {} }
   if (Array.isArray(o.kalemler) && o.kalemler.length) s.kalemler = o.kalemler.slice(0, 30).map(x => ({ ad: String(x.ad || '').slice(0, 120), adet: +x.adet || 1, stok: String(x.stok || '').slice(0, 40), barkod: String(x.barkod || '').slice(0, 20), tutar: String(x.tutar || '').slice(0, 20) }));
   // fatura ≠ teslimat: sipariş sayfası okununca her seferinde güncellenir (düzeltilince işaret kalkar)
   if (o.faturaAd !== undefined || o.teslimAdres !== undefined) { al('faturaAd', 120); al('faturaAdres', 300); al('teslimAdres', 300); if (o.faturaFark) s.faturaFark = String(o.faturaFark).slice(0, 20); else delete s.faturaFark; }

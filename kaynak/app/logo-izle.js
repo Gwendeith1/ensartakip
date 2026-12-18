@@ -116,7 +116,8 @@ function panelOzet(s) {
   return { no: s.no, ad: s.faturaAd || s.musteri || s.alici || s.hesap || '', musteri: s.musteri || '', faturaAd: s.faturaAd || '', alici: s.alici || '', ref: s.ref || '', tarih: s.tarih || '', durum: s.durum || '', iptal: !!s.iptal,
     firma: f, aciklama: f ? logoAciklama(s, f) : '', aciklamaDhl: logoAciklama(s, 'dhl'), aciklamaAras: logoAciklama(s, 'aras'),
     kargo: ku, kargoHaric: ku == null ? null : Math.round(ku / 1.2 * 100000) / 100000, toplam: top, ziraat: /^ORDER-/i.test(s.ref || ''),
-    havale: !!(s.havale && s.havale.durum === 'bekliyor'), faturaFark: s.faturaFark || '', faturali: !!s.fatura, logoKopya: s.logoKopya || 0,
+    havale: !!(s.havale && s.havale.durum === 'bekliyor'), faturaFark: /adres/.test(s.faturaFark || '') ? 'adres' : '', faturali: !!s.fatura, logoKopya: s.logoKopya || 0,
+    fatura: (s.ek && s.ek.fatura) || null, sevk: (s.ek && s.ek.sevk) || null, faturaAdres: s.faturaAdres || '', teslimAdres: s.teslimAdres || '',
     vergiNo: s.vergiNo || '', vergiTc: s.vergiTc || '',
     tarihGun: tarihGun(s.tarih), belgeNo: '1-' + s.no, kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
     kalemler: (s.kalemler || []).map(k => ({ ad: k.ad, adet: k.adet, stok: k.stok, tutar: tlSayi(k.tutar) })) };

@@ -116,6 +116,32 @@
     return '';
   };
   const ziraatMi = ref => /^ORDER-/i.test(String(ref || '').trim());
+  // fatura / teslimat bölümünü alan alan oku (Logo cari kartı ve sevk adresi için tek tek kopyalanır)
+  function bolumAlanlar(bolum) {
+    const H = bolum.split('\n'), L = H.map(temiz);
+    const etk = /^(adı soyadı|ad soyad|firma adı|ünvan|e-?mail|e-?posta|teslimat adresi|fatura adresi|adres|telefon|cep telefonu|vergi numarası|vergi no|vergi dairesi|tc kimlik numarası|t\.?c\.? kimlik no|e-fatura kullanıcısı mı\??)\s*(?::|\t|$)/i;
+    const out = {};
+    for (let i = 0; i < L.length; i++) {
+      const m = etk.exec(kucuk(L[i])); if (!m) continue;
+      const anahtar = m[1];
+      const deg = [], ilk = temiz(H[i].includes('\t') ? H[i].split('\t').slice(1).join(' ') : L[i].slice(m[0].length)).replace(/^[:\s]+/, '').trim(); if (ilk) deg.push(ilk);
+      for (let j = i + 1; j < Math.min(i + 6, L.length); j++) { const t = L[j].replace(/^:\s*/, ''); if (!t) continue; if (etk.test(kucuk(L[j]))) break; if (!/adres/.test(anahtar)) { if (!deg.length) deg.push(t); break; } deg.push(t); }
+      if (!out[anahtar]) out[anahtar] = deg;
+    }
+    const tek = k => (out[k] || []).join(' ').trim();
+    const ilk = (...l) => { for (const k of l) { const v = tek(k); if (v) return v; } return ''; };
+    const adrSat = out['teslimat adresi'] || out['fatura adresi'] || out['adres'] || [];
+    let ilce = '', il = '', sokak = adrSat.slice();
+    const yer = adrSat.length ? adrSat[adrSat.length - 1] : '';
+    const p = yer.split('/').map(temiz).filter(Boolean);
+    if (p.length >= 3 && /t[üu]rkiye/i.test(p[p.length - 1])) { ilce = p[p.length - 3]; il = p[p.length - 2]; sokak = adrSat.slice(0, -1); }
+    else if (p.length === 2 && adrSat.length > 1) { ilce = p[0]; il = p[1]; sokak = adrSat.slice(0, -1); }
+    const rakam = v => (/^[\d\s]+$/.test(v) ? v.replace(/\s/g, '') : '');
+    return { ad: ilk('adı soyadı', 'ad soyad', 'firma adı', 'ünvan').slice(0, 160), eposta: ilk('e-mail', 'email', 'e-posta', 'eposta').slice(0, 120),
+      adres: temiz(sokak.join(' ')).slice(0, 300), ilce: ilce.slice(0, 60), il: il.slice(0, 60),
+      tel: (ilk('cep telefonu', 'telefon').replace(/[^\d+ ()]/g, '').trim() || '').slice(0, 30),
+      vergiNo: rakam(ilk('vergi numarası', 'vergi no')).slice(0, 15), vergiDairesi: ilk('vergi dairesi').slice(0, 80), tc: rakam(ilk('tc kimlik numarası', 't.c. kimlik no', 'tc kimlik no')).slice(0, 15), efatura: ilk('e-fatura kullanıcısı mı?', 'e-fatura kullanıcısı mı').slice(0, 10) };
+  }
   function oku() {
     if (!document.body) return null;
     const metin = document.body.innerText || '', k = kucuk(metin);
@@ -133,7 +159,7 @@
     const musteri = adGibi(alanOku(metin, ['adı soyadı', 'ad soyad'])) || adGibi(alanOku(metin, ['müşteri adı', 'müşteri adı soyadı', 'müşteri'], true));
     const telefon = alanOku(metin, ['cep telefonu', 'telefon']).replace(/[^\d+ ]/g, '').trim();
     // teslimat bölümü: kargo etiketindeki alıcı adı ve il (kargo eşleştirmesi için)
-    let alici = '', il = '', teslimAdres = '', faturaAd = '', faturaAdres = '', vergiNo = '';
+    let alici = '', il = '', teslimAdres = '', faturaAd = '', faturaAdres = '', vergiNo = '', fatB = null, sevkB = null;
     // adres birkaç satıra yayılır: etiketten sonra telefon/e-posta gibi bir sonraki etikete kadar topla
     const adresAl = (bolum, etiketler) => {
       const L = bolum.split('\n').map(temiz); const i = L.findIndex(x => etiketler.some(e => kucuk(x) === e || kucuk(x).startsWith(e + ' ') || kucuk(x).startsWith(e + ':') || kucuk(x).startsWith(e + '\t')));
@@ -144,10 +170,11 @@
     const ti = k.indexOf('teslimat bilgileri');
     // "Teslimat ve Fatura Bilgileri" başlığına değil, teslimattan sonraki "Fatura Bilgileri" bölümüne bak
     const fbi = ti >= 0 ? k.indexOf('fatura bilgileri', ti + 10) : k.replace('teslimat ve fatura bilgileri', '#'.repeat(28)).indexOf('fatura bilgileri');
-    if (fbi >= 0) { let son = fbi + 1500; ['sipariş detayı', 'sepet detayı', 'hediye paketi'].forEach(e => { const x = k.indexOf(e, fbi + 10); if (x > fbi && x < son) son = x; }); const fb = metin.slice(fbi, son); faturaAd = alanOku(fb, ['adı soyadı', 'ad soyad', 'firma adı', 'ünvan']); faturaAdres = adresAl(fb, ['adres', 'fatura adresi']); vergiNo = rakamAlan(fb, ['vergi numarası', 'vergi no', 'vergi kimlik numarası']); }
+    if (fbi >= 0) { let son = fbi + 1500; ['sipariş detayı', 'sepet detayı', 'hediye paketi'].forEach(e => { const x = k.indexOf(e, fbi + 10); if (x > fbi && x < son) son = x; }); const fb = metin.slice(fbi, son); faturaAd = alanOku(fb, ['adı soyadı', 'ad soyad', 'firma adı', 'ünvan']); faturaAdres = adresAl(fb, ['adres', 'fatura adresi']); vergiNo = rakamAlan(fb, ['vergi numarası', 'vergi no', 'vergi kimlik numarası']); try { fatB = bolumAlanlar(fb); } catch (e) {} }
     if (ti >= 0) {
       const fi = k.indexOf('fatura bilgileri', ti), bolum = metin.slice(ti, fi > ti ? fi : ti + 1500);
       alici = alanOku(bolum, ['adı soyadı', 'ad soyad']);
+      try { sevkB = bolumAlanlar(bolum); } catch (e) {}
       teslimAdres = adresAl(bolum, ['teslimat adresi', 'adres']);
       const adr = bolum.split('\n').map(temiz).find(x => /\/\s*t[üu]rkiye\s*$/i.test(x));
       if (adr) { const p = adr.split('/').map(temiz).filter(Boolean); if (p.length >= 3) il = p[p.length - 2]; }
@@ -170,11 +197,11 @@
     const adN = t => kucuk(t).replace(/[^a-zçğıöşü0-9]/g, '');
     const adrN = t => kucuk(t).replace(/türkiye|turkiye/g, ' ').replace(/mahallesi|mahalle|\bmah\b\.?|\bmh\b\.?/g, ' mah ').replace(/caddesi|cadde|\bcad\b\.?|\bcd\b\.?/g, ' cad ').replace(/sokağı|sokak|\bsok\b\.?|\bsk\b\.?/g, ' sok ').replace(/numara|\bno\b/g, ' no ').replace(/[^a-zçğıöşü0-9]+/g, ' ').trim().split(' ').filter(Boolean).sort().join(' ');
     const fark = [];
-    if (alici && faturaAd && adN(alici) !== adN(faturaAd)) fark.push('ad');
+    // ad farkı (ör. 'Mustafa Aydın' / 'Mustafa Aydın - May Otomasyon') uyarı DEĞİL: kullanıcı isteği, yalnızca adres farkı önemli
     if (teslimAdres && faturaAdres && adrN(teslimAdres) !== adrN(faturaAdres)) fark.push('adres');
     const faturaFark = fark.join('+');
     const vergiTc = vergiNo.length === 11 ? (tcGecerli(vergiNo) ? 'tc' : '11') : '';
-    return { no, ref, tarih, tutar, kargoUcret, kdvTutar, kalemler: kalemler(metin), vergiNo, vergiTc, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
+    return { no, ref, tarih, tutar, kargoUcret, kdvTutar, ek: fatB || sevkB ? { fatura: fatB, sevk: sevkB } : undefined, kalemler: kalemler(metin), vergiNo, vergiTc, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
   }
 
   // ---------- sayfadaki küçük rozet ----------
@@ -235,7 +262,7 @@
       /* detay kartı */
       .m{min-width:300px;max-width:440px}
       .ust2{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-      .zb{background:#C8102E;color:#fff;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.zb b{color:#fff!important}.zb > b{display:block;font-size:14px;margin-bottom:2px}.zb .zbn{margin-top:3px;font-size:11.5px;opacity:.85}.ff{background:#FDE7E4;color:#7A1C12;border:2px solid #E5534B;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.ff b{color:#5c130b!important}.ff > b{display:block;font-size:13.5px;margin-bottom:2px;color:#B3261E!important}.ff .ffn{margin-top:3px;font-size:11.5px;opacity:.85}
+      .ff .ffk{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ff .ffk .kop{background:#B3261E!important;color:#fff!important;border:0!important}.kopb{margin:6px 0 2px;display:flex;flex-direction:column;gap:4px;font-size:11.5px}.kopb > div{display:flex;flex-wrap:wrap;align-items:center;gap:3px}.kopb span{opacity:.75;margin-right:3px;min-width:92px}.zb{background:#C8102E;color:#fff;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.zb b{color:#fff!important}.zb > b{display:block;font-size:14px;margin-bottom:2px}.zb .zbn{margin-top:3px;font-size:11.5px;opacity:.85}.ff{background:#FDE7E4;color:#7A1C12;border:2px solid #E5534B;border-radius:10px;padding:8px 10px;margin:0 0 8px;font:500 12.5px/1.45 system-ui}.ff b{color:#5c130b!important}.ff > b{display:block;font-size:13.5px;margin-bottom:2px;color:#B3261E!important}.ff .ffn{margin-top:3px;font-size:11.5px;opacity:.85}
       .ust2 b{font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
       .dl2{font:700 11.5px/1.6 'Segoe UI',system-ui,sans-serif;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e9e9e6}
       .dl2.yesil{border-color:rgba(110,210,150,.55);color:#9FE3B8} .dl2.turuncu{border-color:rgba(255,160,80,.6);color:#FFC48A} .dl2.kirmizi{border-color:rgba(255,107,91,.65);color:#FFB4A8} .dl2.mavi{border-color:rgba(130,170,255,.55);color:#B8CCFF}
@@ -351,13 +378,20 @@
         logoSatir(s, kac2),
         yerel ? `<span class="bl">💾 Program kapalı: kayıt tarayıcıda tutuldu${bekleyen ? ' (' + bekleyen + ')' : ''}</span>` : ''
       ].filter(Boolean).join('');
-      const ff = sayfaOku && sayfaOku.no === s.no && sayfaOku.faturaFark ? sayfaOku : (s.faturaFark ? s : null);
-      const ffHTML = ff ? `<div class="ff"><b>⚠ Fatura ile teslimat farklı</b>${ff.faturaFark.split('+').includes('ad') ? `<div>Fatura adı: <b>${kac2(ff.faturaAd)}</b> · Teslimat: <b>${kac2(ff.alici)}</b></div>` : ''}${ff.faturaFark.split('+').includes('adres') ? `<div>Fatura adresi: ${kac2(ff.faturaAdres)}</div><div>Teslimat adresi: ${kac2(ff.teslimAdres)}</div>` : ''}<div class="ffn">Faturayı keserken fatura bilgilerini, kargoyu teslimat adresine göre hazırla.</div></div>` : '';
+      const ffK = sayfaOku && sayfaOku.no === s.no && sayfaOku.faturaFark !== undefined ? sayfaOku : s;
+      const ff = /adres/.test(ffK.faturaFark || '') ? ffK : null; // ad farkı uyarı değil
+      const ek = (sayfaOku && sayfaOku.no === s.no && sayfaOku.ek) || s.ek || {}, fB = ek.fatura || null, sB = ek.sevk || null;
+      const kb = (et, t) => t ? `<button class="kop" data-t="${kac2(t)}">${et}</button>` : '';
+      const yerT = b => [b.ilce, b.il].filter(Boolean).join(' / ');
+      const sevkTum = b => [b.ad, b.adres, yerT(b), b.tel].filter(Boolean).join('\n');
+      const fatTum = b => [b.ad, b.adres, yerT(b), b.vergiDairesi ? 'V.D.: ' + b.vergiDairesi : '', b.vergiNo ? 'VKN: ' + b.vergiNo : b.tc ? 'TCKN: ' + b.tc : '', b.tel, b.eposta].filter(Boolean).join('\n');
+      const ffHTML = ff ? `<div class="ff"><b>⚠ Sevk (teslimat) adresi farklı</b><div>Fatura adresi: ${kac2(ff.faturaAdres)}</div><div>Teslimat adresi: <b>${kac2(ff.teslimAdres)}</b></div><div class="ffn">Faturayı fatura adresine kes, Logo'da <b>Sevk Adresi</b> sekmesine teslimat adresini yaz.</div>${sB ? `<div class="ffk">${kb('Sevk adresini kopyala (tümü)', sevkTum(sB))}${kb('Adres', sB.adres)}${kb('İlçe', sB.ilce)}${kb('İl', sB.il)}${kb('Alıcı', sB.ad)}${kb('Telefon', sB.tel)}</div>` : ''}</div>` : '';
+      const kopHTML = fB || sB ? `<div class="kopb">${fB ? `<div><span>🧾 Fatura / cari</span>${kb('Tümü', fatTum(fB))}${kb('Ünvan', fB.ad)}${kb(fB.vergiNo ? 'VKN' : 'TCKN', fB.vergiNo || fB.tc)}${kb('V.D.', fB.vergiDairesi)}${kb('Adres', fB.adres)}${kb('İlçe', fB.ilce)}${kb('İl', fB.il)}${kb('Tel', fB.tel)}${kb('E-posta', fB.eposta)}</div>` : ''}${sB && !ff ? `<div><span>📦 Teslimat</span>${kb('Tümü', sevkTum(sB))}${kb('Alıcı', sB.ad)}${kb('Adres', sB.adres)}${kb('Tel', sB.tel)}</div>` : ''}</div>` : '';
       const zRef = (sayfaOku && sayfaOku.no === s.no && sayfaOku.ref) || s.ref || '', zTar = (sayfaOku && sayfaOku.no === s.no && sayfaOku.tarih) || s.tarih || '';
       const zbHTML = ziraatMi(zRef) ? `<div class="zb"><b>🏦 Ziraat Bankası</b><div>Virmanı gir${zTar ? `, sipariş tarihi: <b>${kac2(String(zTar).split(/\s/)[0].replace(/\//g, '.'))}</b>` : ''}</div><div class="zbn">Ref No: ${kac2(zRef)}</div></div>` : '';
       const vt = sayfaOku && sayfaOku.no === s.no && sayfaOku.vergiNo !== undefined ? sayfaOku : s;
       const vtHTML = vt.vergiTc ? `<div class="ff"><b>⚠ Vergi no yerine TC yazılmış</b><div>Vergi Numarası: <b>${kac2(vt.vergiNo)}</b> (11 hane${vt.vergiTc === 'tc' ? ', geçerli TC kimlik no' : ''})</div><div class="ffn">Logo bu numaraya bağlı şirkete fatura kesebilir: Logo'da carinin TCKN/VNo alanını ve ünvanı kontrol et.</div></div>` : '';
-      m.innerHTML = zbHTML + vtHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
+      m.innerHTML = zbHTML + vtHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${kopHTML}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
       kopBagla(m); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
     };
     const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
@@ -648,7 +682,7 @@
       const cip = [];
       if (zir) cip.push(`<span class="ensar-fr" title="Ref No ${kac(o.ref || k.ref)}: Ziraat Bankası, virman girilecek"><b class="fr" style="background:#C8102E;color:#fff">🏦 Ziraat Bankası</b></span>`);
       if (k && k.vergiTc) cip.push(`<span class="ensar-fr" title="Vergi Numarası alanında 11 haneli numara (TC): ${kac(k.vergiNo || '')}. Logo'da cari kontrol et"><b class="fr" style="background:#E5534B;color:#fff">⚠ Vergi no = TC</b></span>`);
-      if (k && k.faturaFark) cip.push(`<span class="ensar-fr" title="Fatura ile teslimat ${k.faturaFark === 'ad' ? 'adı' : k.faturaFark === 'adres' ? 'adresi' : 'adı ve adresi'} farklı: fatura keserken dikkat"><b class="fr" style="background:#E5534B;color:#fff">⚠ Fatura ≠ teslimat</b></span>`);
+      if (k && /adres/.test(k.faturaFark || '')) cip.push(`<span class="ensar-fr" title="Teslimat (sevk) adresi fatura adresinden farklı: Logo'da Sevk Adresi'ne yaz"><b class="fr" style="background:#E5534B;color:#fff">⚠ Sevk adresi farklı</b></span>`);
       if (k && k.kargo) { const kg = k.kargo, ok = kg.emin || kg.onay; cip.push(`<span class="ensar-kop ${ok ? 'emin' : 'belirsiz'}" data-t="${kac(kg.takip)}" title="${kg.firma === 'dhl' ? 'DHL eCommerce' : 'Aras Kargo'} · ${ok ? '' : 'Emin değilim: ' + kac(kg.alici || '') + ' · '}${kac(kg.takip)} · tıkla: kopyala"><b class="fr ${kg.firma === 'dhl' ? 'dhl' : 'aras'}">${kg.firma === 'dhl' ? 'DHL' : 'Aras'}</b>${ok ? '' : '?'} ${kac(String(kg.takip).slice(-6))} ⧉</span>`); }
       else if (k && !k.firmaGirili && (k.firmaSecili === 'dhl' || k.firmaSecili === 'aras') && !/kargo|teslim|[iİ]ptal/i.test(durum)) cip.push(`<span class="ensar-fr" title="Müşterinin seçtiği kargo: bu firmayla gönder"><b class="fr ${k.firmaSecili}" style="opacity:.85">→ ${k.firmaSecili === 'dhl' ? 'DHL' : 'Aras'}</b></span>`);
       else if (k && k.firmaGirili) cip.push(`<span class="ensar-fr" title="Siparişe girilen kargo firması"><b class="fr ${/dhl/i.test(k.firmaGirili) ? 'dhl' : 'aras'}">${/dhl/i.test(k.firmaGirili) ? 'DHL' : /aras/i.test(k.firmaGirili) ? 'Aras' : kac(k.firmaGirili.slice(0, 10))}</b></span>`);
