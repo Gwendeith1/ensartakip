@@ -169,7 +169,8 @@
   function satirStil() {
     if (document.getElementById('ensar-kt-stil')) return;
     const st = document.createElement('style'); st.id = 'ensar-kt-stil';
-    st.textContent = `.ensar-kt{display:inline-flex!important;align-items:center;gap:3px;margin:0 0 0 6px;padding:0 7px;border-radius:999px;font:600 11px/1.7 'Segoe UI',system-ui,sans-serif!important;white-space:nowrap;vertical-align:middle;border:1px solid transparent;letter-spacing:0;text-transform:none;cursor:default}
+    st.textContent = `.ensar-kt{display:inline-flex!important;align-items:center;gap:3px;margin:0 0 0 6px;padding:0 7px;border-radius:999px;font:600 11px/1.7 'Segoe UI',system-ui,sans-serif!important;white-space:nowrap;vertical-align:middle;border:1px solid transparent;letter-spacing:0;text-transform:none;cursor:pointer}
+      .ensar-kt:hover{filter:brightness(.94);text-decoration:underline} .ensar-kt.ac{opacity:.6}
       .ensar-kt.alt{display:flex!important;width:max-content;max-width:100%;margin:4px 0 1px;white-space:normal}
       .ensar-kt.g-gir{background:#E3F2E9;color:#1B6B3F;border-color:#9FD4B2} .ensar-kt.g-teslim{background:#E5EDFB;color:#1F4E9C;border-color:#B5CBF2} .ensar-kt.g-kontrol{background:#FDEBDB;color:#9A4A0C;border-color:#F0C9A6} .ensar-kt.g-sorun{background:#FCE7E5;color:#A3241E;border-color:#F1B8B2} .ensar-kt.g-tamam{background:#F1F2EE;color:#62645F}
       .ensar-kt-vurgu,.ensar-kt-vurgu > td{background:rgba(255,194,14,.18)!important} .ensar-kt-simdi,.ensar-kt-simdi > td{background:rgba(255,194,14,.42)!important;outline:2px solid #FFC20E;outline-offset:-2px}
@@ -187,6 +188,8 @@
       const g = ['sorun', 'gir', 'teslim', 'kontrol', 'tamam'].find(k => S[k].has(n)) || 'tamam';
       const sp = document.createElement('span'); sp.className = 'ensar-kt g-' + g; sp.title = 'Ensar Asistan: sipariş #' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' · tamam');
       sp.textContent = '#' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' ✓');
+      sp.title += " · tıkla: siparişi IdeaSoft'ta aç";
+      sp.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); sp.classList.add('ac'); try { chrome.runtime.sendMessage({ sipAc: n }, x => { void chrome.runtime.lastError; sp.classList.remove('ac'); if (x && !x.ok && x.hata) alert('Ensar Asistan: ' + x.hata); }); } catch (er) { sp.classList.remove('ac'); } }, true);
       if (ac && ac.isConnected) { sp.classList.add('alt'); ac.appendChild(sp); } else if (/^(TD|TH)$/.test(e.tagName)) e.appendChild(sp); else e.insertAdjacentElement('afterend', sp);
       satir.dataset.ensarG = g; yerel[g]++; yerel.eslesen++;
     }
@@ -203,6 +206,21 @@
     clearTimeout(GIT.z); GIT.z = setTimeout(() => document.querySelectorAll('.ensar-kt-vurgu,.ensar-kt-simdi').forEach(x => x.classList.remove('ensar-kt-vurgu', 'ensar-kt-simdi')), 8000);
     try { window.top.postMessage({ __ensarGitSonuc: { g: m.g, i: GIT[m.g] + 1, n: l.length } }, '*'); } catch (e) {}
   });
+  // 'Teslim Edildi yap' / 'takip no girilecek' denen siparişlerin IdeaSoft'taki güncel durumunu sor (API açıksa):
+  // elle Teslim Edildi yapılmış ama program eski durumu biliyorsa listeden düşsün. Her sipariş en fazla 5 dk'da bir.
+  const DOGRU = {};
+  async function dogrula(v) {
+    if (!v || !v.ok || v.teListe) return;
+    const l = [...new Set([...(v.teslimYap || []), ...(v.girilecek || [])])].filter(n => !DOGRU[n] || Date.now() - DOGRU[n] > 5 * 60000).slice(0, 20);
+    let yeni = false;
+    for (const n of l) {
+      DOGRU[n] = Date.now();
+      const x = await yolla('/siparis-url', { no: n, host: location.hostname, dogrula: true, uz: SURUM });
+      if (x && x.veri && x.veri.apiDegisti) yeni = true;
+      if (!canli()) return;
+    }
+    if (yeni) { sonAnahtar = ''; degisti = true; tara().catch(() => {}); }
+  }
   async function tara2() {
     const T = tablo(document); if (!T) return;
     const l = satirlar(document, T); if (!l.length) return;
@@ -224,6 +242,7 @@
     if (sy && +sy[3] - +sy[2] + 1 < +sy[1]) v.ipucu = `Rapor ${sy[1]} kayıt, ekranda ${+sy[3] - +sy[2] + 1} tanesi var: aşağıdan "Sayfada 100" seç (ya da sayfaları tek tek aç), hepsi okunsun.`;
     sonV = v; satirEtiketle(v);
     rozet(v);
+    dogrula(v);
   }
   try { chrome.runtime.onMessage.addListener(m => { if (m && m.ensarTazele === 'kargo' && canli()) { sonAnahtar = ''; degisti = true; tara().catch(() => {}); } }); } catch (e) {}
   const zaman = setInterval(() => { tara().catch(() => {}); }, 2000);

@@ -1187,6 +1187,12 @@ async function apiSonSiparisler() {
 // API'den gelen siparişlerde müşterinin seçtiği kargo firması (shippingCompanyName) siparişe yazılır: eşleştirme ve Logo açıklaması kullanır
 function apiFirmaIsle(L) {
   const S = sipYukle(); let n = 0;
+  // IdeaSoft'taki güncel durum (ör. elle 'Teslim Edildi' yapılmış): program eski durumda kalıp 'Teslim Edildi yap' demesin
+  for (const o of L || []) {
+    const s = S[String(o.id)]; if (!s) continue;
+    const d = DURUM_TR[o.status] || (/cancel/i.test(o.status || '') ? 'İptal Edildi' : '');
+    if (d && d !== s.durum) { try { sipIsle({ no: String(o.id), durum: d, tur: 'api', toplu: true }); n++; } catch (e) {} }
+  }
   for (const o of L || []) { const s = S[String(o.id)]; const ad = String(o.shippingCompanyName || '').slice(0, 40); if (!s || !ad) continue; const k = FIRMA_KOD(ad); if (s.kargoSecili !== ad || s.firmaSecili !== k) { s.kargoSecili = ad; s.firmaSecili = k; n++; } }
   if (n) sipKaydet();
   return n;
@@ -1210,9 +1216,9 @@ async function apiSiparisGetir(no) {
 }
 async function sipUrlIsle(o) {
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
-  lpSonGorulen(no);
+  if (!o.sessiz) lpSonGorulen(no);
   const S = sipYukle(), s = S[no];
-  if (!apiAcik() || (s && s.apiZ && Date.now() - s.apiZ < 60000)) return s ? Object.assign({}, benzerEkle(s)) : null;
+  if (!apiAcik() || (s && s.apiZ && Date.now() - s.apiZ < (o.zorla ? 20000 : 60000))) return s ? Object.assign({}, benzerEkle(s)) : null;
   try {
     const is = API_SIP[no] || (API_SIP[no] = apiSiparisGetir(no).finally(() => { delete API_SIP[no]; }));
     const v = await Promise.race([is, new Promise(r => setTimeout(() => r(undefined), 1800))]);
@@ -1457,7 +1463,7 @@ function sunucuKur() {
     if (req.method === 'POST' && u.pathname === '/siparis-url') {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 4096) req.destroy(); });
-      req.on('end', () => { let o; try { o = JSON.parse(govde || '{}'); } catch (e) { return json(400, { ok: false }); } if (!ideasoftMu(o)) return json(200, null); sipUrlIsle(o).then(v => json(200, v), () => json(200, null)); });
+      req.on('end', () => { let o; try { o = JSON.parse(govde || '{}'); } catch (e) { return json(400, { ok: false }); } if (!ideasoftMu(o) && !o.dogrula) return json(200, null); if (o.dogrula) { o.sessiz = true; o.zorla = true; } sipUrlIsle(o).then(v => json(200, v), () => json(200, null)); });
       return;
     }
     if (req.method === 'POST' && (u.pathname === '/siparis' || u.pathname === '/liste')) {
@@ -1759,7 +1765,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });

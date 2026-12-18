@@ -1,6 +1,5 @@
 [
-  {"tip": "yeni", "metin": "Logo paneli yenilendi: üstte iş akışı şeridi (Ünvan · TC · Açıklama · Kargo · Sevk · Toplam · Tahsilat). Kopyaladıkça ve kontroller geçtikçe adımlar yeşile döner, sıradaki adım sarı yanıp söner; adıma tıklayınca ilgili sekmeye gider."},
-  {"tip": "yeni", "metin": "Panel üç sekmeye ayrıldı: Fatura (toplam kontrolü ve Logo'ya yazılacaklar), Cari & Sevk (uyarı varsa kırmızı nokta) ve Sipariş (sepet ve bilgiler). Panel kısa kalır."},
-  {"tip": "iyilesti", "metin": "Satırın herhangi bir yerine tıklayınca kopyalanır; satır yeşil parlar, altta 'kopyalandı' yazısı çıkar, kopyalanan satırda ✓ kalır."},
-  {"tip": "yeni", "metin": "▁ düğmesiyle panel küçülür: yalnızca şerit ve sıradaki iş (ör. 'Kargo birim fiyat: 129,16667' + Kopyala) görünür."}
+  {"tip": "duzeltme", "metin": "Aras/DHL panelinde IdeaSoft'ta zaten Teslim Edildi yapılmış siparişler için 'Teslim Edildi yap' deniyordu: program o siparişin IdeaSoft'taki son durumunu bilmiyordu. Artık rapor okununca 'Teslim Edildi yap' ve 'takip no girilecek' denen siparişler IdeaSoft'tan (API) yeniden sorulur, durumu değişenler listeden düşer."},
+  {"tip": "iyilesti", "metin": "Saatlik IdeaSoft API taraması artık siparişlerin durumunu da (Teslim Edildi, Kargoya Verildi, İptal…) programa işler."},
+  {"tip": "yeni", "metin": "Aras/DHL raporundaki '#23250 · takip no girilecek' gibi sipariş etiketlerine tıklayınca sipariş IdeaSoft'ta açılır (zaten açıksa o sekmeye geçer)."}
 ]

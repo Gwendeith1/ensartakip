@@ -1,34 +1,30 @@
 {
-  "surum": "1.38.7",
-  "programSurum": "1.38.6",
+  "surum": "1.38.8",
+  "programSurum": "1.38.8",
   "tarih": "2026-12-18",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Logo paneli yenilendi: üstte iş akışı şeridi (Ünvan · TC · Açıklama · Kargo · Sevk · Toplam · Tahsilat). Kopyaladıkça ve kontroller geçtikçe adımlar yeşile döner, sıradaki adım sarı yanıp söner; adıma tıklayınca ilgili sekmeye gider."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Panel üç sekmeye ayrıldı: Fatura (toplam kontrolü ve Logo'ya yazılacaklar), Cari & Sevk (uyarı varsa kırmızı nokta) ve Sipariş (sepet ve bilgiler). Panel kısa kalır."
+      "tip": "duzeltme",
+      "metin": "Aras/DHL panelinde IdeaSoft'ta zaten Teslim Edildi yapılmış siparişler için 'Teslim Edildi yap' deniyordu: program o siparişin IdeaSoft'taki son durumunu bilmiyordu. Artık rapor okununca 'Teslim Edildi yap' ve 'takip no girilecek' denen siparişler IdeaSoft'tan (API) yeniden sorulur, durumu değişenler listeden düşer."
     },
     {
       "tip": "iyilesti",
-      "metin": "Satırın herhangi bir yerine tıklayınca kopyalanır; satır yeşil parlar, altta 'kopyalandı' yazısı çıkar, kopyalanan satırda ✓ kalır."
+      "metin": "Saatlik IdeaSoft API taraması artık siparişlerin durumunu da (Teslim Edildi, Kargoya Verildi, İptal…) programa işler."
     },
     {
       "tip": "yeni",
-      "metin": "▁ düğmesiyle panel küçülür: yalnızca şerit ve sıradaki iş (ör. 'Kargo birim fiyat: 129,16667' + Kopyala) görünür."
+      "metin": "Aras/DHL raporundaki '#23250 · takip no girilecek' gibi sipariş etiketlerine tıklayınca sipariş IdeaSoft'ta açılır (zaten açıksa o sekmeye geçer)."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.7.ensar",
-    "sha256": "69d22f0b350ee30a3f882a68db7a6aa316a4dd17b12a92ba832a2b459dc26399",
-    "boyut": 1136706
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.8.ensar",
+    "sha256": "e2dcfe35449b7975a910d311c68b5541efc31fbfc5f2a0d78d77b3fcb84abd54",
+    "boyut": 1139724
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.6.exe",
-    "sha256": "975cd322d95b9d6288ae3bd35462b8eb5e89d5fdc646ff6cf4df7251184908eb",
-    "boyut": 74770214,
-    "programSurum": "1.38.6"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.8.exe",
+    "sha256": "95529b76e2518b0f3864f9504643e2e5a49ad1af00ded982b69b0807be633554",
+    "boyut": 74762845,
+    "programSurum": "1.38.8"
   }
 }

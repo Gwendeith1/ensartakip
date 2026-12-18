@@ -22,6 +22,25 @@ async function sunucu(yol, govde) {
   }
   throw hata || new Error('baglanti');
 }
+// Aras/DHL panelindeki '#23250 · takip no girilecek' çipine tıklayınca: siparişi IdeaSoft'ta aç (zaten açıksa o sekmeye geç)
+async function siparisAc(no) {
+  no = String(no || '').replace(/\D/g, ''); if (!no) return { ok: false };
+  let url = '';
+  try { const v = await sunucu('/siparis?no=' + no); if (v && v.url && /^https:\/\/[^/]+\.myideasoft\.com\//.test(v.url)) url = v.url; } catch (e) {}
+  if (!url) { try { const k = await al('s:' + no); if (k && k.url && /\.myideasoft\.com\//.test(k.url)) url = k.url; } catch (e) {} }
+  let host = url ? new URL(url).host : '';
+  if (!host) { try { const t = await chrome.tabs.query({ url: 'https://*.myideasoft.com/*' }); if (t.length) host = new URL(t[0].url).host; } catch (e) {} }
+  if (!host) { try { host = (await al('ideasoftHost')) || ''; } catch (e) {} }
+  if (!host) return { ok: false, hata: 'IdeaSoft adresi bilinmiyor: IdeaSoft panelini bir kez aç' };
+  try { await chrome.storage.local.set({ ideasoftHost: host }); } catch (e) {}
+  const hedef = 'https://' + host + '/panel/orders/edit/' + no;
+  try {
+    const acik = (await chrome.tabs.query({ url: 'https://' + host + '/panel/orders/edit/*' })).find(t => new RegExp('/orders/edit/' + no + '(?:[/?#]|$)').test(t.url));
+    if (acik) { await chrome.tabs.update(acik.id, { active: true }); try { await chrome.windows.update(acik.windowId, { focused: true }); } catch (e) {} return { ok: true, sekme: 'mevcut' }; }
+  } catch (e) {}
+  await chrome.tabs.create({ url: hedef, active: true });
+  return { ok: true, sekme: 'yeni' };
+}
 const ACIK = d => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade/i.test(d || '');
 let simgeZ = null;
 function simgeGuncelle() {
@@ -84,6 +103,7 @@ async function duyur2(hedef, haric) {
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     if (m && m.n11 === 'kontrol') { cevap(await n11Kontrol(true)); return; }
+    if (m && m.sipAc) { cevap(await siparisAc(m.sipAc)); return; }
     const yol = String(m && m.yol || '');
     if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet|api-kod|siparis-url)(\?|$)/.test(yol)) return cevap({ ok: false });
     // sipariş adresi açılınca: program (API açıksa IdeaSoft'tan) kaydı hemen verir; kayıt oluşturmaz, kuyruğa girmez

@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.38.8",
+    "tarih": "2026-12-18",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Aras/DHL panelinde IdeaSoft'ta zaten Teslim Edildi yapılmış siparişler için 'Teslim Edildi yap' deniyordu: program o siparişin IdeaSoft'taki son durumunu bilmiyordu. Artık rapor okununca 'Teslim Edildi yap' ve 'takip no girilecek' denen siparişler IdeaSoft'tan (API) yeniden sorulur, durumu değişenler listeden düşer."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Saatlik IdeaSoft API taraması artık siparişlerin durumunu da (Teslim Edildi, Kargoya Verildi, İptal…) programa işler."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Aras/DHL raporundaki '#23250 · takip no girilecek' gibi sipariş etiketlerine tıklayınca sipariş IdeaSoft'ta açılır (zaten açıksa o sekmeye geçer)."
+      }
+    ]
+  },
+  {
     "surum": "1.38.7",
     "tarih": "2026-12-18",
     "notlar": [
