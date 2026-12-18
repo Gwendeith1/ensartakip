@@ -260,6 +260,7 @@ function tepsiMenu() {
     { label: 'Hızlı not' + (ayar.notTus ? '  (' + tusAd(ayar.notTus) + ')' : ''), click: () => notGoster() },
     { label: 'Hızlı görev' + (ayar.gorevTus ? '  (' + tusAd(ayar.gorevTus) + ')' : ''), click: () => gorevGoster() },
     { type: 'separator' },
+    { label: 'Logo yanında sipariş paneli', type: 'checkbox', checked: ayar.logoPanel !== false, click: m => { ayar.logoPanel = m.checked; ayarKaydet(); lpGoster(); if (!logoIzleSurec) { logoIzleSon = 0; logoIzleBaslat(); } } },
     { label: "Logo'da kesilen faturaları izle", type: 'checkbox', checked: ayar.logoIzle !== false, click: m => { ayar.logoIzle = m.checked; ayarKaydet(); logoIzleBaslat(); } },
     { label: 'Kopyaladıklarımı kaydet (pano)', type: 'checkbox', checked: ayar.panoIzle, click: m => { ayar.panoIzle = m.checked; ayarKaydet(); if (pencere) pencere.webContents.send('pano-izle-degisti', ayar.panoIzle); } },
     { label: 'Windows açılışında başlat', type: 'checkbox', checked: ayar.acilistaBaslat, click: m => { ayar.acilistaBaslat = m.checked; ayarKaydet(); baslangicAyarla(); tepsiMenu(); } },
@@ -395,14 +396,14 @@ const ODEME_YOK = /hatalı ödeme|hatali odeme|sonuçlanmamış|sonuclanmamis/i;
 const BILINEN_DURUM = /(onay bekliyor|onaylandı|hazırlanıyor|kargoya verildi|teslim edildi|[iİ]ptal edildi|tedarik sürecinde|[iİ]ade (?:edildi|talebi|sürecinde)|kısmi [iİ]ade|kişisel sipariş durumu \d+|hatalı ödeme|sonuçlanmamış ödeme)/i;
 function durumTemiz(t) { const d = String(t || '').replace(/\s+/g, ' ').trim(); const m = BILINEN_DURUM.exec(d); return m ? m[1].replace(/^./, c => c.toLocaleUpperCase('tr')) : d.slice(0, 40); }
 const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i, HAZIR_DURUM = /hazırlan|hazirlan/i;
-function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); }
+function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); if (LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible()) lpGonder(); }
 function sipIsle(o) {
   if (o && o.no && ODEME_YOK.test(o.durum || '') && !sipYukle()[String(o.no)] && o.tur !== 'cikti') return null;
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
   const S = sipYukle(), z = Date.now();
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
-  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40); al('kargoSecili', 40);
+  al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40); al('kargoSecili', 40); al('kargoUcret', 20);
   // fatura ≠ teslimat: sipariş sayfası okununca her seferinde güncellenir (düzeltilince işaret kalkar)
   if (o.faturaAd !== undefined || o.teslimAdres !== undefined) { al('faturaAd', 120); al('faturaAdres', 300); al('teslimAdres', 300); if (o.faturaFark) s.faturaFark = String(o.faturaFark).slice(0, 20); else delete s.faturaFark; }
   if (s.kargoSecili) s.firmaSecili = FIRMA_KOD(s.kargoSecili);
@@ -410,7 +411,7 @@ function sipIsle(o) {
   let takipDegisti = false;
   if (o.takipGirili !== undefined) { const t = String(o.takipGirili || '').replace(/\s/g, '').slice(0, 30); if (/^[A-Za-z0-9-]{8,30}$/.test(t) && t !== s.takipGirili) { s.takipGirili = t; takipDegisti = true; } }
   if (o.firmaGirili && o.firmaGirili !== s.firmaGirili) { s.firmaGirili = String(o.firmaGirili).slice(0, 40); takipDegisti = true; }
-  if (o.url && /^https?:\/\//i.test(o.url)) s.url = String(o.url).slice(0, 500);
+  if (o.url && /^https?:\/\//i.test(o.url)) { s.url = String(o.url).slice(0, 500); if (/\/orders\/edit\//.test(o.url) && o.tur !== 'liste' && !o.toplu) lpSonGorulen(no); }
   s.son = z;
   if (o.uz) uzantiSurum = String(o.uz).slice(0, 20);
   if (o.tur === 'liste' && !s.kaynak) s.kaynak = 'liste';
@@ -769,7 +770,7 @@ function logoIzleDur() { if (logoIzleSurec) { try { logoIzleSurec.kill(); } catc
 function logoIzleBaslat() {
   logoIzleDur();
   try { const y = arayuzDosya('logo-izle.js'); if (y && !y.startsWith(path.join(__dirname, 'app'))) { delete require.cache[require.resolve(y)]; LI = require(y); } } catch (e) { logoIzleLog('logo-izle.js yüklenemedi: ' + e.message); }
-  if (process.platform !== 'win32' || TEST || ayar.logoIzle === false || app.cikiliyor) return;
+  if (process.platform !== 'win32' || TEST || (ayar.logoIzle === false && ayar.logoPanel === false) || app.cikiliyor) return;
   if (Date.now() - logoIzleSon < 60000) { setTimeout(logoIzleBaslat, 60000); return; } // çökmeye karşı en fazla dakikada bir
   logoIzleSon = Date.now();
   try {
@@ -781,7 +782,7 @@ function logoIzleBaslat() {
     cp.stdout.setEncoding('utf8');
     cp.stdout.on('data', v => { tampon += v; let i; while ((i = tampon.indexOf('\n')) >= 0) { const satir = tampon.slice(0, i).trim(); tampon = tampon.slice(i + 1); if (satir) logoIzleSatir(satir); } });
     let hata = ''; cp.stderr.setEncoding('utf8'); cp.stderr.on('data', v => { hata = (hata + v).slice(-600); });
-    cp.on('exit', k => { if (logoIzleSurec === cp) { logoIzleSurec = null; logoIzleLog('izleyici kapandı (' + k + ') ' + hata.replace(/\s+/g, ' ').slice(0, 300)); if (!app.cikiliyor && ayar.logoIzle !== false) setTimeout(logoIzleBaslat, 60000); } });
+    cp.on('exit', k => { if (logoIzleSurec === cp) { logoIzleSurec = null; logoIzleLog('izleyici kapandı (' + k + ') ' + hata.replace(/\s+/g, ' ').slice(0, 300)); if (!app.cikiliyor && (ayar.logoIzle !== false || ayar.logoPanel !== false)) setTimeout(logoIzleBaslat, 60000); } });
     logoIzleLog('izleyici başladı');
   } catch (e) { logoIzleLog('başlatılamadı: ' + e.message); }
 }
@@ -789,13 +790,14 @@ function logoIzleSatir(satir) {
   let v; try { v = JSON.parse(satir.replace(/^﻿/, '')); } catch (e) { return; }
   if (v.hata) { logoIzleLog('hata: ' + v.hata); return; }
   if (v.neden) { LIZ.sonSekme = { ad: String(v.sekme || ''), z: Date.now() }; logoIzleLog('sekme (' + v.neden + '): ' + (v.sekme || '-') + (v.sekmeHata ? ' HATA ' + v.sekmeHata : '') + ' · ' + (v.sekmeler || []).slice(0, 12).join(' | ') + ' · ' + (v.dugum || 0) + ' düğüm ' + (v.sure || 0) + ' ms'); return; }
+  if (v.on !== undefined) lpEkran(v.on);
   if (v.n !== undefined && (LIZ.nabiz = (LIZ.nabiz || 0) + 1) <= 6) logoIzleLog('nabız: logo süreci ' + v.p + ', pencere ' + v.n + ', izlenen ' + (Array.isArray(v.w) ? v.w.length : 0));
   const w = Array.isArray(v.w) ? v.w : (v.w ? [v.w] : []);
   const g = LI.cozumle(w), ozet = (g.fis ? g.fis.cari + ' ' + g.fis.ad : '-') + (g.diyalog ? ' +FATURA TİPİ' : '');
   // teşhis: ilk 40 değişimde başlıkları aynen yaz (Logo başlık biçimi farklıysa kalıbı buradan düzeltiriz)
   if (ozet !== logoIzleOnceki) { logoIzleOnceki = ozet; logoIzleLog('ekran: ' + ozet + ((LIZ.ham = (LIZ.ham || 0) + 1) <= 40 ? '   [' + w.map(x => String(x).slice(0, 90)).join(' | ') + ']' : '')); }
   const f = LI.adim(LIZ, g, Date.now());
-  if (f) logoFaturaIsle(f);
+  if (f && ayar.logoIzle !== false) logoFaturaIsle(f);
 }
 function logoFaturaIsle(f) {
   const S = sipYukle(), z = Date.now();
@@ -811,6 +813,95 @@ function logoFaturaIsle(f) {
   sipKaydet(); sipYay(s);
   const hv = s.havale && s.havale.durum === 'bekliyor';
   bildir({ baslik: '#' + s.no + " faturalandı (Logo)", metin: (s.hesap || s.musteri || f.ad) + (s.tutar ? ' · ' + s.tutar : '') + '\nÇıktı ve fatura işaretlendi.' + (hv ? '\n⚠ Havalesi programda hâlâ gelmedi görünüyor!' : '') + (b.neden === 'ad' ? '\n(Ada göre eşleşti; yanlışsa programda fatura işaretini kaldır.)' : ''), gid: 'logo-izle' });
+}
+/* ---------------- Logo yanı paneli ---------------- */
+// Logo Asistan öndeyken penceresinin sağ alt köşesine yapışan küçük panel: açık sipariş, Logo'daki ünvanla karşılaştırma,
+// "SHOP - DHL - <no>" açıklaması ve kargo ücreti (tek tıkla kopyala). Panel odak almaz (Logo'da yazmaya devam edilir).
+const LP = { on: false, r: null, son: null, sonZ: 0, fis: null, fisZ: 0, okuyor: false, zaman: [], gizliBuTur: false, pencere: null, h: 230 };
+const LP_W = 340;
+function lpAcik() { return ayar.logoPanel !== false; }
+function lpPencere() {
+  if (LP.pencere && !LP.pencere.isDestroyed()) return LP.pencere;
+  const w = new BrowserWindow({ width: LP_W, height: LP.h, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, show: false, focusable: false,
+    backgroundColor: '#1F1F22', icon: IKON, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+  w.setAlwaysOnTop(true, 'pop-up-menu');
+  w.loadFile(arayuzDosya('logo-panel.html'));
+  w.webContents.on('did-finish-load', () => lpGonder());
+  LP.pencere = w; return w;
+}
+function lpKonum() {
+  const w = LP.pencere; if (!w || w.isDestroyed() || !LP.r) return;
+  let d = LP.r; try { if (process.platform === 'win32') d = screen.screenToDipRect(null, LP.r); } catch (e) {}
+  const o = ayar.logoPanelOfs || { sag: 24, alt: 64 };
+  const x = Math.round(Math.max(d.x, d.x + d.width - LP_W - o.sag)), y = Math.round(Math.max(d.y, d.y + d.height - LP.h - o.alt));
+  w.setBounds({ x, y, width: LP_W, height: LP.h });
+}
+function lpEkran(on) {
+  const p = String(on || '').split('|');
+  const once = LP.on;
+  LP.on = p[0] === '1' && p[1] !== '1';
+  if (p.length >= 6) { const L = +p[2], T = +p[3], R = +p[4], B = +p[5]; if (R > L && B > T) LP.r = { x: L, y: T, width: R - L, height: B - T }; }
+  if (LP.on && !once) { // Logo öne geldi: sekmeyi hemen ve birkaç kez daha oku (sipariş/fatura sekmesi sonradan açılabilir)
+    LP.gizliBuTur = false; LP.zaman.forEach(clearTimeout); LP.zaman = [300, 4000, 12000, 30000].map(ms => setTimeout(() => { if (LP.on) lpSekmeOku(); }, ms));
+  }
+  if (!LP.on && once) { LP.zaman.forEach(clearTimeout); LP.zaman = []; }
+  lpGoster();
+}
+function lpGoster() {
+  if (!lpAcik() || !LP.on || LP.gizliBuTur || !LP.r) { if (LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible()) LP.pencere.hide(); return; }
+  const w = lpPencere(); lpKonum(); lpGonder();
+  if (!w.isVisible()) w.showInactive();
+}
+function lpSekmeOku() {
+  if (LP.okuyor || process.platform !== 'win32' || TEST) return;
+  LP.okuyor = true; lpGonder();
+  try {
+    const gecici = path.join(app.getPath('temp'), 'ensar-logo-sekme.ps1');
+    let ps = ''; try { ps = fs.readFileSync(arayuzDosya('logo-sekme.ps1'), 'utf8'); } catch (e) {}
+    if (!ps) { LP.okuyor = false; return; }
+    fs.writeFileSync(gecici, '\ufeff' + ps, 'utf8');
+    const cp = require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gecici], { windowsHide: true });
+    let out = ''; cp.stdout.setEncoding('utf8'); cp.stdout.on('data', v => { out += v; });
+    const bit = setTimeout(() => { try { cp.kill(); } catch (e) {} }, 12000);
+    cp.on('exit', () => {
+      clearTimeout(bit); LP.okuyor = false;
+      const satir = out.split('\n').map(x => x.trim()).filter(Boolean).pop();
+      let v = null; try { v = JSON.parse(String(satir || '').replace(/^\ufeff/, '')); } catch (e) {}
+      if (v && !v.sekmeHata) { LP.fis = LI.fisCoz ? LI.fisCoz(v.aktif || v.sekme || '') : null; LP.fisZ = Date.now(); }
+      if (v && v.sekmeHata && (LP.hataSay = (LP.hataSay || 0) + 1) <= 5) logoIzleLog('panel sekme: ' + v.sekmeHata);
+      lpGonder();
+    });
+  } catch (e) { LP.okuyor = false; logoIzleLog('panel sekme başlatılamadı: ' + e.message); }
+}
+function lpSonGorulen(no) { no = String(no || '').replace(/\D/g, ''); if (!no) return; LP.son = no; LP.sonZ = Date.now(); if (LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible()) lpGonder(); }
+function lpDurum() {
+  const S = sipYukle(), z = Date.now();
+  if (!LI.panelSiparis) return { hazir: false };
+  const fis = LP.fis && z - LP.fisZ < 10 * 60000 ? LP.fis : null;
+  const k = LI.panelSiparis(S, fis, LP.son, LP.sonZ, z);
+  const ozet = no => { const s = S[no]; if (!s) return null;
+    const f = LI.logoFirma(s), ku = LI.tlSayi(s.kargoUcret), top = LI.tlSayi(s.tutar);
+    return { no: s.no, ad: s.faturaAd || s.musteri || s.alici || s.hesap || '', musteri: s.musteri || '', faturaAd: s.faturaAd || '', alici: s.alici || '', ref: s.ref || '', tarih: s.tarih || '', durum: s.durum || '', iptal: !!s.iptal,
+      firma: f, aciklama: f ? LI.logoAciklama(s, f) : '', aciklamaDhl: LI.logoAciklama(s, 'dhl'), aciklamaAras: LI.logoAciklama(s, 'aras'),
+      kargo: ku, kargoHaric: ku == null ? null : Math.round(ku / 1.2 * 10000) / 10000, toplam: top, ziraat: /^ORDER-/i.test(s.ref || ''),
+      havale: !!(s.havale && s.havale.durum === 'bekliyor'), faturaFark: s.faturaFark || '', faturali: !!s.fatura, logoKopya: s.logoKopya || 0 }; };
+  return { hazir: true, okuyor: LP.okuyor, fis, durum: k.durum, s: k.no ? ozet(k.no) : null, oneri: k.oneri ? ozet(k.oneri) : null, adaylar: (k.adaylar || []).map(ozet).filter(Boolean) };
+}
+function lpGonder() { const w = LP.pencere; if (w && !w.isDestroyed()) { try { w.webContents.send('lp-durum', lpDurum()); } catch (e) {} } }
+function lpKur() {
+  ipcMain.handle('lp-durum', () => lpDurum());
+  ipcMain.handle('lp-kopyala', (e, t, no, tur) => { clipboard.writeText(String(t)); sonMetin = String(t); if (tur === 'aciklama' && no) { const s = sipIsle({ no, tur: 'logoKopya' }); if (s) lpSonGorulen(no); } return true; });
+  ipcMain.handle('lp-yenile', () => { lpSekmeOku(); return true; });
+  ipcMain.handle('lp-sec', (e, no) => { lpSonGorulen(no); lpGonder(); return true; });
+  ipcMain.handle('lp-boy', (e, h) => { h = Math.max(120, Math.min(520, Math.round(+h || 0))); if (h !== LP.h) { LP.h = h; lpKonum(); } return true; });
+  ipcMain.handle('lp-kapat', () => { LP.gizliBuTur = true; lpGoster(); return true; });
+  ipcMain.handle('lp-tasi', (e, dx, dy, bitti) => {
+    const w = LP.pencere; if (!w || w.isDestroyed()) return false;
+    const b = w.getBounds(); w.setPosition(Math.round(b.x + dx), Math.round(b.y + dy));
+    if (bitti && LP.r) { let d = LP.r; try { if (process.platform === 'win32') d = screen.screenToDipRect(null, LP.r); } catch (e2) {} const n = w.getBounds();
+      ayar.logoPanelOfs = { sag: Math.round(d.x + d.width - n.x - LP_W), alt: Math.round(d.y + d.height - n.y - LP.h) }; ayarKaydet(); }
+    return true;
+  });
 }
 async function logoZamanla() {
   if (TEST || process.platform !== 'win32') return;
@@ -1019,6 +1110,7 @@ async function apiSiparisGetir(no) {
 }
 async function sipUrlIsle(o) {
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
+  lpSonGorulen(no);
   const S = sipYukle(), s = S[no];
   if (!apiAcik() || (s && s.apiZ && Date.now() - s.apiZ < 60000)) return s ? Object.assign({}, benzerEkle(s)) : null;
   try {
@@ -1481,6 +1573,7 @@ function ipcKur() {
   ipcMain.handle('logo-kontrol', () => logoKontrol(true));
   ipcMain.handle('karne', () => karneOzet());
   ipcMain.handle('kurye-adaylar', () => kuryeAdaylar());
+  lpKur();
   ipcMain.handle('desi-uyari', () => desiUyarilari());
   ipcMain.handle('api-durum', () => apiDurum());
   ipcMain.handle('api-kaydet', (e, o) => { const a = apiAyar(); o = o || {}; if (o.sil) { ayar.api = {}; ayarKaydet(); apiYay(); try { fs.unlinkSync(path.join(klasor(), 'api-kontrol.json')); } catch (x) {} return apiDurum(); }
@@ -1566,7 +1659,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });

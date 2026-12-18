@@ -15,6 +15,23 @@ public static class EnsarPencere3 {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int InternalGetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr c);
+  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  public static void Dpi() { try { if (!SetProcessDpiAwarenessContext(new IntPtr(-4))) SetProcessDPIAware(); } catch { try { SetProcessDPIAware(); } catch {} } }
+  // Logo ana penceresi (başlığında "Logo Asistan" geçen, Logo sürecine ait): öne mi, simge durumunda mı, nerede (fiziksel piksel)
+  public static string Ana(Dictionary<string, int> pidler) {
+    IntPtr ana = IntPtr.Zero; IntPtr on = GetForegroundWindow(); uint onPid = 0; GetWindowThreadProcessId(on, out onPid);
+    EnumWindows((h, x) => { if (!IsWindowVisible(h)) return true; uint p; GetWindowThreadProcessId(h, out p);
+      if (!pidler.ContainsKey(p.ToString())) return true; var sb = new StringBuilder(512); InternalGetWindowText(h, sb, 512);
+      if (sb.ToString().IndexOf("Logo Asistan", StringComparison.OrdinalIgnoreCase) >= 0) { ana = h; return false; } return true; }, IntPtr.Zero);
+    if (ana == IntPtr.Zero) return "";
+    RECT r; GetWindowRect(ana, out r);
+    return (pidler.ContainsKey(onPid.ToString()) ? "1" : "0") + "|" + (IsIconic(ana) ? "1" : "0") + "|" + r.L + "|" + r.T + "|" + r.R + "|" + r.B;
+  }
   public static List<string> Hepsi() {
     var l = new List<string>();
     EnumWindows((h, x) => { if (!IsWindowVisible(h)) return true; uint p; GetWindowThreadProcessId(h, out p);
@@ -81,6 +98,7 @@ function SekmeBak {
   $script:isS = $null; Yaz $o
 }
 
+try { [EnsarPencere3]::Dpi() } catch {}
 $son = ''; $nabiz = [DateTime]::MinValue; $diyOnce = $false
 while ($true) {
   if ($ana -gt 0 -and -not (Get-Process -Id $ana -ErrorAction SilentlyContinue)) { exit }
@@ -95,9 +113,11 @@ while ($true) {
   # fatura tipi penceresi yeni açıldı: hangi fiş olduğunu sekmeden oku
   if ($diy -and -not $diyOnce -and $isS -eq $null) { try { $isS = Start-Job -ScriptBlock ([scriptblock]::Create($SEKME_KOD)); $isZ = [DateTime]::Now } catch { Yaz @{ neden = 'diyalog'; sekmeHata = 'Job: ' + $_.Exception.Message } } }
   $diyOnce = $diy
-  $j = ConvertTo-Json -Compress -InputObject @{ w = @($w) }
+  # Logo yanı paneli için: Logo öne mi, pencerenin yeri (yalnız okur: GetForegroundWindow/GetWindowRect mesaj yollamaz)
+  $on = ''; try { $d2 = New-Object 'System.Collections.Generic.Dictionary[string,int]'; foreach ($k in $pid2.Keys) { $d2[$k] = 1 }; $on = [EnsarPencere3]::Ana($d2) } catch {}
+  $j = ConvertTo-Json -Compress -InputObject @{ w = @($w); on = $on }
   $simdi = [DateTime]::Now
-  if ($j -ne $son -or ($simdi - $nabiz).TotalSeconds -gt 60) { Yaz @{ w = @($w); p = $pid2.Count; n = $hepsi.Count }; $son = $j; $nabiz = $simdi }
+  if ($j -ne $son -or ($simdi - $nabiz).TotalSeconds -gt 60) { Yaz @{ w = @($w); p = $pid2.Count; n = $hepsi.Count; on = $on }; $son = $j; $nabiz = $simdi }
   SekmeBak
-  Start-Sleep -Milliseconds 700
+  Start-Sleep -Milliseconds 500
 }

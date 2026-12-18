@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Ensar · Logo</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#1F1F22;color:#ECECEE;font:500 12.5px/1.4 "Segoe UI",system-ui,sans-serif;user-select:none;overflow:hidden}
+  .bas{display:flex;align-items:center;gap:7px;padding:7px 8px 6px 9px;background:#17171A;cursor:grab;border-bottom:1px solid #2C2C31}
+  .bas:active{cursor:grabbing}
+  .e{width:18px;height:18px;border-radius:5px;background:#FFC21A;color:#1A1A1A;font:800 13px/18px "Segoe UI",sans-serif;text-align:center;flex:none}
+  .bas .t{flex:1;font-size:11.5px;color:#A9A9B2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bas button{background:none;border:0;color:#8E8E97;font-size:14px;width:22px;height:22px;border-radius:5px;cursor:pointer;padding:0}
+  .bas button:hover{background:#2C2C31;color:#fff}
+  .ic{padding:8px 10px 10px}
+  .rz{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .rz b{font-size:11px;padding:2px 7px;border-radius:5px;color:#fff}
+  .zr{background:#C8102E}.hv{background:#2563EB}.ff{background:#E5534B}.ip{background:#6B6B73}
+  .sip{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+  .sip .no{font-size:15px;font-weight:700;color:#fff}
+  .sip .ad{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sip .du{font-size:11px;color:#9A9AA3;white-space:nowrap}
+  .kon{border-radius:8px;padding:6px 8px;margin-bottom:7px;font-size:12px}
+  .kon.ok{background:#12351F;color:#B9F0CB}.kon.ok b{color:#fff}
+  .kon.no{background:#4A1512;color:#FFD3CD;border:1px solid #E5534B}.kon.no b{color:#fff}
+  .kon.bk{background:#2A2A30;color:#B5B5BE}
+  .kon button{margin-top:5px}
+  .sat{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #2C2C31}
+  .sat .et{width:58px;flex:none;color:#8E8E97;font-size:11px}
+  .sat .d{flex:1;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sat .d small{font-weight:500;color:#9A9AA3}
+  button.k{background:#FFC21A;color:#1A1A1A;border:0;border-radius:6px;font:700 11.5px "Segoe UI",sans-serif;padding:4px 9px;cursor:pointer;white-space:nowrap}
+  button.k:hover{background:#FFD24D}
+  button.k.ok{background:#2EA043;color:#fff}
+  button.k.ik{background:#3A3A42;color:#fff}
+  button.k.ik:hover{background:#4A4A54}
+  .bos{color:#A9A9B2;font-size:12px;padding:2px 0 2px}
+  .alt{margin-top:6px;font-size:10.5px;color:#6E6E77}
+</style></head>
+<body>
+<div class="bas" id="bas"><span class="e">e</span><span class="t" id="ust">Logo · sipariş</span><button id="yen" title="Logo'daki açık fişi yeniden oku">↻</button><button id="kap" title="Logo'ya bir sonraki geçişe kadar gizle">×</button></div>
+<div class="ic" id="ic"><div class="bos">Yükleniyor…</div></div>
+<script>
+const E = window.ensar;
+const ic = document.getElementById('ic'), ust = document.getElementById('ust');
+const kac = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tl = (v, n = 2) => v == null ? '' : v.toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
+let D = null;
+function kopBtn(metin, deger, no, tur, ek) { return `<button class="k${ek ? ' ' + ek : ''}" data-kop="${kac(deger)}" data-no="${kac(no || '')}" data-tur="${kac(tur || '')}">${kac(metin)}</button>`; }
+function ciz(d) {
+  D = d;
+  if (!d || !d.hazir) { ic.innerHTML = '<div class="bos">Program hazırlanıyor…</div>'; return boy(); }
+  const s = d.s, fis = d.fis;
+  ust.textContent = fis ? 'Logo: ' + fis.ad : (d.okuyor ? "Logo'daki fiş okunuyor…" : 'Logo · sipariş');
+  if (!s) {
+    ic.innerHTML = `<div class="bos">${fis ? `Logo'da <b>${kac(fis.ad)}</b> açık, ama programda bu ada uyan sipariş yok.` : 'IdeaSoft’ta siparişi aç ya da Logo’da sipariş fişini aç; burada çıkar.'}</div>`;
+    return boy();
+  }
+  const rz = [s.ziraat ? '<b class="zr">🏦 Ziraat Bankası · virman</b>' : '', s.havale ? '<b class="hv">Havale bekleniyor</b>' : '', s.faturaFark ? '<b class="ff">⚠ Fatura ≠ teslimat</b>' : '', s.iptal ? '<b class="ip">İptal</b>' : ''].filter(Boolean).join('');
+  let kon = '';
+  if (d.durum === 'tutuyor' && fis) kon = `<div class="kon ok">✓ Logo ünvanı tutuyor: <b>${kac(fis.ad)}</b></div>`;
+  else if (d.durum === 'farkli') kon = `<div class="kon no">✗ Logo'da <b>${kac(fis && fis.ad)}</b> açık, bu sipariş <b>${kac(s.ad)}</b>!${d.oneri ? `<br><button class="k" data-sec="${kac(d.oneri.no)}">#${kac(d.oneri.no)} ${kac(d.oneri.ad)} siparişine geç</button>` : '<br>Programda bu ünvana uyan sipariş yok.'}</div>`;
+  else if (d.durum === 'coklu') kon = `<div class="kon no">Bu ada birden çok faturasız sipariş var, hangisi?<br>${d.adaylar.map(a => `<button class="k ik" data-sec="${kac(a.no)}">#${kac(a.no)}</button>`).join(' ')}</div>`;
+  else kon = `<div class="kon bk">${d.okuyor ? "⋯ Logo'daki fiş okunuyor…" : "Logo'daki açık fiş okunamadı; fişi açınca ↻'ye bas."}</div>`;
+  const ac = s.aciklama
+    ? `<div class="sat"><span class="et">Açıklama</span><span class="d">${kac(s.aciklama)}</span>${kopBtn('Kopyala', s.aciklama, s.no, 'aciklama')}</div>`
+    : `<div class="sat"><span class="et">Açıklama</span><span class="d"><small>kargo firması belli değil</small></span>${kopBtn('DHL', s.aciklamaDhl, s.no, 'aciklama')}${kopBtn('Aras', s.aciklamaAras, s.no, 'aciklama')}</div>`;
+  const kg = s.kargo == null
+    ? `<div class="sat"><span class="et">Kargo</span><span class="d"><small>bilinmiyor: siparişi IdeaSoft'ta bir kez aç</small></span></div>`
+    : s.kargo === 0 ? `<div class="sat"><span class="et">Kargo</span><span class="d">Ücretsiz <small>(0,00)</small></span></div>`
+    : `<div class="sat"><span class="et">Kargo</span><span class="d">${tl(s.kargo)} TL <small>KDV hariç ${tl(s.kargoHaric, 4)}</small></span>${kopBtn('Kopyala', tl(s.kargo), s.no, 'kargo')}</div>`;
+  const top = s.toplam != null ? `<div class="sat"><span class="et">Toplam</span><span class="d">${tl(s.toplam)} TL <small>sitede genel toplam</small></span></div>` : '';
+  ic.innerHTML = (rz ? `<div class="rz">${rz}</div>` : '') +
+    `<div class="sip"><span class="no">#${kac(s.no)}</span><span class="ad">${kac(s.ad)}</span><span class="du">${kac(s.durum)}${s.faturali ? ' · faturalı' : ''}</span></div>` +
+    kon + ac + kg + top;
+  boy();
+}
+function boy() { requestAnimationFrame(() => E.lpBoy(document.body.scrollHeight)); }
+ic.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sec) { await E.lpSec(b.dataset.sec); return; }
+  if (b.dataset.kop !== undefined) {
+    await E.lpKopyala(b.dataset.kop, b.dataset.no, b.dataset.tur);
+    const t = b.textContent; b.classList.add('ok'); b.textContent = '✓ Kopyalandı';
+    setTimeout(() => { b.classList.remove('ok'); b.textContent = t; }, 1400);
+  }
+});
+document.getElementById('yen').onclick = () => E.lpYenile();
+document.getElementById('kap').onclick = () => E.lpKapat();
+// sürükle: panel odak almadığı için pencere kendi kendine taşınır, bırakınca Logo'ya göre yeri hatırlanır
+const bas = document.getElementById('bas'); let sk = null;
+bas.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sk = { x: e.screenX, y: e.screenY }; bas.setPointerCapture(e.pointerId); });
+bas.addEventListener('pointermove', e => { if (!sk) return; const dx = e.screenX - sk.x, dy = e.screenY - sk.y; if (!dx && !dy) return; sk = { x: e.screenX, y: e.screenY }; E.lpTasi(dx, dy, false); });
+bas.addEventListener('pointerup', () => { if (!sk) return; sk = null; E.lpTasi(0, 0, true); });
+E.on('lp-durum', ciz);
+E.lpDurum().then(ciz);
+</script>
+</body></html>

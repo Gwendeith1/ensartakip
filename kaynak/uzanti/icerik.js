@@ -100,6 +100,7 @@
     const no = siparisNo(metin); if (!no) { ZM.bekle = 'sipariş no'; return null; }
     const ref = ((/ref\s*no\s*:\s*([a-z0-9-]{4,})/.exec(k) || [])[1] || '').toUpperCase();
     const tarih = (/ref\s*no\s*:\s*[a-z0-9-]+\s*-\s*(\d{2}[./]\d{2}[./]\d{4}\s+\d{2}:\d{2}(?::\d{2})?)/.exec(k) || [])[1] || '';
+    const kargoUcret = ((/kargo ücreti\s*:?\s*([\d.,]+)\s*tl/.exec(k) || [])[1] || '');
     const tutar = ((/genel toplam\s*:?\s*([\d.,]+\s*tl)/.exec(k) || /kdv dahil\s*:?\s*([\d.,]+\s*tl)/.exec(k) || [])[1] || '').replace(/tl$/, 'TL');
     // "Müşteri Notu" gibi satırlar ad sanılmasın; adres gibi görünen değer ad olarak alınmaz
     const adGibi = v => v && !/(^|[\s.,])(mahalle|mahallesi|mah\.|mh\.|cadde|caddesi|cad\.|cd\.|sokak|sok\.|sk\.|bulvar|apt|apartman|daire)([\s.,]|$)/i.test(v) && !/(^|\s)no\s*[:.]?\s*\d/i.test(v) ? v : '';
@@ -146,7 +147,7 @@
     if (alici && faturaAd && adN(alici) !== adN(faturaAd)) fark.push('ad');
     if (teslimAdres && faturaAdres && adrN(teslimAdres) !== adrN(faturaAdres)) fark.push('adres');
     const faturaFark = fark.join('+');
-    return { no, ref, tarih, tutar, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
+    return { no, ref, tarih, tutar, kargoUcret, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
   }
 
   // ---------- sayfadaki küçük rozet ----------

@@ -1,3 +1,5 @@
 [
-  {"tip": "yeni", "metin": "Siparişler: Ref No'su 'ORDER-' ile başlayan siparişlerde IdeaSoft listesinde kırmızı '🏦 Ziraat Bankası' etiketi, sipariş sayfasındaki kartın üstünde de 'Virmanı gir' kutusu (sipariş tarihiyle) çıkar. NT ile başlayanlarda çıkmaz."}
+  {"tip": "yeni", "metin": "Logo yanı paneli: Logo Asistan öndeyken pencerenin sağ alt köşesinde küçük bir panel çıkar. IdeaSoft'ta açtığın siparişi gösterir; 'SHOP - DHL - <no>' açıklamasını ve kargo ücretini tek tıkla kopyalarsın. Panel odak almaz, kopyalayıp doğrudan Logo'ya yapıştırırsın."},
+  {"tip": "yeni", "metin": "Logo yanı paneli: Logo'da açık sipariş/fatura sekmesindeki ünvanı siparişteki adla karşılaştırır. Tutarsa yeşil ✓, tutmazsa kırmızı uyarı verir ve ünvana uyan siparişe tek tıkla geçirir. Ziraat Bankası, havale ve fatura ≠ teslimat uyarıları da panelde görünür."},
+  {"tip": "iyilesti", "metin": "Panel başlığından sürükleyip yerini değiştirebilirsin, Logo'ya göre yeri hatırlanır. × ile Logo'ya bir sonraki geçişe kadar gizlenir; tepsi menüsündeki 'Logo yanında sipariş paneli' ile tamamen kapatılır."}
 ]

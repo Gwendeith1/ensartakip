@@ -63,4 +63,50 @@ function siparisBul(fis, S, z) {
   return { no: null, neden: yakin.length > 1 ? 'aynı adlı birden çok sipariş' : 'eşleşen sipariş yok' };
 }
 
-module.exports = { cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE };
+
+// ---- Logo yanı paneli ----
+// sekme adı "SIPARIS-ES30789 -Gizem Alka" / "FATURA-ES30789-GİZEM ALKA" → {tur, cari, ad}
+function fisCoz(ad) {
+  const m = /^\s*(S[İI]PAR[İI][SŞ]|FATURA|[İI]RSAL[İI]YE)\s*-\s*([A-Za-z0-9]+)\s*-\s*(.*)$/i.exec(String(ad || ''));
+  if (!m) return null;
+  const t = norm(m[1]);
+  return { tur: /^S/.test(t) ? 'siparis' : /^F/.test(t) ? 'fatura' : 'irsaliye', cari: m[2].toUpperCase(), ad: m[3].trim() };
+}
+// iki ad aynı kişi mi: harf/İ/boşluk farkı yok sayılır, sözcük sırası önemsiz; 2+ sözcüklü kısa ad uzunun içinde geçiyorsa da tutar
+function adAyni(a, b) {
+  const x = norm(a).split(' ').filter(Boolean), y = norm(b).split(' ').filter(Boolean);
+  if (!x.length || !y.length) return false;
+  if (x.slice().sort().join(' ') === y.slice().sort().join(' ')) return true;
+  const [k, u] = x.length <= y.length ? [x, y] : [y, x];
+  return k.length >= 2 && k.every(w => u.includes(w));
+}
+const siparisAdlari = s => [s.faturaAd, s.musteri, s.alici, s.hesap].filter(Boolean);
+// hangi siparişi göstereyim: fis = Logo'da açık fiş (ya da null), son = IdeaSoft'ta en son açılan sipariş no, sonZ = ne zaman
+// döner {no, durum: 'tutuyor'|'farkli'|'okunamadi'|'coklu'|'yok', oneri?: no (farklıysa Logo ünvanına uyan sipariş), adaylar?}
+function panelSiparis(S, fis, son, sonZ, z) {
+  const sonS = son && S[son] && z - (sonZ || 0) < 2 * 3600000 ? S[son] : null;
+  const e = fis && /^EST(\d{3,12})$/.exec(fis.cari || '');
+  if (e && S[e[1]]) return { no: e[1], durum: 'tutuyor', neden: 'cari kodu' };
+  if (!fis || !fis.ad) return sonS ? { no: sonS.no, durum: 'okunamadi' } : { no: null, durum: 'yok' };
+  const tut = s => siparisAdlari(s).some(a => adAyni(a, fis.ad));
+  if (sonS && tut(sonS)) return { no: sonS.no, durum: 'tutuyor' };
+  const aday = Object.values(S).filter(s => s && s.no && !s.iptal && (s.ilk || 0) > z - 10 * 86400000 && tut(s))
+    .sort((a, b) => (!!a.fatura - !!b.fatura) || ((b.logoKopya || b.son || 0) - (a.logoKopya || a.son || 0)));
+  if (sonS) return { no: sonS.no, durum: 'farkli', oneri: aday.length ? aday[0].no : null };
+  if (!aday.length) return { no: null, durum: 'yok' };
+  const fsiz = aday.filter(s => !s.fatura);
+  return { no: aday[0].no, durum: fsiz.length > 1 ? 'coklu' : 'tutuyor', adaylar: fsiz.length > 1 ? fsiz.map(s => s.no) : undefined };
+}
+// Logo açıklaması: "SHOP - DHL - 23261" (icerik.js logoSatir ile aynı kural); firma belli değilse ''
+function logoFirma(s) {
+  const k = s.kargo, g = String(s.firmaGirili || ''), gf = /dhl|mng/i.test(g) ? 'dhl' : /aras/i.test(g) ? 'aras' : '';
+  if (k && (k.firma === 'dhl' || k.firma === 'aras') && (k.emin || k.onay)) return k.firma;
+  if (gf && (s.takipGirili || /kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(s.durum || ''))) return gf;
+  if (s.firmaSecili === 'dhl' || s.firmaSecili === 'aras') return s.firmaSecili;
+  return '';
+}
+const logoAciklama = (s, f) => 'SHOP - ' + (f === 'dhl' ? 'DHL' : 'ARAS') + ' - ' + s.no;
+// "155,00 TL" → 155 ; KDV hariç (%20)
+function tlSayi(t) { const m = /([\d.]+(?:,\d+)?)/.exec(String(t || '')); if (!m) return null; const v = Number(m[1].replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : null; }
+
+module.exports = { cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };

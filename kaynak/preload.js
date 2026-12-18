@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol', 'api-ilerleme'];
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol', 'api-ilerleme', 'lp-durum'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -69,5 +69,12 @@ contextBridge.exposeInMainWorld('ensar', {
   hizliKopyala: (id, sadeceIban) => ipcRenderer.invoke('hizli-kopyala', id, sadeceIban),
   hizliKapat: () => ipcRenderer.invoke('hizli-kapat'),
   hizliAna: () => ipcRenderer.invoke('hizli-ana'),
+  lpDurum: () => ipcRenderer.invoke('lp-durum'),
+  lpKopyala: (t, no, tur) => ipcRenderer.invoke('lp-kopyala', t, no, tur),
+  lpYenile: () => ipcRenderer.invoke('lp-yenile'),
+  lpSec: no => ipcRenderer.invoke('lp-sec', no),
+  lpBoy: h => ipcRenderer.invoke('lp-boy', h),
+  lpKapat: () => ipcRenderer.invoke('lp-kapat'),
+  lpTasi: (dx, dy, bitti) => ipcRenderer.invoke('lp-tasi', dx, dy, bitti),
   on: (kanal, fn) => { if (KANALLAR.includes(kanal)) ipcRenderer.on(kanal, (e, ...a) => fn(...a)); }
 });
