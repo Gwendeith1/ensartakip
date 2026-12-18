@@ -20,6 +20,9 @@ module.exports = (win, app) => {
       R.dogrula = { durum: T.sipYukle()['23167'].durum, apiDegisti: v && v.apiDegisti, panelSon: T.LP.son };
       R.liste = T.apiFirmaIsle([{ id: 23168, status: 'delivered', shippingCompanyName: 'Aras Kargo' }]);
       R.liste23168 = T.sipYukle()['23168'].durum;
+      T.sipIsle({ no: '23209', hesap: 'Ali İzci', durum: 'Hazırlanıyor' });
+      T.apiFirmaIsle([{ id: 23209, status: 'being_prepared', shippingAddress: { firstname: 'Ali', surname: 'İzci', location: { name: 'İstanbul' } }, billingAddress: { firstname: 'Ali', surname: 'İzci', companyName: 'AGT KAFETERYA VE GIDA İŞLETMECİLİĞİ TİCARET LİMİTED ŞİRKETİ' } }]);
+      const s9 = T.sipYukle()['23209']; R.adlar = { alici: s9.alici, il: s9.il, faturaAd: s9.faturaAd };
     } catch (e) { R.hata = e.stack; }
     sv.close(); console.log('SONUC ' + JSON.stringify(R)); app.cikiliyor = true; app.exit(0);
   });

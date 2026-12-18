@@ -1190,17 +1190,37 @@ async function apiSonSiparisler() {
   return L;
 }
 // API'den gelen siparişlerde müşterinin seçtiği kargo firması (shippingCompanyName) siparişe yazılır: eşleştirme ve Logo açıklaması kullanır
+// API siparişinden teslimat adı/ili ve fatura adı (firma ünvanı önce): kargo eşleştirmesi teslimat, sonra fatura adına da bakar.
+// Yalnızca boş alanları doldurur (sayfadan okunan bilgi önceliklidir). Döner: doldurulan alan sayısı.
+const API_KISI = a => a && typeof a === 'object' ? ((a.firstname || '') + ' ' + (a.surname || '')).trim() : '';
+const API_YER = v => v && typeof v === 'object' ? String(v.name || '') : String(v || '');
+function apiAdIsle(o, s) {
+  if (!o || !s) return 0; let n = 0;
+  const sa = o.shippingAddress, ba = o.billingAddress;
+  const al = API_KISI(sa); if (al && !s.alici) { s.alici = al.slice(0, 80); n++; }
+  const il = sa ? API_YER(sa.location) : ''; if (il && !s.il) { s.il = il.slice(0, 40); n++; }
+  if (ba && typeof ba === 'object') {
+    if (!apiAdIsle.log) { apiAdIsle.log = 1; logoIzleLog('API fatura adresi alanları: ' + Object.keys(ba).join(', ').slice(0, 600)); }
+    const fa = String(ba.companyName || ba.company || ba.title || '').trim() || API_KISI(ba);
+    if (fa && !s.faturaAd) { s.faturaAd = fa.slice(0, 120); n++; }
+  }
+  return n;
+}
 function apiFirmaIsle(L) {
   const S = sipYukle(); let n = 0;
   // IdeaSoft'taki güncel durum (ör. elle 'Teslim Edildi' yapılmış): program eski durumda kalıp 'Teslim Edildi yap' demesin
+  let adN = 0;
   for (const o of L || []) {
     const s = S[String(o.id)]; if (!s) continue;
+    adN += apiAdIsle(o, s);
     const d = DURUM_TR[o.status] || (/cancel/i.test(o.status || '') ? 'İptal Edildi' : '');
     if (d && d !== s.durum) { try { sipIsle({ no: String(o.id), durum: d, tur: 'api', toplu: true }); n++; } catch (e) {} }
   }
   for (const o of L || []) { const s = S[String(o.id)]; const ad = String(o.shippingCompanyName || '').slice(0, 40); if (!s || !ad) continue; const k = FIRMA_KOD(ad); if (s.kargoSecili !== ad || s.firmaSecili !== k) { s.kargoSecili = ad; s.firmaSecili = k; n++; } }
-  if (n) sipKaydet();
-  return n;
+  if (n || adN) sipKaydet();
+  // yeni teslimat/fatura adı öğrenildiyse kargo eşleştirmesini tazele (kargoya verilmemiş görünenler eşleşebilir)
+  if (adN) { try { if (kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); } catch (e) {} }
+  return n + adN;
 }
 const DURUM_TR = { approved: 'Onaylandı', being_prepared: 'Hazırlanıyor', fulfilled: 'Kargoya Verildi', delivered: 'Teslim Edildi', waiting_for_approval: 'Onay Bekliyor' };
 // Sipariş sayfası açılınca (eklenti adresteki numarayla sorar): API açıksa siparişi IdeaSoft'tan tek istekle al,
@@ -1217,6 +1237,7 @@ async function apiSiparisGetir(no) {
   const v = { musteri: ((o.customerFirstname || '') + ' ' + (o.customerSurname || '')).trim(), telefon: String(o.customerPhone || ''), alici: kisi(sa), il: sa ? yer(sa.location) : '', tutar: apiTutar(o.finalAmount), odeme: String(o.paymentTypeName || ''), kargoSecili: String(o.shippingCompanyName || '').slice(0, 40), urun };
   if (DURUM_TR[o.status]) v.durum = DURUM_TR[o.status]; else if (/cancel/i.test(o.status || '')) v.durum = 'İptal Edildi';
   const kod = String(o.shippingTrackingCode || '').replace(/\s/g, ''); if (kod) v.takipGirili = kod;
+  Object.defineProperty(v, '_ham', { value: o, enumerable: false });
   return v;
 }
 async function sipUrlIsle(o) {
@@ -1230,6 +1251,7 @@ async function sipUrlIsle(o) {
     if (v) {
       const once = s ? s.durum + '|' + (s.takipGirili || '') : '';
       const r = sipIsle(Object.assign(v, { no, tur: 'api', host: o.host, uz: o.uz })); if (!r) return null;
+      if (v._ham && apiAdIsle(v._ham, r)) { try { if (kargoYukle().G && Object.keys(kargolar.G).length) kargoUygula(); } catch (e) {} }
       r.apiZ = Date.now(); sipKaydet();
       return Object.assign({}, benzerEkle(r), { apiDegisti: once !== r.durum + '|' + (r.takipGirili || '') });
     }

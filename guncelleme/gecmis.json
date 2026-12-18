@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.38.10",
+    "tarih": "2026-12-18",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo eşleştirmesi artık siparişin teslimat adına, ardından fatura adına (firma ünvanı) da bakar. Kargo şirket adıyla çıkmışsa (ör. 'AGT KAFETERYA… LTD ŞTİ') sipariş yine eşleşir."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "IdeaSoft API taramasında siparişlerin teslimat adı, ili ve fatura adı da programa işlenir; sayfası hiç açılmamış siparişler de böylece eşleşebilir. Yeni ad öğrenilince eşleştirme kendiliğinden yenilenir."
+      }
+    ]
+  },
+  {
     "surum": "1.38.9",
     "tarih": "2026-12-18",
     "notlar": [

@@ -123,7 +123,7 @@ const adAnahtar = t => kelimeler(t).sort().join(' ');
 function ozellik(s, g, rakip) {
   const gg = gonderiGunu(s) || {}, fark = gg.gun && g.tarih ? isGunuFark(gg.gun, g.tarih) : 9;
   const sehir = s.il && g.sehir ? (norm(s.il) === norm(g.sehir) ? 'tutar' : 'tutmaz') : 'yok';
-  return { ad: Math.max(adPuan(s.alici, g.alici), adPuan(s.musteri, g.alici), adPuan(s.hesap, g.alici)), fark, tahmini: !!gg.tahmini, sehir, firma: g.firma || '', rakip: rakip ? 1 : 0 };
+  return { ad: Math.max(adPuan(s.alici, g.alici), adPuan(s.musteri, g.alici), adPuan(s.hesap, g.alici), adPuan(s.faturaAd, g.alici)), fark, tahmini: !!gg.tahmini, sehir, firma: g.firma || '', rakip: rakip ? 1 : 0 };
 }
 const kova = o => [o.ad, o.tahmini ? 't' : 'c', Math.max(-1, Math.min(3, o.fark)), o.sehir, o.rakip ? 'r' : '-'].join('|');
 function ogrenIsabet(ogren, o) {
@@ -146,9 +146,10 @@ function puanla(s, g, ogren) {
   if (fark0 < -1 || fark0 > (gg.tahmini ? 5 : 3)) return null;
   // kargo etiketinde teslimat adı yazar: biliniyorsa yalnızca ona bak (üye adı başka bir teslimat adresine giden siparişle karışmasın)
   // hesap (üye) adı da sayılır: fatura/teslimat firma adına, kargo hesap sahibine kesilmiş olabilir
-  let ad = Math.max(s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici), adPuan(s.hesap, g.alici));
+  // fatura adı da sayılır: kargo bazen fatura ünvanıyla (ör. şirket adına) çıkıyor
+  let ad = Math.max(s.alici ? adPuan(s.alici, g.alici) : adPuan(s.musteri, g.alici), adPuan(s.hesap, g.alici), s.faturaAd ? adPuan(s.faturaAd, g.alici) : 0);
   // öğrenilmiş ad eşi (daha önce doğrulanmış): tam eşleşme say
-  const es = ogren && ogren.ad && (ogren.ad[adAnahtar(s.alici || s.musteri)] || ogren.ad[adAnahtar(s.musteri)] || (s.hesap && ogren.ad[adAnahtar(s.hesap)]));
+  const es = ogren && ogren.ad && (ogren.ad[adAnahtar(s.alici || s.musteri)] || ogren.ad[adAnahtar(s.musteri)] || (s.hesap && ogren.ad[adAnahtar(s.hesap)]) || (s.faturaAd && ogren.ad[adAnahtar(s.faturaAd)]));
   if (es && es.includes(adAnahtar(g.alici))) ad = 3;
   if (ad < 2) return null;
   if (g.tarih < gg.cikti) return null; // çıktıdan önce gönderilmiş olamaz
@@ -160,7 +161,7 @@ function puanla(s, g, ogren) {
   // şehir: tutmazsa güçlü ret; tutması yalnızca küçük bir artı (DHL'de şehir yok, Aras'a haksız üstünlük vermesin)
   if (s.il && g.sehir) p += norm(s.il) === norm(g.sehir) ? 0.25 : -4;
   // aynı müşteriye aynı gün birden çok gönderi: adı harfi harfine tutan öne geçsin (yalnızca sıralama; 'emin' kararını değiştirmez)
-  if (norm(s.alici || s.musteri) === norm(g.alici) || (s.hesap && norm(s.hesap) === norm(g.alici))) p += 0.1;
+  if (norm(s.alici || s.musteri) === norm(g.alici) || (s.hesap && norm(s.hesap) === norm(g.alici)) || (s.faturaAd && norm(s.faturaAd) === norm(g.alici))) p += 0.1;
   // müşterinin siparişte seçtiği kargo firması: tutarsa küçük artı, tutmazsa güçlü eksi ve asla 'emin' değil (bazen başka firmayla gönderilebilir, o yüzden ret değil)
   let firmaTutmaz = false;
   if ((s.firmaSecili === 'aras' || s.firmaSecili === 'dhl') && g.firma) { if (s.firmaSecili === g.firma) p += 0.3; else { p -= 3; firmaTutmaz = true; } }
@@ -172,7 +173,7 @@ function esle(S, G, simdi, ogren) {
   GG_ON = new WeakMap(); // sipariş çıktısı/tarihi çağrılar arasında değişebilir
   const ad = adaylar(S, simdi), gonderiler = Object.values(G);
   // IdeaSoft'a girilmiş numara kesin bilgidir — ama ad hiç tutmuyorsa (yanlış yapıştırma) değildir
-  const kesin = s => s.takipGirili && G[s.takipGirili] && (adPuan(s.alici || s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.hesap, G[s.takipGirili].alici) > 0);
+  const kesin = s => s.takipGirili && G[s.takipGirili] && (adPuan(s.alici || s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.musteri, G[s.takipGirili].alici) > 0 || adPuan(s.hesap, G[s.takipGirili].alici) > 0 || adPuan(s.faturaAd, G[s.takipGirili].alici) > 0);
   const gecerliOnay = s => s.kargo && s.kargo.onay && !(s.takipGirili && s.kargo.takip === s.takipGirili && !kesin(s));
   const kullanilan = new Set(ad.filter(gecerliOnay).map(s => s.kargo.takip).concat(ad.filter(kesin).map(s => s.takipGirili)));
   const ciftler = [];

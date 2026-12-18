@@ -1,26 +1,26 @@
 {
-  "surum": "1.38.9",
-  "programSurum": "1.38.9",
+  "surum": "1.38.10",
+  "programSurum": "1.38.10",
   "tarih": "2026-12-18",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Sipariş durumu gidip geliyordu (Teslim Edildi ↔ Hazırlanıyor, Onaylandı ↔ Hazırlanıyor): açık kalmış eski bir IdeaSoft sekmesi ekranındaki bayat durumu tekrar tekrar programa yazıyordu. Bu yüzden listede 'kargoya verilmedi' ve 'Teslim Edildi yap' sayıları şişiyordu. Artık her sekme durumu ilk ne zaman gördüğünü bildirir; program daha yeni bilgiyi eski görüntüyle ezmez."
+      "tip": "iyilesti",
+      "metin": "Kargo eşleştirmesi artık siparişin teslimat adına, ardından fatura adına (firma ünvanı) da bakar. Kargo şirket adıyla çıkmışsa (ör. 'AGT KAFETERYA… LTD ŞTİ') sipariş yine eşleşir."
     },
     {
       "tip": "iyilesti",
-      "metin": "Yanlış kalmış durumlar, IdeaSoft API taramasıyla (kargo raporu okununca ve mesai içinde saatte bir) kendiliğinden düzelir."
+      "metin": "IdeaSoft API taramasında siparişlerin teslimat adı, ili ve fatura adı da programa işlenir; sayfası hiç açılmamış siparişler de böylece eşleşebilir. Yeni ad öğrenilince eşleştirme kendiliğinden yenilenir."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.9.ensar",
-    "sha256": "571b78519b528dfdcf5d728c0e9c589481ca7b57991a0f0803dbf0a583731879",
-    "boyut": 1140311
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.10.ensar",
+    "sha256": "4bc49c3615686533aa1f65c5dca0bf94fa71a9440b05bf0c0b0fda8dda4ba8c6",
+    "boyut": 1140313
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.9.exe",
-    "sha256": "95e7424a5009236d88036a4b7ea4bd2ed795f36b6b122e7e6d74840b65791476",
-    "boyut": 74755687,
-    "programSurum": "1.38.9"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.10.exe",
+    "sha256": "2c3966a444338239cb718f35034dc08035672e68dd84c491d9efa64205257936",
+    "boyut": 74776231,
+    "programSurum": "1.38.10"
   }
 }

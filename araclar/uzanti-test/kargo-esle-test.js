@@ -34,3 +34,15 @@ console.log('ad testleri tamam');
   assert.strictEqual(r2[2].takip, 'D2'); assert.strictEqual(r2[2].emin, false);
   console.log('firma testleri tamam');
 }
+// 1.38.10: kargo fatura ünvanıyla çıkmış (teslimat adı farklı) → fatura adıyla eşleşir
+{
+  const sm = z('2026-12-16', '17:00');
+  const S3 = { 23209: { no: '23209', hesap: 'Ali İzci', alici: 'Ali İzci', faturaAd: 'AGT KAFETERYA VE GIDA İŞLETMECİLİĞİ TİCARET LİMİTED ŞİRKETİ', il: 'İstanbul', fatura: { z: z('2026-12-16', '10:00'), d: 'logo' }, cikti: [{ z: z('2026-12-16', '10:00'), b: 'Logo' }], durum: 'Hazırlanıyor', son: sm } };
+  const G3 = { '6096000000001': { takip: '6096000000001', alici: 'AGT KAFETERYA VE GIDA İŞLETMECİLİĞİ TİC LTD ŞTİ', sehir: 'İSTANBUL', tarih: KE.tarihIso('16/12/2026') } };
+  const r3 = KE.esle(S3, G3, sm), e3 = (r3.eslesen || r3.eslesme || r3)['23209'] || (Array.isArray(r3) ? r3.find(x => x.no === '23209') : null);
+  const sonuc = JSON.stringify(r3);
+  if (!/6096000000001/.test(sonuc)) { console.log('HATA fatura adı eşleşmedi', sonuc); process.exit(1); }
+  const S4 = JSON.parse(JSON.stringify(S3)); delete S4['23209'].faturaAd;
+  if (/6096000000001/.test(JSON.stringify(KE.esle(S4, G3, sm)))) { console.log('HATA fatura adı olmadan da eşleşti (test geçersiz)'); process.exit(1); }
+  console.log('fatura adı testi tamam');
+}
