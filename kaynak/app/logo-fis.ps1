@@ -82,6 +82,34 @@ public static class LogoFis {
     object o; try { if (AccessibleObjectFromWindow(h, 0xFFFFFFFC, ref G, out o) == 0 && o is IAccessible) Gez((IAccessible)o, 0, null); } catch { }
     return tablolar;
   }
+  // Cari Kart penceresi: etiket (statik metin) ve alanların (düzenleme kutusu) adı, değeri, ekrandaki yeri. Yalnızca OKUR.
+  static StringBuilder ogeler; static int ogeSay;
+  static void Topla(IAccessible a, int d) {
+    if (a == null || d > 16 || saat.ElapsedMilliseconds > 4000 || dugum > 4000 || ogeSay > 600) return;
+    foreach (object c in Cocuklar(a, 300)) {
+      dugum++;
+      IAccessible ca = c as IAccessible; object id = ca != null ? (object)0 : c; IAccessible k = ca ?? a;
+      int st = Durum(k, id); if ((st & 0x8000) != 0) continue;
+      int rol = Rol(k, id);
+      if (rol == 41 || rol == 42 || rol == 46) {
+        string ad = Ad(k, id), dg = rol == 41 ? "" : Deger(k, id);
+        if ((ad.Length > 0 && ad.Length < 120) || (dg.Length > 0 && dg.Length < 200)) {
+          int x = 0, y = 0, w = 0, h = 0; try { k.accLocation(out x, out y, out w, out h, id); } catch { }
+          if (ogeSay > 0) ogeler.Append(",");
+          ogeler.Append("[" + rol + ",\"" + J(ad) + "\",\"" + J(dg) + "\"," + x + "," + y + "," + w + "," + h + "]"); ogeSay++;
+        }
+      }
+      if (ca != null) Topla(ca, d + 1);
+    }
+  }
+  public static string Cari() {
+    saat = System.Diagnostics.Stopwatch.StartNew(); dugum = 0; ogeler = new StringBuilder(); ogeSay = 0;
+    IntPtr pen = IntPtr.Zero;
+    EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; var s = new StringBuilder(256); InternalGetWindowText(h, s, 256); if (s.ToString().Trim().StartsWith("Cari Kart")) { pen = h; return false; } return true; }, IntPtr.Zero);
+    if (pen == IntPtr.Zero) return "{\"cari\":true,\"yok\":true}";
+    object o; try { if (AccessibleObjectFromWindow(pen, 0xFFFFFFFC, ref G, out o) == 0 && o is IAccessible) Topla((IAccessible)o, 0); } catch { }
+    return "{\"cari\":true,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"ogeler\":[" + ogeler.ToString() + "]}";
+  }
   public static string Oku() {
     saat = System.Diagnostics.Stopwatch.StartNew(); dugum = 0;
     IntPtr ana = IntPtr.Zero;
@@ -119,5 +147,6 @@ try { Add-Type -TypeDefinition $kod -ReferencedAssemblies 'Accessibility' } catc
 while ($true) {
   $l = [Console]::In.ReadLine()
   if ($l -eq $null) { exit }
+  if ($l.Trim() -eq 'cari') { $s = '{"hata":"cari"}'; try { $s = [LogoFis]::Cari() } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
   if ($l.Trim() -eq 'oku') { $s = '{"hata":"okuma"}'; try { $s = [LogoFis]::Oku() } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush() }
 }

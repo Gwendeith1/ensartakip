@@ -73,7 +73,21 @@ function fisCoz(ad) {
   return { tur: /^S/.test(t) ? 'siparis' : /^F/.test(t) ? 'fatura' : 'irsaliye', cari: m[2].toUpperCase(), ad: m[3].trim() };
 }
 // iki ad aynı kişi mi: harf/İ/boşluk farkı yok sayılır, sözcük sırası önemsiz; 2+ sözcüklü kısa ad uzunun içinde geçiyorsa da tutar
+// şirket ünvanı kısaltmaları: "SAN VE TİC LTD ŞTİ" = "SANAYİ VE TİCARET LİMİTED ŞİRKETİ"
+const KISA = { SAN: 'SANAYI', SN: 'SANAYI', TIC: 'TICARET', TC: 'TICARET', LTD: 'LIMITED', LMT: 'LIMITED', STI: 'SIRKETI', SIRK: 'SIRKETI', PAZ: 'PAZARLAMA', ITH: 'ITHALAT', IHR: 'IHRACAT', INS: 'INSAAT', MUH: 'MUHENDISLIK', MUM: 'MUMESSILLIK',
+  END: 'ENDUSTRIYEL', ELK: 'ELEKTRIK', ELEKT: 'ELEKTRIK', OTO: 'OTOMOTIV', MAK: 'MAKINA', MAKINE: 'MAKINA', NAK: 'NAKLIYAT', TUR: 'TURIZM', TEKS: 'TEKSTIL', HIZ: 'HIZMETLERI', HIZMET: 'HIZMETLERI', DAG: 'DAGITIM', SNY: 'SANAYI', KOLL: 'KOLLEKTIF', KOM: 'KOMANDIT', KOOP: 'KOOPERATIFI' };
+const SEKIL = new Set(['SANAYI', 'VE', 'TICARET', 'LIMITED', 'SIRKETI', 'ANONIM', 'AS', 'A', 'S', 'LTD', 'STI', 'TIC', 'SAN']);
+function unvanSoz(t) {
+  const w = norm(t).replace(/\bA S\b/g, 'ANONIM SIRKETI').split(' ').filter(Boolean).map(x => KISA[x] || x);
+  return w;
+}
 function adAyni(a, b) {
+  const ua = unvanSoz(a), ub = unvanSoz(b);
+  if (ua.length && ub.length) {
+    if (ua.join(' ') === ub.join(' ')) return true;
+    const ca = ua.filter(x => !SEKIL.has(x)), cb = ub.filter(x => !SEKIL.has(x)); // şirket şekli sözcükleri atılınca kalan ayırt edici kısım
+    if (ca.length && ca.join(' ') === cb.join(' ') && ca.join('').length >= 4) return true;
+  }
   const x = norm(a).split(' ').filter(Boolean), y = norm(b).split(' ').filter(Boolean);
   if (!x.length || !y.length) return false;
   if (x.slice().sort().join(' ') === y.slice().sort().join(' ')) return true;
@@ -118,12 +132,20 @@ function panelOzet(s) {
     kargo: ku, kargoHaric: ku == null ? null : Math.round(ku / 1.2 * 100000) / 100000, toplam: top, ziraat: /^ORDER-/i.test(s.ref || ''),
     havale: !!(s.havale && s.havale.durum === 'bekliyor'), faturaFark: /adres/.test(s.faturaFark || '') ? 'adres' : '', faturali: !!s.fatura, logoKopya: s.logoKopya || 0,
     fatura: (s.ek && s.ek.fatura) || null, sevk: (s.ek && s.ek.sevk) || null, faturaAdres: s.faturaAdres || '', teslimAdres: s.teslimAdres || '',
-    vergiNo: s.vergiNo || '', vergiTc: s.vergiTc || '',
-    tarihGun: tarihGun(s.tarih), belgeNo: '1-' + s.no, kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
+    vergiNo: s.vergiNo || '', vergiTc: s.vergiTcCozuldu ? '' : (s.vergiTc || ''), vergiCozuldu: !!s.vergiTcCozuldu,
+    tarihGun: tarihGun(s.tarih) || (s.ilk ? tarihGun(new Date(s.ilk).toISOString().slice(0, 10)) : ''), tarihTahmin: !tarihGun(s.tarih), belgeNo: '1-' + s.no, kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
     kalemler: (s.kalemler || []).map(k => ({ ad: k.ad, adet: k.adet, stok: k.stok, tutar: tlSayi(k.tutar) })) };
 }
-// "17/12/2026 14:35:27" → "17.12.2026"
-function tarihGun(t) { const m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(String(t || '')); return m ? m[1].padStart(2, '0') + '.' + m[2].padStart(2, '0') + '.' + m[3] : ''; }
+// sipariş tarihi → "17.12.2026". Biçimler: "17/12/2026 14:35:27" (sayfa), "2026-12-17T14:35" (API), "17 Ara 14:35" (liste, yılsız)
+const AYLAR = { OCA: 1, SUB: 2, MAR: 3, NIS: 4, MAY: 5, HAZ: 6, TEM: 7, AGU: 8, EYL: 9, EKI: 10, KAS: 11, ARA: 12 };
+function tarihGun(t, simdi) {
+  const x = String(t || ''), iki = n => String(n).padStart(2, '0');
+  let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(x); if (m) return iki(m[1]) + '.' + iki(m[2]) + '.' + m[3];
+  m = /(\d{4})-(\d{2})-(\d{2})/.exec(x); if (m) return m[3] + '.' + m[2] + '.' + m[1];
+  m = /(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3})/.exec(x);
+  if (m) { const ay = AYLAR[norm(m[2]).slice(0, 3)]; if (ay) { const d = new Date(simdi || Date.now()); let y = d.getFullYear(); if (ay > d.getMonth() + 1) y--; return iki(m[1]) + '.' + iki(ay) + '.' + y; } }
+  return '';
+}
 
 // ---- Logo fişi ↔ site toplamı hesabı ----
 // Logo'daki sayılar karışık biçimde: "1.505.00", "818,1800", "1.505,00", "204,54545"
@@ -220,4 +242,57 @@ function fisHesap(v, s) {
 }
 const tl = (v, n = 2) => v == null ? '' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
 
-module.exports = { panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };
+// ---- Cari Kart: TC doğru alana yazıldı mı ----
+// ogeler: [[rol, ad, deger, x, y, w, h]] (41 etiket, 42 alan). Etiketin sağındaki ilk alanın değeri.
+function cariAlanlar(ogeler) {
+  const L = (ogeler || []).map(o => ({ rol: o[0], ad: String(o[1] || ''), dg: String(o[2] || ''), x: +o[3] || 0, y: +o[4] || 0, w: +o[5] || 0, h: +o[6] || 0 }));
+  const etiket = re => L.find(o => o.rol !== 42 && re.test(norm(o.ad)));
+  const alanSag = et => {
+    if (!et) return null;
+    const cy = et.y + et.h / 2;
+    const c = L.filter(o => o.rol === 42 && o.x >= et.x + et.w - 4 && Math.abs((o.y + o.h / 2) - cy) <= Math.max(et.h, o.h) * 0.7)
+      .sort((a, b) => a.x - b.x);
+    return c[0] || null;
+  };
+  const rak = o => o ? String(o.dg || o.ad || '').replace(/\D/g, '') : null;
+  const tE = etiket(/^TC ?K(IMLIK)? ?NO$|^TCK NO$|^T C KIMLIK NO$/), vE = etiket(/^VERGI NO$|^VERGI NUMARASI$/);
+  return { tck: rak(alanSag(tE)), vergiNo: rak(alanSag(vE)), etiketTc: !!tE, etiketVergi: !!vE };
+}
+// Kanca: main her Logo başlık değişiminde ve 2 sn'de bir çağırır. api: {siparisler, isaretle, oku, log, bildir}. Logo'ya YAZMAZ.
+const KC = { cariOnce: false, bilgiOnce: false, okuyor: 0, sonOku: 0, iyi: null, log: 0 };
+function kanca(api, w, z) {
+  const bas = (w || []).map(t => String(t).trim());
+  const cariAcik = bas.some(t => /^Cari Kart\b/i.test(t));
+  const bilgi = bas.some(t => /^B[İI]LG[İI]$/i.test(t));
+  const S = api.siparisler();
+  const bekleyen = Object.values(S).filter(s => s && s.vergiTc && s.vergiNo && !s.vergiTcCozuldu && !s.iptal && (s.ilk || 0) > z - 30 * 86400000);
+  // kaydedildi: iyi durum görüldükten sonra (60 sn içinde) "BİLGİ" penceresi açıldı (Kaydet sonrası Logo'nun onayı)
+  if (bilgi && !KC.bilgiOnce && KC.iyi && z - KC.iyi.z < 60000) {
+    const s = S[KC.iyi.no];
+    if (s && s.vergiTc && !s.vergiTcCozuldu) {
+      api.isaretle(s.no, { vergiTcCozuldu: { z, tck: KC.iyi.tck } });
+      api.log('vergi no=TC düzeltildi: #' + s.no + ' (Cari Kart Tck No alanında, Vergi No boş, kaydedildi)');
+      api.bildir('#' + s.no + ' TC düzeltildi', (s.faturaAd || s.musteri || '') + "\nLogo Cari Kart'ta TC doğru alana yazıldı; uyarı kaldırıldı.");
+    }
+    KC.iyi = null;
+  }
+  KC.bilgiOnce = bilgi;
+  if (!cariAcik) { if (KC.cariOnce && KC.iyi) KC.iyiKapandi = z; KC.cariOnce = false; return; }
+  KC.cariOnce = true;
+  if (!bekleyen.length) return;
+  if (KC.okuyor && z - KC.okuyor < 8000) return;
+  if (z - KC.sonOku < 1800) return;
+  KC.okuyor = z; KC.sonOku = z;
+  api.oku('cari', v => {
+    KC.okuyor = 0;
+    if (!v || v.hata || v.yok) { if (KC.log++ < 5) api.log('cari okuma: ' + (v && (v.hata || (v.yok ? 'pencere yok' : '')))); return; }
+    const a = cariAlanlar(v.ogeler);
+    if (KC.log++ < 5) api.log('cari okuma: Tck No=' + (a.tck == null ? '(etiket yok)' : a.tck || '(boş)') + ' Vergi No=' + (a.vergiNo == null ? '(etiket yok)' : a.vergiNo || '(boş)') + ' · ' + (v.ogeler || []).length + ' öğe ' + (v.ms || 0) + ' ms'
+      + (KC.log <= 2 ? ' · ' + (v.ogeler || []).slice(0, 60).map(o => o[0] + ':' + String(o[1]).slice(0, 20) + '=' + String(o[2]).slice(0, 20)).join(' | ') : ''));
+    const s = a.tck && a.tck.length === 11 ? bekleyen.find(x => x.vergiNo === a.tck) : null;
+    // doğru: bu siparişin 11 haneli numarası Tck No'da, Vergi No boş (ya da başka bir şey değil aynı numara değil)
+    KC.iyi = s && a.vergiNo !== null && a.vergiNo !== a.tck && !a.vergiNo ? { no: s.no, tck: a.tck, z: Date.now() } : null;
+  });
+}
+
+module.exports = { unvanSoz, kanca, cariAlanlar, panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };

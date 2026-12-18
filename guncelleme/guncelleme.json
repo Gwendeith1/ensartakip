@@ -1,38 +1,34 @@
 {
-  "surum": "1.38.5",
-  "programSurum": "1.38.5",
+  "surum": "1.38.6",
+  "programSurum": "1.38.6",
   "tarih": "2026-12-18",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Logo paneli: Logo'da açık fişin toplamı sitedeki genel toplamla karşılaştırılır. Eşitse yeşil '✓ Toplamlar eşit', değilse kırmızı fark gösterilir."
+      "metin": "Vergi no = TC uyarısı: Logo Cari Kart'ta o siparişin 11 haneli numarasını Tck No alanına yazıp Vergi No'yu boş bırakarak kaydedince uyarı kendiliğinden kalkar ve '✓ TC doğru alana yazıldı' olur. Başka siparişin numarası, yanlış alan ya da kaydetmeden kapatma uyarıyı kaldırmaz."
     },
     {
       "tip": "yeni",
-      "metin": "Logo paneli: Fark varsa '⤢ Hesapla' büyük bir hesap penceresi açar. Satır satır Logo ile siteyi karşılaştırır, hangi satırın birim fiyatının ya da miktarının ne olması gerektiğini söyler (Kopyala ile) ve sen Logo'da değiştirdikçe 1,5 saniyede bir yeniden hesaplar."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Vergi Numarası alanına 11 haneli TC kimlik yazılmış siparişlerde uyarı: IdeaSoft sipariş kartında, listede ('⚠ Vergi no = TC') ve Logo panelinde."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Logo paneli yenilendi: sipariş tarihi (Kopyala), Belge No (1-<no>), kargo artık KDV hariç birim fiyat olarak (155 ÷ 1,2 = 129,16667) kopyalanır; açılır 'Sipariş ayrıntısı' bölümünde ürünler, müşteri, fatura adı, telefon, ödeme ve Ref No."
+      "metin": "Logo paneli: 'Logo'ya yazılacaklar' bölümünün başında tahsilat tarihi (siparişin geldiği gün, Ziraat ise belirtilir) ve tahsilat tutarı (ör. 1458) Kopyala ile."
     },
     {
       "tip": "duzeltme",
-      "metin": "Logo paneli sürüklendikçe büyüyordu, düzeltildi."
+      "metin": "Logo paneli: bazı siparişlerde tarih görünmüyordu (liste/API tarih biçimi), düzeltildi."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Logo paneli: 'SAN VE TİC LTD ŞTİ' ile 'SANAYİ VE TİCARET LİMİTED ŞİRKETİ' gibi kısaltılmış şirket ünvanları artık aynı sayılır (yanlış 'ünvan farklı' uyarısı giderildi)."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.5.ensar",
-    "sha256": "dc265836b8cc8cea7584d3f54396d69d3965e34b3c048a01694d8af5a4e6f3c8",
-    "boyut": 1121511
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.6.ensar",
+    "sha256": "6e3248825fc4399fa7c6f107cf5101ad87498134e8f5cb5d734c0f396f5808d4",
+    "boyut": 1130760
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.5.exe",
-    "sha256": "4dfd22ba3a95b946f8ed8febf009f79c413b1503bc71898ddd9468cc89c78e88",
-    "boyut": 74751493,
-    "programSurum": "1.38.5"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.6.exe",
+    "sha256": "975cd322d95b9d6288ae3bd35462b8eb5e89d5fdc646ff6cf4df7251184908eb",
+    "boyut": 74770214,
+    "programSurum": "1.38.6"
   }
 }

@@ -797,12 +797,25 @@ function logoIzleSatir(satir) {
   if (v.on !== undefined) lpEkran(v.on);
   if (v.n !== undefined && (LIZ.nabiz = (LIZ.nabiz || 0) + 1) <= 6) logoIzleLog('nabız: logo süreci ' + v.p + ', pencere ' + v.n + ', izlenen ' + (Array.isArray(v.w) ? v.w.length : 0));
   const w = Array.isArray(v.w) ? v.w : (v.w ? [v.w] : []);
+  LIZ.sonW = w; lzKanca(w);
   const g = LI.cozumle(w), ozet = (g.fis ? g.fis.cari + ' ' + g.fis.ad : '-') + (g.diyalog ? ' +FATURA TİPİ' : '');
   // teşhis: ilk 40 değişimde başlıkları aynen yaz (Logo başlık biçimi farklıysa kalıbı buradan düzeltiriz)
   if (ozet !== logoIzleOnceki) { logoIzleOnceki = ozet; logoIzleLog('ekran: ' + ozet + ((LIZ.ham = (LIZ.ham || 0) + 1) <= 40 ? '   [' + w.map(x => String(x).slice(0, 90)).join(' | ') + ']' : '')); }
   const f = LI.adim(LIZ, g, Date.now());
   if (f && ayar.logoIzle !== false) logoFaturaIsle(f);
 }
+// Logo'ya dair yeni kurallar logo-izle.js'teki kanca() içinde (arayüz paketiyle güncellenir, kurulum gerekmez).
+// kanca yalnız bu API ile çalışır: Logo'ya YAZMAZ; okuyucu komutları salt okur.
+const LZ_API = {
+  siparisler: () => sipYukle(),
+  isaretle: (no, alanlar) => { const s = sipYukle()[String(no)]; if (!s || !alanlar || typeof alanlar !== 'object') return null; Object.assign(s, alanlar); sipKaydet(); sipYay(s); return s; },
+  oku: (komut, cb) => { if (process.platform !== 'win32' || TEST) { cb && cb({ hata: 'yalnız Windows' }); return false; } return lpFisKomut(komut, cb); },
+  log: t => logoIzleLog(String(t).slice(0, 1500)),
+  bildir: (baslik, metin) => bildir({ baslik: String(baslik).slice(0, 120), metin: String(metin).slice(0, 400), gid: 'logo-kanca' }),
+  ayar: () => ayar
+};
+function lzKanca(w) { try { if (LI.kanca) LI.kanca(LZ_API, w || [], Date.now()); } catch (e) { if ((LIZ.kancaHata = (LIZ.kancaHata || 0) + 1) <= 5) logoIzleLog('kanca hata: ' + e.message); } }
+setInterval(() => { if (LIZ.sonW && LIZ.sonW.length) lzKanca(LIZ.sonW); }, 2000);
 function logoFaturaIsle(f) {
   const S = sipYukle(), z = Date.now();
   if (!f.cari && LIZ.sonSekme && z - LIZ.sonSekme.z < 90000) { const k = LI.sekmeCoz && LI.sekmeCoz(LIZ.sonSekme.ad); if (k) f = Object.assign({}, f, k); }
@@ -908,7 +921,7 @@ function lpFisSurec() {
     LP.fisSurec = cp; let tampon = '';
     cp.stdout.setEncoding('utf8');
     cp.stdout.on('data', v => { tampon += v; let i; while ((i = tampon.indexOf('\n')) >= 0) { const satir = tampon.slice(0, i).trim(); tampon = tampon.slice(i + 1); if (satir) lpFisSatir(satir); } });
-    cp.on('exit', k => { if (LP.fisSurec === cp) { LP.fisSurec = null; LP.fisBekle = 0; logoIzleLog('fiş okuyucu kapandı (' + k + ')'); } });
+    cp.on('exit', k => { if (LP.fisSurec === cp) { LP.fisSurec = null; LP.fisBekle = 0; LP.kuyruk = []; logoIzleLog('fiş okuyucu kapandı (' + k + ')'); } });
     cp.stdin.on('error', () => {});
   } catch (e) { logoIzleLog('fiş okuyucu başlatılamadı: ' + e.message); LP.fisSurec = null; }
   return LP.fisSurec;
@@ -916,6 +929,16 @@ function lpFisSurec() {
 function lpFisSatir(satir) {
   let v; try { v = JSON.parse(satir.replace(/^\ufeff/, '')); } catch (e) { return; }
   if (v.hazir) return;
+  const cb = (LP.kuyruk || []).shift();
+  if (cb) { try { cb(v); } catch (e) {} return; }
+  lpFisSonuc(v);
+}
+// okuyucuya komut (oku | cari | ...): yanıtlar sırayla gelir
+function lpFisKomut(komut, cb) {
+  const cp = lpFisSurec(); if (!cp) { cb && cb({ hata: 'okuyucu yok' }); return false; }
+  try { (LP.kuyruk = LP.kuyruk || []).push(cb || (() => {})); cp.stdin.write(String(komut).replace(/[\r\n]/g, '') + '\n'); return true; } catch (e) { LP.kuyruk.pop(); cb && cb({ hata: e.message }); return false; }
+}
+function lpFisSonuc(v) {
   LP.fisBekle = 0; LP.fisVeri = v; LP.fisZ = Date.now();
   // teşhis: ilk okumalar ve her başarısızlığın ilk birkaçı
   if ((LP.fisLog = (LP.fisLog || 0) + 1) <= 6 || (v.yok && LP.fisLog <= 30)) logoIzleLog('fiş okuma: ' + (v.hata ? 'HATA ' + v.hata : v.yok ? 'tablo bulunamadı' : (v.satir || []).length + ' satır · sütunlar: ' + (v.sutun || []).join(' | ') + ' · ilk: ' + String((v.satir || [])[0] || '').slice(0, 160)) + ' · ' + (v.ms || 0) + ' ms ' + (v.dugum || 0) + ' düğüm (' + (v.kaynak || '') + ')');
@@ -928,7 +951,7 @@ function lpFisIste() {
   if (Date.now() - LP.fisZ < aralik - 100) return;
   if (LP.fisBekle && Date.now() - LP.fisBekle < 10000) return;
   const cp = lpFisSurec(); if (!cp) return;
-  try { cp.stdin.write('oku\n'); LP.fisBekle = Date.now(); } catch (e) {}
+  if (lpFisKomut('oku', lpFisSonuc)) LP.fisBekle = Date.now();
 }
 setInterval(() => { try { lpFisIste(); } catch (e) {} }, 500);
 function lpHesapAc(ac) {
@@ -1736,7 +1759,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });

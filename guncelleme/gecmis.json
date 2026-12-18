@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.38.6",
+    "tarih": "2026-12-18",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Vergi no = TC uyarısı: Logo Cari Kart'ta o siparişin 11 haneli numarasını Tck No alanına yazıp Vergi No'yu boş bırakarak kaydedince uyarı kendiliğinden kalkar ve '✓ TC doğru alana yazıldı' olur. Başka siparişin numarası, yanlış alan ya da kaydetmeden kapatma uyarıyı kaldırmaz."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Logo paneli: 'Logo'ya yazılacaklar' bölümünün başında tahsilat tarihi (siparişin geldiği gün, Ziraat ise belirtilir) ve tahsilat tutarı (ör. 1458) Kopyala ile."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo paneli: bazı siparişlerde tarih görünmüyordu (liste/API tarih biçimi), düzeltildi."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo paneli: 'SAN VE TİC LTD ŞTİ' ile 'SANAYİ VE TİCARET LİMİTED ŞİRKETİ' gibi kısaltılmış şirket ünvanları artık aynı sayılır (yanlış 'ünvan farklı' uyarısı giderildi)."
+      }
+    ]
+  },
+  {
     "surum": "1.38.5",
     "tarih": "2026-12-18",
     "notlar": [

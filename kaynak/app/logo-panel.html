@@ -94,8 +94,9 @@ function ciz(d) {
   const rz = [s.ziraat ? '<b class="zr">🏦 Ziraat Bankası · virman</b>' : '', s.havale ? '<b class="hv">Havale bekleniyor</b>' : '', s.faturaFark ? '<b class="ff">⚠ Sevk adresi farklı</b>' : '', s.vergiTc ? '<b class="ff">⚠ Vergi no = TC</b>' : '', s.iptal ? '<b class="ip">İptal</b>' : ''].filter(Boolean).join('');
   const hero = `<div class="hero"><span class="no">#${kac(s.no)}</span><span class="du">${kac(s.durum || '—')}${s.faturali ? ' · faturalı' : ''}</span>
     <span class="ad">${kac(s.ad)}</span>
-    ${s.tarihGun ? `<span class="tr">📅 Sipariş tarihi <b>${kac(s.tarihGun)}</b> ${kopBtn('Kopyala', s.tarihGun, s.no, 'tarih', 'ik')}</span>` : ''}</div>`;
-  const vt = s.vergiTc ? `<div class="kon no">⚠ <b>Vergi no yerine TC yazılmış:</b> ${kac(s.vergiNo)}<br>Logo bu numaraya bağlı şirkete fatura kesebilir. Carinin <b>TCKNo/VNo</b> alanını ve ünvanını kontrol et.</div>` : '';
+    <span class="tr">📅 Sipariş tarihi <b>${kac(s.tarihGun || 'bilinmiyor')}</b></span></div>`;
+  const vt = s.vergiTc ? `<div class="kon no">⚠ <b>Vergi no yerine TC yazılmış:</b> ${kac(s.vergiNo)}<br>Logo bu numaraya bağlı şirkete fatura kesebilir. Cari Kart'ta numarayı <b>Tck No</b> alanına yaz, <b>Vergi No</b>'yu boş bırak, kaydet: uyarı kendiliğinden kalkar.</div>` : '';
+  const vtOk = s.vergiCozuldu ? `<div class="kon ok">✓ TC, Logo Cari Kart'ta <b>Tck No</b> alanına yazıldı (Vergi No boş).</div>` : '';
   let kon = '';
   if (d.durum === 'tutuyor' && fis) kon = `<div class="kon ok">✓ Logo ünvanı tutuyor: <b>${kac(fis.ad)}</b></div>`;
   else if (d.durum === 'farkli') kon = `<div class="kon no">✗ Logo'da <b>${kac(fis && fis.ad)}</b> açık, bu sipariş <b>${kac(s.ad)}</b>!${d.oneri ? `<br><button class="k" data-sec="${kac(d.oneri.no)}">#${kac(d.oneri.no)} ${kac(d.oneri.ad)} siparişine geç</button>` : '<br>Programda bu ünvana uyan sipariş yok.'}</div>`;
@@ -118,7 +119,10 @@ function ciz(d) {
     : s.kargo === 0 ? `<div class="sat"><span class="et">Kargo</span><span class="d">Ücretsiz<small>sitede kargo 0,00</small></span></div>`
     : `<div class="sat"><span class="et">Kargo<br>birim fiyat</span><span class="d">${tl(s.kargoHaric, 5)}<small>KDV hariç (${tl(s.kargo)} ÷ 1,2) · KDV %20</small></span>${kopBtn('Kopyala', tl(s.kargoHaric, 5), s.no, 'kargo')}</div>`;
   const bn = `<div class="sat"><span class="et">Belge No</span><span class="d">${kac(s.belgeNo)}</span>${kopBtn('Kopyala', s.belgeNo, s.no, 'belge', 'ik')}</div>`;
-  const yaz = `<div class="bl">LOGO'YA YAZILACAKLAR</div>${ac}${kg}${bn}`;
+  const tutarYaz = v => v == null ? '' : (Number.isInteger(v) ? String(v) : tl(v).replace(/\./g, ''));
+  const thTar = s.tarihGun ? `<div class="sat"><span class="et">Tahsilat<br>tarihi</span><span class="d" style="font-size:15px">${kac(s.tarihGun)}<small>${s.tarihTahmin ? 'sipariş saati okunamadı: programa geldiği gün' : 'siparişin geldiği gün'}${s.ziraat ? ' · 🏦 Ziraat Bankası POS' : ''}</small></span>${kopBtn('Kopyala', s.tarihGun, s.no, 'tarih')}</div>` : '';
+  const thTut = s.toplam != null ? `<div class="sat"><span class="et">Tahsilat<br>tutarı</span><span class="d">${tl(s.toplam)} TL<small>sitede genel toplam · kopyalanan: ${kac(tutarYaz(s.toplam))}</small></span>${kopBtn('Kopyala', tutarYaz(s.toplam), s.no, 'tutar')}</div>` : '';
+  const yaz = `<div class="bl">LOGO'YA YAZILACAKLAR</div>${thTar}${thTut}${ac}${kg}${bn}`;
   const yerT = b => [b.ilce, b.il].filter(Boolean).join(' / ');
   const alan = (et, v, tur) => v ? `<i>${et}</i><span>${kac(v)}</span>${kopBtn('⧉', v, s.no, tur || 'cari', 'ik')}` : '';
   const sB = s.sevk, fB = s.fatura;
@@ -133,7 +137,7 @@ function ciz(d) {
   const bilgi = [['Müşteri', s.musteri], ['Fatura adı', s.faturaAd !== s.musteri ? s.faturaAd : ''], ['Teslimat', s.alici !== s.musteri ? s.alici : ''], ['İl', s.il], ['Telefon', s.telefon], ['Ödeme', s.odeme], ['Ref No', s.ref], ['KDV (site)', s.kdvTutar != null ? tl(s.kdvTutar) + ' TL' : '']].filter(x => x[1]).map(x => `<i>${x[0]}</i><span>${kac(x[1])}</span>`).join('');
   const ay = `<details id="ay" ${acik.ay === true ? 'open' : ''}><summary>Sipariş ayrıntısı</summary>${ur}<div class="bilgi">${bilgi}</div></details>`;
   const okuma = d.logo && d.logo.okundu ? `<div class="alt">Logo'dan okundu ${new Date(d.logo.z).toLocaleTimeString('tr-TR')} · ${tl(d.logo.ms / 1000, 1)} sn</div>` : '';
-  ic.innerHTML = (rz ? `<div class="rz">${rz}</div>` : '') + hero + vt + kon + top + yaz + sevk + cari + ay + okuma;
+  ic.innerHTML = (rz ? `<div class="rz">${rz}</div>` : '') + hero + vt + vtOk + kon + top + yaz + sevk + cari + ay + okuma;
   for (const id of ['ay', 'sv', 'cr']) { const a = document.getElementById(id); if (a) a.addEventListener('toggle', () => { if (id !== 'sv' || !s.faturaFark) acik[id] = a.open; try { localStorage.setItem('lpAcik', JSON.stringify(acik)); } catch (e) {} boy(); }); }
   boy();
 }
