@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.39.3",
+    "tarih": "2026-12-19",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Belgelerde 'Telefon · WhatsApp' görünümü: A4 değil, telefonda rahat okunan dar ve uzunluğu içeriğe göre değişen bir resim. 'Resmi kopyala' ile panoya alıp WhatsApp'ta Ctrl+V ile yapıştırabilir ya da 'Resim kaydet' ile PNG olarak kaydedebilirsin."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo etiketinde Aras ve DHL logoları kullanılıyor (firmanın kendi renginde şerit)."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Belge tasarımları güzelleştirildi: daha belirgin başlık, sarı işaretli bölüm başlıkları, satırları ayrılan tablolar."
+      }
+    ]
+  },
+  {
     "surum": "1.39.2",
     "tarih": "2026-12-19",
     "notlar": [
