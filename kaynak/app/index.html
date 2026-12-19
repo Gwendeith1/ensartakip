@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.40.1">
+<meta name="ensar-surum" content="1.40.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -6195,7 +6195,7 @@ function kargoEslePanel(){
   const bol = (bas, renk, l, satir, acik=true) => l.length ? `<details class="sp-gun" ${acik?'open':''}><summary style="list-style:none;cursor:pointer"><h4 style="color:${renk}">${bas} <span>${l.length}</span></h4></summary>${l.map(satir).join('')}</details>` : '';
   const ak = (x, ekstra) => `<div class="ak">${ekstra||''}<button data-kt title="Takip numarasını kopyala">⧉ Kopyala</button>${x.url?'<button data-ac>Aç ↗</button>':''}${spEtiketSec(x)}<button data-kh title="Bu eşleşme yanlış">✕</button></div>`;
   const ykSatir = (x, not) => { const c = (x.cikti||[])[0]; const st = !c && x.tarih ? x.tarih.slice(0,16) : ''; return `<div class="ke-sat" data-no="${esc(x.no)}">${no(x)}<div><b>${ad(x)}</b> ${spEtiketHap(x)}<small>${esc(x.urun||x.tutar||'')}</small>${spNotSatir(x)}</div><div>${c?kisaTarih(tsGun(c.z))+' '+saatYaz(c.z):esc(st)||'—'}<small>${c?'çıktı':'sipariş'}</small></div><div><small style="color:#B3261E">${not}</small></div><div class="ak">${x.url?'<button data-ac>Aç ↗</button>':''}${spEtiketSec(x)}</div></div>`; };
-  const G = o.gonderiler || [], esles = G.filter(g=>g.no).length;
+  const G = (o.gonderiler || []).filter(g => g.no || g.web !== false), esles = G.filter(g=>g.no).length; // web siparişi olmayan (başka kanal) gönderiler gösterilmez
   const gSatir = g => { const x = g.no && SIP[g.no]; return `<div class="ke-sat" ${x?`data-no="${esc(x.no)}"`:''}><div>${x?`<div class="no" ${x.url?'data-ac':''}>#${esc(x.no)}</div>`:'<small style="color:var(--gri)">eşleşmedi</small>'}</div><div><b>${esc(g.alici||'')}</b><small>${esc(g.sehir||'')}${g.sehir?' · ':''}${x?'sipariş: '+ad(x):'pazaryeri ya da takip öncesi sipariş olabilir'}</small></div><div>${tar(g.tarih)}<small>${g.firma==='dhl'?'DHL':'Aras'}</small></div><div class="tk">${esc(g.takip)}<small>${g.teslimTarih?'📬 teslim '+tar(g.teslimTarih)+' '+esc(g.teslimSaat||''):'yolda'}</small></div><div class="ak"><button data-gk="${esc(g.takip)}">⧉ Kopyala</button></div></div>`; };
   return `<div class="ke-bilgi">🚚 ${a?okY('Aras',a):'<b style="color:#B3261E">Aras henüz okunmadı</b>'}<br>🟨 ${dh?okY('DHL',dh):'<span style="color:var(--gri)">DHL henüz okunmadı (Online Şube → Takip Et → Gönderi Takip)</span>'}<br>🚨 ${o.teslimEdilmeyen?`<b>Teslim edilmeyenler son okuma: ${tsGun(o.teslimEdilmeyen.z)===b?'bugün ':kisaTarih(tsGun(o.teslimEdilmeyen.z))+' '}${saatYaz(o.teslimEdilmeyen.z)}</b> · ${o.teslimEdilmeyen.n} gönderi`:'<span style="color:var(--gri)">Aras “Teslim Edilmeyen Kargo Listesi” henüz okunmadı (açınca uzantı okur)</span>'}<br><b>${esles}</b> gönderi siparişle eşleşti${o.ogren && o.ogren.n ? ` · 🧠 öğrenme: <b>${o.ogren.n}</b> örnek, isabet <b>%${Math.round(o.ogren.dogru/o.ogren.n*100)}</b>${o.ogren.ad?`, ${o.ogren.ad} ad eşi`:''}` : ''}${(o.dogru||(o.yanlis||[]).length)?` · doğrulama: <b style="color:#22633b">${o.dogru} doğru</b>${(o.yanlis||[]).length?`, <b style="color:#B3261E">${o.yanlis.length} yanlış</b>`:''}`:''}
       <small style="display:block;color:var(--gri)">İzleme dönemi: IdeaSoft’a hiçbir şey yazılmıyor ve “Doldur” kilitli. Takip numarasını buradan kopyalayıp girebilir, Aras’taki asıl kayıtla karşılaştırabilirsin. Yenilemek için Aras’ta listeyi tekrar aç.</small></div>

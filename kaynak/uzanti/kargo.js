@@ -143,7 +143,7 @@
     const G = [['sorun', yl.sorun || 0, 'kargoda sorun', 'k'], ['gir', yl.gir || 0, 'takip no girilecek', 'y'], ['teslim', yl.teslim || 0, 'Teslim Edildi yapılacak', 'm'], ['kontrol', yl.kontrol || 0, 'kontrol et', 't']].filter(x => x[1]);
     // Aras'ta adı geçmeyenler Aras okuma aralığına göre hesaplanır: yalnızca Aras sayfasında
     const Y = FIRMA === 'aras' ? [[say(v.eksik), 'kargoya verilmemiş görünüyor'], [say(v.arasYok), 'Kargoya Verildi ama listede yok']].filter(x => x[0]) : [];
-    m.innerHTML = `<b>${FIRMA_AD}: ${yl.satir != null ? yl.satir : v.okunan} gönderi okundu${yl.eslesen != null ? ` <span class="es">· ${yl.eslesen} siparişle eşleşti${yl.tamam ? ', ' + yl.tamam + ' tamam' : ''}</span>` : ''}</b>
+    m.innerHTML = `<b>${FIRMA_AD}: ${yl.web != null ? yl.web + ' web siparişi gönderisi' : (yl.satir != null ? yl.satir : v.okunan) + ' gönderi okundu'}${yl.eslesen != null ? ` <span class="es">· ${yl.eslesen} siparişle eşleşti${yl.tamam ? ', ' + yl.tamam + ' tamam' : ''}</span>` : ''}</b>
       ${G.length || Y.length ? `<div class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: rapordaki bu satırlara sırayla git">${n} ${ad}${GIT_SAY[g] ? ` <em>${GIT_SAY[g]}</em>` : ''}</button>`).join('')}${Y.map(([n, ad]) => `<span class="git yok" title="Bu siparişler rapordaki satırlarda yok; programda Siparişler → Kargo eşle'de listelenir">${n} ${ad}</span>`).join('')}</div>` : `<small>${yl.eslesen ? 'Bu aralıkta yapılacak iş yok' : 'Bu aralıkta siparişlerle eşleşen gönderi yok'}</small>`}
       <small>Satırlardaki etiketler hangi siparişe ait olduğunu gösterir · ayrıntı: programda Siparişler → Kargo eşle</small>${ipucu}`;
     m.querySelectorAll('button.git').forEach(b => b.onclick = e => { e.stopPropagation(); const her = w => { try { w.postMessage({ __ensarGit: { g: b.dataset.g } }, '*'); } catch (x) {} for (let i = 0; i < w.frames.length; i++) her(w.frames[i]); }; her(window); });
@@ -179,9 +179,9 @@
   }
   function satirEtiketle(v) {
     if (!v || !v.ok || v.teListe) return; satirStil();
-    const no = {}; (v.gonderiler || []).forEach(g => { if (g.no) no[g.takip] = g.no; });
+    const no = {}, disari = new Set(); (v.gonderiler || []).forEach(g => { if (g.no) no[g.takip] = g.no; else if (g.web === false) disari.add(g.takip); });
     const set = k => new Set(v[k] || []), S = { sorun: set('sorunlu'), gir: set('girilecek'), teslim: set('teslimYap'), kontrol: set('kontrol'), tamam: set('tamam') };
-    const yerel = { sorun: 0, gir: 0, teslim: 0, kontrol: 0, tamam: 0, eslesen: 0, satir: SATIR.size };
+    const yerel = { sorun: 0, gir: 0, teslim: 0, kontrol: 0, tamam: 0, eslesen: 0, satir: SATIR.size, web: [...SATIR.keys()].filter(t => !disari.has(t)).length };
     for (const [t, { satir, e, ac }] of SATIR) {
       satir.querySelectorAll('.ensar-kt').forEach(x => x.remove()); delete satir.dataset.ensarG;
       const n = no[t]; if (!n || !satir.isConnected) continue;

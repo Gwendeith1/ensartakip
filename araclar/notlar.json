@@ -1,6 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Kargo eşleştirme: bitişik ya da ayrı yazılmış adlar da eşleşiyor (ör. siparişte 'Mete Han Yıldırım', kargoda 'METEHAN YILDIRIM')."},
-  {"tip": "duzeltme", "metin": "Soyadında tek harf hatası olan gönderi öneri olarak gelir (ör. 'Ünal Dik' ↔ 'ÜNAL DİL'); kesin sayılmaz, Doğru/Yanlış ile onaylarsın."},
-  {"tip": "duzeltme", "metin": "Aynı müşterinin iki siparişi ve iki gönderisi olduğunda ikisi de eşleşiyor; biri açıkta kalmıyor."},
-  {"tip": "duzeltme", "metin": "DHL raporu sayfalıysa uzantı sayfa başına kayıt sayısını kendisi en büyüğe alıyor; sonraki sayfalardaki gönderiler artık kaçmıyor."}
+  {"tip": "iyilesti", "metin": "Web sitesi siparişi olmayan gönderiler (pazaryeri, toptan vb. başka kanallar) artık kargo eşle listesinde gösterilmiyor; hiçbir web siparişinde adı geçmeyen gönderi başka kanal sayılır."},
+  {"tip": "iyilesti", "metin": "Aras/DHL sayfasındaki Ensar kutusu artık yalnızca web siparişi gönderilerini sayıyor (ör. '44 web siparişi gönderisi · 40 siparişle eşleşti')."}
 ]

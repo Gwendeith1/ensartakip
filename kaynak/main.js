@@ -584,7 +584,10 @@ function kargoOzet() {
     yanlis: L.filter(s => s.dogrulama && !s.dogrulama.dogru).map(s => s.no),
     // okunan bütün gönderiler (son okuma aralığı önce), hangi siparişle eşleştiği
     gonderiler: (() => { const es = {}; eslesen.forEach(s => { es[s.kargo.takip] = s.no; }); const a = (K.okuma.aras || {}).bas || '';
-      return Object.values(K.G).filter(g => !a || g.tarih >= KE.isGunuEkle(a, -3)).sort((x, y) => (y.tarih + y.takip).localeCompare(x.tarih + x.takip)).slice(0, 400).map(g => Object.assign({}, g, { no: es[g.takip] || '' })); })(),
+      // web: siparişle eşleşmiş ya da son 30 günün bir web siparişinde adı geçiyor (ad puanı ≥1); değilse başka kanal (pazaryeri/toptan) → listede gösterilmez
+      const W = Object.values(S).filter(s => s && s.no && (s.son || s.ilk || 0) > simdi - 35 * 86400000);
+      const web = g => !!es[g.takip] || W.some(s => [s.alici, s.musteri, s.hesap, s.faturaAd].some(x => x && KE.adPuan(x, g.alici) >= 1));
+      return Object.values(K.G).filter(g => !a || g.tarih >= KE.isGunuEkle(a, -3)).sort((x, y) => (y.tarih + y.takip).localeCompare(x.tarih + x.takip)).slice(0, 400).map(g => Object.assign({}, g, { no: es[g.takip] || '', web: web(g) })); })(),
     girilecek: eslesen.filter(s => ok(s) && !KARGO_GITTI.test(s.durum || '') && s.etiket !== 'iptal').map(s => s.no),
     teslimYap: eslesen.filter(s => ok(s) && s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || '')).map(s => s.no),
     kontrol: eslesen.filter(s => !ok(s)).map(s => s.no),
@@ -1792,7 +1795,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });

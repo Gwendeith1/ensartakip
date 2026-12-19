@@ -1,34 +1,26 @@
 {
-  "surum": "1.40.1",
-  "programSurum": "1.40.1",
+  "surum": "1.40.2",
+  "programSurum": "1.40.2",
   "tarih": "2026-12-19",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Kargo eşleştirme: bitişik ya da ayrı yazılmış adlar da eşleşiyor (ör. siparişte 'Mete Han Yıldırım', kargoda 'METEHAN YILDIRIM')."
+      "tip": "iyilesti",
+      "metin": "Web sitesi siparişi olmayan gönderiler (pazaryeri, toptan vb. başka kanallar) artık kargo eşle listesinde gösterilmiyor; hiçbir web siparişinde adı geçmeyen gönderi başka kanal sayılır."
     },
     {
-      "tip": "duzeltme",
-      "metin": "Soyadında tek harf hatası olan gönderi öneri olarak gelir (ör. 'Ünal Dik' ↔ 'ÜNAL DİL'); kesin sayılmaz, Doğru/Yanlış ile onaylarsın."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Aynı müşterinin iki siparişi ve iki gönderisi olduğunda ikisi de eşleşiyor; biri açıkta kalmıyor."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "DHL raporu sayfalıysa uzantı sayfa başına kayıt sayısını kendisi en büyüğe alıyor; sonraki sayfalardaki gönderiler artık kaçmıyor."
+      "tip": "iyilesti",
+      "metin": "Aras/DHL sayfasındaki Ensar kutusu artık yalnızca web siparişi gönderilerini sayıyor (ör. '44 web siparişi gönderisi · 40 siparişle eşleşti')."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.40.1.ensar",
-    "sha256": "fcf356c197a770db3f652bb4cd3885279ac811b28f3bbfd3a269cb90d4cae5fb",
-    "boyut": 1224870
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.40.2.ensar",
+    "sha256": "a260fd16c10a972df3f4d2b8f8adf578305b1bba8af4ca84ff2460d019652d4a",
+    "boyut": 1225163
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.40.1.exe",
-    "sha256": "2dde648a55450e6c061584aec9ce1a27fed32cd4b1b098e40a0d62340ea6a044",
-    "boyut": 74779931,
-    "programSurum": "1.40.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.40.2.exe",
+    "sha256": "a8860de0b2ef9833c89e7c178c1c87da80c6c414a79b4225f656ffd353bb2e93",
+    "boyut": 74780937,
+    "programSurum": "1.40.2"
   }
 }

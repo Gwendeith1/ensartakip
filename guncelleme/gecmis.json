@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.40.2",
+    "tarih": "2026-12-19",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Web sitesi siparişi olmayan gönderiler (pazaryeri, toptan vb. başka kanallar) artık kargo eşle listesinde gösterilmiyor; hiçbir web siparişinde adı geçmeyen gönderi başka kanal sayılır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Aras/DHL sayfasındaki Ensar kutusu artık yalnızca web siparişi gönderilerini sayıyor (ör. '44 web siparişi gönderisi · 40 siparişle eşleşti')."
+      }
+    ]
+  },
+  {
     "surum": "1.40.1",
     "tarih": "2026-12-19",
     "notlar": [
