@@ -1,22 +1,26 @@
 {
-  "surum": "1.38.12",
-  "programSurum": "1.38.10",
+  "surum": "1.38.13",
+  "programSurum": "1.38.13",
   "tarih": "2026-12-19",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Logo paneli fiş toplamını okuyamıyordu: Logo arka sekmelerin (Cari Liste, Satış Faturaları…) pencerelerini de görünür gösterdiği için okuyucu önce o büyük listeleri tarıyor, süresi dolunca öndeki fişe hiç sıra gelmiyordu. Artık yalnızca ekranda en önde duran fişe bakılır."
+      "metin": "Kargo eşleştirmesi artık fatura adına da bakıyor: kargo şirket adına gönderildiyse (ör. fatura 'AGT KAFETERYA … LTD. ŞTİ.', Aras'ta 'AGT KAFE RESTAURANT') girilen takip numarası doğru sayılır, 'yanlış numara' uyarısı çıkmaz, sipariş kargoya verilmiş görünür."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Kısaltılmış ya da farklı iş adıyla yazılmış şirket ünvanları da eşleşiyor (ünvanın ilk kelimesi aynı ve ortak bir kelime varsa)."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.12.ensar",
-    "sha256": "e14693caeb9cdc193f0afadda409525fe389822612145a60dc4ce4bf72610291",
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.13.ensar",
+    "sha256": "286d3b1e2d758871e8bc22e0996266f12954f95c54205bd68185e35c0690bbb2",
     "boyut": 1146668
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.10.exe",
-    "sha256": "2c3966a444338239cb718f35034dc08035672e68dd84c491d9efa64205257936",
-    "boyut": 74776231,
-    "programSurum": "1.38.10"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.13.exe",
+    "sha256": "965c7b33015720f60bcd2598c15f7c162cf43de743affc5f6b72792f225c423a",
+    "boyut": 74777912,
+    "programSurum": "1.38.13"
   }
 }

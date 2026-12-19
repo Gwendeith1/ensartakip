@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.38.13",
+    "tarih": "2026-12-19",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Kargo eşleştirmesi artık fatura adına da bakıyor: kargo şirket adına gönderildiyse (ör. fatura 'AGT KAFETERYA … LTD. ŞTİ.', Aras'ta 'AGT KAFE RESTAURANT') girilen takip numarası doğru sayılır, 'yanlış numara' uyarısı çıkmaz, sipariş kargoya verilmiş görünür."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kısaltılmış ya da farklı iş adıyla yazılmış şirket ünvanları da eşleşiyor (ünvanın ilk kelimesi aynı ve ortak bir kelime varsa)."
+      }
+    ]
+  },
+  {
     "surum": "1.38.12",
     "tarih": "2026-12-19",
     "notlar": [

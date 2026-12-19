@@ -46,3 +46,15 @@ console.log('ad testleri tamam');
   if (/6096000000001/.test(JSON.stringify(KE.esle(S4, G3, sm)))) { console.log('HATA fatura adı olmadan da eşleşti (test geçersiz)'); process.exit(1); }
   console.log('fatura adı testi tamam');
 }
+// şirket ünvanı kısaltılmış/farklı iş adıyla (1.38.13): ilk ayırt edici kelime + önek
+{
+  const t = [
+    ['AGT KAFETERYA VE GIDA İŞLETMECİLİĞİ TİCARET LİMİTED ŞİRKETİ', 'AGT KAFE RESTAURANT', 3],
+    ['ARF GAYRİMENKUL YATIRIM A.Ş.', 'ARF GAYRİMENKUL', 3],
+    ['ÖZ YAPI LTD ŞTİ', 'ÖZDEMİR AHMET', 0],
+    ['Ali İzci', 'AGT KAFE RESTAURANT', 0],
+    ['tahsin özden', 'TAHSİN ÖZCAN', 0],
+  ];
+  for (const [a, b, p] of t) if (KE.adPuan(a, b) !== p) { console.log('HATA şirket adı', a, b, KE.adPuan(a, b), '≠', p); process.exit(1); }
+  console.log('şirket ünvanı testi tamam');
+}

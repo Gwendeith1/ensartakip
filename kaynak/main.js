@@ -1349,7 +1349,7 @@ function uyariKapat(s) {
 }
 function uyariTemizle(s) {
   let d = false;
-  if (s.takipUyari && (s.uyariKapat === s.takipUyari.takip || (s.hesap && KE.adPuan(s.hesap, s.takipUyari.alici) > 0) || (s.takipGirili && s.takipGirili !== s.takipUyari.takip) || (s.kargo && s.kargo.takip !== s.takipUyari.takip && (s.kargo.teslim || s.kargo.onay) && /teslim|tamamlan/i.test(s.durum || '')))) { delete s.takipUyari; d = true; }
+  if (s.takipUyari && (s.uyariKapat === s.takipUyari.takip || (s.hesap && KE.adPuan(s.hesap, s.takipUyari.alici) > 0) || (s.faturaAd && KE.adPuan(s.faturaAd, s.takipUyari.alici) > 0) || (s.takipGirili && s.takipGirili !== s.takipUyari.takip) || (s.kargo && s.kargo.takip !== s.takipUyari.takip && (s.kargo.teslim || s.kargo.onay) && /teslim|tamamlan/i.test(s.durum || '')))) { delete s.takipUyari; d = true; }
   if (s.kargo && s.kargo.sorun && s.sorunKapat === s.kargo.takip + '|' + s.kargo.sorun) { s.kargo.sorun = ''; d = true; }
   return d;
 }
@@ -1367,7 +1367,7 @@ function kargoUygula(ic) {
       if (girili || /dhl/i.test(s.firmaGirili || '')) s.dogrulama = tahmin === s.takipGirili ? { dogru: true, z: simdi } : { dogru: false, tahmin, gercek: s.takipGirili, z: simdi };
     }
     // girilen numara bu siparişin alıcısına mı ait? (yanlış yapıştırma): ad hiç tutmuyorsa uyar, öğrenmeye katma
-    const yanlisNo = girili && KE.adPuan(s.alici || s.musteri, girili.alici) === 0 && KE.adPuan(s.musteri, girili.alici) === 0 && KE.adPuan(s.hesap, girili.alici) === 0;
+    const yanlisNo = girili && KE.adPuan(s.alici || s.musteri, girili.alici) === 0 && KE.adPuan(s.musteri, girili.alici) === 0 && KE.adPuan(s.hesap, girili.alici) === 0 && KE.adPuan(s.faturaAd, girili.alici) === 0;
     if (yanlisNo && s.uyariKapat !== s.takipGirili) { const sahip = Object.values(S).find(o => o && o !== s && ((o.takipGirili === s.takipGirili && !o.takipUyari) || (o.kargo && o.kargo.takip === s.takipGirili && o.kargo.onay && o.no !== s.no)));
       s.takipUyari = { takip: s.takipGirili, alici: girili.alici, tarih: girili.tarih, firma: girili.firma, z: (s.takipUyari && s.takipUyari.z) || simdi, sahip: sahip ? sahip.no : '' }; }
     else if (s.takipUyari) delete s.takipUyari;

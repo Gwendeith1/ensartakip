@@ -1,3 +1,4 @@
 [
-  {"tip": "duzeltme", "metin": "Logo paneli fiş toplamını okuyamıyordu: Logo arka sekmelerin (Cari Liste, Satış Faturaları…) pencerelerini de görünür gösterdiği için okuyucu önce o büyük listeleri tarıyor, süresi dolunca öndeki fişe hiç sıra gelmiyordu. Artık yalnızca ekranda en önde duran fişe bakılır."}
+  {"tip": "duzeltme", "metin": "Kargo eşleştirmesi artık fatura adına da bakıyor: kargo şirket adına gönderildiyse (ör. fatura 'AGT KAFETERYA … LTD. ŞTİ.', Aras'ta 'AGT KAFE RESTAURANT') girilen takip numarası doğru sayılır, 'yanlış numara' uyarısı çıkmaz, sipariş kargoya verilmiş görünür."},
+  {"tip": "iyilesti", "metin": "Kısaltılmış ya da farklı iş adıyla yazılmış şirket ünvanları da eşleşiyor (ünvanın ilk kelimesi aynı ve ortak bir kelime varsa)."}
 ]

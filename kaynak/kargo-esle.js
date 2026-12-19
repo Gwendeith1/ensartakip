@@ -56,8 +56,18 @@ function adPuan(a, b) {
 }
 // iki kelimelik kişi adında genel kelime soyad olabilir ("Fahreddin Şan": san ≠ sanayi): o zaman kelimeyi atma
 const kelimelerAd = t => { const k = kelimeler(t); if (k.length !== 1) return k; const h = norm(t).split(' ').filter(x => x.length >= 2); return h.length === 2 ? h : k; };
+// şirket ünvanı: kargo firması ünvanı kısaltıp başka iş adıyla yazabiliyor ("AGT KAFETERYA ... LTD ŞTİ" → "AGT KAFE RESTAURANT")
+const SIRKET = /(^| )(ltd|sti|limited|sirketi|a s|anonim|ticaret|tic|san|sanayi)( |$)/;
+const onekAyni = (x, y) => { const k = x.length <= y.length ? x : y, u = k === x ? y : x; return k.length >= 4 && u.startsWith(k); };
+function sirketPuan(a, b) {
+  if (!SIRKET.test(norm(a)) && !SIRKET.test(norm(b))) return 0;
+  const A = kelimeler(a), B = kelimeler(b);
+  if (!A.length || !B.length || A[0].length < 3 || !ayniKelime(A[0], B[0])) return 0; // ünvanın ilk ayırt edici kelimesi aynı olmalı
+  const ek = A.slice(1).some(x => B.slice(1).some(y => ayniKelime(x, y) || onekAyni(x, y)));
+  return ek ? 3 : 2;
+}
 function adPuan0(a, b) {
-  const p = adPuan1(kelimeler(a), kelimeler(b));
+  const p = Math.max(adPuan1(kelimeler(a), kelimeler(b)), sirketPuan(a, b));
   if (p >= 3) return p;
   const A = kelimelerAd(a), B = kelimelerAd(b);
   return A.length === kelimeler(a).length && B.length === kelimeler(b).length ? p : Math.max(p, adPuan1(A, B));
