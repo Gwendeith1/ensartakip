@@ -1,5 +1,5 @@
 {
-  "surum": "1.39.0",
+  "surum": "1.39.1",
   "programSurum": "1.38.13",
   "tarih": "2026-12-19",
   "notlar": [
@@ -17,9 +17,9 @@
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.39.0.ensar",
-    "sha256": "53a015f2dc9c018966a9ee6f690aed67c6b6d7983fbd37722b59c2ca1d6dd01f",
-    "boyut": 1187734
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.39.1.ensar",
+    "sha256": "7fb23d067e6130105b89ba867b78acf783034ac45b70c16b521312a7a2089a8d",
+    "boyut": 1196852
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.13.exe",

@@ -14,17 +14,17 @@ module.exports = (win, app) => {
       await js(`document.querySelector('.sp-satir[data-no="23209"] [data-belge]').click()`); await bekle(900);
       fs.writeFileSync('/tmp/belge1.png', (await win.webContents.capturePage()).toPNG());
       const sonuc = {};
-      for (const t of ['adres', 'kargo', 'odeme', 'mailorder', 'haftalik', 'serbest']) {
+      for (const t of ['kargo', 'odeme', 'mailorder', 'haftalik', 'serbest']) {
         await js(`document.querySelector('[data-bt="${t}"]').click()`); await bekle(700);
-        sonuc[t] = await js(`(()=>{const d=document.getElementById('belgeOn').contentDocument; return d.querySelector('h1').innerText+' | '+d.body.innerText.length})()`);
+        sonuc[t] = await js(`(()=>{const d=document.getElementById('belgeOn').contentDocument; return (d.querySelector('h1')||{innerText:'(başlıksız)'}).innerText+' | '+d.body.innerText.length})()`);
         fs.writeFileSync('/tmp/belge-' + t + '.html', await js(`ensarBelge.html()`)); await js(`window.ensar.pdfKaydet({html:ensarBelge.html(), ad:'b-${t}.pdf', alt:'Ensar Makina San. ve Tic. Ltd. Şti.'})`);
       }
       await js(`document.querySelector('[data-bt="siparis"]').click()`); await bekle(500);
       fs.writeFileSync('/tmp/belge-siparis.html', await js(`ensarBelge.html()`));
       await js(`document.querySelector('[data-bk="ucret"]').click()`); await bekle(500);
       sonuc.ucretsiz = await js(`!/₺/.test(ensarBelge.html())`);
-      await js(`document.querySelector('[data-bt="adres"]').click()`); await bekle(400);
-      await js(`(()=>{const t=document.querySelector('[data-bf="yeniAdres"]'); t.value='Yeni Mah. Yeni Cad. No:9'; t.dispatchEvent(new Event('input',{bubbles:true}));})()`); await bekle(600);
+      await js(`document.querySelector('[data-bt="kargo"]').click()`); await bekle(400);
+      await js(`(()=>{const t=document.querySelector('[data-bf="adres"]'); t.value='Yeni Mah. Yeni Cad. No:9'; t.dispatchEvent(new Event('input',{bubbles:true}));})()`); await bekle(600);
       fs.writeFileSync('/tmp/belge2.png', (await win.webContents.capturePage()).toPNG());
       sonuc.pdf = await js(`window.ensar.pdfKaydet({html:ensarBelge.html(), ad:'test-belge.pdf', alt:'x'})`);
       console.log('SONUC ' + JSON.stringify(sonuc));
