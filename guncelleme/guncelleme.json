@@ -1,25 +1,33 @@
 {
-  "surum": "1.39.3",
+  "surum": "1.40.0",
   "programSurum": "1.38.13",
   "tarih": "2026-12-19",
   "notlar": [
     {
+      "tip": "iyilesti",
+      "metin": "Ödeme durumu belgesinde 'Ödenecek tutar' ve IBAN en üstte, büyük ve belirgin; ödeme alındıysa yeşil 'Ödemeniz alındı' kutusu. Durum başlığın yanında küçük rozet."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Telefon · WhatsApp görünümü kart gibi: üstte koyu şerit (belge adı ve tarih), yuvarlak köşeler, telefonda daha iri yazı."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Sipariş formunda toplamlar sarı kutuda; güncellenmiş siparişte önceki tutar ve fark (müşteri ödeyecek / iade) ayrı satırda renkli."
+    },
+    {
       "tip": "yeni",
-      "metin": "Belgelerde 'Telefon · WhatsApp' görünümü: A4 değil, telefonda rahat okunan dar ve uzunluğu içeriğe göre değişen bir resim. 'Resmi kopyala' ile panoya alıp WhatsApp'ta Ctrl+V ile yapıştırabilir ya da 'Resim kaydet' ile PNG olarak kaydedebilirsin."
+      "metin": "Kargo etiketinde 'A6 etiket boyutu' seçeneği (105 × 148 mm): Yazdır ile A6 kâğıda/etiket yazıcısına basılır."
     },
     {
       "tip": "iyilesti",
-      "metin": "Kargo etiketinde Aras ve DHL logoları kullanılıyor (firmanın kendi renginde şerit)."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Belge tasarımları güzelleştirildi: daha belirgin başlık, sarı işaretli bölüm başlıkları, satırları ayrılan tablolar."
+      "metin": "Mail order formunda çekilecek tutar vurgulu, haftalık raporda özet kutuları tek sırada."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.39.3.ensar",
-    "sha256": "edf402849f571e86340a9796a4bb8008e5855536ff08f7a14730d78a586beaf2",
-    "boyut": 1218377
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.40.0.ensar",
+    "sha256": "e8d19cdd4f620355e56a8a7e859993533006c79d4c1ae38e2f257c7c4f8c0f79",
+    "boyut": 1223522
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.13.exe",

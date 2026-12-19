@@ -1,5 +1,31 @@
 [
   {
+    "surum": "1.40.0",
+    "tarih": "2026-12-19",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Ödeme durumu belgesinde 'Ödenecek tutar' ve IBAN en üstte, büyük ve belirgin; ödeme alındıysa yeşil 'Ödemeniz alındı' kutusu. Durum başlığın yanında küçük rozet."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Telefon · WhatsApp görünümü kart gibi: üstte koyu şerit (belge adı ve tarih), yuvarlak köşeler, telefonda daha iri yazı."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Sipariş formunda toplamlar sarı kutuda; güncellenmiş siparişte önceki tutar ve fark (müşteri ödeyecek / iade) ayrı satırda renkli."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Kargo etiketinde 'A6 etiket boyutu' seçeneği (105 × 148 mm): Yazdır ile A6 kâğıda/etiket yazıcısına basılır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Mail order formunda çekilecek tutar vurgulu, haftalık raporda özet kutuları tek sırada."
+      }
+    ]
+  },
+  {
     "surum": "1.39.3",
     "tarih": "2026-12-19",
     "notlar": [
