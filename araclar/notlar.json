@@ -1,4 +1,4 @@
 [
-  {"tip": "iyilesti", "metin": "Kargo eşleştirmesi artık siparişin teslimat adına, ardından fatura adına (firma ünvanı) da bakar. Kargo şirket adıyla çıkmışsa (ör. 'AGT KAFETERYA… LTD ŞTİ') sipariş yine eşleşir."},
-  {"tip": "iyilesti", "metin": "IdeaSoft API taramasında siparişlerin teslimat adı, ili ve fatura adı da programa işlenir; sayfası hiç açılmamış siparişler de böylece eşleşebilir. Yeni ad öğrenilince eşleştirme kendiliğinden yenilenir."}
+  {"tip": "duzeltme", "metin": "Logo Cari Kart: 'Vergi No' alanı okunamadığı için TC düzeltmesi uyarıyı kaldırmıyordu. Artık o siparişin TC'si Tck No alanında görülüp kaydedilince uyarı kalkar."},
+  {"tip": "iyilesti", "metin": "Logo paneli 'fiş tablosu görünmüyor' derse, Logo'daki fiş ekranının yapısı günlüğe (Raporlar\\logo-izle.log) yazılır; fiş toplamı okuması buna göre düzeltilecek."}
 ]

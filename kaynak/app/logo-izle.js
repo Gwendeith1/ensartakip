@@ -260,8 +260,20 @@ function cariAlanlar(ogeler) {
 }
 // Kanca: main her Logo başlık değişiminde ve 2 sn'de bir çağırır. api: {siparisler, isaretle, oku, log, bildir}. Logo'ya YAZMAZ.
 const KC = { cariOnce: false, bilgiOnce: false, okuyor: 0, sonOku: 0, iyi: null, log: 0 };
+function logParca(api, bas, metin) { const t = String(metin || ''); for (let i = 0; i < t.length && i < 24000; i += 1300) api.log(bas + (i ? ' (devam)' : '') + ': ' + t.slice(i, i + 1300)); }
 function kanca(api, w, z) {
   const bas = (w || []).map(t => String(t).trim());
+  // fiş tablosu teşhisi: Logo açıkken 20 sn'de bir dene; bulunamazsa yapıyı günlüğe yaz (oturumda en çok 2 kez), bulununca sütunları yaz ve dur
+  if (!KC.taniBitti && bas.some(t => /Logo Asistan/i.test(t)) && !KC.taniOkuyor && z - (KC.taniZ || 0) > 20000) {
+    KC.taniZ = z; KC.taniOkuyor = true;
+    api.oku('oku', v => {
+      if (!v || v.hata) { KC.taniOkuyor = false; return; }
+      if (!v.yok) { KC.taniOkuyor = false; KC.taniBitti = true; api.log('fiş tablosu bulundu · sütunlar: ' + (v.sutun || []).join(' | ') + ' · ilk: ' + String((v.satir || [])[0] || '').slice(0, 200)); return; }
+      if (!(v.s >= 2)) { KC.taniOkuyor = false; return; } // eski okuyucu 'tani' bilmez: program yeniden açılınca
+      if ((KC.taniSay = (KC.taniSay || 0) + 1) > 2) { KC.taniOkuyor = false; KC.taniBitti = true; return; }
+      api.oku('tani', t => { KC.taniOkuyor = false; logParca(api, 'fiş teşhis #' + KC.taniSay, JSON.stringify(t)); });
+    });
+  }
   const cariAcik = bas.some(t => /^Cari Kart\b/i.test(t));
   const bilgi = bas.some(t => /^B[İI]LG[İI]$/i.test(t));
   const S = api.siparisler();
@@ -291,7 +303,9 @@ function kanca(api, w, z) {
       + (KC.log <= 2 ? ' · ' + (v.ogeler || []).slice(0, 60).map(o => o[0] + ':' + String(o[1]).slice(0, 20) + '=' + String(o[2]).slice(0, 20)).join(' | ') : ''));
     const s = a.tck && a.tck.length === 11 ? bekleyen.find(x => x.vergiNo === a.tck) : null;
     // doğru: bu siparişin 11 haneli numarası Tck No'da, Vergi No boş (ya da başka bir şey değil aynı numara değil)
-    KC.iyi = s && a.vergiNo !== null && a.vergiNo !== a.tck && !a.vergiNo ? { no: s.no, tck: a.tck, z: Date.now() } : null;
+    if (a.vergiNo === null && !KC.vergiTani) { KC.vergiTani = 1; logParca(api, 'cari teşhis (Vergi No etiketi yok)', JSON.stringify((v.ogeler || []).filter(o => /vergi|tck|tc /i.test(String(o[1]) + ' ' + String(o[2])) || o[0] !== 41).slice(0, 120))); }
+    // Vergi No etiketi okunamıyorsa (Logo'da görünmüyor) yalnız Tck No'ya bakılır; okunabiliyorsa boş olmalı
+    KC.iyi = s && (a.vergiNo === null || (!a.vergiNo && a.vergiNo !== a.tck)) ? { no: s.no, tck: a.tck, z: Date.now() } : null;
   });
 }
 

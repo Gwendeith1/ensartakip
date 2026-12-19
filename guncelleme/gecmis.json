@@ -1,5 +1,19 @@
 [
   {
+    "surum": "1.38.11",
+    "tarih": "2026-12-19",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo Cari Kart: 'Vergi No' alanı okunamadığı için TC düzeltmesi uyarıyı kaldırmıyordu. Artık o siparişin TC'si Tck No alanında görülüp kaydedilince uyarı kalkar."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Logo paneli 'fiş tablosu görünmüyor' derse, Logo'daki fiş ekranının yapısı günlüğe (Raporlar\\logo-izle.log) yazılır; fiş toplamı okuması buna göre düzeltilecek."
+      }
+    ]
+  },
+  {
     "surum": "1.38.10",
     "tarih": "2026-12-18",
     "notlar": [

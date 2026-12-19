@@ -1,21 +1,21 @@
 {
-  "surum": "1.38.10",
+  "surum": "1.38.11",
   "programSurum": "1.38.10",
-  "tarih": "2026-12-18",
+  "tarih": "2026-12-19",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Kargo eşleştirmesi artık siparişin teslimat adına, ardından fatura adına (firma ünvanı) da bakar. Kargo şirket adıyla çıkmışsa (ör. 'AGT KAFETERYA… LTD ŞTİ') sipariş yine eşleşir."
+      "tip": "duzeltme",
+      "metin": "Logo Cari Kart: 'Vergi No' alanı okunamadığı için TC düzeltmesi uyarıyı kaldırmıyordu. Artık o siparişin TC'si Tck No alanında görülüp kaydedilince uyarı kalkar."
     },
     {
       "tip": "iyilesti",
-      "metin": "IdeaSoft API taramasında siparişlerin teslimat adı, ili ve fatura adı da programa işlenir; sayfası hiç açılmamış siparişler de böylece eşleşebilir. Yeni ad öğrenilince eşleştirme kendiliğinden yenilenir."
+      "metin": "Logo paneli 'fiş tablosu görünmüyor' derse, Logo'daki fiş ekranının yapısı günlüğe (Raporlar\\logo-izle.log) yazılır; fiş toplamı okuması buna göre düzeltilecek."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.10.ensar",
-    "sha256": "4bc49c3615686533aa1f65c5dca0bf94fa71a9440b05bf0c0b0fda8dda4ba8c6",
-    "boyut": 1140313
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.11.ensar",
+    "sha256": "d30ffd8ed54c4d4bb914053ff2f66ab74182623c3d03946c86e7435cea951bb5",
+    "boyut": 1145496
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.10.exe",

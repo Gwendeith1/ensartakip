@@ -102,6 +102,45 @@ public static class LogoFis {
       if (ca != null) Topla(ca, d + 1);
     }
   }
+  // Teşhis: görünen tüm alt pencereler (sınıf, boyut) + bulunan tüm tablolar (sütun + ilk satır) + en büyük pencerenin ilk öğeleri. Yalnızca OKUR.
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  public static string Tani() {
+    saat = System.Diagnostics.Stopwatch.StartNew(); dugum = 0;
+    IntPtr ana = IntPtr.Zero;
+    EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; var s = new StringBuilder(512); InternalGetWindowText(h, s, 512); if (s.ToString().Contains("Logo Asistan")) { ana = h; return false; } return true; }, IntPtr.Zero);
+    if (ana == IntPtr.Zero) return "{\"tani\":true,\"hata\":\"Logo yok\"}";
+    var pen = new List<KeyValuePair<long, IntPtr>>(); var sb = new StringBuilder("{\"tani\":true,\"pencereler\":[");
+    int i = 0;
+    EnumChildWindows(ana, (h, l) => { if (!IsWindowVisible(h)) return true; RECT r; GetWindowRect(h, out r); long w = r.R - r.L, y = r.B - r.T; if (w < 200 || y < 40) return true;
+      var c = new StringBuilder(128); GetClassName(h, c, 128); pen.Add(new KeyValuePair<long, IntPtr>(w * y, h));
+      if (i++ < 60) { if (i > 1) sb.Append(","); sb.Append("\"" + J(c.ToString().Replace("WindowsForms10.", "WF.")) + " " + w + "x" + y + "\""); } return true; }, IntPtr.Zero);
+    sb.Append("],\"tablolar\":[");
+    pen.Sort((p, q) => p.Key.CompareTo(q.Key)); int tn = 0; var gor = new HashSet<string>();
+    foreach (var kv in pen) {
+      if (saat.ElapsedMilliseconds > 8000) break;
+      foreach (var t in PencereOku(kv.Value)) {
+        string ilk = t.satir.Count > 0 ? t.satir[0] : ""; string anahtar = string.Join("|", t.sutun) + "#" + ilk; if (gor.Contains(anahtar)) continue; gor.Add(anahtar);
+        if (tn++ > 0) sb.Append(","); if (tn > 12) break;
+        sb.Append("{\"satirSay\":" + t.satir.Count + ",\"sutun\":\"" + J(string.Join("|", t.sutun)) + "\",\"ilk\":\"" + J(ilk.Length > 300 ? ilk.Substring(0, 300) : ilk) + "\"}");
+      }
+    }
+    sb.Append("],\"ogeler\":[");
+    // en büyük görünür pencerede ilk 150 öğe: rol:ad=değer (tablo neden tanınmadı)
+    if (pen.Count > 0) { ogeler = new StringBuilder(); ogeSay = 0; object o; try { if (AccessibleObjectFromWindow(pen[pen.Count - 1].Value, 0xFFFFFFFC, ref G, out o) == 0 && o is IAccessible) TaniTopla((IAccessible)o, 0); } catch { } sb.Append(ogeler.ToString()); }
+    sb.Append("],\"ms\":" + saat.ElapsedMilliseconds + "}");
+    return sb.ToString();
+  }
+  static void TaniTopla(IAccessible a, int d) {
+    if (a == null || d > 12 || ogeSay > 150 || saat.ElapsedMilliseconds > 12000) return;
+    foreach (object c in Cocuklar(a, 60)) {
+      IAccessible ca = c as IAccessible; object id = ca != null ? (object)0 : c; IAccessible k = ca ?? a;
+      int rol = Rol(k, id), st = Durum(k, id); string ad = Ad(k, id), dg = Deger(k, id);
+      if (ogeSay > 0) ogeler.Append(",");
+      ogeler.Append("\"" + d + ":" + rol + ((st & 0x8000) != 0 ? "g" : "") + ":" + J(ad.Length > 40 ? ad.Substring(0, 40) : ad) + "=" + J(dg.Length > 60 ? dg.Substring(0, 60) : dg) + "\""); ogeSay++;
+      if (ca != null) TaniTopla(ca, d + 1);
+      if (ogeSay > 150) return;
+    }
+  }
   public static string Cari() {
     saat = System.Diagnostics.Stopwatch.StartNew(); dugum = 0; ogeler = new StringBuilder(); ogeSay = 0;
     IntPtr pen = IntPtr.Zero;
@@ -129,7 +168,7 @@ public static class LogoFis {
       }
     }
     var sb = new StringBuilder();
-    sb.Append("{\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\"");
+    sb.Append("{\"s\":2,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\"");
     if (bulunan != null) {
       sb.Append(",\"sutun\":[");
       for (int i = 0; i < bulunan.sutun.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.sutun[i]) + "\""); }
@@ -147,6 +186,7 @@ try { Add-Type -TypeDefinition $kod -ReferencedAssemblies 'Accessibility' } catc
 while ($true) {
   $l = [Console]::In.ReadLine()
   if ($l -eq $null) { exit }
+  if ($l.Trim() -eq 'tani') { $s = '{"tani":true,"hata":"tani"}'; try { $s = [LogoFis]::Tani() } catch { $s = '{"tani":true,"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
   if ($l.Trim() -eq 'cari') { $s = '{"hata":"cari"}'; try { $s = [LogoFis]::Cari() } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
   if ($l.Trim() -eq 'oku') { $s = '{"hata":"okuma"}'; try { $s = [LogoFis]::Oku() } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush() }
 }
