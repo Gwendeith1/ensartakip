@@ -1,21 +1,25 @@
 {
-  "surum": "1.38.13",
+  "surum": "1.39.0",
   "programSurum": "1.38.13",
   "tarih": "2026-12-19",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Kargo eşleştirmesi artık fatura adına da bakıyor: kargo şirket adına gönderildiyse (ör. fatura 'AGT KAFETERYA … LTD. ŞTİ.', Aras'ta 'AGT KAFE RESTAURANT') girilen takip numarası doğru sayılır, 'yanlış numara' uyarısı çıkmaz, sipariş kargoya verilmiş görünür."
+      "tip": "yeni",
+      "metin": "Belge / çıktı: sol menüde, Siparişler > Araçlar'da ve her siparişin 🖨 düğmesinde. Sipariş formu (güncellenmiş sipariş, proforma, teklif), adres değişikliği, kargo etiketi, ödeme/havale durumu, mail order formu, haftalık rapor ve antetli yazı; kurumsal A4 PDF."
     },
     {
-      "tip": "iyilesti",
-      "metin": "Kısaltılmış ya da farklı iş adıyla yazılmış şirket ünvanları da eşleşiyor (ünvanın ilk kelimesi aynı ve ortak bir kelime varsa)."
+      "tip": "yeni",
+      "metin": "Sipariş numarasını yazınca müşteri, adres, fatura, ürünler ve tutarlar kendiliğinden dolar; her alan düzenlenebilir, sağda canlı önizleme. 'Ücret bilgisi' kapatılınca fiyatlar belgeden çıkar."
+    },
+    {
+      "tip": "yeni",
+      "metin": "'Firma bilgileri ve logo' ile bir kez firma adresi, telefonu ve EnsarShop/Ensar Makina logosu seçilir; tüm belgelerde kullanılır. Havaleler listesinde 🖨 ile ödeme durumu belgesi alınır."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.13.ensar",
-    "sha256": "286d3b1e2d758871e8bc22e0996266f12954f95c54205bd68185e35c0690bbb2",
-    "boyut": 1146668
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.39.0.ensar",
+    "sha256": "53a015f2dc9c018966a9ee6f690aed67c6b6d7983fbd37722b59c2ca1d6dd01f",
+    "boyut": 1187734
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.13.exe",

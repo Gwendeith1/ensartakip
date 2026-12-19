@@ -1,4 +1,5 @@
 [
-  {"tip": "duzeltme", "metin": "Kargo eşleştirmesi artık fatura adına da bakıyor: kargo şirket adına gönderildiyse (ör. fatura 'AGT KAFETERYA … LTD. ŞTİ.', Aras'ta 'AGT KAFE RESTAURANT') girilen takip numarası doğru sayılır, 'yanlış numara' uyarısı çıkmaz, sipariş kargoya verilmiş görünür."},
-  {"tip": "iyilesti", "metin": "Kısaltılmış ya da farklı iş adıyla yazılmış şirket ünvanları da eşleşiyor (ünvanın ilk kelimesi aynı ve ortak bir kelime varsa)."}
+  {"tip": "yeni", "metin": "Belge / çıktı: sol menüde, Siparişler > Araçlar'da ve her siparişin 🖨 düğmesinde. Sipariş formu (güncellenmiş sipariş, proforma, teklif), adres değişikliği, kargo etiketi, ödeme/havale durumu, mail order formu, haftalık rapor ve antetli yazı; kurumsal A4 PDF."},
+  {"tip": "yeni", "metin": "Sipariş numarasını yazınca müşteri, adres, fatura, ürünler ve tutarlar kendiliğinden dolar; her alan düzenlenebilir, sağda canlı önizleme. 'Ücret bilgisi' kapatılınca fiyatlar belgeden çıkar."},
+  {"tip": "yeni", "metin": "'Firma bilgileri ve logo' ile bir kez firma adresi, telefonu ve EnsarShop/Ensar Makina logosu seçilir; tüm belgelerde kullanılır. Havaleler listesinde 🖨 ile ödeme durumu belgesi alınır."}
 ]
