@@ -1,5 +1,15 @@
 [
   {
+    "surum": "1.38.12",
+    "tarih": "2026-12-19",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo paneli fiş toplamını okuyamıyordu: Logo arka sekmelerin (Cari Liste, Satış Faturaları…) pencerelerini de görünür gösterdiği için okuyucu önce o büyük listeleri tarıyor, süresi dolunca öndeki fişe hiç sıra gelmiyordu. Artık yalnızca ekranda en önde duran fişe bakılır."
+      }
+    ]
+  },
+  {
     "surum": "1.38.11",
     "tarih": "2026-12-19",
     "notlar": [

@@ -1,21 +1,17 @@
 {
-  "surum": "1.38.11",
+  "surum": "1.38.12",
   "programSurum": "1.38.10",
   "tarih": "2026-12-19",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Logo Cari Kart: 'Vergi No' alanı okunamadığı için TC düzeltmesi uyarıyı kaldırmıyordu. Artık o siparişin TC'si Tck No alanında görülüp kaydedilince uyarı kalkar."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Logo paneli 'fiş tablosu görünmüyor' derse, Logo'daki fiş ekranının yapısı günlüğe (Raporlar\\logo-izle.log) yazılır; fiş toplamı okuması buna göre düzeltilecek."
+      "metin": "Logo paneli fiş toplamını okuyamıyordu: Logo arka sekmelerin (Cari Liste, Satış Faturaları…) pencerelerini de görünür gösterdiği için okuyucu önce o büyük listeleri tarıyor, süresi dolunca öndeki fişe hiç sıra gelmiyordu. Artık yalnızca ekranda en önde duran fişe bakılır."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.11.ensar",
-    "sha256": "d30ffd8ed54c4d4bb914053ff2f66ab74182623c3d03946c86e7435cea951bb5",
-    "boyut": 1145496
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.38.12.ensar",
+    "sha256": "e14693caeb9cdc193f0afadda409525fe389822612145a60dc4ce4bf72610291",
+    "boyut": 1146668
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.10.exe",

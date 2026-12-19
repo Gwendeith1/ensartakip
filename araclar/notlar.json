@@ -1,4 +1,3 @@
 [
-  {"tip": "duzeltme", "metin": "Logo Cari Kart: 'Vergi No' alanı okunamadığı için TC düzeltmesi uyarıyı kaldırmıyordu. Artık o siparişin TC'si Tck No alanında görülüp kaydedilince uyarı kalkar."},
-  {"tip": "iyilesti", "metin": "Logo paneli 'fiş tablosu görünmüyor' derse, Logo'daki fiş ekranının yapısı günlüğe (Raporlar\\logo-izle.log) yazılır; fiş toplamı okuması buna göre düzeltilecek."}
+  {"tip": "duzeltme", "metin": "Logo paneli fiş toplamını okuyamıyordu: Logo arka sekmelerin (Cari Liste, Satış Faturaları…) pencerelerini de görünür gösterdiği için okuyucu önce o büyük listeleri tarıyor, süresi dolunca öndeki fişe hiç sıra gelmiyordu. Artık yalnızca ekranda en önde duran fişe bakılır."}
 ]

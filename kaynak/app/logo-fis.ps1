@@ -21,6 +21,16 @@ public static class LogoFis {
   [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; public POINT(int x, int y) { X = x; Y = y; } }
+  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] static extern bool IsChild(IntPtr ust, IntPtr alt);
+  // Logo'da arka sekmelerin pencereleri de "görünür" sayılıyor: gerçekten EN ÖNDE mi? (penceredeki birkaç noktada en üstteki pencere bu ya da çocuğu)
+  static readonly double[][] NOKTA = { new[] { .1, .5 }, new[] { .3, .5 }, new[] { .5, .5 }, new[] { .2, .2 }, new[] { .4, .8 }, new[] { .15, .85 } };
+  static bool Onde(IntPtr h) {
+    RECT r; if (!GetWindowRect(h, out r)) return false; int w = r.R - r.L, y = r.B - r.T;
+    foreach (var n in NOKTA) { IntPtr hit = WindowFromPoint(new POINT(r.L + (int)(w * n[0]), r.T + (int)(y * n[1]))); if (hit == h || IsChild(h, hit)) return true; }
+    return false;
+  }
   [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h, uint id, ref Guid g, [MarshalAs(UnmanagedType.IUnknown)] out object o);
   [DllImport("oleacc.dll")] static extern int AccessibleChildren(IAccessible p, int start, int n, [Out] object[] arr, out int got);
 
@@ -75,7 +85,7 @@ public static class LogoFis {
     string s = string.Join("|", t.sutun).ToUpperInvariant();
     return s.Contains("TOPLAM TUTAR") && (s.Contains("BİRİM FİYAT") || s.Contains("BIRIM FIYAT") || s.Contains("NET FİYAT") || s.Contains("NET FIYAT"));
   }
-  static IntPtr hatirla = IntPtr.Zero;
+  static IntPtr hatirla = IntPtr.Zero; static int onSay = -1, arkaSay = -1;
   static Guid G = new Guid("618736E0-3C3D-11CF-810C-00AA00389B71");
   static List<Tablo> PencereOku(IntPtr h) {
     tablolar = new List<Tablo>();
@@ -112,8 +122,8 @@ public static class LogoFis {
     var pen = new List<KeyValuePair<long, IntPtr>>(); var sb = new StringBuilder("{\"tani\":true,\"pencereler\":[");
     int i = 0;
     EnumChildWindows(ana, (h, l) => { if (!IsWindowVisible(h)) return true; RECT r; GetWindowRect(h, out r); long w = r.R - r.L, y = r.B - r.T; if (w < 200 || y < 40) return true;
-      var c = new StringBuilder(128); GetClassName(h, c, 128); pen.Add(new KeyValuePair<long, IntPtr>(w * y, h));
-      if (i++ < 60) { if (i > 1) sb.Append(","); sb.Append("\"" + J(c.ToString().Replace("WindowsForms10.", "WF.")) + " " + w + "x" + y + "\""); } return true; }, IntPtr.Zero);
+      var c = new StringBuilder(128); GetClassName(h, c, 128); bool on = Onde(h); if (on) pen.Add(new KeyValuePair<long, IntPtr>(w * y, h));
+      if (i++ < 60) { if (i > 1) sb.Append(","); sb.Append("\"" + J(c.ToString().Replace("WindowsForms10.", "WF.")) + " " + w + "x" + y + (on ? " ÖN" : "") + "\""); } return true; }, IntPtr.Zero);
     sb.Append("],\"tablolar\":[");
     pen.Sort((p, q) => p.Key.CompareTo(q.Key)); int tn = 0; var gor = new HashSet<string>();
     foreach (var kv in pen) {
@@ -155,11 +165,13 @@ public static class LogoFis {
     EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; var s = new StringBuilder(512); InternalGetWindowText(h, s, 512); if (s.ToString().Contains("Logo Asistan")) { ana = h; return false; } return true; }, IntPtr.Zero);
     if (ana == IntPtr.Zero) return "{\"hata\":\"Logo Asistan penceresi yok\"}";
     Tablo bulunan = null; string kaynak = "hafiza";
-    if (hatirla != IntPtr.Zero && IsWindow(hatirla) && IsWindowVisible(hatirla)) { foreach (var t in PencereOku(hatirla)) if (FisTablosu(t)) { bulunan = t; break; } }
+    if (hatirla != IntPtr.Zero && IsWindow(hatirla) && IsWindowVisible(hatirla) && Onde(hatirla)) { foreach (var t in PencereOku(hatirla)) if (FisTablosu(t)) { bulunan = t; break; } }
     if (bulunan == null) {
       kaynak = "arama"; hatirla = IntPtr.Zero;
       var aday = new List<KeyValuePair<long, IntPtr>>();
-      EnumChildWindows(ana, (h, l) => { if (!IsWindowVisible(h)) return true; RECT r; GetWindowRect(h, out r); long w = r.R - r.L, y = r.B - r.T; if (w >= 300 && y >= 60) aday.Add(new KeyValuePair<long, IntPtr>(w * y, h)); return true; }, IntPtr.Zero);
+      int arka = 0;
+      EnumChildWindows(ana, (h, l) => { if (!IsWindowVisible(h)) return true; RECT r; GetWindowRect(h, out r); long w = r.R - r.L, y = r.B - r.T; if (w >= 300 && y >= 60) { if (Onde(h)) aday.Add(new KeyValuePair<long, IntPtr>(w * y, h)); else arka++; } return true; }, IntPtr.Zero);
+      onSay = aday.Count; arkaSay = arka;
       aday.Sort((p, q) => p.Key.CompareTo(q.Key)); // küçükten büyüğe: önce tablonun kendi penceresi
       foreach (var kv in aday) {
         if (saat.ElapsedMilliseconds > 5000) break;
@@ -168,7 +180,7 @@ public static class LogoFis {
       }
     }
     var sb = new StringBuilder();
-    sb.Append("{\"s\":2,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\"");
+    sb.Append("{\"s\":3,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\",\"onde\":" + onSay + ",\"arka\":" + arkaSay);
     if (bulunan != null) {
       sb.Append(",\"sutun\":[");
       for (int i = 0; i < bulunan.sutun.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.sutun[i]) + "\""); }
