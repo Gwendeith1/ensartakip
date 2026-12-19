@@ -1,38 +1,34 @@
 {
-  "surum": "1.40.0",
-  "programSurum": "1.38.13",
+  "surum": "1.40.1",
+  "programSurum": "1.40.1",
   "tarih": "2026-12-19",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Ödeme durumu belgesinde 'Ödenecek tutar' ve IBAN en üstte, büyük ve belirgin; ödeme alındıysa yeşil 'Ödemeniz alındı' kutusu. Durum başlığın yanında küçük rozet."
+      "tip": "duzeltme",
+      "metin": "Kargo eşleştirme: bitişik ya da ayrı yazılmış adlar da eşleşiyor (ör. siparişte 'Mete Han Yıldırım', kargoda 'METEHAN YILDIRIM')."
     },
     {
-      "tip": "iyilesti",
-      "metin": "Telefon · WhatsApp görünümü kart gibi: üstte koyu şerit (belge adı ve tarih), yuvarlak köşeler, telefonda daha iri yazı."
+      "tip": "duzeltme",
+      "metin": "Soyadında tek harf hatası olan gönderi öneri olarak gelir (ör. 'Ünal Dik' ↔ 'ÜNAL DİL'); kesin sayılmaz, Doğru/Yanlış ile onaylarsın."
     },
     {
-      "tip": "iyilesti",
-      "metin": "Sipariş formunda toplamlar sarı kutuda; güncellenmiş siparişte önceki tutar ve fark (müşteri ödeyecek / iade) ayrı satırda renkli."
+      "tip": "duzeltme",
+      "metin": "Aynı müşterinin iki siparişi ve iki gönderisi olduğunda ikisi de eşleşiyor; biri açıkta kalmıyor."
     },
     {
-      "tip": "yeni",
-      "metin": "Kargo etiketinde 'A6 etiket boyutu' seçeneği (105 × 148 mm): Yazdır ile A6 kâğıda/etiket yazıcısına basılır."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Mail order formunda çekilecek tutar vurgulu, haftalık raporda özet kutuları tek sırada."
+      "tip": "duzeltme",
+      "metin": "DHL raporu sayfalıysa uzantı sayfa başına kayıt sayısını kendisi en büyüğe alıyor; sonraki sayfalardaki gönderiler artık kaçmıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.40.0.ensar",
-    "sha256": "e8d19cdd4f620355e56a8a7e859993533006c79d4c1ae38e2f257c7c4f8c0f79",
-    "boyut": 1223522
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.40.1.ensar",
+    "sha256": "fcf356c197a770db3f652bb4cd3885279ac811b28f3bbfd3a269cb90d4cae5fb",
+    "boyut": 1224870
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.13.exe",
-    "sha256": "965c7b33015720f60bcd2598c15f7c162cf43de743affc5f6b72792f225c423a",
-    "boyut": 74777912,
-    "programSurum": "1.38.13"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.40.1.exe",
+    "sha256": "2dde648a55450e6c061584aec9ce1a27fed32cd4b1b098e40a0d62340ea6a044",
+    "boyut": 74779931,
+    "programSurum": "1.40.1"
   }
 }

@@ -58,3 +58,9 @@ console.log('ad testleri tamam');
   for (const [a, b, p] of t) if (KE.adPuan(a, b) !== p) { console.log('HATA şirket adı', a, b, KE.adPuan(a, b), '≠', p); process.exit(1); }
   console.log('şirket ünvanı testi tamam');
 }
+// 1.40.1: bitişik yazılan ad, kısa soyadda tek harf hatası
+{
+  const t = [['Mete Han Yıldırım', 'METEHAN YILDIRIM', 3], ['Ünal Dik', 'ÜNAL DİL', 2], ['Deniz Öztürk', 'DENİZ COŞKUN', 0], ['Ahmet Can', 'MEHMET CAN', 1]];
+  for (const [a, b, p] of t) if (KE.adPuan(a, b) !== p) { console.log('HATA ad', a, b, KE.adPuan(a, b), '≠', p); process.exit(1); }
+  console.log('bitişik ad / harf hatası testi tamam');
+}

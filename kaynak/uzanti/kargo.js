@@ -239,10 +239,30 @@
     else if (b && b > sinir) v.ipucu = 'Geç girilen kargolar kaçmasın: Başlangıç Tarihi\'ni 3 gün öncesine al.';
     // DHL raporu sayfa sayfa: hepsi okunsun diye "Sayfada 100" seçilmeli
     const sy = /(\d+)\s*kay[ıi]ttan\s*(\d+)\s*-\s*(\d+)\s*aras[ıi]/i.exec(metin);
-    if (sy && +sy[3] - +sy[2] + 1 < +sy[1]) v.ipucu = `Rapor ${sy[1]} kayıt, ekranda ${+sy[3] - +sy[2] + 1} tanesi var: aşağıdan "Sayfada 100" seç (ya da sayfaları tek tek aç), hepsi okunsun.`;
+    if (sy && +sy[3] - +sy[2] + 1 < +sy[1]) {
+      // yalnızca görünümü değiştirir (sayfa başına kayıt), hiçbir kaydı değiştirmez; sayfa başına bir kez dener
+      if (FIRMA === 'dhl' && sayfaBuyut(+sy[1])) v.ipucu = `Rapor ${sy[1]} kayıt: tümü tek sayfada gösteriliyor, birazdan hepsi okunacak.`;
+      else v.ipucu = `Rapor ${sy[1]} kayıt, ekranda ${+sy[3] - +sy[2] + 1} tanesi var: aşağıdan "Sayfada 100" seç (ya da sayfaları tek tek aç), hepsi okunsun.`;
+    }
     sonV = v; satirEtiketle(v);
     rozet(v);
     dogrula(v);
+  }
+  // DHL raporu sayfalı: sayfa başına kayıt seçimindeki en büyük seçeneği seç (yerel <select>); bulunamazsa false → ipucu gösterilir
+  const buyutulen = new Set();
+  function sayfaBuyut(toplam) {
+    const ad = location.pathname + location.search + '|' + toplam; if (buyutulen.has(ad)) return false;
+    buyutulen.add(ad);
+    for (const sl of document.querySelectorAll('select')) {
+      const op = [...sl.options].map(o => ({ o, n: +String(o.value || o.text).replace(/\D/g, '') })).filter(x => x.n > 0);
+      if (op.length < 2 || op.length !== sl.options.length || !op.some(x => x.n >= 50)) continue; // yalnızca rakamlardan oluşan sayfa boyutu listesi
+      const en = op.reduce((a, b) => b.n > a.n ? b : a);
+      if (+String(sl.value).replace(/\D/g, '') >= en.n) return false;
+      sl.value = en.o.value; en.o.selected = true;
+      sl.dispatchEvent(new Event('input', { bubbles: true })); sl.dispatchEvent(new Event('change', { bubbles: true }));
+      sonAnahtar = ''; return true;
+    }
+    return false;
   }
   try { chrome.runtime.onMessage.addListener(m => { if (m && m.ensarTazele === 'kargo' && canli()) { sonAnahtar = ''; degisti = true; tara().catch(() => {}); } }); } catch (e) {}
   const zaman = setInterval(() => { tara().catch(() => {}); }, 2000);

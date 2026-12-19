@@ -66,8 +66,19 @@ function sirketPuan(a, b) {
   const ek = A.slice(1).some(x => B.slice(1).some(y => ayniKelime(x, y) || onekAyni(x, y)));
   return ek ? 3 : 2;
 }
+// boşluksuz karşılaştırma: "Mete Han Yıldırım" = "METEHAN YILDIRIM" (harf hatası toleransı yok, birebir)
+const bitisik = t => norm(t).replace(/[^a-z0-9]/g, '');
+// kısa soyadda tek harf hatası: ad birebir aynı, soyad aynı uzunlukta ve 1 harf farklı ("Ünal Dik" ↔ "ÜNAL DİL") → büyük olasılık (2), asla tek başına 'emin' değil
+function harfHatasiPuan(a, b) {
+  const A = norm(a).split(' ').filter(Boolean), B = norm(b).split(' ').filter(Boolean);
+  if (A.length < 2 || B.length < 2 || A[0] !== B[0] || A[0].length < 3) return 0;
+  const x = A[A.length - 1], y = B[B.length - 1];
+  return x.length >= 3 && x.length === y.length && x !== y && harfFarki(x, y) === 1 ? 2 : 0;
+}
 function adPuan0(a, b) {
-  const p = Math.max(adPuan1(kelimeler(a), kelimeler(b)), sirketPuan(a, b));
+  let p = Math.max(adPuan1(kelimeler(a), kelimeler(b)), sirketPuan(a, b));
+  if (p < 3) { const x = bitisik(a), y = bitisik(b); if (x.length >= 6 && x === y) p = 3; }
+  if (p < 2) p = Math.max(p, harfHatasiPuan(a, b));
   if (p >= 3) return p;
   const A = kelimelerAd(a), B = kelimelerAd(b);
   return A.length === kelimeler(a).length && B.length === kelimeler(b).length ? p : Math.max(p, adPuan1(A, B));
@@ -201,6 +212,15 @@ function esle(S, G, simdi, ogren) {
   for (const c of ciftler) {
     if (alinan.has(c.g.takip) || atanan.has(c.s.no)) continue;
     secilen.push(c); alinan.add(c.g.takip); atanan.add(c.s.no);
+  }
+  // greedy sonrası tek adımlık takas (aynı müşteriye iki sipariş/iki gönderi: biri çıktıdan önceki gönderiyi alamıyor)
+  for (const c of ciftler) {
+    if (atanan.has(c.s.no) || !alinan.has(c.g.takip)) continue;
+    const i = secilen.findIndex(x => x.g === c.g); if (i < 0) continue;
+    const s2 = secilen[i].s;
+    const alt = ciftler.find(d => d.s === s2 && d.g !== c.g && !alinan.has(d.g.takip));
+    if (!alt) continue;
+    secilen.splice(i, 1, alt, c); alinan.add(alt.g.takip); atanan.add(c.s.no);
   }
   for (const c of secilen) {
     // rakip: bu sipariş için ad olarak tam tutan ve başka siparişe verilmemiş ikinci bir gönderi (aynı müşteriye birden çok kargo)
