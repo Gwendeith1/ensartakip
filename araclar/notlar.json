@@ -1,5 +1,5 @@
 [
-  {"tip": "yeni", "metin": "Belge / çıktı: sol menüde, Siparişler > Araçlar'da ve her siparişin 🖨 düğmesinde. Sipariş formu (güncellenmiş sipariş, proforma, teklif), adres değişikliği, kargo etiketi, ödeme/havale durumu, mail order formu, haftalık rapor ve antetli yazı; kurumsal A4 PDF."},
-  {"tip": "yeni", "metin": "Sipariş numarasını yazınca müşteri, adres, fatura, ürünler ve tutarlar kendiliğinden dolar; her alan düzenlenebilir, sağda canlı önizleme. 'Ücret bilgisi' kapatılınca fiyatlar belgeden çıkar."},
-  {"tip": "yeni", "metin": "'Firma bilgileri ve logo' ile bir kez firma adresi, telefonu ve EnsarShop/Ensar Makina logosu seçilir; tüm belgelerde kullanılır. Havaleler listesinde 🖨 ile ödeme durumu belgesi alınır."}
+  {"tip": "iyilesti", "metin": "Kargo etiketi yeniden tasarlandı: büyük alıcı adı ve il, sarı şeritli alıcı bölümü, kargo firmasına göre renkli şerit (DHL sarı-kırmızı, Aras lacivert), gönderen bilgisi altta."},
+  {"tip": "iyilesti", "metin": "Belgelerdeki küçük yazılar büyütüldü ve koyulaştırıldı; okunmayan etiket ve alt bilgi yazıları artık net."},
+  {"tip": "yeni", "metin": "Firma bilgileri ve logo bölümünden Aras ve DHL için logo dosyası seçilebilir; seçilirse kargo etiketine o logo basılır."}
 ]

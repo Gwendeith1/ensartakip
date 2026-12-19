@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.39.2",
+    "tarih": "2026-12-19",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Kargo etiketi yeniden tasarlandı: büyük alıcı adı ve il, sarı şeritli alıcı bölümü, kargo firmasına göre renkli şerit (DHL sarı-kırmızı, Aras lacivert), gönderen bilgisi altta."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Belgelerdeki küçük yazılar büyütüldü ve koyulaştırıldı; okunmayan etiket ve alt bilgi yazıları artık net."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Firma bilgileri ve logo bölümünden Aras ve DHL için logo dosyası seçilebilir; seçilirse kargo etiketine o logo basılır."
+      }
+    ]
+  },
+  {
     "surum": "1.39.1",
     "tarih": "2026-12-19",
     "notlar": [

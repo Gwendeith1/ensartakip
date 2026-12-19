@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.39.1">
+<meta name="ensar-surum" content="1.39.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -6514,14 +6514,17 @@ function belgeHtml(){
       ${U?`<div class="top"><table>${[['Ara toplam',bTL(ara)], kar?['Kargo',bTL(kar)]:null, ind?['İndirim','− '+bTL(ind)]:null, ['KDV hariç',bTL(kdvH)], ['KDV (%20)',bTL(top-kdvH)]].filter(Boolean).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}<tr class="gt"><td>Genel toplam</td><td>${bTL(top)}</td></tr>${fark!==null?`<tr class="fk"><td>Önceki tutar ${bTL(f.oncekiTutar)} · fark</td><td>${fark>=0?'+ ':'− '}${bTL(Math.abs(fark))}</td></tr>`:''}</table><p class="kd">Fiyatlara KDV dahildir.</p></div>`:''}`;
   }
   if(t==='kargo'){
-    const ilS = [f.ilce, (f.il||'').toLocaleUpperCase('tr')].filter(Boolean).join(' / ');
-    const hucre = [[ 'Sipariş', B.no?'#'+B.no:'' ], ['Parça', f.parca], ['Desi', f.desi], ['Takip no', f.takip], ['Tutar', U && f.tutar ? bTL(f.tutar) : '']].filter(x=>x[1]!=='' && x[1]!=null);
-    const sag = [f.kargoFirma?`<b>${esc(f.kargoFirma)}</b>`:'', f.odemeTipi?`<span>${esc(f.odemeTipi)}</span>`:''].join('');
-    const etiket = `<div class="et"><div class="et-ust"><div>${logo}</div>${sag?`<div class="et-f">${sag}</div>`:''}</div>
-      <div class="et-g"><span>GÖNDEREN</span><b>${esc(F.unvan)}</b>${F.adres||F.tel?`<p>${esc([F.adres, F.tel].filter(Boolean).join(' · '))}</p>`:''}</div>
-      <div class="et-a"><span>ALICI</span>${f.ad?`<b>${esc(f.ad)}</b>`:''}${f.adres?`<p>${esc(f.adres).replace(/\n/g,'<br>')}</p>`:''}${ilS?`<div class="et-il">${esc(ilS)}</div>`:''}${f.tel?`<p class="tel">☎ ${esc(f.tel)}</p>`:''}</div>
+    const ilce = f.ilce || '', il = (f.il||'').toLocaleUpperCase('tr');
+    const hucre = [[ 'Sipariş no', B.no?'#'+B.no:'' ], ['Parça', f.parca], ['Desi', f.desi], ['Takip no', f.takip], ['Tutar', U && f.tutar ? bTL(f.tutar) : '']].filter(x=>x[1]!=='' && x[1]!=null);
+    const kf = /dhl/i.test(f.kargoFirma||'') ? 'dhl' : /aras/i.test(f.kargoFirma||'') ? 'aras' : f.kargoFirma ? 'diger' : '';
+    const kLogo = kf && (F.kargoLogo||{})[kf];
+    const firma = kf ? `<div class="et-k ${kf}${kLogo?' lg2':''}">${kLogo?`<img src="${kLogo}" alt="${esc(f.kargoFirma)}">`:`<b>${esc(f.kargoFirma)}</b>`}${f.odemeTipi?`<span>${esc(f.odemeTipi)}</span>`:''}</div>` : (f.odemeTipi?`<div class="et-k diger"><span>${esc(f.odemeTipi)}</span></div>`:'');
+    const etiket = `<div class="et"><div class="et-ust"><div class="et-lg">${logo}</div>${firma}</div>
+      <div class="et-a"><div class="et-et">Alıcı</div>${f.ad?`<div class="et-ad">${esc(f.ad)}</div>`:''}${f.adres?`<div class="et-adr">${esc(f.adres).replace(/\n/g,'<br>')}</div>`:''}
+        ${il||ilce?`<div class="et-il">${ilce?`<span>${esc(ilce)}</span>`:''}${il?`<b>${esc(il)}</b>`:''}</div>`:''}${f.tel?`<div class="et-tel"><i>Tel</i>${esc(f.tel)}</div>`:''}</div>
       ${hucre.length?`<div class="et-alt">${hucre.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`:''}
-      ${f.icerik?`<div class="et-ic"><span>İçerik:</span> ${esc(f.icerik)}</div>`:''}</div>`;
+      ${f.icerik?`<div class="et-ic"><span>İçerik</span>${esc(f.icerik)}</div>`:''}
+      <div class="et-g"><div class="et-et">Gönderen</div><div><b>${esc(F.unvan)}</b>${[F.adres, F.tel, F.web].filter(Boolean).length?` · ${esc([F.adres, F.tel, F.web].filter(Boolean).join(' · '))}`:''}</div></div></div>`;
     return belgeSayfa(`${etiket}${B.ikili?'<div class="kes">✂ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─</div>'+etiket:''}`, baslik, F);
   }
   if(t==='odeme'){
@@ -6579,39 +6582,52 @@ function belgeSayfa(govde, baslik, F, no){
   .sayfa{min-height:100%;display:flex;flex-direction:column}
   .bas{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:14px;border-bottom:2px solid #1C1D1B;position:relative}
   .bas::after{content:'';position:absolute;left:0;bottom:-6px;width:90px;height:4px;background:#F2AE0C}
-  .lg{height:44px;max-width:260px;display:block;object-fit:contain;object-position:left center} .wm{font-size:20pt;letter-spacing:.5px;line-height:1} .wm b{font-weight:800} .wm small{display:block;font-size:8pt;letter-spacing:2px;color:#6F716B;margin-top:5px}
-  .bas .sag{text-align:right} .bas h1{font-size:17pt;font-weight:700;letter-spacing:-.2px} .bas .bn{font-size:8.5pt;color:#6F716B;margin-top:3px;font-variant-numeric:tabular-nums}
-  h2{font-size:8.5pt;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#6F716B;margin:20px 0 7px;break-after:avoid} h2 small{text-transform:none;letter-spacing:0;font-weight:400}
+  .lg{height:44px;max-width:260px;display:block;object-fit:contain;object-position:left center} .wm{font-size:20pt;letter-spacing:.5px;line-height:1} .wm b{font-weight:800} .wm small{display:block;font-size:8.5pt;letter-spacing:2px;color:#55574F;margin-top:5px}
+  .bas .sag{text-align:right} .bas h1{font-size:17pt;font-weight:700;letter-spacing:-.2px} .bas .bn{font-size:8.5pt;color:#55574F;margin-top:3px;font-variant-numeric:tabular-nums}
+  h2{font-size:9pt;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#55574F;margin:20px 0 7px;break-after:avoid} h2 small{text-transform:none;letter-spacing:0;font-weight:400}
   .icerik{padding-top:6px;flex:1}
   .iki{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-  .kv{width:100%;border-collapse:collapse} .kv th{text-align:left;font-weight:500;color:#6F716B;width:38%;padding:4px 10px 4px 0;vertical-align:top;font-size:9pt} .kv td{padding:4px 0;font-weight:500;vertical-align:top}
-  .tb{width:100%;border-collapse:collapse} .tb th{text-align:left;font-size:8pt;font-weight:600;color:#6F716B;padding:6px 8px;border-bottom:1.5px solid #1C1D1B} .tb td{padding:7px 8px;border-bottom:1px solid #E6E7E2;vertical-align:top} .tb tr{break-inside:avoid}
-  .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .g{color:#8B8D86} .tt td{font-weight:700;border-top:1.5px solid #1C1D1B;border-bottom:none}
+  .kv{width:100%;border-collapse:collapse} .kv th{text-align:left;font-weight:500;color:#55574F;width:38%;padding:4px 10px 4px 0;vertical-align:top;font-size:9pt} .kv td{padding:4px 0;font-weight:500;vertical-align:top}
+  .tb{width:100%;border-collapse:collapse} .tb th{text-align:left;font-size:8.5pt;font-weight:600;color:#55574F;padding:6px 8px;border-bottom:1.5px solid #1C1D1B} .tb td{padding:7px 8px;border-bottom:1px solid #E6E7E2;vertical-align:top} .tb tr{break-inside:avoid}
+  .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .g{color:#6F716B} .tt td{font-weight:700;border-top:1.5px solid #1C1D1B;border-bottom:none}
   .top{display:flex;flex-direction:column;align-items:flex-end;margin-top:12px} .top table{border-collapse:collapse;min-width:290px} .top td{padding:4px 8px;font-variant-numeric:tabular-nums} .top td:last-child{text-align:right;white-space:nowrap}
-  .top .gt td{font-size:13pt;font-weight:700;border-top:2px solid #1C1D1B;padding-top:8px} .top .fk td{color:#6F716B;font-size:9pt} .kd{font-size:8pt;color:#8B8D86;margin-top:4px}
-  .not{margin-top:18px;border-left:3px solid #FFC20E;background:#FAFAF6;padding:9px 13px;font-size:9.5pt} .not b{display:block;font-size:8pt;letter-spacing:1px;text-transform:uppercase;color:#6F716B;margin-bottom:2px}
-  .imza{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:46px;break-inside:avoid} .imza div{border-top:1px solid #1C1D1B;padding-top:6px} .imza span{display:block;font-size:8pt;color:#6F716B} .imza i{font-style:normal;font-weight:500;font-size:9pt}
+  .top .gt td{font-size:13pt;font-weight:700;border-top:2px solid #1C1D1B;padding-top:8px} .top .fk td{color:#55574F;font-size:9pt} .kd{font-size:8.5pt;color:#6F716B;margin-top:4px}
+  .not{margin-top:18px;border-left:3px solid #FFC20E;background:#FAFAF6;padding:9px 13px;font-size:9.5pt} .not b{display:block;font-size:8.5pt;letter-spacing:1px;text-transform:uppercase;color:#55574F;margin-bottom:2px}
+  .imza{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:46px;break-inside:avoid} .imza div{border-top:1px solid #1C1D1B;padding-top:6px} .imza span{display:block;font-size:8.5pt;color:#55574F} .imza i{font-style:normal;font-weight:500;font-size:9pt}
   .bilgi{margin-top:14px;background:#FFF6D6;border-radius:8px;padding:9px 13px} .ac{margin-top:16px;color:#3E403B;font-size:9.5pt}
   .dr{display:inline-block;font-size:13pt;font-weight:700;padding:8px 16px;border-radius:8px;margin-top:4px} .dr.y{background:#E4F3EA;color:#16683C} .dr.t{background:#FFF1CC;color:#7A5600} .dr.k{background:#FCE8E6;color:#A3261C} .dr.g{background:#EEEFEB;color:#45473F}
   .ozet3,.ozet4{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px} .ozet4{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
-  .ozet3>div,.ozet4>div{border:1px solid #DADBD5;border-radius:10px;padding:10px 13px} .ozet3 span,.ozet4 span{display:block;font-size:8pt;color:#6F716B} .ozet3 b,.ozet4 b{font-size:14pt;font-variant-numeric:tabular-nums}
+  .ozet3>div,.ozet4>div{border:1px solid #DADBD5;border-radius:10px;padding:10px 13px} .ozet3 span,.ozet4 span{display:block;font-size:8.5pt;color:#55574F} .ozet3 b,.ozet4 b{font-size:14pt;font-variant-numeric:tabular-nums}
   .ozet3 .k{border-color:#D3362E} .ozet3 .k b{color:#A3261C} .ozet3 .y b{color:#16683C}
   .ib{display:grid;grid-template-columns:1fr 1fr;gap:10px} .ib div{border:1px solid #DADBD5;border-radius:8px;padding:9px 12px;font-size:9.5pt;font-variant-numeric:tabular-nums}
-  .mo>div,.mo3>div{margin-top:12px} .mo span,.mo3 span{display:block;font-size:8.5pt;color:#6F716B;margin-bottom:4px} .cz{border-bottom:1px solid #1C1D1B;height:26px}
+  .mo>div,.mo3>div{margin-top:12px} .mo span,.mo3 span{display:block;font-size:8.5pt;color:#55574F;margin-bottom:4px} .cz{border-bottom:1px solid #1C1D1B;height:26px}
   .kt{display:flex;gap:4px;align-items:center} .kt i{width:26px;height:30px;border:1px solid #1C1D1B;border-radius:4px;display:block} .kt em{width:8px;font-style:normal;text-align:center} .mo3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:16px} .sc{padding-top:6px}
-  .et{border:2px solid #1C1D1B;border-radius:14px;overflow:hidden;break-inside:avoid;margin-top:8px}
-  .et-ust{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:2px solid #1C1D1B;box-shadow:inset 0 -5px 0 #F2AE0C;background:#fff} .et-ust .lg{max-height:36px} .et-ust .wm{font-size:16pt} .et-ust .wm small{color:#1C1D1B}
-  .et-f{text-align:right} .et-f b{display:block;font-size:14pt} .et-f span{font-size:9pt}
-  .et-g{padding:10px 18px;border-bottom:1px dashed #9A9C95;font-size:9pt} .et-g b{font-size:10pt} .et-g p{color:#45473F}
-  .et-g span,.et-a span{display:block;font-size:7.5pt;font-weight:700;letter-spacing:2px;color:#6F716B}
-  .et-a{padding:14px 18px 16px} .et-a b{display:block;font-size:20pt;line-height:1.2;margin:2px 0 6px} .et-a p{font-size:12pt;line-height:1.45} .et-il{font-size:22pt;font-weight:800;letter-spacing:.5px;margin-top:6px} .et-a .tel{font-size:13pt;font-weight:600;margin-top:4px}
-  .et-alt{display:flex;border-top:2px solid #1C1D1B} .et-alt div{flex:1;padding:9px 14px;border-right:1px solid #1C1D1B} .et-alt div:last-child{border-right:none} .et-alt span{display:block;font-size:7.5pt;letter-spacing:1px;color:#6F716B;text-transform:uppercase} .et-alt b{font-size:13pt;font-variant-numeric:tabular-nums}
-  .et-ic{border-top:1px solid #DADBD5;padding:8px 18px;font-size:9pt;color:#45473F} .et-ic span{font-weight:600}
-  .kes{text-align:center;color:#9A9C95;margin:18px 0 10px;font-size:9pt;letter-spacing:1px;white-space:nowrap;overflow:hidden}
-  .kime{margin-top:22px;font-size:11pt} .metin{margin-top:14px;font-size:11pt;line-height:1.7;white-space:normal} .imz1{margin-top:44px;text-align:right} .imz1 b{display:block} .imz1 span{color:#6F716B;font-size:9pt}
-  .ayak{margin-top:28px;padding-top:9px;border-top:1px solid #DADBD5;font-size:7.5pt;color:#8B8D86;text-align:center}
+  .et{border:2.5px solid #1C1D1B;border-radius:16px;overflow:hidden;break-inside:avoid;margin-top:4px}
+  .et-ust{display:flex;justify-content:space-between;align-items:stretch;border-bottom:2.5px solid #1C1D1B}
+  .et-lg{display:flex;align-items:center;padding:14px 20px} .et-ust .lg{height:38px}
+  .et-k{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:10px 22px;min-width:210px;border-left:2.5px solid #1C1D1B}
+  .et-k b{font-size:19pt;font-weight:800;letter-spacing:.3px;line-height:1.1} .et-k span{font-size:9.5pt;font-weight:600;margin-top:3px}
+  .et-k img{max-height:44px;max-width:190px;display:block}
+  .et-k.dhl{background:#FFCC00;color:#D40511} .et-k.dhl span{color:#1C1D1B}
+  .et-k.aras{background:#12325C;color:#fff} .et-k.aras span{color:#F6C543}
+  .et-k.diger{background:#1C1D1B;color:#fff}
+  .et-k.lg2{background:#fff;color:#1C1D1B} .et-k.lg2 span{color:#1C1D1B}
+  .et-et{font-size:9pt;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:#1C1D1B;display:inline-block;background:#F2AE0C;padding:2px 9px;border-radius:4px;margin-bottom:8px}
+  .et-a{padding:18px 22px 20px;border-left:10px solid #F2AE0C}
+  .et-ad{font-size:24pt;font-weight:800;line-height:1.15;letter-spacing:-.2px}
+  .et-adr{font-size:13pt;line-height:1.5;margin-top:6px;color:#1C1D1B}
+  .et-il{margin-top:10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap} .et-il span{font-size:16pt;font-weight:600} .et-il b{font-size:30pt;font-weight:900;letter-spacing:1px;line-height:1}
+  .et-il span+b::before{content:'/';font-weight:300;color:#9A9C95;margin-right:12px}
+  .et-tel{margin-top:10px;font-size:15pt;font-weight:700;font-variant-numeric:tabular-nums} .et-tel i{font-style:normal;font-size:9pt;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;background:#1C1D1B;color:#fff;padding:2px 7px;border-radius:4px;margin-right:9px;vertical-align:3px}
+  .et-alt{display:flex;border-top:2.5px solid #1C1D1B} .et-alt div{flex:1;padding:10px 16px;border-right:1.5px solid #1C1D1B} .et-alt div:last-child{border-right:none}
+  .et-alt span{display:block;font-size:9pt;font-weight:700;letter-spacing:1px;color:#45473F;text-transform:uppercase} .et-alt b{font-size:15pt;font-weight:800;font-variant-numeric:tabular-nums}
+  .et-ic{border-top:1.5px solid #1C1D1B;padding:9px 22px;font-size:10.5pt;color:#1C1D1B} .et-ic span{font-weight:800;font-size:9pt;letter-spacing:1px;text-transform:uppercase;margin-right:8px}
+  .et-g{border-top:2px dashed #55574F;padding:11px 22px 13px;font-size:10.5pt;background:#FAFAF6;color:#1C1D1B} .et-g .et-et{background:#1C1D1B;color:#fff;margin-bottom:5px} .et-g b{font-weight:700}
+  .kes{text-align:center;color:#55574F;margin:18px 0 10px;font-size:10pt;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+  .kime{margin-top:22px;font-size:11pt} .metin{margin-top:14px;font-size:11pt;line-height:1.7;white-space:normal} .imz1{margin-top:44px;text-align:right} .imz1 b{display:block} .imz1 span{color:#55574F;font-size:9pt}
+  .ayak{margin-top:28px;padding-top:9px;border-top:1px solid #DADBD5;font-size:8.5pt;color:#55574F;text-align:center}
   </style></head><body><div class="sayfa">${B && B.tur==='kargo' ? '' : `<div class="bas"><div>${logo}</div><div class="sag"><h1>${esc(baslik)}</h1><div class="bn">${no?esc(no)+' · ':''}${new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'})}</div></div></div>
-  `}<div class="icerik">${govde}</div><div class="ayak">${alt}</div></div></body></html>`;
+  `}<div class="icerik">${govde}</div>${B && B.tur==='kargo' ? '' : `<div class="ayak">${alt}</div>`}</div></body></html>`;
 }
 // ---- açma / önizleme ----
 function belgeOnizle(){
@@ -6641,7 +6657,9 @@ function belgeYazdir(){ const fr = el('belgeOn'); try{ fr.contentWindow.focus();
 function belgeFirmaCiz(){
   const F = belgeFirma(), a = [['unvan','Firma ünvanı'],['adres','Adres'],['tel','Telefon'],['eposta','E-posta'],['web','Web'],['vd','Vergi dairesi / no']];
   el('belgeFirmaIc').innerHTML = `<div class="bf-izgara">${a.map(([k,l])=>`<label class="bf ${k==='unvan'||k==='adres'?'':'y'}"><span>${l}</span><input data-bfi="${k}" value="${esc(F[k]||'')}"></label>`).join('')}</div>
-    <div class="blogo">${F.logo?`<img src="${F.logo}" alt="Logo">`:'<img src="${BELGE_LOGO}" alt="ensarshop"><em>Varsayılan ensarshop logosu</em>'}<label class="btn btn-cizgi">Logo seç…<input type="file" accept="image/*" id="belgeLogoSec" hidden></label>${F.logo?'<button class="btn btn-cizgi" id="belgeLogoSil">Varsayılan logoya dön</button>':''}</div>`;
+    <div class="blogo">${F.logo?`<img src="${F.logo}" alt="Logo">`:`<img src="${BELGE_LOGO}" alt="ensarshop"><em>Varsayılan ensarshop logosu</em>`}<label class="btn btn-cizgi">Logo seç…<input type="file" accept="image/*" id="belgeLogoSec" hidden></label>${F.logo?'<button class="btn btn-cizgi" id="belgeLogoSil">Varsayılan logoya dön</button>':''}</div>
+    <b style="display:block;margin-top:12px">Kargo firması logoları</b><small style="display:block;color:var(--gri);font-size:11.5px">Elindeki resmi logo dosyasını seç; kargo etiketinde firmanın renkli şeridi yerine basılır.</small>
+    ${[['aras','Aras Kargo'],['dhl','DHL eCommerce']].map(([k,l])=>{ const v = (F.kargoLogo||{})[k]; return `<div class="blogo">${v?`<img src="${v}" alt="${l}">`:`<em>${l}: logo yok (renkli yazı basılır)</em>`}<label class="btn btn-cizgi">${l} logosu…<input type="file" accept="image/*" data-klogo="${k}" hidden></label>${v?`<button class="btn btn-cizgi" data-klsil="${k}">Kaldır</button>`:''}</div>`; }).join('')}`;
 }
 (function belgeKur(){
   const p = el('belgePerde'); if(!p) return;
@@ -6670,11 +6688,13 @@ function belgeFirmaCiz(){
   el('belgeFirmaBtn').onclick = ()=>{ const k = el('belgeFirma'); k.hidden = !k.hidden; if(!k.hidden) belgeFirmaCiz(); };
   el('belgeFirma').addEventListener('input', e=>{ const k = e.target.dataset.bfi; if(!k) return; veri.ayar.belge = Object.assign(belgeFirma(), {[k]:e.target.value}); kaydet(true); belgeOnizle(); });
   el('belgeFirma').addEventListener('change', e=>{
-    if(e.target.id!=='belgeLogoSec' || !e.target.files[0]) return;
+    const kk = e.target.dataset && e.target.dataset.klogo;
+    if((e.target.id!=='belgeLogoSec' && !kk) || !e.target.files[0]) return;
     const rd = new FileReader(); rd.onload = ()=>{ const im = new Image(); im.onload = ()=>{ const s = Math.min(1, 640/im.width), c = document.createElement('canvas'); c.width = Math.round(im.width*s); c.height = Math.round(im.height*s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      veri.ayar.belge = Object.assign(belgeFirma(), {logo:c.toDataURL('image/png')}); kaydet(true); belgeFirmaCiz(); belgeOnizle(); toast('Logo kaydedildi'); }; im.src = rd.result; }; rd.readAsDataURL(e.target.files[0]);
+      const F = belgeFirma(), d = c.toDataURL('image/png'); if(kk) F.kargoLogo = Object.assign({}, F.kargoLogo, {[kk]:d}); else F.logo = d;
+      veri.ayar.belge = F; kaydet(true); belgeFirmaCiz(); belgeOnizle(); toast('Logo kaydedildi'); }; im.src = rd.result; }; rd.readAsDataURL(e.target.files[0]);
   });
-  el('belgeFirma').addEventListener('click', e=>{ if(e.target.id==='belgeLogoSil'){ veri.ayar.belge = Object.assign(belgeFirma(), {logo:''}); kaydet(true); belgeFirmaCiz(); belgeOnizle(); } });
+  el('belgeFirma').addEventListener('click', e=>{ const ks = e.target.dataset && e.target.dataset.klsil; if(ks){ const F = belgeFirma(); F.kargoLogo = Object.assign({}, F.kargoLogo); delete F.kargoLogo[ks]; veri.ayar.belge = F; kaydet(true); belgeFirmaCiz(); belgeOnizle(); return; } if(e.target.id==='belgeLogoSil'){ veri.ayar.belge = Object.assign(belgeFirma(), {logo:''}); kaydet(true); belgeFirmaCiz(); belgeOnizle(); } });
   window.addEventListener('resize', ()=>{ if(p.classList.contains('acik')) belgeOlcek(); });
   const yb = el('belgeBtn'); if(yb) yb.onclick = ()=>belgeAc();
   window.ensarBelge = {ac:belgeAc, html:()=>belgeHtml()};

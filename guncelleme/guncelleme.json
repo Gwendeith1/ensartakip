@@ -1,25 +1,25 @@
 {
-  "surum": "1.39.1",
+  "surum": "1.39.2",
   "programSurum": "1.38.13",
   "tarih": "2026-12-19",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Belge / çıktı: sol menüde, Siparişler > Araçlar'da ve her siparişin 🖨 düğmesinde. Sipariş formu (güncellenmiş sipariş, proforma, teklif), adres değişikliği, kargo etiketi, ödeme/havale durumu, mail order formu, haftalık rapor ve antetli yazı; kurumsal A4 PDF."
+      "tip": "iyilesti",
+      "metin": "Kargo etiketi yeniden tasarlandı: büyük alıcı adı ve il, sarı şeritli alıcı bölümü, kargo firmasına göre renkli şerit (DHL sarı-kırmızı, Aras lacivert), gönderen bilgisi altta."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Belgelerdeki küçük yazılar büyütüldü ve koyulaştırıldı; okunmayan etiket ve alt bilgi yazıları artık net."
     },
     {
       "tip": "yeni",
-      "metin": "Sipariş numarasını yazınca müşteri, adres, fatura, ürünler ve tutarlar kendiliğinden dolar; her alan düzenlenebilir, sağda canlı önizleme. 'Ücret bilgisi' kapatılınca fiyatlar belgeden çıkar."
-    },
-    {
-      "tip": "yeni",
-      "metin": "'Firma bilgileri ve logo' ile bir kez firma adresi, telefonu ve EnsarShop/Ensar Makina logosu seçilir; tüm belgelerde kullanılır. Havaleler listesinde 🖨 ile ödeme durumu belgesi alınır."
+      "metin": "Firma bilgileri ve logo bölümünden Aras ve DHL için logo dosyası seçilebilir; seçilirse kargo etiketine o logo basılır."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.39.1.ensar",
-    "sha256": "7fb23d067e6130105b89ba867b78acf783034ac45b70c16b521312a7a2089a8d",
-    "boyut": 1196852
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.39.2.ensar",
+    "sha256": "2ec9ca1a5a1979457a337163befcbc093bf45f2536273f01bc649fea0b7e3790",
+    "boyut": 1199767
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.38.13.exe",
