@@ -133,7 +133,7 @@ function panelOzet(s) {
     havale: !!(s.havale && s.havale.durum === 'bekliyor'), faturaFark: /adres/.test(s.faturaFark || '') ? 'adres' : '', faturali: !!s.fatura, logoKopya: s.logoKopya || 0,
     fatura: (s.ek && s.ek.fatura) || null, sevk: (s.ek && s.ek.sevk) || null, faturaAdres: s.faturaAdres || '', teslimAdres: s.teslimAdres || '',
     vergiNo: s.vergiNo || '', vergiTc: s.vergiTcCozuldu ? '' : (s.vergiTc || ''), vergiCozuldu: !!s.vergiTcCozuldu,
-    tarihGun: tarihGun(s.tarih) || (s.ilk ? tarihGun(new Date(s.ilk).toISOString().slice(0, 10)) : ''), tarihTahmin: !tarihGun(s.tarih), belgeNo: '1-' + s.no, kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
+    tarihGun: tarihGun(s.tarih) || (s.ilk ? tarihGun(new Date(s.ilk).toISOString().slice(0, 10)) : ''), tarihTahmin: !tarihGun(s.tarih), saat: (/(\d{1,2}):(\d{2})/.exec(String(s.tarih || '')) || []).slice(1, 3).map(x => x.padStart(2, '0')).join(':'), belgeNo: '1-' + s.no, kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
     kalemler: (s.kalemler || []).map(k => ({ ad: k.ad, adet: k.adet, stok: k.stok, tutar: tlSayi(k.tutar) })) };
 }
 // sipariş tarihi → "17.12.2026". Biçimler: "17/12/2026 14:35:27" (sayfa), "2026-12-17T14:35" (API), "17 Ara 14:35" (liste, yılsız)
@@ -255,8 +255,41 @@ function cariAlanlar(ogeler) {
     return c[0] || null;
   };
   const rak = o => o ? String(o.dg || o.ad || '').replace(/\D/g, '') : null;
+  const metin = o => o ? String(o.dg || o.ad || '').trim() : null;
   const tE = etiket(/^TC ?K(IMLIK)? ?NO$|^TCK NO$|^T C KIMLIK NO$/), vE = etiket(/^VERGI NO$|^VERGI NUMARASI$/);
-  return { tck: rak(alanSag(tE)), vergiNo: rak(alanSag(vE)), etiketTc: !!tE, etiketVergi: !!vE };
+  const uE = etiket(/^UNVAN(I)?$/), kE = etiket(/^CARI KODU$/), vdE = etiket(/^VERGI DAIRESI$/);
+  return { tck: rak(alanSag(tE)), vergiNo: rak(alanSag(vE)), etiketTc: !!tE, etiketVergi: !!vE, unvan: metin(alanSag(uE)), kod: metin(alanSag(kE)), vergiDairesi: metin(alanSag(vdE)) };
+}
+// 11 haneli TC kimlik no algoritma kontrolü
+function tcGecerli(t) {
+  t = String(t || ''); if (!/^[1-9]\d{10}$/.test(t)) return false;
+  const d = t.split('').map(Number), tek = d[0] + d[2] + d[4] + d[6] + d[8], cift = d[1] + d[3] + d[5] + d[7];
+  return ((tek * 7 - cift) % 10 + 10) % 10 === d[9] && d.slice(0, 10).reduce((a, b) => a + b, 0) % 10 === d[10];
+}
+// Logo'da açık Cari Kart (cariAlanlar) ↔ siparişin fatura bilgileri. durum: ok | hata | baska (kart başka müşterinin) | bilinmez
+function cariKontrol(a, s) {
+  if (!a || !s) return null;
+  const f = (s.ek && s.ek.fatura) || {}, rk = t => String(t || '').replace(/\D/g, '');
+  const no = rk(f.vergiNo || s.vergiNo), tc = rk(f.tc), kisi = no.length === 11 ? no : tc.length === 11 ? tc : '', vkn = no.length === 10 ? no : '';
+  const S = [], sat = (ad, logo, site, ok, not) => S.push({ ad, logo: logo == null ? null : logo, site, ok: logo == null ? null : ok, not: not || '' });
+  const fAd = f.ad || s.faturaAd || '';
+  let baska = false;
+  if (a.unvan != null && fAd) { const ok = siparisAdlari(s).concat(fAd).some(x => adAyni(a.unvan, x)); sat('Ünvan', a.unvan, fAd, ok); baska = !ok; }
+  if (vkn) sat('Vergi No', a.vergiNo, vkn, a.vergiNo === vkn, a.vergiNo && a.vergiNo !== vkn ? 'Vergi No farklı' : '');
+  if (kisi) {
+    sat('Tck No', a.tck, kisi, a.tck === kisi, tcGecerli(kisi) ? '' : 'sitedeki 11 hane geçerli TC değil');
+    if (a.vergiNo != null) sat('Vergi No', a.vergiNo, '(boş olmalı)', !a.vergiNo, a.vergiNo ? 'TC Vergi No alanına yazılmış: şirkete fatura kesilir' : '');
+  }
+  if (!vkn && !kisi && (a.vergiNo || a.tck)) sat('Vergi/TC', a.vergiNo || a.tck, '(sitede yok)', null, 'sitede vergi/TC numarası girilmemiş');
+  const durum = baska ? 'baska' : S.some(r => r.ok === false) ? 'hata' : S.length && S.filter(r => r.ad !== 'Vergi/TC').every(r => r.ok) ? 'ok' : 'bilinmez';
+  return { kod: a.kod || '', unvan: a.unvan || '', satir: S, durum };
+}
+// açık sekmelerden fiş seç: seçili fiş sekmesi; yoksa açık olan tek/son SIPARIS/FATURA/İRSALİYE sekmesi
+function sekmeSec(v) {
+  if (!v) return '';
+  if (v.aktif) return v.aktif;
+  const L = (v.sekmeler || []).filter(t => /^\s*(S[İI]PAR[İI][SŞ]|FATURA|[İI]RSAL[İI]YE)\s*-/i.test(String(t)));
+  return L.length ? L[L.length - 1] : (v.sekme || '');
 }
 // Kanca: main her Logo başlık değişiminde ve 2 sn'de bir çağırır. api: {siparisler, isaretle, oku, log, bildir}. Logo'ya YAZMAZ.
 const KC = { cariOnce: false, bilgiOnce: false, okuyor: 0, sonOku: 0, iyi: null, log: 0 };
@@ -289,16 +322,18 @@ function kanca(api, w, z) {
     KC.iyi = null;
   }
   KC.bilgiOnce = bilgi;
-  if (!cariAcik) { if (KC.cariOnce && KC.iyi) KC.iyiKapandi = z; KC.cariOnce = false; return; }
+  if (!cariAcik) { if (KC.cariOnce && KC.iyi) KC.iyiKapandi = z; KC.cariOnce = false; if (KC.bildirildi && api.cariBildir) { api.cariBildir(null); KC.bildirildi = false; } return; }
   KC.cariOnce = true;
-  if (!bekleyen.length) return;
+  if (!bekleyen.length && !api.cariBildir) return;
   if (KC.okuyor && z - KC.okuyor < 8000) return;
-  if (z - KC.sonOku < 1800) return;
+  if (z - KC.sonOku < (bekleyen.length ? 1800 : 2500)) return;
   KC.okuyor = z; KC.sonOku = z;
   api.oku('cari', v => {
     KC.okuyor = 0;
     if (!v || v.hata || v.yok) { if (KC.log++ < 5) api.log('cari okuma: ' + (v && (v.hata || (v.yok ? 'pencere yok' : '')))); return; }
     const a = cariAlanlar(v.ogeler);
+    if (api.cariBildir) { api.cariBildir(a); KC.bildirildi = true; }
+    if (!bekleyen.length) return;
     if (KC.log++ < 5) api.log('cari okuma: Tck No=' + (a.tck == null ? '(etiket yok)' : a.tck || '(boş)') + ' Vergi No=' + (a.vergiNo == null ? '(etiket yok)' : a.vergiNo || '(boş)') + ' · ' + (v.ogeler || []).length + ' öğe ' + (v.ms || 0) + ' ms'
       + (KC.log <= 2 ? ' · ' + (v.ogeler || []).slice(0, 60).map(o => o[0] + ':' + String(o[1]).slice(0, 20) + '=' + String(o[2]).slice(0, 20)).join(' | ') : ''));
     const s = a.tck && a.tck.length === 11 ? bekleyen.find(x => x.vergiNo === a.tck) : null;
@@ -309,4 +344,4 @@ function kanca(api, w, z) {
   });
 }
 
-module.exports = { unvanSoz, kanca, cariAlanlar, panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };
+module.exports = { cariKontrol, tcGecerli, sekmeSec, unvanSoz, kanca, cariAlanlar, panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };

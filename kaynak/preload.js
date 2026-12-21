@@ -73,7 +73,7 @@ contextBridge.exposeInMainWorld('ensar', {
   lpKopyala: (t, no, tur) => ipcRenderer.invoke('lp-kopyala', t, no, tur),
   lpYenile: () => ipcRenderer.invoke('lp-yenile'),
   lpSec: no => ipcRenderer.invoke('lp-sec', no),
-  lpBoy: h => ipcRenderer.invoke('lp-boy', h),
+  lpBoy: (h, w) => ipcRenderer.invoke('lp-boy', h, w),
   lpKapat: () => ipcRenderer.invoke('lp-kapat'),
   lpTasi: (dx, dy, bitti) => ipcRenderer.invoke('lp-tasi', dx, dy, bitti),
   lpHesap: ac => ipcRenderer.invoke('lp-hesap', ac),

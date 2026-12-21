@@ -1,4 +1,6 @@
 [
-  {"tip": "iyilesti", "metin": "Web sitesi siparişi olmayan gönderiler (pazaryeri, toptan vb. başka kanallar) artık kargo eşle listesinde gösterilmiyor; hiçbir web siparişinde adı geçmeyen gönderi başka kanal sayılır."},
-  {"tip": "iyilesti", "metin": "Aras/DHL sayfasındaki Ensar kutusu artık yalnızca web siparişi gönderilerini sayıyor (ör. '44 web siparişi gönderisi · 40 siparişle eşleşti')."}
+ {"tip":"yeni","metin":"Logo paneli: Logo'da Cari Kart açıkken ünvan, Vergi No ve Tck No siparişin fatura bilgileriyle karşılaştırılır (her siparişte; yanlış alan kırmızı, başka müşterinin kartı ayrıca uyarılır)."},
+ {"tip":"yeni","metin":"Ziraat Bankası siparişlerinde ödeme tarihi ve saati panelde doğrudan görünür."},
+ {"tip":"iyilesti","metin":"Küçük görünüm artık tek satırlık ince bir şerit: sipariş no, adım noktaları, Ziraat tarihi, cari durumu ve sıradaki iş (Kopyala ile). Tıklayınca büyür."},
+ {"tip":"duzeltme","metin":"Logo'da başka bir sekme (ör. Cari Liste) seçiliyken de açık sipariş fişi bulunur; 'Logo ünvanı bekliyor' takılması giderildi."}
 ]

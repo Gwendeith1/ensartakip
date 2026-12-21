@@ -1,26 +1,34 @@
 {
-  "surum": "1.40.2",
-  "programSurum": "1.40.2",
-  "tarih": "2026-12-19",
+  "surum": "1.41.0",
+  "programSurum": "1.41.0",
+  "tarih": "2026-12-21",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Web sitesi siparişi olmayan gönderiler (pazaryeri, toptan vb. başka kanallar) artık kargo eşle listesinde gösterilmiyor; hiçbir web siparişinde adı geçmeyen gönderi başka kanal sayılır."
+      "tip": "yeni",
+      "metin": "Logo paneli: Logo'da Cari Kart açıkken ünvan, Vergi No ve Tck No siparişin fatura bilgileriyle karşılaştırılır (her siparişte; yanlış alan kırmızı, başka müşterinin kartı ayrıca uyarılır)."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Ziraat Bankası siparişlerinde ödeme tarihi ve saati panelde doğrudan görünür."
     },
     {
       "tip": "iyilesti",
-      "metin": "Aras/DHL sayfasındaki Ensar kutusu artık yalnızca web siparişi gönderilerini sayıyor (ör. '44 web siparişi gönderisi · 40 siparişle eşleşti')."
+      "metin": "Küçük görünüm artık tek satırlık ince bir şerit: sipariş no, adım noktaları, Ziraat tarihi, cari durumu ve sıradaki iş (Kopyala ile). Tıklayınca büyür."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Logo'da başka bir sekme (ör. Cari Liste) seçiliyken de açık sipariş fişi bulunur; 'Logo ünvanı bekliyor' takılması giderildi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.40.2.ensar",
-    "sha256": "a260fd16c10a972df3f4d2b8f8adf578305b1bba8af4ca84ff2460d019652d4a",
-    "boyut": 1225163
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.41.0.ensar",
+    "sha256": "b79134e766932cd81f9bbb22191becf1a51c27bdb16818d199404ae9237ce466",
+    "boyut": 1233650
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.40.2.exe",
-    "sha256": "a8860de0b2ef9833c89e7c178c1c87da80c6c414a79b4225f656ffd353bb2e93",
-    "boyut": 74780937,
-    "programSurum": "1.40.2"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.41.0.exe",
+    "sha256": "2302cf1066b353a6a71d9d994f63e9c15002d24ff1678f20535a6685c3eb60d1",
+    "boyut": 74792820,
+    "programSurum": "1.41.0"
   }
 }

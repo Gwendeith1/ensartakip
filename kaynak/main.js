@@ -820,7 +820,9 @@ const LZ_API = {
   oku: (komut, cb) => { if (process.platform !== 'win32' || TEST) { cb && cb({ hata: 'yalnız Windows' }); return false; } return lpFisKomut(komut, cb); },
   log: t => logoIzleLog(String(t).slice(0, 1500)),
   bildir: (baslik, metin) => bildir({ baslik: String(baslik).slice(0, 120), metin: String(metin).slice(0, 400), gid: 'logo-kanca' }),
-  ayar: () => ayar
+  ayar: () => ayar,
+  // Logo'da açık Cari Kart'ın okunan alanları (logo-izle.js kanca) → panel karşılaştırır; null = kapandı
+  cariBildir: a => { LP.cari = a ? Object.assign({}, a, { z: Date.now() }) : null; lpGonder(); }
 };
 function lzKanca(w) { try { if (LI.kanca) LI.kanca(LZ_API, w || [], Date.now()); } catch (e) { if ((LIZ.kancaHata = (LIZ.kancaHata || 0) + 1) <= 5) logoIzleLog('kanca hata: ' + e.message); } }
 setInterval(() => { if (LIZ.sonW && LIZ.sonW.length) lzKanca(LIZ.sonW); }, 2000);
@@ -842,12 +844,12 @@ function logoFaturaIsle(f) {
 /* ---------------- Logo yanı paneli ---------------- */
 // Logo Asistan öndeyken penceresinin sağ alt köşesine yapışan küçük panel: açık sipariş, Logo'daki ünvanla karşılaştırma,
 // "SHOP - DHL - <no>" açıklaması ve kargo ücreti (tek tıkla kopyala). Panel odak almaz (Logo'da yazmaya devam edilir).
-const LP = { fisVeri: null, fisZ: 0, fisBekle: 0, fisSurec: null, fisLog: 0, hesap: null, on: false, r: null, son: null, sonZ: 0, fis: null, fisZ: 0, okuyor: false, zaman: [], gizliBuTur: false, pencere: null, h: 230 };
-const LP_W = 360, LPH_W = 680, LPH_H = 560;
+const LP = { fisVeri: null, fisZ: 0, fisBekle: 0, fisSurec: null, fisLog: 0, hesap: null, on: false, r: null, son: null, sonZ: 0, fis: null, fisZ: 0, okuyor: false, zaman: [], gizliBuTur: false, pencere: null, h: 230, w: 360, cari: null };
+const LPH_W = 680, LPH_H = 560;
 function lpAcik() { return ayar.logoPanel !== false; }
 function lpPencere() {
   if (LP.pencere && !LP.pencere.isDestroyed()) return LP.pencere;
-  const w = new BrowserWindow({ width: LP_W, height: LP.h, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, show: false, focusable: false,
+  const w = new BrowserWindow({ width: LP.w, height: LP.h, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, show: false, focusable: false,
     backgroundColor: '#1F1F22', icon: IKON, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   w.setAlwaysOnTop(true, 'pop-up-menu');
   w.loadFile(arayuzDosya('logo-panel.html'));
@@ -858,8 +860,8 @@ function lpKonum() {
   const w = LP.pencere; if (!w || w.isDestroyed() || !LP.r) return;
   let d = LP.r; try { if (process.platform === 'win32') d = screen.screenToDipRect(null, LP.r); } catch (e) {}
   const o = ayar.logoPanelOfs || { sag: 24, alt: 64 };
-  const x = Math.round(Math.max(d.x, d.x + d.width - LP_W - o.sag)), y = Math.round(Math.max(d.y, d.y + d.height - LP.h - o.alt));
-  w.setBounds({ x, y, width: LP_W, height: LP.h });
+  const x = Math.round(Math.max(d.x, d.x + d.width - LP.w - o.sag)), y = Math.round(Math.max(d.y, d.y + d.height - LP.h - o.alt));
+  w.setBounds({ x, y, width: LP.w, height: LP.h });
 }
 function lpEkran(on) {
   const p = String(on || '').split('|');
@@ -893,7 +895,7 @@ function lpSekmeOku() {
       clearTimeout(bit); LP.okuyor = false;
       const satir = out.split('\n').map(x => x.trim()).filter(Boolean).pop();
       let v = null; try { v = JSON.parse(String(satir || '').replace(/^\ufeff/, '')); } catch (e) {}
-      if (v && !v.sekmeHata) { LP.fis = LI.fisCoz ? LI.fisCoz(v.aktif || v.sekme || '') : null; LP.fisZ = Date.now(); }
+      if (v && !v.sekmeHata) { LP.fis = LI.fisCoz ? LI.fisCoz(LI.sekmeSec ? LI.sekmeSec(v) : (v.aktif || v.sekme || '')) : null; LP.fisZ = Date.now(); }
       if (v && v.sekmeHata && (LP.hataSay = (LP.hataSay || 0) + 1) <= 5) logoIzleLog('panel sekme: ' + v.sekmeHata);
       lpGonder();
     });
@@ -903,7 +905,9 @@ function lpSonGorulen(no) { no = String(no || '').replace(/\D/g, ''); if (!no) r
 function lpDurum() {
   const S = sipYukle(), z = Date.now();
   if (!LI.panelSiparis) return { hazir: false };
-  const fis = LP.fis && z - LP.fisZ < 10 * 60000 ? LP.fis : null;
+  const cariA = LP.cari && z - LP.cari.z < 15000 ? LP.cari : null;
+  let fis = LP.fis && z - LP.fisZ < 10 * 60000 ? LP.fis : null;
+  if (!fis && cariA && cariA.unvan) fis = { cari: String(cariA.kod || '').toUpperCase(), ad: cariA.unvan, kaynak: 'cari' }; // fiş sekmesi yok, Cari Kart açık
   const k = LI.panelSiparis(S, fis, LP.son, LP.sonZ, z);
   const ozet = no => { const s = S[no]; if (!s) return null; if (LI.panelOzet) return LI.panelOzet(s);
     const f = LI.logoFirma(s), ku = LI.tlSayi(s.kargoUcret), top = LI.tlSayi(s.tutar);
@@ -914,7 +918,8 @@ function lpDurum() {
   const fv = LP.fisVeri && z - LP.fisZ < 20000 ? LP.fisVeri : null;
   let hesap = null; try { if (fv && k.no && LI.fisHesap && S[k.no]) hesap = LI.fisHesap(fv, S[k.no]); } catch (e) {}
   const logo = fv ? { okundu: !fv.yok && !fv.hata, yok: !!fv.yok, hata: fv.hata || '', ms: fv.ms || 0, z: LP.fisZ } : { okundu: false, bekliyor: true };
-  return { hazir: true, hesapAcik: !!LP.hesapAcik, logo, hesap, okuyor: LP.okuyor, fis, durum: k.durum, s: k.no ? ozet(k.no) : null, oneri: k.oneri ? ozet(k.oneri) : null, adaylar: (k.adaylar || []).map(ozet).filter(Boolean) };
+  let cari = null; try { if (cariA && k.no && LI.cariKontrol) cari = LI.cariKontrol(cariA, S[k.no]); } catch (e) {}
+  return { hazir: true, hesapAcik: !!LP.hesapAcik, logo, hesap, cari, okuyor: LP.okuyor, fis, durum: k.durum, s: k.no ? ozet(k.no) : null, oneri: k.oneri ? ozet(k.oneri) : null, adaylar: (k.adaylar || []).map(ozet).filter(Boolean) };
 }
 function lpGonder() { const d = lpDurum(); for (const w of [LP.pencere, LP.hesap]) if (w && !w.isDestroyed()) { try { w.webContents.send('lp-durum', d); } catch (e) {} } }
 // Logo'daki açık fişin satır tablosu: kalıcı ama boşta bekleyen okuyucu (logo-fis.ps1); yalnızca panel görünürken ve Logo öndeyken istenir
@@ -993,19 +998,19 @@ function lpKur() {
   ipcMain.handle('lp-kopyala', (e, t, no, tur) => { clipboard.writeText(String(t)); sonMetin = String(t); if (tur === 'aciklama' && no) { const s = sipIsle({ no, tur: 'logoKopya' }); if (s) lpSonGorulen(no); } return true; });
   ipcMain.handle('lp-yenile', () => { lpSekmeOku(); LP.fisZ = 0; LP.fisBekle = 0; lpFisIste(); return true; });
   ipcMain.handle('lp-sec', (e, no) => { lpSonGorulen(no); lpGonder(); return true; });
-  ipcMain.handle('lp-boy', (e, h) => { h = Math.max(120, Math.min(720, Math.round(+h || 0))); if (h !== LP.h) { LP.h = h; lpKonum(); } return true; });
+  ipcMain.handle('lp-boy', (e, h, w) => { h = Math.max(32, Math.min(720, Math.round(+h || 0))); w = w ? Math.max(220, Math.min(560, Math.round(+w))) : LP.w; if (h !== LP.h || w !== LP.w) { LP.h = h; LP.w = w; lpKonum(); } return true; });
   ipcMain.handle('lp-kapat', () => { LP.gizliBuTur = true; lpGoster(); return true; });
   ipcMain.handle('lp-tasi', (e, dx, dy, bitti) => {
     const hesap = LP.hesap && !LP.hesap.isDestroyed() && e.sender === LP.hesap.webContents;
     const w = hesap ? LP.hesap : LP.pencere; if (!w || w.isDestroyed()) return false;
-    const b = w.getBounds(), bw = hesap ? (LP.hesapBoy || b).width : LP_W, bh = hesap ? (LP.hesapBoy || b).height : LP.h;
+    const b = w.getBounds(), bw = hesap ? (LP.hesapBoy || b).width : LP.w, bh = hesap ? (LP.hesapBoy || b).height : LP.h;
     if (hesap && !LP.hesapBoy) LP.hesapBoy = { width: b.width, height: b.height };
     // setPosition DEĞİL: Windows'ta ölçekli ekranda her çağrıda pencere birkaç piksel büyüyordu
     w.setBounds({ x: Math.round(b.x + dx), y: Math.round(b.y + dy), width: bw, height: bh });
     if (bitti) {
       if (hesap) { LP.hesapBoy = null; lpHesapKaydet(); }
       else if (LP.r) { let d = LP.r; try { if (process.platform === 'win32') d = screen.screenToDipRect(null, LP.r); } catch (e2) {} const n = w.getBounds();
-        ayar.logoPanelOfs = { sag: Math.round(d.x + d.width - n.x - LP_W), alt: Math.round(d.y + d.height - n.y - LP.h) }; ayarKaydet(); }
+        ayar.logoPanelOfs = { sag: Math.round(d.x + d.width - n.x - LP.w), alt: Math.round(d.y + d.height - n.y - LP.h) }; ayarKaydet(); }
     }
     return true;
   });

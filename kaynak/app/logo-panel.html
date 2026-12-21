@@ -82,10 +82,34 @@
   .bilgi i{font-style:normal;color:var(--soluk)}
   .bos{color:#A9A9B2;font-size:12px;padding:6px 2px;line-height:1.5}
   .alt{margin-top:7px;font-size:10px;color:#6E6E77}
-  body.mini .sek, body.mini #ic{display:none}
-  .sira-k{display:none;align-items:center;gap:8px;padding:7px 9px 8px}
-  body.mini .sira-k{display:flex}
-  .sira-k .d{flex:1;min-width:0}.sira-k .d small{display:block;color:var(--soluk);font-size:10.5px}.sira-k .d b{color:#fff;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* küçük görünüm: tek satırlık şerit */
+  #bar{display:none;align-items:center;gap:7px;height:34px;padding:0 4px 0 6px;background:#111114;cursor:grab;white-space:nowrap}
+  body.mini #bar{display:flex} body.mini #bas, body.mini #akis, body.mini #sek, body.mini #ic{display:none}
+  #bar .e{width:20px;height:20px;border-radius:6px;font-size:13px;line-height:20px}
+  #bar .no{font-weight:700;color:#fff;font-size:12.5px}
+  #bar .nk{display:flex;gap:3px}
+  #bar .nk i{width:7px;height:7px;border-radius:50%;background:#3A3A42}
+  #bar .nk i.ok{background:var(--yesilA)} #bar .nk i.no{background:var(--kirmizi)} #bar .nk i.sira{background:var(--sari);animation:nabiz 1.6s ease-in-out infinite}
+  #bar .is{flex:1;min-width:70px;overflow:hidden;text-overflow:ellipsis;color:#D6D6DC;font-size:11.5px;cursor:pointer}
+  #bar .is b{color:#fff}
+  #bar .cp{font:700 10.5px "Segoe UI",sans-serif;padding:2px 6px;border-radius:5px;flex:none}
+  .cp.zr{background:#C8102E;color:#fff}.cp.okc{background:var(--yesilZ);color:var(--yesilA);border:1px solid #1F6B34}.cp.noc{background:var(--kirmizi);color:#fff}.cp.bsk{background:#7A5200;color:#FFE6A8}
+  #bar button{background:none;border:0;color:#8E8E97;font-size:13px;width:22px;height:22px;border-radius:6px;cursor:pointer;padding:0;flex:none}
+  #bar button:hover{background:#2C2C31;color:#fff}
+  #bar button.k{width:auto;padding:2px 8px;color:#1A1A1A;font-size:11px}
+  /* Logo cari kart kontrolü */
+  .ck{border-radius:10px;border:1px solid var(--cizgi);margin-bottom:8px;overflow:hidden}
+  .ck .cb{padding:6px 9px;font-weight:700;font-size:12px;display:flex;gap:6px;align-items:center}
+  .ck.ok{border-color:var(--yesil)} .ck.ok .cb{background:var(--yesilZ);color:#B9F0CB}
+  .ck.hata,.ck.baska{border-color:var(--kirmizi)} .ck.hata .cb,.ck.baska .cb{background:var(--kirmiziZ);color:#FFD3CD}
+  .ck.bilinmez .cb{background:var(--kart2);color:#C9C9D0}
+  .ck .cb small{margin-left:auto;font-weight:500;color:var(--soluk)}
+  .ck .cr{display:grid;grid-template-columns:62px 1fr 1fr 16px;gap:6px;padding:4px 9px;font-size:11.5px;border-top:1px solid var(--cizgi);background:var(--kart)}
+  .ck .cr.bs{background:none;color:var(--soluk);font-size:10px;border-top:0;padding-bottom:0}
+  .ck .cr span{color:var(--soluk)} .ck .cr b{color:#fff;word-break:break-word;font-variant-numeric:tabular-nums} .ck .cr i{font-style:normal;color:#C9C9D0;word-break:break-word;font-variant-numeric:tabular-nums}
+  .ck .cr em{font-style:normal;font-weight:800;text-align:center} .ck .cr.ok em{color:var(--yesilA)} .ck .cr.no em{color:var(--kirmizi)} .ck .cr.no b{color:#FFB4AD}
+  .ck .cr.tek b{grid-column:2/4}
+  .ck .cn{padding:0 9px 5px 77px;font-size:10.5px;color:#FFB4AD;background:var(--kart)}
   .tost{position:fixed;left:50%;bottom:10px;transform:translate(-50%,20px);opacity:0;background:#0F2A19;color:#B9F0CB;border:1px solid var(--yesil);border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:600;transition:all .2s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
   .tost.on{opacity:1;transform:translate(-50%,0)}
 </style></head>
@@ -93,8 +117,8 @@
 <div id="kok">
 <div class="bas" id="bas"><span class="e">e</span><span class="t"><b id="bsl">Ensar · Logo</b><small id="ust">Logo'daki fiş okunuyor…</small></span>
   <button id="mini" title="Küçült / büyüt">▁</button><button id="yen" title="Logo'yu yeniden oku">↻</button><button id="kap" title="Logo'ya bir sonraki geçişe kadar gizle">×</button></div>
+<div id="bar"></div>
 <div class="akis" id="akis"></div>
-<div class="sira-k" id="siraK"></div>
 <div class="sek" id="sek"><button data-s="fat">Fatura</button><button data-s="cari">Cari &amp; Sevk</button><button data-s="sip">Sipariş</button></div>
 <div class="ic" id="ic"><div class="bos">Yükleniyor…</div></div>
 </div>
@@ -102,7 +126,7 @@
 <script>
 const E = window.ensar;
 const $ = id => document.getElementById(id);
-const ic = $('ic'), ust = $('ust'), bsl = $('bsl'), akis = $('akis'), sek = $('sek'), siraK = $('siraK');
+const ic = $('ic'), ust = $('ust'), bsl = $('bsl'), akis = $('akis'), sek = $('sek'), bar = $('bar');
 const kac = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tl = (v, n = 2) => v == null ? '' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
 const isaret = v => (v > 0 ? '+' : '') + tl(v);
@@ -119,11 +143,21 @@ const sevkTum = b => [b.ad, b.adres, yerT(b), b.tel].filter(Boolean).join('\n');
 const fatTum = b => [b.ad, b.adres, yerT(b), b.vergiDairesi ? 'V.D.: ' + b.vergiDairesi : '', b.vergiNo ? 'VKN: ' + b.vergiNo : b.tc ? 'TCKN: ' + b.tc : '', b.tel, b.eposta].filter(Boolean).join('\n');
 const tutarYaz = v => v == null ? '' : (Number.isInteger(v) ? String(v) : tl(v).replace(/\./g, ''));
 
+const kisaGun = g => String(g || '').slice(0, 5); // 17.12.2026 → 17.12
+const ziraatYaz = s => s.ziraat ? (kisaGun(s.tarihGun) + (s.saat ? ' ' + s.saat : '')) : '';
+function cariHtml(c) {
+  if (!c) return '';
+  const bas = c.durum === 'ok' ? '✓ Logo cari kartı siparişle tutuyor' : c.durum === 'baska' ? '✗ Açık cari kart bu siparişin değil' : c.durum === 'hata' ? '✗ Cari kartta düzeltilecek alan var' : 'Cari kart okunuyor';
+  const v = x => x == null ? '<small style="color:var(--soluk)">okunamadı</small>' : x === '' ? '<small style="color:var(--soluk)">(boş)</small>' : kac(x);
+  return `<div class="ck ${c.durum}"><div class="cb">${bas}<small>${kac(c.kod || 'Cari Kart')}</small></div><div class="cr bs"><span></span><span>Logo</span><span>Sitede</span><span></span></div>`
+    + c.satir.map(r => r.ok === true && r.ad === 'Ünvan' ? `<div class="cr ok tek"><span>${kac(r.ad)}</span><b>${v(r.logo)}</b><em>✓</em></div>` : `<div class="cr ${r.ok === true ? 'ok' : r.ok === false ? 'no' : ''}"><span>${kac(r.ad)}</span><b>${v(r.logo)}</b><i>${kac(r.site)}</i><em>${r.ok === true ? '✓' : r.ok === false ? '✗' : '?'}</em></div>${r.not ? `<div class="cn">${kac(r.not)}</div>` : ''}`).join('') + '</div>';
+}
 // iş akışı adımları
 function adimlar(d) {
   const s = d.s, h = d.hesap, k = kopOku(s.no), L = [];
   L.push({ ad: 'Ünvan', uzun: 'Logo ünvanı', d: d.durum === 'tutuyor' && d.fis ? 'ok' : d.durum === 'farkli' || d.durum === 'coklu' ? 'no' : 'bek', git: 'fat' });
-  if (s.vergiTc) L.push({ ad: 'TC', uzun: 'Vergi no yerine TC', d: 'no', git: 'cari' });
+  const c = d.cari;
+  if (s.vergiTc || c) L.push({ ad: s.vergiTc ? 'TC' : 'Cari', uzun: s.vergiTc ? 'Vergi no yerine TC' : 'Logo cari kartı', d: c ? (c.durum === 'ok' ? 'ok' : c.durum === 'bilinmez' ? 'bek' : 'no') : 'no', git: 'cari' });
   L.push({ ad: 'Açıkl.', uzun: 'Açıklama (SHOP -)', d: k.aciklama ? 'ok' : 'bek', git: 'fat', tur: 'aciklama' });
   if (s.kargo) { const kr = h && h.satirlar.find(r => r.kargo); L.push({ ad: 'Kargo', uzun: 'Kargo birim fiyatı', d: kr && kr.fark != null ? (Math.abs(kr.fark) < 0.01 ? 'ok' : 'no') : k.kargo ? 'ok' : 'bek', git: 'fat', tur: 'kargo' }); }
   if (s.faturaFark && s.sevk) L.push({ ad: 'Sevk', uzun: 'Sevk adresi', d: k.sevk ? 'ok' : 'bek', git: 'cari', tur: 'sevk' });
@@ -135,11 +169,12 @@ function adimlar(d) {
 function ciz(d) {
   D = d;
   document.body.classList.toggle('mini', !!mini);
-  if (!d || !d.hazir) { akis.innerHTML = ''; ic.innerHTML = '<div class="bos">Program hazırlanıyor…</div>'; return boy(); }
+  if (!d || !d.hazir) { akis.innerHTML = ''; bar.innerHTML = '<span class="e">e</span><span class="is">Program hazırlanıyor…</span><button data-buyut title="Büyüt">▴</button>'; ic.innerHTML = '<div class="bos">Program hazırlanıyor…</div>'; return boy(); }
   const s = d.s, fis = d.fis, h = d.hesap;
   ust.textContent = fis ? 'Logo: ' + fis.ad : (d.okuyor ? "Logo'daki fiş okunuyor…" : "Logo'da açık fiş okunamadı");
   if (!s) {
-    bsl.textContent = 'Ensar · Logo'; akis.innerHTML = ''; siraK.innerHTML = ''; sek.style.display = 'none'; document.body.classList.remove('mini');
+    bsl.textContent = 'Ensar · Logo'; akis.innerHTML = ''; sek.style.display = 'none';
+    bar.innerHTML = `<span class="e">e</span><span class="is">${fis ? 'Logo: ' + kac(fis.ad) + ' · eşleşen sipariş yok' : 'Açık sipariş yok'}</span><button data-buyut title="Büyüt">▴</button><button data-kapat title="Gizle">×</button>`;
     ic.innerHTML = `<div class="bos">${fis ? `Logo'da <b>${kac(fis.ad)}</b> açık, ama programda bu ada uyan sipariş yok.` : 'IdeaSoft’ta siparişi aç ya da Logo’da sipariş fişini aç; burada çıkar.'}</div>`;
     return boy();
   }
@@ -150,7 +185,7 @@ function ciz(d) {
   const k = kopOku(s.no), yp = t => k[t] ? ' yapildi' : '';
   const sira = A.find(x => x.sira), sv = t => sira && sira.tur === t ? ' sira' : '';
   // ---------- Fatura ----------
-  const rz = [s.ziraat ? '<b class="zr">🏦 Ziraat Bankası · virman</b>' : '', s.havale ? '<b class="hv">Havale bekleniyor</b>' : '', s.faturaFark ? '<b class="ff" data-git="cari">⚠ Sevk adresi farklı ›</b>' : '', s.vergiTc ? '<b class="ff" data-git="cari">⚠ Vergi no = TC ›</b>' : '', s.iptal ? '<b class="ip">İptal</b>' : ''].filter(Boolean).join('');
+  const rz = [s.ziraat ? `<b class="zr">🏦 Ziraat · ödeme ${kac(s.tarihGun)}${s.saat ? ' ' + kac(s.saat) : ''} · virman</b>` : '', s.havale ? '<b class="hv">Havale bekleniyor</b>' : '', s.faturaFark ? '<b class="ff" data-git="cari">⚠ Sevk adresi farklı ›</b>' : '', s.vergiTc ? '<b class="ff" data-git="cari">⚠ Vergi no = TC ›</b>' : '', s.iptal ? '<b class="ip">İptal</b>' : ''].filter(Boolean).join('');
   let kon;
   if (d.durum === 'tutuyor' && fis) kon = `<div class="kon ok">✓ Logo ünvanı tutuyor: <b>${kac(fis.ad)}</b></div>`;
   else if (d.durum === 'farkli') kon = `<div class="kon no">✗ Logo'da <b>${kac(fis && fis.ad)}</b> açık, bu sipariş <b>${kac(s.ad)}</b>!${d.oneri ? `<br><button class="k" data-sec="${kac(d.oneri.no)}">#${kac(d.oneri.no)} ${kac(d.oneri.ad)} siparişine geç</button>` : '<br>Programda bu ünvana uyan sipariş yok.'}</div>`;
@@ -164,9 +199,9 @@ function ciz(d) {
     const neden = d.logo && d.logo.hata ? 'Logo okunamadı: ' + d.logo.hata : d.logo && d.logo.yok ? "Logo'da fiş tablosu görünmüyor" : "Logo fiş toplamı okunuyor…";
     top = `<div class="top bil"><div class="iki"><div><small>Sitede genel toplam</small><b>${s.toplam != null ? tl(s.toplam) : '—'}</b></div><div><small>Logo fiş toplamı</small><b>—</b></div></div><div class="sn"><span>${kac(neden)}</span><button class="k ik" data-hesap="${d.hesapAcik ? 0 : 1}">${d.hesapAcik ? 'Kapat' : '⤢ Hesap'}</button></div></div>`;
   }
-  const fat = (rz ? `<div class="rz">${rz}</div>` : '') + kon + top
+  const fat = (rz ? `<div class="rz">${rz}</div>` : '') + (d.cari ? cariHtml(d.cari) : kon) + top
     + `<div class="bl">LOGO'YA YAZILACAKLAR <em></em></div>`
-    + (s.tarihGun ? kp('Tahsilat<br>tarihi', s.tarihGun, kac(s.tarihGun), (s.tarihTahmin ? 'programa geldiği gün (saat okunamadı)' : 'siparişin geldiği gün') + (s.ziraat ? ' · 🏦 Ziraat POS' : ''), 'tarih', 'buyuk' + yp('tarih') + sv('tarih')) : '')
+    + (s.tarihGun ? kp('Tahsilat<br>tarihi', s.tarihGun, kac(s.tarihGun), (s.tarihTahmin ? 'programa geldiği gün (saat okunamadı)' : 'siparişin geldiği gün') + (s.saat ? ' · saat ' + s.saat : '') + (s.ziraat ? ' · 🏦 Ziraat POS' : ''), 'tarih', 'buyuk' + yp('tarih') + sv('tarih')) : '')
     + (s.ziraat ? kp('Tahsilat<br>tutarı', tutarYaz(s.toplam), tl(s.toplam) + ' TL', 'kopyalanan: ' + tutarYaz(s.toplam), 'tutar', yp('tutar') + sv('tutar')) : '')
     + (s.aciklama ? kp('Açıklama', s.aciklama, null, '', 'aciklama', yp('aciklama') + sv('aciklama'))
       : `<div class="not">Açıklama: kargo firması belli değil, müşterinin seçtiğini seç</div><div class="cift">${kp('DHL', s.aciklamaDhl, 'DHL', '', 'aciklama', yp('aciklama'))}${kp('Aras', s.aciklamaAras, 'Aras', '', 'aciklama', yp('aciklama'))}</div>`)
@@ -188,22 +223,26 @@ function ciz(d) {
       + kp('Ünvan', fB.ad, null, '', 'cariAlan') + kp(fB.vergiNo ? 'VKN' : 'TCKN', fB.vergiNo || fB.tc, null, s.vergiTc ? '⚠ 11 hane: Tck No alanına yaz' : '', 'cariAlan', s.vergiTc ? 'vurgu' : '')
       + kp('V. Dairesi', fB.vergiDairesi, null, '', 'cariAlan') + kp('Adres', fB.adres, null, '', 'cariAlan') + kp('İlçe', fB.ilce, null, '', 'cariAlan') + kp('İl', fB.il, null, '', 'cariAlan') + kp('Telefon', fB.tel, null, '', 'cariAlan') + kp('E-posta', fB.eposta, null, '', 'cariAlan')
       + (fB.efatura ? `<div class="not">E-fatura kullanıcısı: <b>${kac(fB.efatura)}</b></div>` : '') : '';
-  const cari = (vt + sevkB + cariB) || `<div class="bos">Fatura ve teslimat bilgileri için siparişi IdeaSoft'ta bir kez aç.</div>`;
+  const cari = (cariHtml(d.cari) + vt + sevkB + cariB) || `<div class="bos">Fatura ve teslimat bilgileri için siparişi IdeaSoft'ta bir kez aç.</div>`;
   // ---------- Sipariş ----------
   const ur = (s.kalemler || []).length ? `<div class="bl">SEPET (KDV HARİÇ) <em></em></div><div class="ur">${s.kalemler.map(x => `<span>${kac(x.ad)}</span><i>${kac(x.adet)} ad.</i><b>${tl(x.tutar)}</b>`).join('')}</div>` : '<div class="not">Ürün satırları için siparişi IdeaSoft’ta bir kez aç.</div>';
   const bilgi = [['Sipariş tarihi', s.tarihGun], ['Müşteri', s.musteri], ['Fatura adı', s.faturaAd !== s.musteri ? s.faturaAd : ''], ['Teslimat', s.alici !== s.musteri ? s.alici : ''], ['İl', s.il], ['Telefon', s.telefon], ['Ödeme', s.odeme], ['Ref No', s.ref], ['Genel toplam', s.toplam != null ? tl(s.toplam) + ' TL' : ''], ['KDV (site)', s.kdvTutar != null ? tl(s.kdvTutar) + ' TL' : '']].filter(x => x[1]).map(x => `<i>${x[0]}</i><span>${kac(x[1])}</span>`).join('');
   const sip = ur + `<div class="bl">BİLGİLER <em></em></div><div class="bilgi">${bilgi}</div>`;
   const okuma = d.logo && d.logo.okundu ? `<div class="alt">Logo'dan okundu ${new Date(d.logo.z).toLocaleTimeString('tr-TR')} · ${tl(d.logo.ms / 1000, 1)} sn</div>` : '';
-  sek.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.s === sekme); const ad = { fat: 'Fatura', cari: 'Cari & Sevk', sip: 'Sipariş' }[b.dataset.s]; b.innerHTML = kac(ad) + (b.dataset.s === 'cari' && (s.faturaFark || s.vergiTc) ? '<span class="nok"></span>' : ''); });
+  sek.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.s === sekme); const ad = { fat: 'Fatura', cari: 'Cari & Sevk', sip: 'Sipariş' }[b.dataset.s]; b.innerHTML = kac(ad) + (b.dataset.s === 'cari' && (s.faturaFark || s.vergiTc || (d.cari && d.cari.durum !== 'ok')) ? '<span class="nok"></span>' : ''); });
   ic.innerHTML = (sekme === 'cari' ? cari : sekme === 'sip' ? sip : fat) + okuma;
-  // kompakt görünüm: sıradaki iş tek satırda
-  const SR = { aciklama: [s.aciklama, 'Açıklama'], kargo: [tl(s.kargoHaric, 5), 'Kargo birim fiyat'], tarih: [s.tarihGun, 'Tahsilat tarihi'], tutar: [tutarYaz(s.toplam), 'Tahsilat tutarı'], sevk: [sB ? sevkTum(sB) : '', 'Sevk adresi'] };
+  // küçük görünüm: tek satırlık şerit
+  const SR = { aciklama: [s.aciklama, 'Açıklama'], kargo: [tl(s.kargoHaric, 5), 'Kargo birim'], tarih: [s.tarihGun, 'Tahsilat tarihi'], tutar: [tutarYaz(s.toplam), 'Tahsilat tutarı'], sevk: [sB ? sevkTum(sB) : '', 'Sevk adresi'] };
   const sr = sira && sira.tur ? SR[sira.tur] : null, bekl = A.find(x => x.d !== 'ok');
-  siraK.innerHTML = sr && sr[0] ? `<div class="d"><small>Sıradaki · ${tamam}/${A.length} tamam</small><b>${kac(sr[1])}: ${kac(String(sr[0]).split('\n')[0])}</b></div><button class="k" data-kop="${kac(sr[0])}" data-tur="${sira.tur}" data-ad="${kac(sr[1])}">Kopyala</button>`
-    : `<div class="d"><small>${tamam}/${A.length} tamam</small><b>${bekl ? kac(bekl.uzun || bekl.ad) + (bekl.d === 'no' ? ' düzeltilmeli' : ' bekliyor') : '✓ Her şey tamam'}</b></div>`;
+  const c = d.cari, cp = [s.ziraat ? `<span class="cp zr" title="Ziraat Bankası POS ödemesi: virman bu tarihe">🏦 ${kac(ziraatYaz(s))}</span>` : '',
+    c ? `<span class="cp ${c.durum === 'ok' ? 'okc' : c.durum === 'baska' ? 'bsk' : c.durum === 'hata' ? 'noc' : ''}" data-git="cari" title="Logo Cari Kart kontrolü">${c.durum === 'ok' ? 'Cari ✓' : c.durum === 'baska' ? 'Başka cari' : c.durum === 'hata' ? 'Cari ✗' : 'Cari…'}</span>` : s.vergiTc ? '<span class="cp noc" data-git="cari">TC ✗</span>' : '',
+    s.faturaFark ? '<span class="cp noc" data-git="cari" title="Sevk adresi farklı">Sevk</span>' : ''].join('');
+  const isM = sr && sr[0] ? `<b>${kac(sr[1])}:</b> ${kac(String(sr[0]).split('\n')[0])}` : bekl ? kac(bekl.uzun || bekl.ad) + (bekl.d === 'no' ? ' — düzelt' : '') : '✓ Hepsi tamam';
+  bar.innerHTML = `<span class="e">e</span><span class="no">#${kac(s.no)}</span><span class="nk">${A.map(x => `<i class="${x.d}${x.sira ? ' sira' : ''}" title="${kac(x.uzun || x.ad)}"></i>`).join('')}</span>${cp}<span class="is" data-buyut title="${tamam}/${A.length} tamam · tıkla: büyüt">${isM}</span>`
+    + (sr && sr[0] ? `<button class="k" data-kop="${kac(sr[0])}" data-tur="${sira.tur}" data-ad="${kac(sr[1])}">Kopyala</button>` : '') + '<button data-buyut title="Büyüt">▴</button><button data-kapat title="Logo\'ya bir sonraki geçişe kadar gizle">×</button>';
   boy();
 }
-function boy() { requestAnimationFrame(() => E.lpBoy($('kok').getBoundingClientRect().height)); }
+function boy() { requestAnimationFrame(() => E.lpBoy(Math.ceil($('kok').getBoundingClientRect().height), mini ? 430 : 360)); }
 async function kopyala(el) {
   if (!D || !D.s) return;
   const tur = el.dataset.tur;
@@ -215,6 +254,8 @@ async function kopyala(el) {
 }
 document.addEventListener('click', async e => {
   const kk = e.target.closest('[data-kop]'); if (kk) { await kopyala(kk); return; }
+  if (e.target.closest('[data-buyut]')) { mini = false; yaz('lpMini', false); ciz(D); return; }
+  if (e.target.closest('[data-kapat]')) { E.lpKapat(); return; }
   const g = e.target.closest('[data-git]'); if (g) { sekme = g.dataset.git; yaz('lpSekme', sekme); if (mini) { mini = false; yaz('lpMini', false); } ciz(D); return; }
   const sb = e.target.closest('#sek button'); if (sb) { sekme = sb.dataset.s; yaz('lpSekme', sekme); ciz(D); return; }
   const b = e.target.closest('button[data-sec]'); if (b) { await E.lpSec(b.dataset.sec); return; }
@@ -224,10 +265,12 @@ $('yen').onclick = () => { E.lpYenile(); tost('Logo yeniden okunuyor…'); };
 $('kap').onclick = () => E.lpKapat();
 $('mini').onclick = () => { mini = !mini; yaz('lpMini', mini); ciz(D); };
 // sürükle: panel odak almadığı için pencere kendi kendine taşınır, bırakınca Logo'ya göre yeri hatırlanır
-const bas = $('bas'); let sk = null;
-bas.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; sk = { x: e.screenX, y: e.screenY }; bas.setPointerCapture(e.pointerId); });
-bas.addEventListener('pointermove', e => { if (!sk) return; const dx = e.screenX - sk.x, dy = e.screenY - sk.y; if (!dx && !dy) return; sk = { x: e.screenX, y: e.screenY }; E.lpTasi(dx, dy, false); });
-bas.addEventListener('pointerup', () => { if (!sk) return; sk = null; E.lpTasi(0, 0, true); });
+let sk = null;
+for (const tut of [$('bas'), bar]) {
+  tut.addEventListener('pointerdown', e => { if (e.target.closest('button,[data-buyut],[data-git],[data-kop]')) return; sk = { x: e.screenX, y: e.screenY }; tut.setPointerCapture(e.pointerId); });
+  tut.addEventListener('pointermove', e => { if (!sk) return; const dx = e.screenX - sk.x, dy = e.screenY - sk.y; if (!dx && !dy) return; sk = { x: e.screenX, y: e.screenY }; E.lpTasi(dx, dy, false); });
+  tut.addEventListener('pointerup', () => { if (!sk) return; sk = null; E.lpTasi(0, 0, true); });
+}
 E.on('lp-durum', ciz);
 E.lpDurum().then(ciz);
 </script>

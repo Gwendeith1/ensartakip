@@ -1,5 +1,27 @@
 [
   {
+    "surum": "1.41.0",
+    "tarih": "2026-12-21",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Logo paneli: Logo'da Cari Kart açıkken ünvan, Vergi No ve Tck No siparişin fatura bilgileriyle karşılaştırılır (her siparişte; yanlış alan kırmızı, başka müşterinin kartı ayrıca uyarılır)."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Ziraat Bankası siparişlerinde ödeme tarihi ve saati panelde doğrudan görünür."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Küçük görünüm artık tek satırlık ince bir şerit: sipariş no, adım noktaları, Ziraat tarihi, cari durumu ve sıradaki iş (Kopyala ile). Tıklayınca büyür."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo'da başka bir sekme (ör. Cari Liste) seçiliyken de açık sipariş fişi bulunur; 'Logo ünvanı bekliyor' takılması giderildi."
+      }
+    ]
+  },
+  {
     "surum": "1.40.2",
     "tarih": "2026-12-19",
     "notlar": [
