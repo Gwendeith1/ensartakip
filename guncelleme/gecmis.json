@@ -1,5 +1,23 @@
 [
   {
+    "surum": "1.42.0",
+    "tarih": "2026-12-22",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Desi / ücret kontrolü: Aras gönderisinin desisi 50'yi ya da ücreti 500 TL'yi geçince Siparişler'de kırmızı 'Desi / ücret bak' çıkar, bildirim gelir, Aras raporundaki satıra kırmızı etiket konur. Sınırları Kontrol penceresinden değiştirebilirsin."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Aynı içerikli siparişler genelde düşük desiyle giderken biri en az 2 katı ve 5 desi fazla yazılmışsa sınırın altında da uyarır. 'Baktım, normal' ile listeden çıkar."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Aras desisi 'parça desi' diye birleşik okunuyor, eski kontrol parça sayısını desi sanıyordu; parça, desi ve ücret artık kendi sütunundan okunur."
+      }
+    ]
+  },
+  {
     "surum": "1.41.0",
     "tarih": "2026-12-21",
     "notlar": [

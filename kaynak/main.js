@@ -601,7 +601,8 @@ function kargoOzet() {
         const gun = KE.isGunuFark(k.tarih, bg); if (gun < 3) continue;
         const g = K.G[k.takip], o = K.okuma[k.firma || 'aras']; r.push({ no: s.no, gun, guncel: !!(g && o && g.son >= o.z - 120000) }); }
       return r.sort((a, b) => b.gun - a.gun); })(),
-    teslimEdilmeyen: K.okuma.arasTE || null
+    teslimEdilmeyen: K.okuma.arasTE || null,
+    desi: desiUyarilari().uyarilar.map(x => ({ no: x.no, takip: x.takip, neden: x.neden, desi: x.desi, ucret: x.ucret }))
   };
   o.yolda = o.yoldaHam.filter(y => y.guncel); o.yoldaBilinmez = o.yoldaHam.filter(y => !y.guncel).length; delete o.yoldaHam;
   return o;
@@ -1073,27 +1074,44 @@ function kuryeZamanla(simdi) {
   return L;
 }
 
-/* ---------------- fazla desi uyarısı ---------------- */
-// Kargo raporunda desi varsa: aynı ürünün önceki gönderilerine göre belirgin yüksek desi, özellikle barem (0–1 / 1–2 …) atlaması.
+/* ---------------- absürt desi / ücret uyarısı ---------------- */
+// Aras raporu desiyi "parça desi" diye iki sayı verir: "3 129" = 3 parça, 129 desi. Tek sayı varsa desidir.
+function desiAyir(t) {
+  const N = String(t || '').match(/\d+(?:[.,]\d+)?/g) || []; if (!N.length) return { parca: 0, desi: 0 };
+  return { parca: N.length > 1 ? parseInt(N[0], 10) || 0 : 0, desi: parseFloat(N[N.length - 1].replace(',', '.')) || 0 };
+}
+const ucretSay = t => { const N = String(t || '').match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g) || []; return N.length ? Math.max(...N.map(x => parseFloat(x.replace(/\./g, '').replace(',', '.')) || 0)) : 0; };
+const desiEsik = () => ({ desi: +ayar.desiEsik > 0 ? +ayar.desiEsik : 50, ucret: +ayar.ucretEsik > 0 ? +ayar.ucretEsik : 500 });
+// Bakılacaklar: desi ya da ücret sınırı aşan gönderiler + aynı içerikli öteki gönderilere göre çok yüksek desi (≥2 kat ve ≥5 fazla).
+// Yalnızca siparişle eşleşen gönderiler; "Baktım, normal" denenler (g.desiOk) çıkmaz.
 function desiUyarilari() {
-  const K = kargoYukle(), S = sipYukle(), takipSip = {};
-  for (const s of Object.values(S)) if (s && s.kargo && s.kargo.takip) takipSip[s.kargo.takip] = s;
-  const urunDesi = {}, satir = [];
+  const K = kargoYukle(), S = sipYukle(), E = desiEsik(), takipSip = {}, urunDesi = {}, satir = [];
+  for (const s of Object.values(S)) if (s && s.kargo && s.kargo.takip && !s.iptal) takipSip[s.kargo.takip] = s;
+  let ucretN = 0;
   for (const g of Object.values(K.G || {})) {
-    const desi = parseFloat(String(g.desi || '').replace(',', '.')); if (!(desi > 0)) continue;
-    const s = takipSip[g.takip]; if (!s || !s.urun) continue;
-    const anahtar = String(s.urun).toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim().slice(0, 120);
-    (urunDesi[anahtar] ||= []).push(desi); satir.push({ g, s, desi, anahtar });
+    const { parca, desi } = desiAyir(g.desi), ucret = ucretSay(g.ucret), s = takipSip[g.takip]; if (!s || !(desi > 0 || ucret > 0)) continue;
+    const u = String(s.urun || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim(), anahtar = u ? u + '|' + (s.tutar || '') : '';
+    if (ucret) ucretN++; if (anahtar && desi) (urunDesi[anahtar] ||= []).push({ t: g.takip, desi });
+    satir.push({ g, s, parca, desi, ucret, anahtar });
   }
-  const barem = x => Math.ceil(x - 1e-9);
-  const L = [];
+  const yaz = n => String(Math.round(n * 100) / 100).replace('.', ','), L = [];
   for (const r of satir) {
-    const D = urunDesi[r.anahtar].slice().sort((a, b) => a - b); if (D.length < 2) continue;
-    const med = D[Math.floor((D.length - 1) / 2)];
-    if (barem(r.desi) > barem(med) && r.desi - med >= 0.5) L.push({ no: r.s.no, takip: r.g.takip, firma: r.g.firma, tarih: r.g.tarih, urun: r.s.urun.slice(0, 80), desi: r.desi, olagan: med, ucret: r.g.ucret || '', ornek: D.length });
+    if (r.g.desiOk) continue;
+    const neden = [], D = (urunDesi[r.anahtar] || []).filter(x => x.t !== r.g.takip).map(x => x.desi).sort((a, b) => a - b), med = D.length >= 2 ? D[Math.floor((D.length - 1) / 2)] : 0;
+    if (r.desi >= E.desi) neden.push(yaz(r.desi) + ' desi (sınır ' + yaz(E.desi) + ')');
+    if (r.ucret >= E.ucret) neden.push('ücret ' + yaz(r.ucret) + ' TL (sınır ' + yaz(E.ucret) + ')');
+    if (med && r.desi >= med * 2 && r.desi - med >= 5) neden.push('aynı sipariş içeriği genelde ' + yaz(med) + ' desi, bu ' + yaz(r.desi));
+    if (neden.length) L.push({ no: r.s.no, musteri: r.s.musteri || r.s.alici || '', takip: r.g.takip, firma: r.g.firma, tarih: r.g.tarih, urun: String(r.s.urun || '').slice(0, 140), parca: r.parca, desi: r.desi, ucret: r.ucret, neden });
   }
-  const desiGoruldu = satir.length > 0 || Object.values(K.G || {}).some(g => g.desi);
-  return { desiGoruldu, uyarilar: L.sort((a, b) => (b.tarih || '').localeCompare(a.tarih || '')).slice(0, 30) };
+  return { desiGoruldu: satir.some(r => r.desi > 0), ucretGoruldu: ucretN > 0, bakilan: satir.filter(r => r.desi > 0).length, esik: E, uyarilar: L.sort((a, b) => (b.tarih || '').localeCompare(a.tarih || '') || b.desi - a.desi).slice(0, 60) };
+}
+// Yeni görülenleri bir kez bildir (son 4 günün gönderileri; eskiler yalnızca listede durur)
+function desiBildir() {
+  const K = kargoYukle(), sinir = KE.isoGun(Date.now() - 4 * 86400000);
+  const Y = desiUyarilari().uyarilar.filter(x => !K.G[x.takip].desiBild); if (!Y.length) return;
+  Y.forEach(x => { K.G[x.takip].desiBild = Date.now(); }); kargoKaydet();
+  const B = Y.filter(x => x.tarih >= sinir); if (!B.length) return;
+  bildir({ baslik: B.length === 1 ? 'Kargoda yüksek desi: #' + B[0].no : B.length + ' kargoda desi / ücret yüksek', metin: B.slice(0, 3).map(x => '#' + x.no + ' ' + x.neden[0]).join('\n') + '\nSiparişler → Desi / ücret bak', gid: 'siparis' });
 }
 
 /* ---------------- IdeaSoft API (isteğe bağlı) ---------------- */
@@ -1443,16 +1461,17 @@ function kargoIsle(o) {
     g.alici = kes(x.alici, 100); g.sehir = kes(x.sehir, 40); g.tarih = tarih; g.adet = kes(x.adet, 6);
     g.teslimTarih = KE.tarihIso(x.teslimTarih); g.teslimSaat = kes(x.teslimSaat, 8); g.teslimAlan = kes(alanTemiz(x.teslimAlan), 100);
     g.durum = kes(x.durum, 60); g.iade = kes(x.iade, 10); g.son = z; n++;
-    if (x.desi) g.desi = kes(x.desi, 10); if (x.ucret) g.ucret = kes(x.ucret, 16);
+    if (x.desi) g.desi = kes(x.desi, 16); if (x.ucret) g.ucret = kes(x.ucret, 24);
   });
   const bas = KE.tarihIso(o.bas), bit = KE.tarihIso(o.bit);
-  if (n || (bas && bit)) K.okuma[firma] = { z, bas: bas || '', bit: bit || '', n };
+  if (n || (bas && bit)) K.okuma[firma] = { z, bas: bas || '', bit: bit || '', n, baslik: kes(o.baslik, 400) };
   // 45 günden eski gönderileri unut
   const sinir = KE.isoGun(z - 45 * 86400000);
   for (const t in K.G) if ((K.G[t].tarih || '') < sinir) delete K.G[t];
   apiOtoTara();
   kargoKaydet();
   const oz = kargoUygula();
+  try { desiBildir(); } catch (e) {}
   return Object.assign({ ok: true, okunan: n }, oz);
 }
 
@@ -1716,6 +1735,8 @@ function ipcKur() {
   ipcMain.handle('kurye-adaylar', () => kuryeAdaylar());
   lpKur();
   ipcMain.handle('desi-uyari', () => desiUyarilari());
+  ipcMain.handle('desi-ok', (e, takip, ok) => { const g = kargoYukle().G[String(takip || '')]; if (!g) return false; if (ok === false) delete g.desiOk; else g.desiOk = Date.now(); kargoKaydet(); return true; });
+  ipcMain.handle('desi-esik', (e, o) => { const n = x => { x = parseFloat(String(x).replace(',', '.')); return x > 0 && x < 100000 ? x : 0; }; if (n(o && o.desi)) ayar.desiEsik = n(o.desi); if (n(o && o.ucret)) ayar.ucretEsik = n(o.ucret); ayarKaydet(); return desiEsik(); });
   ipcMain.handle('api-durum', () => apiDurum());
   ipcMain.handle('api-kaydet', (e, o) => { const a = apiAyar(); o = o || {}; if (o.sil) { ayar.api = {}; ayarKaydet(); apiYay(); try { fs.unlinkSync(path.join(klasor(), 'api-kontrol.json')); } catch (x) {} return apiDurum(); }
     if (o.acik !== undefined) a.acik = !!o.acik;
@@ -1800,7 +1821,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });

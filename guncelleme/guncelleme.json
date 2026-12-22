@@ -1,34 +1,30 @@
 {
-  "surum": "1.41.0",
-  "programSurum": "1.41.0",
-  "tarih": "2026-12-21",
+  "surum": "1.42.0",
+  "programSurum": "1.42.0",
+  "tarih": "2026-12-22",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Logo paneli: Logo'da Cari Kart açıkken ünvan, Vergi No ve Tck No siparişin fatura bilgileriyle karşılaştırılır (her siparişte; yanlış alan kırmızı, başka müşterinin kartı ayrıca uyarılır)."
+      "metin": "Desi / ücret kontrolü: Aras gönderisinin desisi 50'yi ya da ücreti 500 TL'yi geçince Siparişler'de kırmızı 'Desi / ücret bak' çıkar, bildirim gelir, Aras raporundaki satıra kırmızı etiket konur. Sınırları Kontrol penceresinden değiştirebilirsin."
     },
     {
       "tip": "yeni",
-      "metin": "Ziraat Bankası siparişlerinde ödeme tarihi ve saati panelde doğrudan görünür."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Küçük görünüm artık tek satırlık ince bir şerit: sipariş no, adım noktaları, Ziraat tarihi, cari durumu ve sıradaki iş (Kopyala ile). Tıklayınca büyür."
+      "metin": "Aynı içerikli siparişler genelde düşük desiyle giderken biri en az 2 katı ve 5 desi fazla yazılmışsa sınırın altında da uyarır. 'Baktım, normal' ile listeden çıkar."
     },
     {
       "tip": "duzeltme",
-      "metin": "Logo'da başka bir sekme (ör. Cari Liste) seçiliyken de açık sipariş fişi bulunur; 'Logo ünvanı bekliyor' takılması giderildi."
+      "metin": "Aras desisi 'parça desi' diye birleşik okunuyor, eski kontrol parça sayısını desi sanıyordu; parça, desi ve ücret artık kendi sütunundan okunur."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.41.0.ensar",
-    "sha256": "b79134e766932cd81f9bbb22191becf1a51c27bdb16818d199404ae9237ce466",
-    "boyut": 1233650
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-1.42.0.ensar",
+    "sha256": "72a8ced559902ebd6de8d467192e54dc6c3438c6ab20533704c25beebb4687dc",
+    "boyut": 1237898
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.41.0.exe",
-    "sha256": "2302cf1066b353a6a71d9d994f63e9c15002d24ff1678f20535a6685c3eb60d1",
-    "boyut": 74792820,
-    "programSurum": "1.41.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-1.42.0.exe",
+    "sha256": "c42e2d4acbb804dffb0035b7f9442f41935900722f8883938de4ee21f492bf0f",
+    "boyut": 74806132,
+    "programSurum": "1.42.0"
   }
 }

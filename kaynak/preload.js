@@ -43,6 +43,8 @@ contextBridge.exposeInMainWorld('ensar', {
   kuryeAdaylar: () => ipcRenderer.invoke('kurye-adaylar'),
   kuryeAyar: acik => ipcRenderer.invoke('kurye-ayar', acik),
   desiUyari: () => ipcRenderer.invoke('desi-uyari'),
+  desiOk: (takip, ok) => ipcRenderer.invoke('desi-ok', takip, ok),
+  desiEsik: o => ipcRenderer.invoke('desi-esik', o),
   apiDurum: () => ipcRenderer.invoke('api-durum'),
   apiKaydet: o => ipcRenderer.invoke('api-kaydet', o),
   apiBaglan: () => ipcRenderer.invoke('api-baglan'),

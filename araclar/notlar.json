@@ -1,6 +1,5 @@
 [
- {"tip":"yeni","metin":"Logo paneli: Logo'da Cari Kart açıkken ünvan, Vergi No ve Tck No siparişin fatura bilgileriyle karşılaştırılır (her siparişte; yanlış alan kırmızı, başka müşterinin kartı ayrıca uyarılır)."},
- {"tip":"yeni","metin":"Ziraat Bankası siparişlerinde ödeme tarihi ve saati panelde doğrudan görünür."},
- {"tip":"iyilesti","metin":"Küçük görünüm artık tek satırlık ince bir şerit: sipariş no, adım noktaları, Ziraat tarihi, cari durumu ve sıradaki iş (Kopyala ile). Tıklayınca büyür."},
- {"tip":"duzeltme","metin":"Logo'da başka bir sekme (ör. Cari Liste) seçiliyken de açık sipariş fişi bulunur; 'Logo ünvanı bekliyor' takılması giderildi."}
+ {"tip":"yeni","metin":"Desi / ücret kontrolü: Aras gönderisinin desisi 50'yi ya da ücreti 500 TL'yi geçince Siparişler'de kırmızı 'Desi / ücret bak' çıkar, bildirim gelir, Aras raporundaki satıra kırmızı etiket konur. Sınırları Kontrol penceresinden değiştirebilirsin."},
+ {"tip":"yeni","metin":"Aynı içerikli siparişler genelde düşük desiyle giderken biri en az 2 katı ve 5 desi fazla yazılmışsa sınırın altında da uyarır. 'Baktım, normal' ile listeden çıkar."},
+ {"tip":"duzeltme","metin":"Aras desisi 'parça desi' diye birleşik okunuyor, eski kontrol parça sayısını desi sanıyordu; parça, desi ve ücret artık kendi sütunundan okunur."}
 ]

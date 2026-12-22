@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="1.41.0">
+<meta name="ensar-surum" content="1.42.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -5894,10 +5894,13 @@ async function kontrolCiz(){
   if(api.sonHata) apiHTML += `<div style="font-size:12.5px;color:#B3261E;margin-top:4px">Son hata: ${esc(api.sonHata)}</div>`;
   const kuryeHTML = `<h3 style="font-size:15px;margin:16px 0 8px">Kuryeye yetişmeyebilecekler <span style="font-weight:500;color:var(--gri-koyu);font-size:12.5px">(hafta içi 15:00, Cumartesi 11:00'de bildirim)</span></h3>
     ${kurye.length ? kurye.map(x=>`<div style="${kutuStil(true)};font-size:13px"><b>#${esc(x.no)}</b> ${esc(x.musteri)} · <span style="color:#B3261E;font-weight:600">${esc(x.eksik)}</span></div>`).join('') : `<div style="${kutuStil(false)};font-size:13px;color:#1E7A46">Şu an çıktısı ya da faturası eksik onaylı sipariş yok.</div>`}`;
-  const desiHTML = `<h3 style="font-size:15px;margin:16px 0 8px">Fazla desi</h3>
-    ${!desi.desiGoruldu ? `<div style="${kutuStil(false)};font-size:13px">Kargo raporlarında henüz desi sütunu görülmedi. Aras/DHL raporunda "Desi" sütunu görünür olduğunda okunur ve aynı ürünün önceki gönderileriyle karşılaştırılır.</div>`
-      : desi.uyarilar.length ? desi.uyarilar.map(x=>`<div style="${kutuStil(true)};font-size:13px"><b>#${esc(x.no)}</b> ${esc(x.urun)}<div style="color:#B3261E;font-weight:600;margin-top:2px">${esc(String(x.desi).replace('.',','))} desi yazılmış — bu ürün genelde ${esc(String(x.olagan).replace('.',','))} desi (${x.ornek} gönderi)${x.ucret?' · ücret '+esc(x.ucret):''}</div><div style="color:var(--gri-koyu);font-size:12px">${esc(FIRMA_TR(x.firma))} · ${esc(x.takip)} · ${kisaTarih(x.tarih)}</div></div>`).join('')
-      : `<div style="${kutuStil(false)};font-size:13px;color:#1E7A46">Olağan dışı desi yok.</div>`}`;
+  const dS = n => esc(String(n).replace('.',',')), dE = desi.esik || {desi:50, ucret:500};
+  const desiHTML = `<h3 id="kDesi" style="font-size:15px;margin:16px 0 8px">Desi / ücret bak ${desi.uyarilar.length?`<span style="color:#B3261E">(${desi.uyarilar.length})</span>`:''}</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin-bottom:8px">Şu sınırdan itibaren uyar: <input id="kDesiE" inputmode="decimal" value="${dS(dE.desi)}" style="width:64px;padding:5px 8px;border:1px solid var(--cizgi);border-radius:8px;font:inherit"> desi <input id="kUcretE" inputmode="decimal" value="${dS(dE.ucret)}" style="width:76px;padding:5px 8px;border:1px solid var(--cizgi);border-radius:8px;font:inherit"> TL ücret <button class="btn btn-cizgi btn-kucuk" id="kEsikBtn">Kaydet</button></div>
+    ${desi.uyarilar.map(x=>`<div style="${kutuStil(true)};font-size:13px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center"><div style="min-width:0"><b>#${esc(x.no)}</b> ${esc(x.musteri||'')}${x.urun?` · ${esc(x.urun)}`:''}<div style="color:#B3261E;font-weight:600;margin-top:2px">${x.neden.map(esc).join(' · ')}</div><div style="color:var(--gri-koyu);font-size:12px;margin-top:2px">${esc(FIRMA_TR(x.firma))} · ${esc(x.takip)} · ${kisaTarih(x.tarih)}${x.parca?` · ${x.parca} parça`:''}${x.desi?` · ${dS(x.desi)} desi`:''}${x.ucret?` · ${dS(x.ucret)} TL`:''}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-cizgi btn-kucuk" data-kkop="${esc(x.takip)}">Takip no</button><button class="btn btn-cizgi btn-kucuk" data-desiok="${esc(x.takip)}">Baktım, normal</button></div></div>`).join('')
+      || `<div style="${kutuStil(false)};font-size:13px;color:#1E7A46">${desi.desiGoruldu?`Sınırı aşan gönderi yok (${desi.bakilan} gönderiye bakıldı).`:'Henüz desi okunmadı: Aras raporunu aç.'}</div>`}
+    <div style="font-size:12.5px;color:var(--gri-koyu)">Yalnızca siparişle eşleşen gönderiler. DHL raporunda desi sütunu görünmüyor, DHL gönderileri kontrol edilemiyor.${desi.ucretGoruldu?'':' Ücret henüz okunmadı; Aras raporu açılınca okunur.'}</div>`;
   let topluHTML = '';
   if(api.bagli && api.acik){
     const A = API_ADAY;
@@ -5937,6 +5940,8 @@ async function kontrolCiz(){
   el('kontrolTaraBtn').hidden = !(api.bagli && api.acik);
   el('kontrolAlt').textContent = api.bagli ? (api.acik ? 'IdeaSoft API açık · tarama yalnızca okur' : 'IdeaSoft API kapalı (Ayarlar\'dan açılır)') : 'IdeaSoft API bağlı değil';
   const ay = el('kApiAyar'); if(ay) ay.onclick = ()=>{ perdeKapat('kontrolPerde'); ayarAc('program'); };
+  k.querySelectorAll('[data-desiok]').forEach(b=>b.onclick = async ()=>{ b.disabled = true; await M.desiOk(b.dataset.desiok, true); await kontrolCiz(); spYukle(); });
+  const eb = el('kEsikBtn'); if(eb) eb.onclick = async ()=>{ const r = await M.desiEsik({desi:el('kDesiE').value, ucret:el('kUcretE').value}); toast(`Sınır: ${String(r.desi).replace('.',',')} desi, ${String(r.ucret).replace('.',',')} TL`); await kontrolCiz(); spYukle(); };
   k.querySelectorAll('[data-kkop]').forEach(b=>b.onclick = ()=>{ metinKopyala(b.dataset.kkop); b.textContent = '✓ Kopyalandı'; });
   k.querySelectorAll('[data-kyaz]').forEach(b=>b.onclick = async ()=>{
     const no = b.dataset.kyaz, tk = b.dataset.ktakip;
@@ -6087,7 +6092,7 @@ function siparisCiz(){
   const uzIp = spUzanti.hata ? 'Program uzantıyı dinleyemiyor ('+spUzanti.hata+'). Programı yeniden başlat.' : spUzanti.son ? 'Son bağlantı: '+(tsGun(spUzanti.son)===b?'bugün ':kisaTarih(tsGun(spUzanti.son))+' ')+saatYaz(spUzanti.son)+' · kurulum için tıkla' : 'IdeaSoft siparişlerini otomatik not etmek için kur';
   const tile = (t, bas, n, alt, ip) => `<button class="spa ${spFiltre==='g-'+t?'sec':''}" data-fl="g-${t}" title="${esc(ip)}"><small>${bas}</small><b>${n}</b><i>${alt||'&nbsp;'}</i></button>`;
   const cip = (fl, yazi, n, renk, ip, her) => (n || her || spFiltre===fl) ? `<button class="chip spc ${spFiltre===fl?'sec':''} ${n&&renk?renk:''}" data-fl="${fl}" ${ip?`title="${esc(ip)}"`:''}>${yazi}${n!=null?` <span class="spc-n">${n}</span>`:''}</button>` : '';
-  const yapN = bek.length + kargoB.length + ciktisizN + yaz.length + yolL.length + keN + benzerN + iadeN;
+  const yapN = bek.length + kargoB.length + ciktisizN + yaz.length + yolL.length + keN + benzerN + iadeN + ((KOZ && KOZ.desi && KOZ.desi.length) || 0);
   kap.innerHTML = `<div class="spb">
       <div class="spb-gun">
         <button class="spb-ok" data-gun="-1" title="Önceki gün">‹</button>
@@ -6123,6 +6128,7 @@ function siparisCiz(){
       ${cip('yeni', 'Yazdırılmayan', yaz.length, 'mavi', 'Açık sipariş, çıktısı alınmamış')}
       ${cip('ciktisiz', 'Faturalı ama çıktısız', ciktisizN, 'kirmizi')}
       ${cip('kesle', 'Kargo eşle', keN, 'mavi', 'Aras / DHL listesiyle siparişleri eşleştir', true)}
+      ${KOZ && KOZ.desi && KOZ.desi.length ? `<button class="chip spc kirmizi" id="spDesiBtn" title="Desisi ya da kargo ücreti sınırı aşan gönderiler">Desi / ücret bak <span class="spc-n">${KOZ.desi.length}</span></button>` : ''}
       ${cip('benzer', 'Aynı müşteri', benzerN, 'sari')}
       ${cip('yolda', 'Yolda geciken', yolL.length, 'sari', 'Kargoya verileli 3+ iş günü oldu, teslim edilmedi')}
       ${cip('iade', 'İade / değişim', iadeN, 'turuncu')}
@@ -6140,6 +6146,7 @@ function siparisCiz(){
         const nc = l.filter(x=>(x.cikti||[]).length).length, nk = l.filter(x=>spKargoZ(x)).length, ni = l.filter(x=>x.iptal).length;
         return `<div class="sp-gun"><h4>${g===b?'Bugün · ':g===gunEkle(b,-1)?'Dün · ':''}${uzunTarih(g)} <span class="${nb?'bek':''}">${l.length-ni} sipariş${ni?' (+'+ni+' iptal)':''} · ⎙ ${nc} çıktı · 🧾 ${nf} fatura · 🚚 ${nk} kargoda${nb?' · ⚠ '+nb+' fatura bekliyor':''}</span></h4>${spBolumlu(l, satir, !q && !spFiltre.startsWith('g-') && ['hepsi','hafta','bugun'].includes(spFiltre))}</div>`; }).join('') + (gunKalan.length ? `<button class="btn sp-daha" id="spDaha">Daha eski günleri göster · ${gunKalan.length} gün, ${gunKalanN} sipariş</button>` : '')
       : `<div class="bos" style="background:#fff;border-radius:var(--radius);padding:40px">${spFiltre==='yolda' ? 'Geciken kargo yok 🎉' : spFiltre==='iade' ? 'Tamamlanmamış iade / değişim yok 🎉' : spFiltre==='bek' && L.length ? 'Faturası kesilmemiş sipariş yok 🎉' : spFiltre==='bugun' && L.length && !q ? 'Bugün tarihli sipariş yok.' : L.length ? (q ? `“${esc(spAra)}” aramasına uyan sipariş yok.<br><br><a href="#" onclick="return false" id="spAraTemizle3" style="font-weight:800;color:var(--siyah)">Aramayı temizle</a>` : 'Bu filtrede sipariş yok.') : 'Henüz sipariş yok.<br><br>Uzantıyı kurduktan sonra IdeaSoft’ta bir siparişte <b>Yazdır</b> düğmesine bastığında burada görünür; durumunu <b>Hazırlanıyor</b> yaptığında "fatura kesildi" olur.'}</div>`}`;
+  if(el('spDesiBtn')) el('spDesiBtn').onclick = async ()=>{ await kontrolAc(); setTimeout(()=>{ const h = el('kDesi'); if(h) h.scrollIntoView({block:'start'}); }, 150); };
   kap.querySelectorAll('[data-fl]').forEach(x=>x.onclick=e=>{ e.preventDefault(); spFiltre = (spFiltre===x.dataset.fl && x.dataset.fl.startsWith('g-')) ? 'hepsi' : x.dataset.fl; spAra = ''; siparisCiz(); });
   kap.querySelectorAll('[data-gun]').forEach(x=>x.onclick=()=>{ const d = +x.dataset.gun, bg = bugunISO(); spGunSec = d===0 ? '' : gunEkle(spGunSec || bg, d); if(spGunSec >= bg) spGunSec = ''; if(spFiltre==='bugun') spFiltre = 'g-gelen'; siparisCiz(); });
   { const ab = el('spAracBtn'), am = el('spAracMenu'); if(ab && am){ ab.onclick = e=>{ e.stopPropagation(); am.hidden = !am.hidden; }; am.onclick = ()=>{ am.hidden = true; }; document.addEventListener('click', ()=>{ am.hidden = true; }, {once:true}); } }
