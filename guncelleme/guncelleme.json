@@ -1,25 +1,29 @@
 {
-  "surum": "2.5.0",
+  "surum": "2.6.0",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "IdeaSoft ürün sayfasında 'Ürünü doldur': Claude'un cevabını yapıştır; ad, açıklama (kalın başlık ve maddelerle), SEO, desi, marka ve kategori tek seferde dolsun. Kaydet'e yine sen basarsın."
+      "metin": "Ürünü doldur: Bosch markası kendiliğinden dağılıyor (mavi seri Profesyonel, EXPERT Expert, yeşil seri, bahçe, el aletleri). Nedeni altında yazıyor."
     },
     {
       "tip": "yeni",
-      "metin": "'Claude'a kopyala': ürünün adını, stok kodunu ve barkodunu tek tıkla kopyalar. Ürün listesinde seçili ürünleri topluca kopyalar."
+      "metin": "Kategori listesi panelden okunuyor: KATEGORİ yanındaki ağaç simgesine bir kez basman yeterli. Claude'a kopyala artık sitedeki gerçek kategorileri de gönderiyor."
     },
     {
       "tip": "yeni",
-      "metin": "Birden çok ürünün metni bir kez yapıştırılır; ürünü açınca kendi metni stok kodundan bulunur. Kod ya da barkod tutmazsa uyarır."
+      "metin": "Kategori birden çok yerde varsa hangisi olduğu soruluyor, tek tıkla seçiliyor. Kaydettiğin seçimleri öğrenip sonraki aynı model grubunda öneriyor."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Panelin kendi penceresi açıkken kutumuz düğmelerin üstünü kapatmıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.5.0.ensar",
-    "sha256": "5f12c437af40da0c87867393ffea93893126029518421d9708648a4e7f2364e2",
-    "boyut": 1359402
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.6.0.ensar",
+    "sha256": "4f8e40755215a88d2ab1432f3aae23c47f67e94544608a4392154d26168a0bbb",
+    "boyut": 1370680
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",

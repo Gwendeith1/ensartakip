@@ -1,14 +1,18 @@
 [
  {
   "tip": "yeni",
-  "metin": "IdeaSoft ürün sayfasında 'Ürünü doldur': Claude'un cevabını yapıştır; ad, açıklama (kalın başlık ve maddelerle), SEO, desi, marka ve kategori tek seferde dolsun. Kaydet'e yine sen basarsın."
+  "metin": "Ürünü doldur: Bosch markası kendiliğinden dağılıyor (mavi seri Profesyonel, EXPERT Expert, yeşil seri, bahçe, el aletleri). Nedeni altında yazıyor."
  },
  {
   "tip": "yeni",
-  "metin": "'Claude'a kopyala': ürünün adını, stok kodunu ve barkodunu tek tıkla kopyalar. Ürün listesinde seçili ürünleri topluca kopyalar."
+  "metin": "Kategori listesi panelden okunuyor: KATEGORİ yanındaki ağaç simgesine bir kez basman yeterli. Claude'a kopyala artık sitedeki gerçek kategorileri de gönderiyor."
  },
  {
   "tip": "yeni",
-  "metin": "Birden çok ürünün metni bir kez yapıştırılır; ürünü açınca kendi metni stok kodundan bulunur. Kod ya da barkod tutmazsa uyarır."
+  "metin": "Kategori birden çok yerde varsa hangisi olduğu soruluyor, tek tıkla seçiliyor. Kaydettiğin seçimleri öğrenip sonraki aynı model grubunda öneriyor."
+ },
+ {
+  "tip": "duzeltme",
+  "metin": "Panelin kendi penceresi açıkken kutumuz düğmelerin üstünü kapatmıyor."
  }
 ]
