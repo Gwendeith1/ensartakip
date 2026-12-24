@@ -1,10 +1,14 @@
 [
  {
-  "tip": "duzeltme",
-  "metin": "Faturadaki Özel Kod artık okunmuyor ve hata sayılmıyor."
+  "tip": "iyilesti",
+  "metin": "Logo'da ayrı pencere ya da sekme açılınca kutular daha hızlı kayboluyor: uzun bir okuma sürerken de bekletmiyor."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "Fişteki ürün satırları daha az soruyla okunuyor, değişen fiyat panele daha çabuk yansıyor."
  },
  {
   "tip": "duzeltme",
-  "metin": "Logo'da küçük bir pencere (Özel Kodlar, Ürün Seç gibi) açılınca işaret kutuları onun üstüne çizilmiyor."
+  "metin": "Başka programa geçince kaybolan kutuların bir an geri gelmesi önlendi."
  }
 ]

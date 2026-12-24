@@ -1,26 +1,30 @@
 {
-  "surum": "2.2.1",
-  "programSurum": "2.2.1",
+  "surum": "2.2.2",
+  "programSurum": "2.2.2",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "Faturadaki Özel Kod artık okunmuyor ve hata sayılmıyor."
+      "tip": "iyilesti",
+      "metin": "Logo'da ayrı pencere ya da sekme açılınca kutular daha hızlı kayboluyor: uzun bir okuma sürerken de bekletmiyor."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Fişteki ürün satırları daha az soruyla okunuyor, değişen fiyat panele daha çabuk yansıyor."
     },
     {
       "tip": "duzeltme",
-      "metin": "Logo'da küçük bir pencere (Özel Kodlar, Ürün Seç gibi) açılınca işaret kutuları onun üstüne çizilmiyor."
+      "metin": "Başka programa geçince kaybolan kutuların bir an geri gelmesi önlendi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.2.1.ensar",
-    "sha256": "92533afe13121b4901e92140cefd54755b4486b8e77abf683ff4ab4112dd95f1",
-    "boyut": 1307277
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.2.2.ensar",
+    "sha256": "46e4bb99bad62a3f2669eaf7aa1ffbb8841770868484ac5ba8315135fb5d368a",
+    "boyut": 1310319
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.2.1.exe",
-    "sha256": "86da70ab1aec286366d0961f17835c78efe772fe67a398dd864a5f84d5d69d1c",
-    "boyut": 74819441,
-    "programSurum": "2.2.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.2.2.exe",
+    "sha256": "3170f6e519390f4c01e3323255b061fe5455ead52f08fabfb5a32c30e96f4ed3",
+    "boyut": 74838654,
+    "programSurum": "2.2.2"
   }
 }

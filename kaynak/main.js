@@ -832,7 +832,7 @@ function logoIzleSatir(satir) {
   let v; try { v = JSON.parse(satir.replace(/^﻿/, '')); } catch (e) { return; }
   if (v.hata) { logoIzleLog('hata: ' + v.hata); return; }
   if (v.neden) { LIZ.sonSekme = { ad: String(v.sekme || ''), z: Date.now() }; logoIzleLog('sekme (' + v.neden + '): ' + (v.sekme || '-') + (v.sekmeHata ? ' HATA ' + v.sekmeHata : '') + ' · ' + (v.sekmeler || []).slice(0, 12).join(' | ') + ' · ' + (v.dugum || 0) + ' düğüm ' + (v.sure || 0) + ' ms'); return; }
-  if (v.on !== undefined) lpEkran(v.on);
+  if (v.on !== undefined && !(Date.now() - (LP.nobetZ || 0) < 4000)) lpEkran(v.on); // hızlı nöbet çalışırken yavaş izleyicinin eski bilgisi kutuları geri getirmesin
   if (v.n !== undefined && (LIZ.nabiz = (LIZ.nabiz || 0) + 1) <= 6) logoIzleLog('nabız: logo süreci ' + v.p + ', pencere ' + v.n + ', izlenen ' + (Array.isArray(v.w) ? v.w.length : 0));
   const w = Array.isArray(v.w) ? v.w : (v.w ? [v.w] : []);
   LIZ.sonW = w; lzKanca(w);
@@ -978,7 +978,7 @@ function lpFisSurec() {
     LP.fisSurec = cp; let tampon = '';
     cp.stdout.setEncoding('utf8');
     cp.stdout.on('data', v => { tampon += v; let i; while ((i = tampon.indexOf('\n')) >= 0) { const satir = tampon.slice(0, i).trim(); tampon = tampon.slice(i + 1); if (satir) lpFisSatir(satir); } });
-    cp.on('exit', k => { if (LP.fisSurec === cp) { LP.fisSurec = null; LP.fisBekle = 0; LP.kuyruk = []; if (Date.now() - (LP.dogdu || 0) < 8000) LP.basla = Date.now() + Math.min(60000, 5000 * Math.pow(2, LP.cokme = (LP.cokme || 0) + 1)); else LP.cokme = 0; /* üst üste açılamıyorsa bilgisayarı yorma */ logoIzleLog('fiş okuyucu kapandı (' + k + ')'); } });
+    cp.on('exit', k => { if (LP.fisSurec === cp) { LP.fisSurec = null; LP.fisBekle = 0; LP.kuyruk = []; LP.nobetZ = 0; LP.onHam = ''; if (Date.now() - (LP.dogdu || 0) < 8000) LP.basla = Date.now() + Math.min(60000, 5000 * Math.pow(2, LP.cokme = (LP.cokme || 0) + 1)); else LP.cokme = 0; /* üst üste açılamıyorsa bilgisayarı yorma */ logoIzleLog('fiş okuyucu kapandı (' + k + ')'); } });
     cp.stdin.on('error', () => {});
   } catch (e) { logoIzleLog('fiş okuyucu başlatılamadı: ' + e.message); LP.fisSurec = null; }
   return LP.fisSurec;
@@ -986,6 +986,7 @@ function lpFisSurec() {
 function lpFisSatir(satir) {
   let v; try { v = JSON.parse(satir.replace(/^\ufeff/, '')); } catch (e) { return; }
   if (v.hazir) return;
+  if (v.nobet) { LP.nobetZ = Date.now(); lpIzSonuc(v); return; } // değişince kendiliğinden gelir, sırayı beklemez
   const cb = (LP.kuyruk || []).shift();
   if (cb) { try { cb(v); } catch (e) {} return; }
   lpFisSonuc(v);
@@ -1013,10 +1014,10 @@ function lpTur() {
   if (((process.platform !== 'win32' || TEST) && !sahte) || app.cikiliyor || (ayar.logoPanel === false && !gelAcik())) return;
   const z = Date.now();
   if (!LP.fisSurec && !sahte) { if (!(LIZ.sonW || []).length || z < (LP.basla || 0)) return; LP.basla = z + 5000; LP.dogdu = z; LP.izBek = 0; LP.formBek = 0; LP.fisBekle = 0; lpFisSurec(); if (!LP.pencere || LP.pencere.isDestroyed()) lpPencere(); return; } // Logo açılınca önceden hazırla
-  if (!(LP.izBek && z - LP.izBek < 4000) && z - (LP.izZ || 0) >= (LP.on ? 130 : LP.anaYok ? 2000 : 220)) { LP.izBek = z; LP.izZ = z; lpFisKomut('iz', lpIzSonuc); }
+  if (!(z - (LP.nobetZ || 0) < 4000) && !(LP.izBek && z - LP.izBek < 4000) && z - (LP.izZ || 0) >= (LP.on ? 130 : LP.anaYok ? 2000 : 220)) { LP.izBek = z; LP.izZ = z; lpFisKomut('iz', lpIzSonuc); }
   if (!lpGorunur()) return;
   if (LI.fisForm && !(LP.formBek && z - LP.formBek < 6000) && z >= (LP.formSonra || 0)) { LP.formBek = z; lpFisKomut('form', lpFormSonuc); }
-  if (!(LP.fisBekle && z - LP.fisBekle < 6000) && z >= (LP.fisSonra || 0)) { LP.fisBekle = z; lpFisKomut(gelAcik() ? 'oku yer' : 'oku', v => { lpFisSonuc(v); LP.fisSonra = Date.now() + (v.yok ? 4000 : Math.min(5000, Math.max(LP.hesapAcik ? 700 : 1000, (v.ms || 0) * 10))); }); }
+  if (!(LP.fisBekle && z - LP.fisBekle < 6000) && z >= (LP.fisSonra || 0)) { LP.fisBekle = z; lpFisKomut(gelAcik() ? 'oku yer' : 'oku', v => { if (v.kes) { LP.fisBekle = 0; LP.fisSonra = 0; return; } lpFisSonuc(v); if ((LP.hizLog = (LP.hizLog || 0) + 1) <= 12) logoIzleLog('satır okuma süresi: ' + (v.ms || 0) + ' ms, ' + (v.satir || []).length + ' satır'); LP.fisSonra = Date.now() + (v.yok ? 4000 : Math.min(4000, Math.max(LP.hesapAcik ? 600 : 800, (v.ms || 0) * 8))); }); }
 }
 function lpIzSonuc(v) {
   LP.izBek = 0; if (!v || v.iz === 'hata' || v.iz === undefined) return;

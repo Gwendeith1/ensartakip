@@ -78,12 +78,15 @@ public static class LogoFis {
   class Tablo { public List<string> sutun = new List<string>(); public List<string> satir = new List<string>(); public List<int[]> hucre = new List<int[]>(); }
   static bool yerIste = false, yalnizFis = false, dur = false; // dur: tablo fiş değil, satırlarını okumadan çık
   static List<Tablo> tablolar;
+  static IntPtr okunan = IntPtr.Zero; static string yImza = "", yerImza = ""; static bool yHazir = false; static int yerSatir = 0; static DateTime yerZ, baslikZ; static List<int[]> yerler = new List<int[]>();
+  static readonly Dictionary<IntPtr, List<string>> basliklar = new Dictionary<IntPtr, List<string>>();
+  static string KoseYer(IAccessible ca, object[] hc, int i) { if (i < 0 || i >= hc.Length) return "-"; IAccessible ha = hc[i] as IAccessible; int x, y, w, h; return Yer(ha ?? ca, ha != null ? (object)0 : hc[i], out x, out y, out w, out h) ? x + "," + y + "," + w + "," + h : "-"; }
   static System.Diagnostics.Stopwatch saat;
   static int dugum;
   static void Gez(IAccessible a, int d, Tablo t) {
     if (a == null || d > 14 || saat.ElapsedMilliseconds > 3000 || dugum > 6000) return;
     foreach (object c in Cocuklar(a, 400)) {
-      if (dur) return; dugum++;
+      if (dur || Kes()) return; dugum++;
       IAccessible ca = c as IAccessible; object id = ca != null ? (object)0 : c; IAccessible kaynak = ca ?? a;
       if ((Durum(kaynak, id) & 0x8000) != 0) continue; // görünmez
       string ad = Ad(kaynak, id); int rol = Rol(kaynak, id);
@@ -92,7 +95,13 @@ public static class LogoFis {
         if (t.satir.Count >= 200) continue;
         if (yalnizFis && t.satir.Count == 1 && t.sutun.Count > 0 && !FisTablosu(t)) { dur = true; return; }
         t.satir.Add(Deger(kaynak, id));
-        if (yerIste && ca != null && t.satir.Count <= 12) { int sr = t.satir.Count - 1, si = 0; foreach (object h in Cocuklar(ca, 60)) { IAccessible ha = h as IAccessible; object hid = ha != null ? (object)0 : h; int hx, hy, hw, hh; if ((Durum(ha ?? ca, hid) & 0x8000) == 0 && Yer(ha ?? ca, hid, out hx, out hy, out hw, out hh)) t.hucre.Add(new[] { sr, si, hx, hy, hw, hh }); si++; } }
+        if (yerIste && ca != null && t.satir.Count <= 12) {
+          int sr = t.satir.Count - 1; object[] hc = null;
+          if (sr == 0) { hc = Cocuklar(ca, 60); yImza = okunan + "|" + KoseYer(ca, hc, 0) + "|" + KoseYer(ca, hc, hc.Length - 1); yHazir = yalnizFis && yImza == yerImza && (DateTime.Now - yerZ).TotalSeconds < 6; }
+          if (yHazir && sr < yerSatir) { foreach (var q in yerler) if (q[0] == sr) t.hucre.Add(q); } // tablo yerinden oynamadı: konumlar yeniden sorulmaz
+          else { int si = 0; foreach (object h in hc ?? Cocuklar(ca, 60)) { IAccessible ha = h as IAccessible; object hid = ha != null ? (object)0 : h; int hx, hy, hw, hh; if ((Durum(ha ?? ca, hid) & 0x8000) == 0 && Yer(ha ?? ca, hid, out hx, out hy, out hw, out hh)) t.hucre.Add(new[] { sr, si, hx, hy, hw, hh }); si++; } }
+        }
+        List<string> bs; if (yalnizFis && t.sutun.Count == 0 && basliklar.TryGetValue(okunan, out bs) && (DateTime.Now - baslikZ).TotalSeconds < 20) t.sutun = bs;
         if (t.sutun.Count == 0 && ca != null) {
           foreach (object h in Cocuklar(ca, 200)) {
             IAccessible ha = h as IAccessible; object hid = ha != null ? (object)0 : h; IAccessible hk = ha ?? ca;
@@ -111,7 +120,7 @@ public static class LogoFis {
   static IntPtr hatirla = IntPtr.Zero; static int onSay = -1, arkaSay = -1;
   static Guid G = new Guid("618736E0-3C3D-11CF-810C-00AA00389B71");
   static List<Tablo> PencereOku(IntPtr h) {
-    tablolar = new List<Tablo>(); dur = false; if (yerIste) Kalibre(h);
+    tablolar = new List<Tablo>(); dur = false; okunan = h; yHazir = false; if (yerIste) Kalibre(h);
     object o; try { if (AccessibleObjectFromWindow(h, 0xFFFFFFFC, ref G, out o) == 0 && o is IAccessible) Gez((IAccessible)o, 0, null); } catch { }
     return tablolar;
   }
@@ -175,7 +184,7 @@ public static class LogoFis {
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint k);
   [StructLayout(LayoutKind.Sequential)] public struct GUI { public int cb, flags; public IntPtr active, focus, capture, menu, move, caret; public RECT rc; }
   [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint t, ref GUI g);
-  static IntPtr anaP = IntPtr.Zero, mdiP = IntPtr.Zero;
+  [ThreadStatic] static IntPtr anaP; [ThreadStatic] static IntPtr mdiP; // nöbet ayrı iş parçacığında
   static IntPtr Ana() {
     if (anaP != IntPtr.Zero && IsWindow(anaP) && IsWindowVisible(anaP)) return anaP; anaP = IntPtr.Zero; mdiP = IntPtr.Zero;
     EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; var s = new StringBuilder(512); InternalGetWindowText(h, s, 512); if (s.ToString().Contains("Logo Asistan")) { anaP = h; return false; } return true; }, IntPtr.Zero);
@@ -203,6 +212,24 @@ public static class LogoFis {
       RECT e; if ((GetWindowLongA(h, -20) & 0x20) == 0 && GetWindowRect(h, out e) && e.R - e.L >= 30 && e.B - e.T >= 20 && engel.Count < 12) engel.Add("[" + e.L + "," + e.T + "," + e.R + "," + e.B + "]"); return true; }, IntPtr.Zero);
     var g = new GUI(); g.cb = Marshal.SizeOf(typeof(GUI)); long od = GetGUIThreadInfo(tid, ref g) ? g.focus.ToInt64() : 0;
     return "{\"iz\":\"" + k + "\",\"sayfa\":\"" + sy.ToInt64() + "\",\"odak\":\"" + od + "\",\"cari\":\"" + cari.ToInt64() + "\",\"engel\":[" + string.Join(",", engel.ToArray()) + "],\"on\":\"" + (pid == onPid ? "1" : "0") + "|" + (IsIconic(ana) ? "1" : "0") + "|" + r.L + "|" + r.T + "|" + r.R + "|" + r.B + "\"}";
+  }
+  // Nöbet kendi iş parçacığında döner ve yalnız DEĞİŞİNCE satır yollar: uzun bir satır okuması sürerken de sekme / pencere değişimi anında bildirilir
+  static volatile int degisim = 0; static int okuBas = 0, kesildi = 0;
+  static bool Kes() { return yalnizFis && kesildi < 3 && degisim != okuBas; }
+  public static void Nobet() {
+    var t = new System.Threading.Thread(() => {
+      string son = "", sonK = ""; var sa = System.Diagnostics.Stopwatch.StartNew();
+      while (true) {
+        int bekle = 1000;
+        try {
+          string v = Iz(); bool var = !v.Contains("\"on\":\"\""), onde = v.Contains("\"on\":\"1|"); bekle = !var ? 1000 : onde ? 40 : 90;
+          int i = v.IndexOf(",\"odak\""); string k = i > 0 ? v.Substring(0, i) : v; if (k != sonK) { sonK = k; degisim++; }
+          if (v != son || sa.ElapsedMilliseconds > 1500) { son = v; sa.Restart(); Console.Out.WriteLine("{\"nobet\":true," + v.Substring(1)); Console.Out.Flush(); }
+        } catch { }
+        System.Threading.Thread.Sleep(bekle);
+      }
+    });
+    t.IsBackground = true; t.Start();
   }
   // açık fişin sayfasındaki alanlar
   public static string Form() {
@@ -259,7 +286,7 @@ public static class LogoFis {
     return FormOku("cari", pen);
   }
   public static string Oku(bool yer) {
-    yerIste = yer; yalnizFis = true;
+    yerIste = yer; yalnizFis = true; okuBas = degisim;
     saat = System.Diagnostics.Stopwatch.StartNew(); dugum = 0;
     IntPtr ana = Ana(); if (ana == IntPtr.Zero) return "{\"hata\":\"Logo Asistan penceresi yok\"}";
     IntPtr sy = Sayfa(ana), kok = sy != IntPtr.Zero ? sy : ana; Tablo bulunan = null; string kaynak = "hafiza"; IntPtr bilinen;
@@ -279,8 +306,12 @@ public static class LogoFis {
         if (bulunan != null) break;
       }
     }
+    if (Kes()) { kesildi++; return "{\"kes\":true,\"ms\":" + saat.ElapsedMilliseconds + "}"; } // okurken sayfa değişti: yarım sonucu yollama
+    kesildi = 0;
+    if (bulunan != null && (!basliklar.ContainsKey(hatirla) || (DateTime.Now - baslikZ).TotalSeconds >= 20)) { basliklar.Clear(); basliklar[hatirla] = bulunan.sutun; baslikZ = DateTime.Now; }
+    if (bulunan != null && yerIste && !yHazir) { yerler = bulunan.hucre; yerImza = yImza; yerSatir = Math.Min(12, bulunan.satir.Count); yerZ = DateTime.Now; }
     var sb = new StringBuilder();
-    sb.Append("{\"s\":5,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\",\"onde\":" + onSay + ",\"arka\":" + arkaSay);
+    sb.Append("{\"s\":6,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\",\"onde\":" + onSay + ",\"arka\":" + arkaSay);
     if (bulunan != null) {
       sb.Append(",\"sutun\":[");
       for (int i = 0; i < bulunan.sutun.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.sutun[i]) + "\""); }
@@ -298,6 +329,7 @@ public static class LogoFis {
 try { Add-Type -TypeDefinition $kod -ReferencedAssemblies 'Accessibility' -IgnoreWarnings } catch { [Console]::Out.WriteLine('{"hata":"Add-Type: ' + ($_.Exception.Message -replace '["\\\r\n\t]', ' ').PadRight(160).Substring(0, 160).Trim() + '"}'); [Console]::Out.Flush(); exit 1 }
 [LogoFis]::Dpi()
 [Console]::Out.WriteLine('{"hazir":true}'); [Console]::Out.Flush()
+try { [LogoFis]::Nobet() } catch { }
 while ($true) {
   $l = [Console]::In.ReadLine()
   if ($l -eq $null) { exit }

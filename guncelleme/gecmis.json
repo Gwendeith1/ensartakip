@@ -1,5 +1,23 @@
 [
   {
+    "surum": "2.2.2",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Logo'da ayrı pencere ya da sekme açılınca kutular daha hızlı kayboluyor: uzun bir okuma sürerken de bekletmiyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Fişteki ürün satırları daha az soruyla okunuyor, değişen fiyat panele daha çabuk yansıyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Başka programa geçince kaybolan kutuların bir an geri gelmesi önlendi."
+      }
+    ]
+  },
+  {
     "surum": "2.2.1",
     "tarih": "2026-12-24",
     "notlar": [
