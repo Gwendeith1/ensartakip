@@ -1,30 +1,26 @@
 {
-  "surum": "2.2.2",
-  "programSurum": "2.2.2",
+  "surum": "2.3.0",
+  "programSurum": "2.3.0",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Logo'da ayrı pencere ya da sekme açılınca kutular daha hızlı kayboluyor: uzun bir okuma sürerken de bekletmiyor."
+      "tip": "yeni",
+      "metin": "IdeaSoft ürün sayfalarında altta 'İşimi kaydet' düğmesi: ürün açarken yaptığın adımları ve sürelerini kaydeder, bitince en çok vakit alan yerleri gösterir."
     },
     {
-      "tip": "iyilesti",
-      "metin": "Fişteki ürün satırları daha az soruyla okunuyor, değişen fiyat panele daha çabuk yansıyor."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Başka programa geçince kaybolan kutuların bir an geri gelmesi önlendi."
+      "tip": "yeni",
+      "metin": "Kayıt yalnız sen başlatınca çalışır ve bilgisayarında kalır. Şifreler, sipariş ve üye sayfalarındaki bilgiler, başka siteler kaydedilmez."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.2.2.ensar",
-    "sha256": "46e4bb99bad62a3f2669eaf7aa1ffbb8841770868484ac5ba8315135fb5d368a",
-    "boyut": 1310319
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.3.0.ensar",
+    "sha256": "9089bcbd143de5e17341504b9e766a94406707a15ae8d871b9fa2ca26204f882",
+    "boyut": 1325465
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.2.2.exe",
-    "sha256": "3170f6e519390f4c01e3323255b061fe5455ead52f08fabfb5a32c30e96f4ed3",
-    "boyut": 74838654,
-    "programSurum": "2.2.2"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.3.0.exe",
+    "sha256": "297edf5eabdf54b25c871da9b6dba66d95d7f75be716c52af3effa45889ca00a",
+    "boyut": 74832860,
+    "programSurum": "2.3.0"
   }
 }

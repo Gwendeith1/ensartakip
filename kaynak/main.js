@@ -1665,6 +1665,14 @@ function sunucuKur() {
       req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); json(200, kargoIsle(o)); } catch (e) { json(400, { ok: false }); } });
       return;
     }
+    // "İşimi kaydet" (uzantı is-kaydi.js): yalnız kullanıcı başlatınca; bilgisayarda kalır
+    if (req.method === 'POST' && u.pathname === '/is-kaydi') {
+      const L = []; let n = 0;
+      req.on('data', c => { L.push(c); n += c.length; if (n > 20971520) req.destroy(); });
+      req.on('end', () => { try { const o = JSON.parse(Buffer.concat(L).toString('utf8')), d = new Date(o.bas), i = x => String(x).padStart(2, '0'); if (!Array.isArray(o.olay) || isNaN(d)) return json(400, { ok: false });
+        const ad = 'is-kaydi-' + d.getFullYear() + '-' + i(d.getMonth() + 1) + '-' + i(d.getDate()) + '-' + i(d.getHours()) + i(d.getMinutes()) + i(d.getSeconds()) + '.json'; fs.writeFileSync(path.join(klasor('Raporlar'), ad), JSON.stringify(o, null, 1)); gelOlay('panel', 'İş kaydı alındı: ' + o.olay.length + ' adım', ad); json(200, { ok: true, dosya: ad }); } catch (e) { json(400, { ok: false }); } });
+      return;
+    }
     if (req.method === 'POST' && u.pathname === '/arama') {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 8192) req.destroy(); });

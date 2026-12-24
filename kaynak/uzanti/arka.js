@@ -103,6 +103,7 @@ async function duyur2(hedef, haric) {
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     if (m && m.n11 === 'kontrol') { cevap(await n11Kontrol(true)); return; }
+    if (m && m.isKayit) { cevap(await isKayit(m)); return; }
     if (m && m.sipAc) { cevap(await siparisAc(m.sipAc)); return; }
     const yol = String(m && m.yol || '');
     if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet|api-kod|siparis-url|sira)(\?|$)/.test(yol)) return cevap({ ok: false });
@@ -142,6 +143,36 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   return true;
 });
 
+// "İşimi kaydet" (is-kaydi.js): olaylar sırayla tek yerde toplanır; bitince özetlenip programa yollanır
+let iskSira = Promise.resolve();
+function isKayit(m) { const p = iskSira.then(() => isKayit2(m)).catch(() => ({ ok: false })); iskSira = p; return p; }
+async function isKayit2(m) {
+  const d = (await al('isk')) || {};
+  if (m.isKayit === 'basla') { if (d.acik) return { ok: true }; await chrome.storage.local.set({ iskOlay: [], isk: { acik: true, z: Date.now(), son: Date.now() } }); return { ok: true }; }
+  if (m.isKayit === 'olay') { if (!d.acik) return { ok: false }; const L = (await al('iskOlay')) || []; if (L.length < 8000) { L.push(m.olay); await chrome.storage.local.set({ iskOlay: L }); } return { ok: true }; }
+  if (m.isKayit === 'bitir') {
+    if (!d.acik) return { ok: false };
+    const L = ((await al('iskOlay')) || []).sort((a, b) => a.z - b.z), kayit = { bas: d.z, bit: m.z || Date.now(), surum: chrome.runtime.getManifest().version, olay: L }, ozet = isOzet(kayit); kayit.ozet = ozet;
+    let ok = false; try { const v = await sunucu('/is-kaydi', kayit); ok = !!(v && v.ok); } catch (e) {}
+    await chrome.storage.local.set({ isk: { acik: false }, iskSon: ok ? null : kayit, iskOlay: [] });
+    return { ok, kayit, ozet };
+  }
+  return { ok: false };
+}
+// her adımın süresi: bir önceki olaydan bu olaya geçen zaman o adıma yazılır (2 dk'dan uzun boşluk mola sayılır)
+function isOzet(k) {
+  const T = {}, U = new Set(); let once = k.bas;
+  for (const o of k.olay) {
+    const sn = Math.min(120, Math.max(0, (o.z - once) / 1000)); once = o.z;
+    const u = /product/i.test(o.y || '') && /(\d+)(?:\/|$)/.exec(o.y); if (u) U.add(u[1]);
+    if (o.t === 'don') { T['Başka sekmede / programda'] = (T['Başka sekmede / programda'] || 0) + o.sn; continue; }
+    const ad = o.t === 'sayfa' ? 'Sayfanın açılması' : o.t === 'dosya' || o.t === 'birak' ? 'Görsel / dosya yükleme' : o.t === 'git' || o.t === 'not' ? 'Bakma / düşünme' : (o.alan || o.ad || 'Diğer'); T[ad] = (T[ad] || 0) + sn;
+  }
+  return { sn: (k.bit - k.bas) / 1000, urun: U.size, en: Object.entries(T).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 6) };
+}
+// açık unutulan kayıt: 45 dk hiç olay yoksa kendiliğinden biter
+chrome.alarms && chrome.alarms.onAlarm.addListener(async a => { if (a.name !== 'aktar') return; const d = await al('isk'); if (!d || !d.acik) return; const L = (await al('iskOlay')) || [], son = L.length ? L[L.length - 1].z : d.z; if (Date.now() - son > 45 * 60000) isKayit({ isKayit: 'bitir', z: son }); });
+
 // ara ara bekleyenleri aktarmayı dene; 60 günden eski yerel kayıtları temizle
 chrome.alarms && chrome.alarms.create('aktar', { periodInMinutes: 1 });
 // Program uzantı klasörüne yeni dosyaları yazdıysa (diskteki manifest sürümü farklıysa) uzantı kendini yeniler
@@ -155,7 +186,7 @@ chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(surumDenetle);
 surumDenetle();
 // Güncellemeden (yeniden yüklemeden) sonra açık sekmelerdeki eski betik kopar: yenisini kendimiz takalım, F5 gerekmesin
 const SEKMELER = [[['icerik.js', 'gelistirici.js'], ['https://*.myideasoft.com/*'], false], [['kargo.js', 'gelistirici.js'], ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'], true],
-  [['n11-hesap.js', 'n11.js', 'gelistirici.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js', 'gelistirici.js'], ['https://so.n11.com/*'], false], [['n11-hesap.js', 'urun-ideasoft.js'], ['https://*.myideasoft.com/*'], false]];
+  [['n11-hesap.js', 'n11.js', 'gelistirici.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js', 'gelistirici.js'], ['https://so.n11.com/*'], false], [['n11-hesap.js', 'urun-ideasoft.js', 'is-kaydi.js'], ['https://*.myideasoft.com/*'], false]];
 async function yenidenTak() {
   for (const [dosya, url, hepsi] of SEKMELER) {
     let sekmeler = []; try { sekmeler = await chrome.tabs.query({ url }); } catch (e) {}

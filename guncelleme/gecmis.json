@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.3.0",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "IdeaSoft ürün sayfalarında altta 'İşimi kaydet' düğmesi: ürün açarken yaptığın adımları ve sürelerini kaydeder, bitince en çok vakit alan yerleri gösterir."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Kayıt yalnız sen başlatınca çalışır ve bilgisayarında kalır. Şifreler, sipariş ve üye sayfalarındaki bilgiler, başka siteler kaydedilmez."
+      }
+    ]
+  },
+  {
     "surum": "2.2.2",
     "tarih": "2026-12-24",
     "notlar": [

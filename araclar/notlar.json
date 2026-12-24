@@ -1,14 +1,10 @@
 [
  {
-  "tip": "iyilesti",
-  "metin": "Logo'da ayrı pencere ya da sekme açılınca kutular daha hızlı kayboluyor: uzun bir okuma sürerken de bekletmiyor."
+  "tip": "yeni",
+  "metin": "IdeaSoft ürün sayfalarında altta 'İşimi kaydet' düğmesi: ürün açarken yaptığın adımları ve sürelerini kaydeder, bitince en çok vakit alan yerleri gösterir."
  },
  {
-  "tip": "iyilesti",
-  "metin": "Fişteki ürün satırları daha az soruyla okunuyor, değişen fiyat panele daha çabuk yansıyor."
- },
- {
-  "tip": "duzeltme",
-  "metin": "Başka programa geçince kaybolan kutuların bir an geri gelmesi önlendi."
+  "tip": "yeni",
+  "metin": "Kayıt yalnız sen başlatınca çalışır ve bilgisayarında kalır. Şifreler, sipariş ve üye sayfalarındaki bilgiler, başka siteler kaydedilmez."
  }
 ]
