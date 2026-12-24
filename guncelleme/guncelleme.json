@@ -1,54 +1,42 @@
 {
-  "surum": "2.1.0",
-  "programSurum": "2.1.0",
+  "surum": "2.1.1",
+  "programSurum": "2.1.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
+      "tip": "yeni",
+      "metin": "Logo'da Bakiye okunur ve fiş toplamıyla karşılaştırılır. Eşit değilse panel farkı yazar. Ziraat tek çekimde 0 normal sayılır, fişin site tutarıyla eşit olmasına bakılır."
+    },
+    {
       "tip": "duzeltme",
-      "metin": "Logo'daki işaretlerin kayması düzeltildi: Windows %125 ekran ölçeğinde konumlar küçük okunuyordu, çerçeveler artık kutuların üstüne oturur."
+      "metin": "Panel büyütülüp küçültülünce aşağı düşmüyor: üst kenarı yerinde kalır."
     },
     {
-      "tip": "yeni",
-      "metin": "Fişte tek büyük çerçeve yerine her alan ve her hücre ayrı ayrı işaretlenir: yeşil siparişle tutuyor, kırmızı tutmuyor, mavi yalnız okundu, kesik çizgi boş."
+      "tip": "duzeltme",
+      "metin": "Küçük şeritte Kopyala düğmesi okunur hâle geldi, şerit genişledi; ne kopyalayacağın tam görünür, basınca kopyalanan değer yazar."
     },
     {
-      "tip": "yeni",
-      "metin": "Açıklama (SHOP - ARAS - no) ve Özel Kod (SHOP) Logo'dan okunur; kargo firması ya da sipariş no yanlışsa panel söyler."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Alttaki toplamlar okunur: Ara Toplam, Kdv Toplamı, Genel Toplam, Genel İskonto, İskontolu Toplam. Sitedeki tutarla farkı panelde yazar."
-    },
-    {
-      "tip": "yeni",
-      "metin": "KDV Dahil kutusu işaretli mi bakılır. KDV DURUMU 'DAHİL' yazıp Logo KDV'yi yine üstüne eklemişse hangi satır olduğu söylenir."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Teslimat adresi farklı siparişte Sevkiyat Adresi boş bırakıldıysa panel uyarır; Tevkifatlı işaretliyse de söyler."
+      "tip": "duzeltme",
+      "metin": "IdeaSoft'ta teslimat ve fatura işaretleri karışmıyor: her etiket kendi bölümünde. Fatura adresindeki ile artık 'Teslimat ili' yazılmaz."
     },
     {
       "tip": "iyilesti",
-      "metin": "Cari Kart eksiksiz okunur: ad, soyad, telefon, e-posta, adres, şehir, ilçe, vergi dairesi, Tck / Vergi No, Şahıs Şirketi. Sitedeki fatura bilgileriyle tek tek karşılaştırılır."
+      "metin": "Vergi Numarası ile TC Kimlik No ayrı gösterilir. Vergi Numarası yerine 11 haneli TC yazılmışsa kırmızı işaretlenir, boşsa 'boş' yazar."
     },
     {
       "tip": "iyilesti",
-      "metin": "Panel siparişi fişteki Belge No'dan bulur (1-12345), ada göre tahmin etmez."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Cari Kart ve fiş okuması hafifledi: ekran bir kez taranır, sonra yalnız kutuların değeri sorulur."
+      "metin": "Cari Kart'ta 11111111111 için 'geçerli TC değil' uyarısı çıkmaz; geliştirici işaretleri panelin üstüne çizilmez."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.1.0.ensar",
-    "sha256": "2937c784de84e5caf31885b8753645eb86d4e8263a25ae90d692a8ec4d6fe170",
-    "boyut": 1296673
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.1.1.ensar",
+    "sha256": "1906806de6962a073e225b4a2e1a231b3917573d59010183e6cc2e58e8ed5345",
+    "boyut": 1300359
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.1.0.exe",
-    "sha256": "a6c6e3f473e07999a53b735589f55cb0bd27183f86fb303ac39ad6c27ebd203a",
-    "boyut": 74817762,
-    "programSurum": "2.1.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.1.1.exe",
+    "sha256": "b7a8edc350ed4041f658334d7f8442c8a14ce580e888ff7c64b669dab0d654f9",
+    "boyut": 74837199,
+    "programSurum": "2.1.1"
   }
 }

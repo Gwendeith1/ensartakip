@@ -892,7 +892,10 @@ function lpKonum() {
   const w = LP.pencere; if (!w || w.isDestroyed() || !LP.r) return;
   let d = LP.r; try { if (process.platform === 'win32') d = screen.screenToDipRect(null, LP.r); } catch (e) {}
   const o = ayar.logoPanelOfs || { sag: 24, alt: 64 };
-  const x = Math.round(Math.max(d.x, d.x + d.width - LP.w - o.sag)), y = Math.round(Math.max(d.y, d.y + d.height - LP.h - o.alt));
+  const x = Math.round(Math.max(d.x, d.x + d.width - LP.w - o.sag)), alt = d.y + d.height;
+  // üst kenar sabit: büyütünce aşağı doğru açılır, küçültünce aynı yere döner. Sığmazsa yalnız büyükken geçici olarak yukarı kayar (kayıtlı yer değişmez)
+  if (o.ust === undefined && ayar.logoPanelOfs) o.ust = Math.max(0, Math.round(d.height - LP.h - o.alt));
+  const y = Math.round(Math.max(d.y, o.ust === undefined ? alt - LP.h - o.alt : Math.min(d.y + o.ust, alt - LP.h - 8)));
   w.setBounds({ x, y, width: LP.w, height: LP.h });
 }
 function lpEkran(on) {
@@ -1054,7 +1057,7 @@ function lpKur() {
     if (bitti) {
       if (hesap) { LP.hesapBoy = null; lpHesapKaydet(); }
       else if (LP.r) { let d = LP.r; try { if (process.platform === 'win32') d = screen.screenToDipRect(null, LP.r); } catch (e2) {} const n = w.getBounds();
-        ayar.logoPanelOfs = { sag: Math.round(d.x + d.width - n.x - LP.w), alt: Math.round(d.y + d.height - n.y - LP.h) }; ayarKaydet(); }
+        ayar.logoPanelOfs = { sag: Math.round(d.x + d.width - n.x - LP.w), ust: Math.max(0, Math.round(n.y - d.y)) }; ayarKaydet(); }
     }
     return true;
   });
@@ -1224,7 +1227,8 @@ function gelCiz() {
     GEL.pen.setIgnoreMouseEvents(true); GEL.pen.setAlwaysOnTop(true, 'screen-saver'); GEL.pen.loadFile(arayuzDosya('gelistirici-logo.html')); GEL.pen.webContents.on('did-finish-load', () => gelCiz());
   }
   const a = dip(LP.r); GEL.pen.setBounds({ x: Math.round(a.x), y: Math.round(a.y), width: Math.round(a.width), height: Math.round(a.height) });
-  GEL.pen.webContents.send('gel-kutu', GEL.kutu.map(k => { const d = dip({ x: Math.round(k.x), y: Math.round(k.y), width: Math.round(k.w), height: Math.round(k.h) }); return { ad: k.ad, deger: k.deger, tur: k.tur || '', yan: k.yan || '', x: d.x - a.x, y: d.y - a.y, w: d.width, h: d.height }; }));
+  const pb = LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible() ? LP.pencere.getBounds() : null; // panelin üstüne çizme
+  GEL.pen.webContents.send('gel-kutu', GEL.kutu.map(k => { const d = dip({ x: Math.round(k.x), y: Math.round(k.y), width: Math.round(k.w), height: Math.round(k.h) }); return { ad: k.ad, deger: k.deger, tur: k.tur || '', yan: k.yan || '', x: d.x - a.x, y: d.y - a.y, w: d.width, h: d.height }; }).filter(k => !pb || k.x + a.x + k.w <= pb.x || k.x + a.x >= pb.x + pb.width || k.y + a.y + k.h <= pb.y || k.y + a.y >= pb.y + pb.height));
   if (!GEL.pen.isVisible()) GEL.pen.showInactive();
 }
 setInterval(() => { if (GEL.pen || GEL.kutu.length) { try { gelCiz(); } catch (e) {} } }, 1000);

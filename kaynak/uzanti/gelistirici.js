@@ -16,9 +16,16 @@
     while ((n = y.nextNode()) && dugumler.length < 6000) { const v = n.nodeValue; if (v && v.trim().length > 1) { const p = n.parentElement; if (p && !/^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName)) dugumler.push(n); } }
     return dugumler;
   }
-  function metniBul(deger, kullanilan) {
+  // bolum verilirse ('fatura bilgileri') yalnız o başlığın altında aranır: teslimat ile fatura aynı bilgiyi taşısa da karışmaz
+  const BOLUM = ['teslimat bilgileri', 'fatura bilgileri', 'sipariş detayı', 'sepet detayı'];
+  function bolumDugum(bolum) {
+    const D = dugumAl(); if (!bolum) return D; const i = D.findIndex(n => kucuk(n.nodeValue) === bolum); if (i < 0) return D;
+    let j = i + 1; while (j < D.length && j < i + 90 && !BOLUM.includes(kucuk(D[j].nodeValue))) j++; return D.slice(i + 1, j);
+  }
+  const dugumYer = n => { const rg = document.createRange(); rg.selectNodeContents(n); return () => rg.getBoundingClientRect(); };
+  function metniBul(deger, kullanilan, bolum) {
     const a = kucuk(deger); if (a.length < 2) return null; let en = null, enP = 1e9;
-    for (const n of dugumAl()) {
+    for (const n of bolumDugum(bolum)) {
       const v = kucuk(n.nodeValue); const i = v.indexOf(a); if (i < 0 || kullanilan.has(n)) continue;
       const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (!r.width || !r.height) continue;
       const p = v.length - a.length; if (p < enP) { enP = p; en = n; if (!p) break; }
@@ -33,8 +40,9 @@
       son.push({ ad: G[k].ad, l: l.slice(0, 160).map(x => {
         let r = null;
         if (x.el && x.el.isConnected) r = () => x.el.getBoundingClientRect(); else if (x.r) r = typeof x.r === 'function' ? x.r : () => x.r;
-        else if (!x.yok && (x.metin || x.deger)) r = metniBul(x.metin || x.deger, kullanilan);
-        return { ad: x.ad, deger: temiz(x.deger).slice(0, 90), tur: x.tur || '', yok: !!x.yok || (x.deger === '' && !x.el), r };
+        else if (!x.yok && (x.metin || x.deger)) r = metniBul(x.metin || x.deger, kullanilan, x.bolum);
+        let bosE = false; if (!r && !x.deger && x.etiket) { const n = bolumDugum(x.bolum).find(q => kucuk(q.nodeValue).replace(/\s*:$/, '') === x.etiket); if (n) { r = dugumYer(n); bosE = true; } } // boş alan: etiketi kesik çizgiyle göster
+        return { ad: bosE ? x.ad + ': boş' : x.ad, deger: temiz(x.deger).slice(0, 90), tur: bosE ? 'sessiz' : x.tur || '', yok: !!x.yok || (x.deger === '' && !x.el), r };
       }) });
     }
   }

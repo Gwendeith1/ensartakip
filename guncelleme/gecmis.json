@@ -1,5 +1,35 @@
 [
   {
+    "surum": "2.1.1",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Logo'da Bakiye okunur ve fiş toplamıyla karşılaştırılır. Eşit değilse panel farkı yazar. Ziraat tek çekimde 0 normal sayılır, fişin site tutarıyla eşit olmasına bakılır."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Panel büyütülüp küçültülünce aşağı düşmüyor: üst kenarı yerinde kalır."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Küçük şeritte Kopyala düğmesi okunur hâle geldi, şerit genişledi; ne kopyalayacağın tam görünür, basınca kopyalanan değer yazar."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "IdeaSoft'ta teslimat ve fatura işaretleri karışmıyor: her etiket kendi bölümünde. Fatura adresindeki ile artık 'Teslimat ili' yazılmaz."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Vergi Numarası ile TC Kimlik No ayrı gösterilir. Vergi Numarası yerine 11 haneli TC yazılmışsa kırmızı işaretlenir, boşsa 'boş' yazar."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Cari Kart'ta 11111111111 için 'geçerli TC değil' uyarısı çıkmaz; geliştirici işaretleri panelin üstüne çizilmez."
+      }
+    ]
+  },
+  {
     "surum": "2.1.0",
     "tarih": "2026-12-24",
     "notlar": [

@@ -96,7 +96,10 @@
   .cp.zr{background:#C8102E;color:#fff}.cp.okc{background:var(--yesilZ);color:var(--yesilA);border:1px solid #1F6B34}.cp.noc{background:var(--kirmizi);color:#fff}.cp.bsk{background:#7A5200;color:#FFE6A8}
   #bar button{background:none;border:0;color:#8E8E97;font-size:13px;width:22px;height:22px;border-radius:6px;cursor:pointer;padding:0;flex:none}
   #bar button:hover{background:#2C2C31;color:#fff}
-  #bar button.k{width:auto;padding:2px 8px;color:#1A1A1A;font-size:11px}
+  #bar button.k{width:auto;height:24px;padding:0 10px;background:var(--sari);color:#1A1A1A;font:700 12px "Segoe UI",sans-serif}
+  #bar button.k:hover{background:#FFD24D;color:#1A1A1A}
+  #bar button.k.flas{animation:none;background:var(--yesilA)}
+  body.mini .tost{bottom:3px;padding:3px 12px;max-width:92%;overflow:hidden;text-overflow:ellipsis}
   /* Logo cari kart kontrolü */
   .ck{border-radius:10px;border:1px solid var(--cizgi);margin-bottom:8px;overflow:hidden}
   .ck .cb{padding:6px 9px;font-weight:700;font-size:12px;display:flex;gap:6px;align-items:center}
@@ -158,7 +161,7 @@ function kontrolHtml(k) {
   return `<div class="ck ${kotu.length ? 'hata' : 'ok'}"><div class="cb">${kotu.length ? '✗ Fişte ' + kotu.length + ' yer düzeltilecek' : '✓ Fiş alanları siparişle tutuyor'}</div>`
     + kotu.map(r => `<div class="cr no"><span>${kac(r.ad)}</span><b>${r.logo ? kac(r.logo) : '(boş)'}</b><i>${kac(r.site)}</i><em>✗</em></div>${r.not ? `<div class="cn">${kac(r.not)}${r.eski ? ' (son görülen)' : ''}</div>` : ''}`).join('')
     + bil.map(r => `<div class="cn" style="padding-left:9px;color:#FFE1A0;padding-top:4px">${kac(r.ad)}: ${kac(r.not)}</div>`).join('')
-    + (iyi.length ? `<div class="cn" style="padding:4px 9px 6px;color:#B9F0CB">✓ ${iyi.map(r => kac(r.ad)).join(', ')}</div>` : '') + '</div>';
+    + (iyi.length ? `<div class="cn" style="padding:4px 9px 6px;color:#B9F0CB">✓ ${iyi.map(r => kac(r.k === 'bakiye' && !r.iyi ? 'Bakiye = fiş toplamı (' + r.logo + ')' : r.ad)).join(', ')}</div>${iyi.filter(r => r.iyi).map(r => `<div class="cn" style="padding:0 9px 6px;color:#B9F0CB">✓ ${kac(r.iyi)}</div>`).join('')}` : '') + '</div>';
 }
 // iş akışı adımları
 function adimlar(d) {
@@ -251,15 +254,15 @@ function ciz(d) {
     + (sr && sr[0] ? `<button class="k" data-kop="${kac(sr[0])}" data-tur="${sira.tur}" data-ad="${kac(sr[1])}">Kopyala</button>` : '') + '<button data-buyut title="Büyüt">▴</button><button data-kapat title="Logo\'ya bir sonraki geçişe kadar gizle">×</button>';
   boy();
 }
-function boy() { requestAnimationFrame(() => E.lpBoy(Math.ceil($('kok').getBoundingClientRect().height), mini ? 430 : 360)); }
+function boy() { requestAnimationFrame(() => E.lpBoy(Math.ceil($('kok').getBoundingClientRect().height), mini ? 560 : 360)); }
 async function kopyala(el) {
   if (!D || !D.s) return;
   const tur = el.dataset.tur;
   await E.lpKopyala(el.dataset.kop, D.s.no, tur === 'sevkAlan' || tur === 'cariAlan' ? 'cari' : tur);
   if (tur) kopYaz(D.s.no, tur);
   el.classList.add('flas');
-  tost('✓ ' + (el.dataset.ad || '') + ' kopyalandı');
-  setTimeout(() => ciz(D), 450);
+  { const d1 = String(el.dataset.kop || '').split('\n')[0]; tost('✓ Kopyalandı: ' + (mini || d1.length > 40 ? d1.slice(0, 60) : (el.dataset.ad ? el.dataset.ad + ' ' : '') + d1)); }
+  setTimeout(() => ciz(D), mini ? 1100 : 450);
 }
 document.addEventListener('click', async e => {
   const kk = e.target.closest('[data-kop]'); if (kk) { await kopyala(kk); return; }

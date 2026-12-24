@@ -261,7 +261,7 @@ function formKutulari(ogeler) {
 const FIS_ALAN = [
   ['tarih', /^TARIH$/, 'Tarih'], ['belge', /^BELGE NO$/, 'Belge No'], ['cari', /^CARI KODU$/, 'Cari Kodu'], ['unvan', /^UNVANI?$/, 'Ünvan'], ['fatTipi', /^FAT TIPI$|^FATURA TIPI$/, 'Fat. Tipi'], ['vade', /^VADE$/, 'Vade'],
   ['aciklama', /^ACIKLAMA$/, 'Açıklama'], ['ozelKod', /^OZEL KOD$/, 'Özel Kod'], ['sevkAdresi', /^SEVKIYAT ADRESI$|^SEVK ADRESI$/, 'Sevkiyat Adresi'], ['odemeTipi', /^ODEME TIPI$/, 'Ödeme Tipi'], ['fisTipi', /^FIS TIPI$/, 'Fiş Tipi'],
-  ['araToplam', /^ARA TOPLAM$/, 'Ara Toplam', 1], ['kdvToplam', /^KDV TOPLAMI?$/, 'Kdv Toplamı', 1], ['genelToplam', /^GENEL TOPLAM$/, 'Genel Toplam', 1], ['genelIskonto', /^GENEL ISKONTO$/, 'Genel İskonto', 1], ['iskontolu', /^ISKONTOLU TOPLAM$/, 'İskontolu Toplam', 1], ['indirim', /^INDIRIM$/, 'İndirim', 1], ['toplam', /^TOPLAM$/, 'Toplam', 1]];
+  ['bakiye', /^BAKIYE$/, 'Bakiye', 1], ['araToplam', /^ARA TOPLAM$/, 'Ara Toplam', 1], ['kdvToplam', /^KDV TOPLAMI?$/, 'Kdv Toplamı', 1], ['genelToplam', /^GENEL TOPLAM$/, 'Genel Toplam', 1], ['genelIskonto', /^GENEL ISKONTO$/, 'Genel İskonto', 1], ['iskontolu', /^ISKONTOLU TOPLAM$/, 'İskontolu Toplam', 1], ['indirim', /^INDIRIM$/, 'İndirim', 1], ['toplam', /^TOPLAM$/, 'Toplam', 1]];
 const FIS_ISARET = [['kdvDahil', /^KDV DAHIL$/, 'KDV Dahil'], ['tevkifat', /^TEVKIFATLI$/, 'Tevkifatlı'], ['efatura', /^E ?FATURA$/, 'E-Fatura']];
 // açık fişin alanları. Genel / Detaylar sekmelerinden yalnız görünen okunur; aynı fişte daha önce görülen değer 'once' ile korunur (gorundu: şu an ekranda mı)
 function fisForm(v, once, z) {
@@ -300,6 +300,15 @@ function fisKontrol(f, v, h, s) {
   const son = A.iskontolu && sayi(A.iskontolu.dg) ? 'iskontolu' : 'genelToplam', hedef = tlSayi(s.tutar);
   if (A[son]) { const t = sayi(A[son].dg); if (t != null && hedef != null) { const d = yuv(t - hedef); ek(son, tl(hedef), Math.abs(d) < 0.01, Math.abs(d) < 0.01 ? '' : 'Logo ' + tl(Math.abs(d)) + ' TL ' + (d > 0 ? 'fazla' : 'eksik')); } }
   if (A.kdvToplam) { const t = sayi(A.kdvToplam.dg), b = hedef != null && h && h.satirlar.every(r => r.kdv === 20) ? yuv(hedef - hedef / 1.2) : null; if (t != null) ek('kdvToplam', b == null ? '' : tl(b), b == null ? null : Math.abs(t - b) < 0.03); }
+  // Bakiye (Genel sekmesi): havale / taksit gibi önceden tahsil edilen siparişte cari bakiye fiş toplamına eşittir. Ziraat tek çekimde tahsilat sonradan girildiği için 0 görünür: orada site tutarına bakılır
+  { const tek = /^ORDER-/i.test(s.ref || ''), ft = A[son] ? sayi(A[son].dg) : (h ? h.logoToplam : null);
+    if (!A.bakiye) S.push({ k: 'bakiye', ad: 'Bakiye', logo: null, site: '', ok: null, not: 'henüz görülmedi: Logo’da Genel sekmesine bir kez tıkla' });
+    else { const b = Math.abs(sayi(A.bakiye.dg.replace(/[^\d.,-]/g, '')) || 0), esit = ft != null && Math.abs(b - ft) < 0.01, yakin = hedef != null && ft != null && Math.abs(ft - hedef) < 0.01;
+      if (ft == null) ek('bakiye', '', null);
+      else if (esit && b) ek('bakiye', tl(ft), true);
+      else if (!b && tek) { ek('bakiye', 'tek çekimde 0', yakin ? true : null, yakin ? '' : 'tek çekim: bakiye 0 normal, fişi site tutarına (' + tl(hedef) + ') eşitle'); S[S.length - 1].iyi = 'Tek çekim: bakiye 0 normal, fiş site tutarıyla eşit'; }
+      else if (!b && /kap[ıi]da/i.test(s.odeme || '')) ek('bakiye', '', null, 'kapıda ödeme: bakiye 0');
+      else ek('bakiye', tl(ft), false, !b ? 'bakiye 0: müşterinin ödemesi Logo’ya işlenmemiş olabilir' : 'bakiye ile fiş toplamı arasında ' + tl(Math.abs(b - ft)) + ' TL fark var'); } }
   if (A.genelIskonto && sayi(A.genelIskonto.dg)) ek('genelIskonto', '', null, 'genel iskonto girilmiş');
   if (A.tevkifat && A.tevkifat.isaret) ek('tevkifat', 'işaretli değil', false, 'web siparişinde tevkifat beklenmez');
   return { satir: S, hata: S.filter(x => x.ok === false).length, tamam: S.filter(x => x.ok).length, kdvDahil: !!(A.kdvDahil && A.kdvDahil.isaret), hesapDahil: !!hesapDahil,
@@ -352,7 +361,7 @@ function cariKontrol(a, s) {
   if (a.unvan != null && fAd) { const ok = siparisAdlari(s).concat(fAd).some(x => adAyni(a.unvan, x)); sat('Ünvan', a.unvan, fAd, ok); baska = !ok; }
   if (vkn) sat('Vergi No', a.vergiNo, vkn, a.vergiNo === vkn, a.vergiNo && a.vergiNo !== vkn ? 'Vergi No farklı' : '');
   if (kisi) {
-    sat('Tck No', a.tck, kisi, a.tck === kisi, tcGecerli(kisi) ? '' : 'sitedeki 11 hane geçerli TC değil');
+    sat('Tck No', a.tck, kisi, a.tck === kisi, tcGecerli(kisi) || kisi === '11111111111' ? '' : 'sitedeki 11 hane geçerli TC değil');
     if (a.vergiNo != null) sat('Vergi No', a.vergiNo, '(boş olmalı)', !a.vergiNo, a.vergiNo ? 'TC Vergi No alanına yazılmış: şirkete fatura kesilir' : '');
   }
   // iletişim ve adres: farkı gösterir, tek başına "düzelt" uyarısı vermez (hafif)
