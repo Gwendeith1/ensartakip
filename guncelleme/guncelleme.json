@@ -1,30 +1,22 @@
 {
-  "surum": "2.4.0",
-  "programSurum": "2.4.0",
+  "surum": "2.4.1",
+  "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "İşimi kaydet artık her ürünün ne kadar sürede açıldığını ölçüyor; bitince ürün ürün süre ve ortalama gösteriyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "İşimi kaydet ekran görüntüsü de alabiliyor. Üstteki göstergeden duraklatılır; WhatsApp, banka, e-posta, sipariş ve Logo ekranda görünürken görüntü almaz."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kayıtlar yalnız bilgisayarında durur, 14 gün sonra kendiliğinden silinir."
+      "tip": "duzeltme",
+      "metin": "İşimi kaydet: hızlı art arda tıklamalarda ekran görüntüsü artık atlanmıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.4.0.ensar",
-    "sha256": "c02d99b0041399a9591abbabf59f41780c2a45c1beaff23e06235bf277ef95f7",
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.4.1.ensar",
+    "sha256": "87adeb8f6e1a91327c51340f1c487b17d844594f619cf41f043797707055ba77",
     "boyut": 1335228
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.0.exe",
-    "sha256": "cd6574e7a9b500335754724e594fa389fd2532a75c628af7e6c677636344b8e3",
-    "boyut": 74841148,
-    "programSurum": "2.4.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",
+    "sha256": "b77e4ba04bbb33b5db9d585d1a00c2c1a3e85a558612e4e3ce895c06702bd4cb",
+    "boyut": 74833328,
+    "programSurum": "2.4.1"
   }
 }

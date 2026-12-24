@@ -1,5 +1,15 @@
 [
   {
+    "surum": "2.4.1",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "İşimi kaydet: hızlı art arda tıklamalarda ekran görüntüsü artık atlanmıyor."
+      }
+    ]
+  },
+  {
     "surum": "2.4.0",
     "tarih": "2026-12-24",
     "notlar": [

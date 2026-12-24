@@ -1653,7 +1653,7 @@ function ekranYay() { const g = ekranEngel(); if (EK.pen && !EK.pen.isDestroyed(
 function ekranKomut(o) {
   if (o.is === 'basla') {
     ekranBitir(); eskiKayitSil(); const d = new Date(+o.bas || Date.now());
-    Object.assign(EK, { acik: true, bas: +d, klasor: path.join(klasor('Raporlar'), 'Is-kaydi-' + d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + '-' + iki(d.getHours()) + iki(d.getMinutes()) + iki(d.getSeconds())), kareler: [], dur: false, gizli: false, panelde: true, son: 0, kucuk: null, gor: null, gorZ: 0, bekle: false, hata: '' });
+    Object.assign(EK, { acik: true, bas: +d, klasor: path.join(klasor('Raporlar'), 'Is-kaydi-' + d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + '-' + iki(d.getHours()) + iki(d.getMinutes()) + iki(d.getSeconds())), kareler: [], dur: false, gizli: false, panelde: true, son: 0, kucuk: null, gor: null, gorZ: 0, bekle: false, tekrar: '', hata: '' });
     fs.mkdirSync(EK.klasor, { recursive: true }); onPencereBaslat(); gosterge();
     EK.zaman = setInterval(() => { if (Date.now() - EK.bas > 3 * 3600000) return ekranBitir(); ekranKare('zaman'); ekranYay(); }, 3000); setTimeout(() => ekranKare('başlangıç'), 900);
     gelOlay('panel', 'Ekran kaydı başladı', ''); return { ok: true };
@@ -1666,7 +1666,8 @@ function ekranKomut(o) {
 }
 async function ekranKare(neden) {
   if (EK.bekle && neden !== 'zaman') { EK.tekrar = neden; return; }
-  if (EK.bekle || ekranEngel() || EK.kareler.length >= 900 || Date.now() - EK.son < 900) return;
+  if (EK.bekle || ekranEngel() || EK.kareler.length >= 900) return;
+  if (Date.now() - EK.son < 900) { if (neden !== 'zaman' && !EK.tekrar) { EK.tekrar = neden; setTimeout(() => { const n = EK.tekrar; EK.tekrar = ''; if (n) ekranKare(n); }, 950); } return; } // tıklama görüntüsü atlanmaz, biraz sonra alınır
   EK.bekle = true; const kl = EK.klasor, z = Date.now(); EK.son = z;
   try {
     const e = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()), b = Math.min(1, 1600 / (e.size.width * e.scaleFactor));
@@ -1678,7 +1679,7 @@ async function ekranKare(neden) {
     if (EK.klasor !== kl || ekranEngel()) return;
     EK.kucuk = c; const ad = 'kare-' + String(EK.kareler.length + 1).padStart(4, '0') + '.jpg'; fs.writeFileSync(path.join(kl, ad), k.toJPEG(62));
     EK.kareler.push({ f: ad, z, neden });
-  } catch (e) { EK.hata = e.message; } finally { EK.bekle = false; ekranYay(); if (EK.tekrar) { const n = EK.tekrar; EK.tekrar = ''; setTimeout(() => ekranKare(n), 50); } }
+  } catch (e) { EK.hata = e.message; } finally { EK.bekle = false; ekranYay(); if (EK.tekrar) { const n = EK.tekrar; EK.tekrar = ''; setTimeout(() => ekranKare(n), 950); } }
 }
 function onPencereBaslat() {
   if (process.platform !== 'win32' || TEST) return;
