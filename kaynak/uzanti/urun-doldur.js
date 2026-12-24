@@ -68,11 +68,12 @@
     const W = nrm(d).split(/[^a-z0-9çğıöşü]+/).filter(x => x.length > 2), P = KAT.map(y => { const w = nrm(yolu(y).pop()).split(/[^a-z0-9çğıöşü]+/); return { y, p: W.filter(x => w.some(z => z === x || (x.length > 4 && z.slice(0, 5) === x.slice(0, 5)))).length / Math.max(W.length, w.length) }; }).filter(x => x.p >= 0.34).sort((a, b) => b.p - a.p);
     return { aday: P.slice(0, 6).map(x => x.y) };
   }
+  // öğrenilen kategori metindekinin üstüne yazmaz: yalnız boşluğu ya da belirsizliği doldurur
   // metin geldikten sonra marka / kategori kararını ver; nedenini sakla (önizlemede yazar)
   function karar(o, u) {
-    const g = OGREN[onek(o.ad)] || OGREN[onek(u.ad)] || {}, om = enCok(g.marka), ok = enCok(g.kategori), b = boschMarka(o.ad + ' ' + u.ad, u.kod || o.kod); o.neden = {};
+    const g = OGREN[onek(o.ad) || onek(u.ad)] || {}, om = enCok(g.marka), ok = enCok(g.kategori), b = boschMarka(o.ad + ' ' + u.ad, u.kod || o.kod); o.neden = {};
     if (om && om[1] >= 2) { o.marka = om[0]; o.neden.marka = 'önceki ' + om[1] + ' üründe bunu seçtin'; } else if (b) { if (nrm(o.marka) !== nrm(b[0])) o.marka = b[0]; o.neden.marka = b[1]; }
-    const c = katCoz(o.kategori); if (ok && (ok[1] >= 2 || !c.yol)) { o.kategori = ok[0]; o.neden.kategori = 'önceki ' + ok[1] + ' üründe bunu seçtin'; } else if (c.yol) o.kategori = c.yol; return o;
+    const c = katCoz(o.kategori); if (ok && !c.yol && (!o.kategori || (c.aday || []).includes(ok[0]))) { o.kategori = ok[0]; o.neden.kategori = 'önceki ' + ok[1] + ' üründe bunu seçtin'; } else if (c.yol) o.kategori = c.yol; return o;
   }
   // "Kategori Ağacından Ekle" penceresi açıkken ağacı, marka listesi açıkken markaları okur (yalnız okur)
   function agacOku() {

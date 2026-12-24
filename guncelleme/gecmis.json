@@ -1,5 +1,31 @@
 [
   {
+    "surum": "2.6.1",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Ürünü doldur: Bosch markası kendiliğinden dağılıyor (mavi seri Profesyonel, EXPERT Expert, yeşil seri, bahçe, el aletleri). Nedeni altında yazıyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Kategori listesi panelden okunuyor: KATEGORİ yanındaki ağaç simgesine bir kez basman yeterli. Claude'a kopyala artık sitedeki gerçek kategorileri de gönderiyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Kategori birden çok yerde varsa hangisi olduğu soruluyor, tek tıkla seçiliyor. Kaydettiğin seçimleri öğrenip sonraki aynı model grubunda öneriyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Panelin kendi penceresi açıkken kutumuz düğmelerin üstünü kapatmıyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Öğrenilen kategori, metinde yazan kategorinin üstüne yazmıyor."
+      }
+    ]
+  },
+  {
     "surum": "2.6.0",
     "tarih": "2026-12-24",
     "notlar": [

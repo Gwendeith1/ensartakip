@@ -14,5 +14,9 @@
  {
   "tip": "duzeltme",
   "metin": "Panelin kendi penceresi açıkken kutumuz düğmelerin üstünü kapatmıyor."
+ },
+ {
+  "tip": "duzeltme",
+  "metin": "Öğrenilen kategori, metinde yazan kategorinin üstüne yazmıyor."
  }
 ]

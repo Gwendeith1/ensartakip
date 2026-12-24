@@ -1,5 +1,5 @@
 {
-  "surum": "2.6.0",
+  "surum": "2.6.1",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
@@ -18,12 +18,16 @@
     {
       "tip": "duzeltme",
       "metin": "Panelin kendi penceresi açıkken kutumuz düğmelerin üstünü kapatmıyor."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Öğrenilen kategori, metinde yazan kategorinin üstüne yazmıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.6.0.ensar",
-    "sha256": "4f8e40755215a88d2ab1432f3aae23c47f67e94544608a4392154d26168a0bbb",
-    "boyut": 1370680
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.6.1.ensar",
+    "sha256": "363053219326aeded427bf39482167c776d757525e1a677ee2571a5ec6c67854",
+    "boyut": 1370812
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",
