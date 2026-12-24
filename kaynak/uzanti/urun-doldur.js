@@ -54,7 +54,7 @@
     const aks = /pan[çc](?![a-zçğıöşü])|matkap ucu|freze ucu|vidalama ucu|bits ucu|testere (ucu|bıça[ğk]ı|disk)|bıça[ğk]ı|kesme (diski|taşı)|taşlama (diski|taşı)|elmas disk|zımpara (kağıdı|diski|bandı)|keski(?![a-zçğıöşü])|merkezleme|adaptör|başsız çivi|zımba teli|yedek|gözlü[ğk]|taşıma çanta|toz torbası/i.test(ad.toLocaleLowerCase('tr'));
     if (/^(2608|2609|1608M|1619P)/.test(k) || (/^2607/.test(k) && !/akü|şarj/i.test(ad)) || (aks && !/^06/.test(k))) return ['BOSCH', 'aksesuar / sarf / yedek parça'];
     if (/\bexpert\b/i.test(ad)) return ['BOSCH Expert', 'EXPERT serisi'];
-    if (/(^|\s)(GLM|GLL|GCL|GRL|GTL|GIM|GAM|GDH|GMM|GMP|GMS|GOL|GTC|GIS|PLL|PLR|PMD)\s?\d/.test(ad) || /filio|zamo|quigo|truvo|universal(distance|level|detect|temp)|advanced(distance|level|detect)|nem ölç|gaz .{0,20}(ölç|tespit)|higrometre|lazer ?metre|lazer (terazi|hizalama)|hizalama lazer|çizgi lazer|mesafe ölç|termal kamera|duvar tarama|dedektör|dijital (su )?terazi|açı ölçer|multimetre|pensampermetre/i.test(ad.toLocaleLowerCase('tr'))) return ['BOSCH Dijital', 'ölçüm aleti'];
+    if (/(^|\s)(GLM|GLL|GCL|GRL|GTL|GIM|GAM|GDH|GMM|GMP|GMS|GOL|GTC|GIS|GIC|PLL|PLR|PMD)\s?\d/.test(ad) || /filio|zamo|quigo|truvo|universal(distance|level|detect|temp)|advanced(distance|level|detect)|nem ölç|gaz .{0,20}(ölç|tespit)|higrometre|lazer ?metre|lazer (terazi|hizalama)|hizalama lazer|çizgi lazer|mesafe ölç|termal kamera|denetim kamera|easylevel|duvar tarama|dedektör|dijital (su )?terazi|açı ölçer|multimetre|pensampermetre/i.test(ad.toLocaleLowerCase('tr'))) return ['BOSCH Dijital', 'ölçüm aleti'];
     if (/^06008|^F016/.test(k)) return ['BOSCH Bahçe', 'kod ' + k.slice(0, 5) + '…: bahçe serisi'];
     if (/^0603/.test(k)) return ['BOSCH Yeşil Seri', 'kod 0603…: yeşil seri'];
     if (/^06(01|02|11|15)/.test(k)) return ['BOSCH Profesyonel', 'kod ' + k.slice(0, 4) + '…: mavi seri'];
@@ -228,7 +228,7 @@ başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İ
     const u = sayfa(), k = kodN(u.kod); if (k !== kodN(kod) || !H[k]) return { ok: false, hata: 'kod tutmuyor: ' + u.kod }; if (calis) return { ok: false, hata: 'zaten dolduruluyor' };
     const o = karar(Object.assign({}, H[k]), u), bu = barkodUyar(o, u), n0 = urunNo(), ks = !o.paket && o.kategori && KAT.length && !katCoz(o.kategori).yol; if (ks) o.kategori = ''; calis = true; acik = true; taslak = o; ciz(true); let R;
     try { R = await doldur(o, true, true); } catch (e) { R = [{ ad: 'Doldurma durdu', h: e.message }]; } calis = false; if (urunNo() !== n0) return { ok: false, hata: 'sayfa değişti' };
-    if (!o.kategori) R.push({ ad: 'Kategori', h: 'elle seç' }); if (bu) R.push({ ad: 'Barkod', h: bu }); sonuc = R; const kot = R.filter(x => x.h).length; acik = true; ciz(true); document.title = (kot ? '⚠ ' : '✓ ') + o.ad;
+    if (!o.kategori) R.push({ ad: 'Kategori', h: 'elle seç' }); if (!o.desi) R.push({ ad: 'Desi', h: 'elle yaz' }); if (bu) R.push({ ad: 'Barkod', h: bu }); sonuc = R; const kot = R.filter(x => x.h).length; acik = true; ciz(true); document.title = (kot ? '⚠ ' : '✓ ') + o.ad;
     const Y = (await chrome.storage.local.get('urunMetin')).urunMetin || {}; if (Y[k]) { Y[k].bitti = Date.now(); await chrome.storage.local.set({ urunMetin: Y }); }
     return { ok: !kot, kot, ms: Date.now() - t0 };
   }

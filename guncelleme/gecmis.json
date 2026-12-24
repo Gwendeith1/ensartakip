@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.7.1",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "6 Bosch ürününün metni daha eklendi: toplam 41 ürün hazır."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Denetim kamerası artık BOSCH Dijital markasına gidiyor."
+      }
+    ]
+  },
+  {
     "surum": "2.7.0",
     "tarih": "2026-12-24",
     "notlar": [

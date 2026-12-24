@@ -1,25 +1,21 @@
 {
-  "surum": "2.7.0",
+  "surum": "2.7.1",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Ürün listesinde '… ürünü aç ve doldur' düğmesi: ürünleri sekme sekme açar; ad, açıklama, SEO, desi, marka, kategori, resim ve Aktif'i doldurur. Sen bakıp Kaydet'e basarsın."
+      "metin": "6 Bosch ürününün metni daha eklendi: toplam 41 ürün hazır."
     },
     {
-      "tip": "yeni",
-      "metin": "35 Bosch ürününün metni ve resmi hazır geldi, yapıştırman gerekmiyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Ürünü doldur artık Bosch'un resmi sitesinden ürün resmini de ekler. Emin olmadığı resmi koymaz."
+      "tip": "duzeltme",
+      "metin": "Denetim kamerası artık BOSCH Dijital markasına gidiyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.0.ensar",
-    "sha256": "a384d54916b7df1937ef170621feddf393d240e1b788f6db46ffef136f97d714",
-    "boyut": 1418812
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.1.ensar",
+    "sha256": "4874065bbd26685e8595a1544e1d9c0996a86e4971e0178e233bd59d16978bf9",
+    "boyut": 1424822
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",

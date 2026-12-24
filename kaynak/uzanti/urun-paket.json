@@ -1,5 +1,5 @@
 {
- "surum": 1,
+ "surum": 2,
  "urunler": [
   {
    "kod": "2607001510",
@@ -350,6 +350,66 @@
    "desi": "1.6",
    "gorsel": "https://www.bosch-professional.com/binary/ocsmedia/optimized/full/o406040v54_GIC_12V-4-23_C_sos_0601241500.png",
    "metin": "BOSCH GIC 12V-4-23 C Denetim Kamerası\nBosch GIC 12V-4-23 C Professional; tesisat ustaları, oto tamircileri ve elektrikçiler için denetim kamerasıdır. 4,3\" ekranı 800 x 480 piksel çözünürlük sunar.\nÇekilen fotoğraf ve videolar USB-C kablo ile aktarılır.\nBaşlıca Özellikler\n4,3\" ekranda 800 x 480 piksel çözünürlük\nYönü her zaman gösteren yukarı göstergesi\nKamera kablosunda IP67, cihazda IP54 koruma\nFotoğraf ve video kaydı\nTeknik Özellikler\nEkran Boyutu: 4,3\"\nKamera Kafası Çapı: 8,3 mm\nKamera Kablosu Uzunluğu: 150 cm\nGörüş Açısı: 75°\nOdak Mesafesi: 30 – 80 mm\nAğırlık: 0,7 kg\nPaket İçeriği\n1 adet GIC 12V-4-23 C Denetim Kamerası\n1 adet Kamera Kablosu (8,3 mm, 1,5 m)\n1 adet AA1 Alkalin Pil Adaptörü\n4 adet 1,5 V LR6 (AA) Pil\n1 adet Kanca, Mıknatıs ve Ayna Seti\n1 adet USB-C Kablo"
+  },
+  {
+   "kod": "0603663302",
+   "barkod": "4059952647890",
+   "ad": "BOSCH EasyLevel Hizalama ve Çizgi Lazeri",
+   "marka": "BOSCH",
+   "kategori": "Ölçü Aletleri > Lazer Terazi",
+   "desi": "0.4",
+   "gorsel": "",
+   "metin": "BOSCH EasyLevel Hizalama ve Çizgi Lazeri\nBosch EasyLevel, su terazisi ile çizgi lazerini bir araya getiren cep boyu bir lazerli su terazisidir.\nEsnek duvar tutucusu ve üzerindeki mıknatıslar sayesinde farklı yüzeylere sabitlenir ya da yerleştirilir.\nBaşlıca Özellikler\nYatay, dikey ve çapraz lazer çizgisi veya noktası\nEsnek duvar tutucusu ve mıknatıslar\nCep boyu kompakt yapı\nTeknik Özellikler\nHassasiyet: ± 0,5 mm/m\nLazer Sınıfı: 2\nTripod Dişi: 1/4\"\nGüç Kaynağı: 2 x 1,5 V LR03 (AAA)\nAğırlık: 0,14 kg\nPaket İçeriği\n1 adet EasyLevel Lazer\n1 adet Duvar Tutucusu\n2 adet 1,5 V LR03 (AAA) Pil"
+  },
+  {
+   "kod": "2609256D30",
+   "barkod": "3165140800662",
+   "ad": "BOSCH 7x150 mm Renkli Mum Silikon 10 Parça",
+   "marka": "BOSCH",
+   "kategori": "Hırdavat > Silikon & Köpük & Mastik",
+   "desi": "0.1",
+   "gorsel": "",
+   "metin": "BOSCH 7x150 mm Renkli Mum Silikon 10 Parça\nBosch 7 mm renkli mum silikon; kağıt, karton, deri, cam, metal ve plastik üzerinde renkli yapıştırma ve dekorasyon işlerinde kullanılır.\n7 mm mum silikon kullanan tabancalarla uyumludur.\nBaşlıca Özellikler\nBeş farklı renk: kırmızı, sarı, açık mavi, yeşil ve siyah\nDekorasyon ve hobi işlerine uygun\n7 mm mum silikon tabancalarıyla uyumlu\nTeknik Özellikler\nÇap: 7 mm\nUzunluk: 150 mm\nPaket Ağırlığı: 60 g\nPaket İçeriği\n10 adet Renkli Mum Silikon"
+  },
+  {
+   "kod": "0615990N2P",
+   "barkod": "",
+   "ad": "BOSCH GSB 185-LI Darbeli Şarjlı Matkap 18 Volt Çift Akülü + 82 Parça Aksesuar Seti",
+   "marka": "BOSCH",
+   "kategori": "Makina ve Aletler > Vidalama > Şarjlı Vidalama",
+   "desi": "",
+   "gorsel": "",
+   "metin": "BOSCH GSB 185-LI Darbeli Şarjlı Matkap 18 Volt Çift Akülü + 82 Parça Aksesuar Seti\nBosch GSB 185-LI Professional, kömürsüz motorlu ve kompakt bir akülü darbeli matkaptır. Dar alanlarda vidalama ile ahşap, metal ve duvarda delme işlerine uygundur.\nÇift akü ve 82 parça aksesuar setiyle birlikte gelir.\nBaşlıca Özellikler\nKömürsüz motor ile daha uzun çalışma süresi ve ömür\nKompakt ve hafif tasarım\nAhşapta 35 mm, metal ve duvarda 10 mm delme\nTeknik Özellikler\nAkü Gerilimi: 18 V\nTork (yumuşak/sert): 21 / 50 Nm\nBoşta Devir: 0–500 / 0–1.900 dev/dak\nMaks. Darbe Sayısı: 27.000 darbe/dak\nMandren: 1,5 – 13 mm\nTork Kademesi: 20+2\nAkü Hariç Ağırlık: 0,99 kg\nPaket İçeriği\n1 adet GSB 185-LI Darbeli Matkap\n2 adet 18 V Akü\n1 adet Şarj Cihazı\n1 adet 82 Parça Aksesuar Seti"
+  },
+  {
+   "kod": "0601824803",
+   "barkod": "",
+   "ad": "BOSCH GWS 14-125 Avuç Taşlama 1400 Watt",
+   "marka": "BOSCH",
+   "kategori": "Makina ve Aletler > Taş Motoru > Avuç Taşlama",
+   "desi": "",
+   "gorsel": "",
+   "metin": "BOSCH GWS 14-125 Avuç Taşlama 1400 Watt\nBosch GWS 14-125 Professional, 1.400 W sınıfında düzenli kullanım için geliştirilmiş 125 mm avuç taşlama makinesidir.\nMetal, fayans ve tuğla kesme ile taşlama işlerinde kullanılır.\nBaşlıca Özellikler\n1.400 W güçlü motor\n125 mm disk çapı\nM14 taşlama mili\nTeknik Özellikler\nNominal Giriş Gücü: 1.400 W\nÇıkış Gücü: 820 W\nBoşta Devir: 11.800 dev/dak\nDisk Çapı: 125 mm\nTaşlama Mili Dişi: M14\nPaket İçeriği\n1 adet GWS 14-125 Avuç Taşlama Makinesi"
+  },
+  {
+   "kod": "06018C0122",
+   "barkod": "",
+   "ad": "BOSCH GWS 22-180 + GWS 1400 Taşlama Seti 2200 Watt + 1400 Watt",
+   "marka": "BOSCH",
+   "kategori": "Makina ve Aletler > Taş Motoru > Büyük Taşlama",
+   "desi": "",
+   "gorsel": "",
+   "metin": "BOSCH GWS 22-180 + GWS 1400 Taşlama Seti 2200 Watt + 1400 Watt\nBosch taşlama seti, 180 mm GWS 22-180 büyük taşlama ile 125 mm GWS 1400 avuç taşlama makinesini bir arada sunar.\nİki farklı disk çapı sayesinde hem büyük hem küçük kesme ve taşlama işlerinde kullanılır.\nBaşlıca Özellikler\n2.200 W büyük taşlama ve 1.400 W avuç taşlama bir arada\n180 mm ve 125 mm disk çapı\nM14 taşlama mili\nTeknik Özellikler\nGWS 22-180 Giriş Gücü: 2.200 W\nGWS 22-180 Disk Çapı: 180 mm\nGWS 1400 Giriş Gücü: 1.400 W\nGWS 1400 Disk Çapı: 125 mm\nTaşlama Mili Dişi: M14\nPaket İçeriği\n1 adet GWS 22-180 Büyük Taşlama Makinesi\n1 adet GWS 1400 Avuç Taşlama Makinesi"
+  },
+  {
+   "kod": "06039D8003",
+   "barkod": "",
+   "ad": "BOSCH EasyDrill 18V-38 Şarjlı Matkap 18 Volt Tek Akülü",
+   "marka": "BOSCH",
+   "kategori": "Makina ve Aletler > Matkap > Şarjlı Matkap",
+   "desi": "2.4",
+   "gorsel": "",
+   "metin": "BOSCH EasyDrill 18V-38 Şarjlı Matkap 18 Volt Tek Akülü\nBosch EasyDrill 18V-38, delme ve vidalama işleri için kompakt ve kullanımı kolay bir şarjlı matkaptır.\n18V POWER FOR ALL ALLIANCE aküleriyle uyumludur ve taşıma çantası içinde gelir.\nBaşlıca Özellikler\n38 Nm maksimum tork\n20+1 tork kademesi ve 2 vites\n10 mm hızlı kilitlemeli mandren\n18V POWER FOR ALL ALLIANCE uyumlu\nTeknik Özellikler\nAkü Gerilimi: 18 V\nMaks. Tork: 38 Nm\nTork (yumuşak/sert): 23 / 32 Nm\nBoşta Devir: 0–430 / 0–1.630 dev/dak\nMandren: 10 mm\nMaks. Delme Çapı: ahşap 30 mm, çelik 10 mm\nMaks. Vida Çapı: 8 mm\nPaket İçeriği\n1 adet EasyDrill 18V-38 Şarjlı Matkap\n1 adet PBA 18V Akü\n1 adet AL 18V-20 Şarj Cihazı\n1 adet Çift Taraflı Vidalama Ucu\n1 adet Taşıma Çantası"
   }
  ]
 }
