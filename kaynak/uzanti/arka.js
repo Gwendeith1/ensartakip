@@ -104,6 +104,10 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     if (m && m.n11 === 'kontrol') { cevap(await n11Kontrol(true)); return; }
     if (m && m.tinymce) { cevap(await tinymceYaz(m.tinymce, gonderen)); return; }
+    if (m && m.urunResim) { cevap(await urunResim(m.urunResim)); return; }
+    if (m && m.urunPaket) { try { cevap({ ok: true, veri: await (await fetch(chrome.runtime.getURL('urun-paket.json'))).json() }); } catch (e) { cevap({ ok: false }); } return; }
+    if (m && m.topluUrun) { cevap(await topluUrun(m.topluUrun, gonderen)); return; }
+    if (m && m.topluBitti) { await topluKapat(); cevap({ ok: true }); return; }
     if (m && m.isKayit) { cevap(await isKayit(m)); return; }
     if (m && m.sipAc) { cevap(await siparisAc(m.sipAc)); return; }
     const yol = String(m && m.yol || '');
@@ -279,3 +283,37 @@ function n11Kontrol(elle) {
   return n11Suruyor;
 }
 chrome.notifications && chrome.notifications.onClicked.addListener(id => { if (String(id).startsWith('n11-')) { chrome.tabs.create({ url: chrome.runtime.getURL('n11-liste.html') }); chrome.notifications.clear(id); } });
+
+/* ——— Ürün Doldur: resim ve toplu açma ——— */
+const RESIM_HOST = /(^|\.)bosch-(professional|diy)\.com$/;
+// yalnız Bosch'un kendi sitesinden; adres verilmemişse kodun kendi sayfasında, dosya adında bu kod geçen resim aranır (benzer ürünün resmi alınmaz)
+async function urunResim(o) {
+  try {
+    let url = String(o.url || ''); const kod = String(o.kod || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!url && o.bosch && /^[A-Z0-9]{10}$/.test(kod)) { const h = await (await fetch('https://www.bosch-professional.com/tr/tr/searchfrontend/?q=' + kod)).text(); url = ([...h.matchAll(/https:\/\/www\.bosch-professional\.com\/[^"' (,]*ocsmedia[^"' ),?]*\/full\/[^"' ),?]*/g)].map(x => x[0]).find(x => x.toUpperCase().includes(kod))) || ''; }
+    if (!url || !/^https:/.test(url) || !RESIM_HOST.test(new URL(url).hostname)) return { ok: false };
+    const r = await fetch(url), b = await r.blob(); if (!r.ok || !/^image\/(png|jpeg|webp)$/.test(b.type) || b.size < 1500 || b.size > 12e6) return { ok: false };
+    const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return { ok: true, veri: btoa(s), tur: b.type };
+  } catch (e) { return { ok: false, hata: e.message }; }
+}
+// Doldurma ayrı pencerede ve önde açık sekmede yapılır (arka sekmede Chrome sayfayı yavaşlatır); biten sekme kullanıcının penceresine taşınır.
+let TP = null; // {ana, pencere, bos, eski}
+async function topluPencere(g) {
+  if (TP) { try { await chrome.windows.get(TP.pencere); return TP; } catch (e) { TP = null; return null; } }
+  const ana = g.tab.windowId, w = await chrome.windows.get(ana), eski = w.state;
+  const y = await chrome.windows.create({ url: 'about:blank', focused: false, type: 'normal', left: w.left, top: w.top, width: w.width, height: w.height });
+  // kullanıcının penceresi biraz kısalır: altta görünen şerit sayesinde arkadaki pencere 'görünür' kalır, dolmaya devam eder
+  await chrome.windows.update(ana, { state: 'normal' }); await chrome.windows.update(ana, { left: Math.max(0, w.left), top: Math.max(0, w.top), width: Math.min(w.width, 4000), height: Math.max(500, w.height - 110), focused: true });
+  return TP = { ana, pencere: y.id, eski };
+}
+async function topluUrun(o, g) {
+  if (!g || !g.tab || !/^https:\/\/[^/]+\.myideasoft\.com$/.test(o.kok || '') || !/^\d+$/.test(o.no || '')) return { ok: false };
+  try {
+    const ilk = !TP, P = await topluPencere(g); if (!P) return { ok: false, dur: !ilk };
+    const t = await chrome.tabs.create({ windowId: P.pencere, url: o.kok + '/panel/products/edit/' + o.no, active: true }); let v = null; const z = Date.now();
+    while (Date.now() - z < 60000) { await new Promise(r => setTimeout(r, 400)); try { v = await Promise.race([chrome.tabs.sendMessage(t.id, { ensarDoldur: o.kod }), new Promise(r => setTimeout(() => r({ ok: false, hata: 'süre doldu' }), 100000))]); if (v) break; } catch (e) { try { await chrome.tabs.get(t.id); } catch (x) { return { ok: false, hata: 'sekme kapandı' }; } } }
+    try { await chrome.tabs.move(t.id, { windowId: P.ana, index: -1 }); } catch (e) {}
+    return v || { ok: false, hata: 'yanıt yok' };
+  } catch (e) { return { ok: false, hata: e.message }; }
+}
+async function topluKapat() { const P = TP; TP = null; if (!P) return; try { const l = await chrome.tabs.query({ windowId: P.pencere }); if (l.length === 1) await chrome.windows.remove(P.pencere); } catch (e) {} if (P.eski === 'maximized') try { await chrome.windows.update(P.ana, { state: 'maximized' }); } catch (e) {} }

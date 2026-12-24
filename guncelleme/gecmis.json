@@ -1,5 +1,23 @@
 [
   {
+    "surum": "2.7.0",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Ürün listesinde '… ürünü aç ve doldur' düğmesi: ürünleri sekme sekme açar; ad, açıklama, SEO, desi, marka, kategori, resim ve Aktif'i doldurur. Sen bakıp Kaydet'e basarsın."
+      },
+      {
+        "tip": "yeni",
+        "metin": "35 Bosch ürününün metni ve resmi hazır geldi, yapıştırman gerekmiyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Ürünü doldur artık Bosch'un resmi sitesinden ürün resmini de ekler. Emin olmadığı resmi koymaz."
+      }
+    ]
+  },
+  {
     "surum": "2.6.2",
     "tarih": "2026-12-24",
     "notlar": [

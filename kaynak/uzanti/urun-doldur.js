@@ -21,7 +21,7 @@
     const parca = govde.split(/^\s*={3,}\s*$|(?=^\s*KOD\s*:)/m).map(x => x.trim()).filter(x => x.length > 15), L = [];
     for (const p of parca) {
       const o = { kod: '', barkod: '', ad: '', marka: '', kategori: '', desi: '', metin: '' }, S = p.split('\n'); let i = 0;
-      for (; i < S.length; i++) { const m = /^\s*(KOD|BARKOD|AD|MARKA|KATEGOR[İI]|DES[İI]|AÇIKLAMA)\s*:\s*(.*)$/.exec(S[i]); if (!m) { if (S[i].trim()) break; continue; } const k = m[1].replace(/İ/g, 'I'); if (k === 'AÇIKLAMA') { if (m[2].trim()) S[i] = m[2]; else i++; break; } o[{ KOD: 'kod', BARKOD: 'barkod', AD: 'ad', MARKA: 'marka', KATEGORI: 'kategori', DESI: 'desi' }[k]] = m[2].trim().replace(/^-$/, ''); }
+      for (; i < S.length; i++) { const m = /^\s*(KOD|BARKOD|AD|MARKA|KATEGOR[İI]|DES[İI]|G[ÖO]RSEL|AÇIKLAMA)\s*:\s*(.*)$/.exec(S[i]); if (!m) { if (S[i].trim()) break; continue; } const k = m[1].replace(/İ/g, 'I'); if (k === 'AÇIKLAMA') { if (m[2].trim()) S[i] = m[2]; else i++; break; } o[{ KOD: 'kod', BARKOD: 'barkod', AD: 'ad', MARKA: 'marka', KATEGORI: 'kategori', DESI: 'desi', GÖRSEL: 'gorsel', GORSEL: 'gorsel' }[k]] = m[2].trim().replace(/^-$/, ''); }
       const M = []; for (const s of S.slice(i)) { if (/^\s*\**\s*(isim önerisi|desi|emin olmad|kaynak)/i.test(s)) { const d = /desi\**\s*[:=]\s*\**\s*(\d+(?:[.,]\d+)?)/i.exec(s); if (d && !o.desi) o.desi = d[1]; if (!bloklar.length) { if (d) continue; break; } } if (s.trim()) M.push(temiz(s)); }
       o.metin = M.join('\n'); if (!o.ad) o.ad = M[0] || ''; o.desi = String(o.desi).replace(',', '.').replace(/[^\d.]/g, ''); if (M.length >= 2) L.push(o);
     }
@@ -125,7 +125,15 @@
     const b = f.contentDocument.body; if (!v || !v.ok) { b.innerHTML = h; b.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' })); b.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true })); b.dispatchEvent(new FocusEvent('blur')); }
     await bekle(250); const t = document.createElement('div'); t.innerHTML = h; const a = nrm(t.textContent).replace(/\s/g, ''), c = nrm(editor().contentDocument.body.textContent).replace(/\s/g, ''); return a === c ? '' : 'metin tam girmedi: bak';
   }
-  async function doldur(o, aktif) {
+  // GÖRSEL: resmi arka.js indirir, sayfanın kendi 'Dosya Seç' kutusuna verilir (elle seçmekle aynı); ürünün resmi varsa dokunulmaz
+  async function resimKoy(o) {
+    const bos = () => document.querySelector('.file-upload-empty-container'), g = await varOlana(() => document.querySelector('div.files'), 3000); if (!g) return 'resim kutusu bulunamadı'; if (!bos()) return '';
+    let v = null; try { v = await chrome.runtime.sendMessage({ urunResim: { url: o.gorsel || '', kod: o.kod, bosch: /bosch/i.test(o.ad) } }); } catch (e) {}
+    if (!v || !v.ok) return 'emin olduğum resim yok, elle ekle'; const i = g.querySelector('input[type=file]'); if (!i) return 'dosya kutusu bulunamadı';
+    const b = atob(v.veri), a = new Uint8Array(b.length); for (let k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); const D = new DataTransfer(); D.items.add(new File([a], slug(o.ad) + (v.tur === 'image/webp' ? '.webp' : v.tur === 'image/jpeg' ? '.jpg' : '.png'), { type: v.tur })); i.files = D.files; i.dispatchEvent(new Event('change', { bubbles: true }));
+    return await varOlana(() => !bos(), 20000) ? '' : 'resim yüklenmedi, elle ekle';
+  }
+  async function doldur(o, aktif, resim) {
     const R = [], no = urunNo(), eskiAd = $('#name') ? $('#name').value.trim() : '', ek = (ad, h) => R.push({ ad, h: h || '' }), dur = () => { if (urunNo() !== no) throw new Error('sayfa değişti'); };
     const kontrol = (ad, sel, v) => { const e = typeof sel === 'string' ? $(sel) : sel; if (!e) return ek(ad, 'alan bulunamadı'); if (e.value !== v) yaz(e, v); ek(ad, e.value === v ? '' : 'yazılamadı'); };
     kontrol('Ürün adı', '#name', o.ad); ek('Açıklama', await detayYaz(html(o))); dur();
@@ -136,6 +144,7 @@
     for (const [ad, id] of [['Anahtar kelimeler', '#metaKeywords'], ['SEO açıklaması', '#metaDescription']]) { const e = $(id); if (e && e.value.trim() && nrm(e.value) === nrm(eskiAd)) kontrol(ad + ' (temizlendi)', e, ''); }
     if (o.desi) kontrol('Desi', '#volumetricWeight', o.desi);
     if (o.marka) ek('Marka', await sec('marka', o.marka)); dur(); if (o.kategori) { const h = await sec('kategori', o.kategori); ek('Kategori', h); if (!h) sonKat = { no, yol: o.kategori }; } dur();
+    if (resim) { ek('Resim', await resimKoy(o)); dur(); }
     if (aktif) { const e = $('#status'); if (e && !e.checked) e.click(); ek('Aktif', e && e.checked ? '' : 'açılamadı'); }
     await bekle(400); if ($('#name').value !== o.ad) R[0].h = 'sayfa eski adı geri yazdı';
     return R;
@@ -149,6 +158,7 @@ AD: ürün adı
 MARKA: sitedeki marka adı
 KATEGORİ: sitedeki kategori adı
 DESİ: sayı
+GÖRSEL: üreticinin resmi sitesindeki ürün resminin doğrudan adresi (bu ürüne ait olduğundan emin değilsen -)
 AÇIKLAMA:
 başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İçeriği (düz metin)`;
   function istek(bosch) {
@@ -159,11 +169,13 @@ başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İ
     return t;
   }
   let kok = null, G = null, acik = false, sonuc = null, taslak = null, imza = '', H = {}, uyariOk = false, mesaj = '', calis = false, aktif = false;
-  chrome.storage.local.get(['urunMetin', 'urunAktif', 'urunKat', 'urunMarka', 'urunOgren']).then(x => { H = x.urunMetin || {}; KAT = x.urunKat || []; MARKA = x.urunMarka || []; OGREN = x.urunOgren || {}; aktif = !!x.urunAktif; ciz(true); });
+  chrome.storage.local.get(['urunMetin', 'urunAktif', 'urunKat', 'urunMarka', 'urunOgren']).then(x => { H = x.urunMetin || {}; KAT = x.urunKat || []; MARKA = x.urunMarka || []; OGREN = x.urunOgren || {}; aktif = !!x.urunAktif; ciz(true); if (liste()) paketAl(); });
+  // uzantıyla gelen hazır metinler (urun-paket.json): bir kez alınır, kullanıcının yapıştırdığı metnin üstüne yazmaz
+  async function paketAl() { try { const v = await chrome.runtime.sendMessage({ urunPaket: true }), x = await chrome.storage.local.get(['urunPaketS', 'urunMetin']); if (!v || !v.ok || (x.urunPaketS || 0) >= v.veri.surum) return; const Y = x.urunMetin || {}; for (const o of v.veri.urunler) { const k = kodN(o.kod); if (!Y[k] || (Y[k].paket && !Y[k].bitti)) Y[k] = Object.assign({ z: Date.now(), paket: 1 }, o); } H = Y; await chrome.storage.local.set({ urunMetin: Y, urunPaketS: v.veri.surum }); ciz(true); } catch (e) {} }
   chrome.storage.onChanged.addListener((c, y) => { if (y !== 'local') return; if (c.urunKat) KAT = c.urunKat.newValue || []; if (c.urunMarka) MARKA = c.urunMarka.newValue || []; if (c.urunOgren) OGREN = c.urunOgren.newValue || {}; if (c.urunMetin) { H = c.urunMetin.newValue || {}; ciz(true); } });
   const sakla = () => chrome.storage.local.set({ urunMetin: H });
   async function kopyala(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } }
-  function listeUrun() { const L = [...document.querySelectorAll('datatable-body-row')].map(r => { const a = r.querySelector('a[href*="products/edit"], datatable-body-cell a'), m = /SKU\s*:\s*(\S+)/i.exec(metin(r)); const k = r.querySelector('input[type=checkbox]'); return a && m ? { ad: metin(a).replace(/\s*SKU:.*$/i, ''), kod: m[1], sec: !!(k && k.checked) || r.classList.contains('active') } : null; }).filter(Boolean); const s = L.filter(x => x.sec); return { hepsi: L, sec: s }; }
+  function listeUrun() { const L = [...document.querySelectorAll('datatable-body-row')].map(r => { const a = r.querySelector('a[href*="products/edit"], datatable-body-cell a'), m = /SKU\s*:\s*(\S+)/i.exec(metin(r)); const k = r.querySelector('input[type=checkbox]'); return a && m ? { no: (/edit\/(\d+)/.exec(a.getAttribute('href') || '') || [])[1] || '', ad: metin(a).replace(/\s*SKU:.*$/i, ''), kod: m[1], sec: !!(k && k.checked) || r.classList.contains('active') } : null; }).filter(Boolean); const s = L.filter(x => x.sec); return { hepsi: L, sec: s }; }
   const CSSM = `:host{all:initial}*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}.k{position:fixed;right:96px;bottom:14px;z-index:2147482990;font-size:13px;color:#1A1A19}.p{display:flex;gap:6px;background:#1A1A19;border-radius:12px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.28)}button{font-size:13px;font-weight:600;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;background:#FFC20E;color:#1A1A19}button.i{background:#3A3A38;color:#fff}button.g{background:#ECECE8;color:#1A1A19}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2F6FED;outline-offset:1px}button:disabled{opacity:.55;cursor:default}
 .b{width:400px;max-width:92vw;max-height:82vh;overflow:auto;background:#fff;border:1px solid #DEDFDA;border-radius:14px;padding:14px 16px;box-shadow:0 10px 34px rgba(0,0,0,.24)}h3{margin:0;font-size:15px;flex:1}.u{display:flex;align-items:center;gap:8px;margin-bottom:8px}.x{background:none;font-size:18px;padding:0 6px;color:#55574F}textarea{width:100%;height:84px;border:1.5px dashed #B9BAB3;border-radius:10px;padding:9px;font-size:13px;resize:vertical}label{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;margin:5px 0;font-size:12.5px;color:#55574F}label input[type=text]{border:1px solid #CFD0CA;border-radius:8px;padding:6px 8px;font-size:13px;color:#1A1A19;width:100%}.o{border:1px solid #E3E4DF;border-radius:10px;background:#FAFAF8;padding:8px 11px;max-height:170px;overflow:auto;font-size:12.5px;line-height:1.45;margin:8px 0}.o ul{margin:2px 0 6px;padding-left:18px}.h{background:#FDECEA;color:#8C1D18;border-radius:9px;padding:8px 10px;margin:8px 0;font-size:12.5px}.m{color:#55574F;font-size:12.5px;margin:6px 0;line-height:1.45}.y{margin:-1px 0 6px 82px;font-size:12px;color:#55574F}.y.n{color:#B3261E}button.ad{display:block;margin:3px 0 3px 82px;background:#F1F1EC;color:#1A1A19;font-weight:500;font-size:12.5px;text-align:left;padding:5px 9px}.r{display:flex;gap:8px;padding:3px 0;font-size:13px}.r i{font-style:normal;font-weight:700;color:#1E7A43}.r.n i,.r.n{color:#B3261E}.d{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}.d label{display:flex;margin:0 0 0 auto;gap:6px;cursor:pointer}`;
   function katNot(t) {
@@ -173,15 +185,15 @@ başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İ
   function ciz(zorla) {
     if (!canli()) { if (kok) kok.remove(); clearInterval(zt); return; }
     const no = urunNo(), l = liste(); if (!no && !l) { if (kok) { kok.remove(); kok = null; } imza = ''; return; }
-    const modal = !![...document.querySelectorAll('.modal-dialog')].find(m => m.getBoundingClientRect().height > 50); listeOku(); const u = no ? sayfa() : null, hz = u && u.kod ? H[kodN(u.kod)] : null, say = l ? listeUrun() : null, im = [no, l, u && u.kod, acik, !!hz, hz && hz.bitti, !!sonuc, !!taslak, mesaj, modal, bilgi, say && say.hepsi.length, say && say.sec.length, calis].join('|');
+    const modal = !![...document.querySelectorAll('.modal-dialog')].find(m => m.getBoundingClientRect().height > 50); listeOku(); const u = no ? sayfa() : null, hz = u && u.kod ? H[kodN(u.kod)] : null, say = l ? listeUrun() : null, im = [no, l, u && u.kod, acik, !!hz, hz && hz.bitti, !!sonuc, !!taslak, mesaj, modal, bilgi, say && say.hepsi.length, say && say.sec.length, calis, toplu && toplu.n, l && acilacak().length].join('|');
     if (!zorla && im === imza && kok && kok.isConnected) return; if (im.split('|')[0] !== imza.split('|')[0]) { acik = false; sonuc = null; taslak = null; uyariOk = false; mesaj = ''; } imza = im;
     if (!kok || !kok.isConnected) { kok = document.createElement('div'); kok.id = 'ensar-urun-doldur'; G = kok.attachShadow({ mode: 'open' }); document.documentElement.appendChild(kok); }
     if (hz && !taslak && !sonuc) taslak = karar(Object.assign({}, hz), u);
     const kalan = Object.values(H).filter(x => !x.bitti).length;
     let h; if (modal) h = bilgi ? `<div class="p" style="color:#fff;padding:10px 14px;max-width:330px;line-height:1.4">${esc(bilgi)}</div>` : ''; // sayfanın kendi penceresinin düğmelerini kapatma
-    else if (!acik) h = l ? `<div class="p"><button class="i" id="lk" ${say.hepsi.length ? '' : 'disabled'}>${mesaj || (say.sec.length ? say.sec.length + ' seçili ürünü Claude’a kopyala' : 'İlk 10 ürünü Claude’a kopyala')}</button><button id="ac">Metinleri yapıştır${kalan ? ' (' + kalan + ' hazır)' : ''}</button></div>`
+    else if (!acik) h = l ? `<div class="p"><button class="i" id="lk" ${say.hepsi.length ? '' : 'disabled'}>${mesaj || (say.sec.length ? say.sec.length + ' seçili ürünü Claude’a kopyala' : 'İlk 10 ürünü Claude’a kopyala')}</button><button id="ac">Metinleri yapıştır${kalan ? ' (' + kalan + ' hazır)' : ''}</button>${toplu ? `<button id="tdur">${toplu.n}/${toplu.say} dolduruluyor… Durdur</button>` : acilacak().length ? `<button id="tac">${acilacak().length} ürünü aç ve doldur</button>` : ''}</div>`
       : `<div class="p"><button class="i" id="sor">${mesaj || 'Claude’a kopyala'}</button><button id="ac">${hz ? (hz.bitti ? 'Dolduruldu ✓' : 'Metin hazır: doldur') : 'Ürünü doldur'}</button></div>`;
-    else if (sonuc) { const k = sonuc.filter(x => x.h); h = `<div class="b"><div class="u"><h3>${k.length ? k.length + ' alana bak' : 'Hepsi dolduruldu'}</h3><button class="x" id="kap" aria-label="Kapat">×</button></div>${sonuc.map(x => `<div class="r ${x.h ? 'n' : ''}"><i>${x.h ? '✗' : '✓'}</i><span>${esc(x.ad)}${x.h ? ': ' + esc(x.h) : ''}</span></div>`).join('')}<div class="m">Görseli ekle, göz at, sonra <b>Kaydet</b>’e kendin bas.</div><div class="d"><button id="kap2">Tamam</button><button class="g" id="gor">Google Görseller’de ara</button></div></div>`; }
+    else if (sonuc) { const k = sonuc.filter(x => x.h); h = `<div class="b"><div class="u"><h3>${k.length ? k.length + ' alana bak' : 'Hepsi dolduruldu'}</h3><button class="x" id="kap" aria-label="Kapat">×</button></div>${sonuc.map(x => `<div class="r ${x.h ? 'n' : ''}"><i>${x.h ? '✗' : '✓'}</i><span>${esc(x.ad)}${x.h ? ': ' + esc(x.h) : ''}</span></div>`).join('')}<div class="m">Göz at, sonra <b>Kaydet</b>’e kendin bas.</div><div class="d"><button id="kap2">Tamam</button><button class="g" id="gor">Google Görseller’de ara</button></div></div>`; }
     else if (no && taslak) { const uy = uyum(taslak, u), bu = barkodUyar(taslak, u); h = `<div class="b"><div class="u"><h3>Ürünü doldur</h3><button class="x" id="kap" aria-label="Kapat">×</button></div>${uy || bu ? `<div class="h">${esc(uy || bu)}. Doğru ürün olduğundan eminsen yine de doldurabilirsin.</div>` : ''}
       <label>Ad<input type="text" id="ad" value="${esc(taslak.ad)}"></label><label>Desi<input type="text" id="desi" value="${esc(taslak.desi)}" placeholder="boşsa dokunulmaz"></label><label>Marka<input type="text" id="marka" value="${esc(taslak.marka)}" placeholder="boşsa dokunulmaz"></label>${taslak.neden && taslak.neden.marka ? `<div class="y">${esc(taslak.neden.marka)}</div>` : ''}<label>Kategori<input type="text" id="kat" list="katl" value="${esc(taslak.kategori)}" placeholder="boşsa dokunulmaz"></label><datalist id="katl">${KAT.map(y => `<option value="${esc(y)}">`).join('')}</datalist>${katNot(taslak)}
       <div class="o">${html(taslak)}</div><div class="d"><button id="dol" ${calis ? 'disabled' : ''}>${calis ? 'Dolduruluyor…' : uy || bu ? 'Yine de doldur' : 'Doldur'}</button><button class="g" id="bas">Başka metin</button><label><input type="checkbox" id="akt" ${aktif ? 'checked' : ''}> Aktif de yap</label></div></div>`; }
@@ -191,6 +203,7 @@ başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İ
     b('ac', () => { acik = true; mesaj = ''; ciz(true); const y = G.getElementById('yap'); if (y) y.focus(); }); const kap = () => { acik = false; sonuc = null; mesaj = ''; ciz(true); }; b('kap', kap); b('kap2', kap);
     b('sor', async () => { const x = sayfa(); kisa(await kopyala([x.ad, x.kod, x.barkod].filter(Boolean).join(' ') + '\n\n' + istek(/bosch/i.test(x.ad))) ? 'Kopyalandı ✓' : 'Kopyalanamadı'); });
     b('lk', async () => { const s = listeUrun(), L = s.sec.length ? s.sec : s.hepsi.slice(0, 10); kisa(await kopyala(L.map(x => x.ad + ' ' + x.kod).join('\n') + '\n\n' + istek(L.every(x => /bosch/i.test(x.ad)))) ? L.length + ' ürün kopyalandı ✓' : 'Kopyalanamadı'); });
+    b('tac', topluAc); b('tdur', () => { if (toplu) toplu.dur = true; });
     b('sil', () => { for (const k in H) if (!H[k].bitti) delete H[k]; sakla(); }); b('bas', () => { taslak = null; if (hz) { delete H[kodN(u.kod)]; sakla(); } ciz(true); const y = G.getElementById('yap'); if (y) y.focus(); });
     b('gor', () => window.open('https://www.google.com/search?udm=2&q=' + encodeURIComponent(sayfa().kod || sayfa().ad), '_blank')); b('akt', e => { aktif = e.target.checked; chrome.storage.local.set({ urunAktif: aktif }); }, 'onchange');
     b('yap', e => { const L = coz(e.target.value); if (!e.target.value.trim()) return; if (!L.length) { mesaj = 'Metin anlaşılamadı: açıklamanın tamamını kopyala'; return ciz(true); } let n = 0; for (const o of L) if (o.kod) { H[kodN(o.kod)] = Object.assign({ z: Date.now() }, o); n++; } const es = Object.keys(H).sort((a, c) => (H[c].z || 0) - (H[a].z || 0)).slice(300); es.forEach(k => delete H[k]); if (n) sakla();
@@ -198,8 +211,27 @@ başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İ
     for (const [i, k] of [['ad', 'ad'], ['desi', 'desi'], ['marka', 'marka'], ['kat', 'kategori']]) b(i, e => { taslak[k] = i === 'desi' ? e.target.value.replace(',', '.').trim() : e.target.value.trim(); }, 'oninput');
     G.querySelectorAll('[data-kat]').forEach(x => x.onclick = () => { taslak.kategori = x.dataset.kat; ciz(true); });
     G.querySelector('.k').onkeydown = e => e.stopPropagation();
-    b('dol', async () => { if (calis) return; if (taslak.kategori && KAT.length && !katCoz(taslak.kategori).yol && !taslak.katSoru) { taslak.katSoru = true; ciz(true); const x = G.getElementById('kat'); x.focus(); x.select(); return; } if (taslak.desi && !/^\d+(\.\d+)?$/.test(taslak.desi)) { G.getElementById('desi').focus(); return; } calis = true; ciz(true); const n0 = urunNo(), kd = kodN(sayfa().kod); try { const r = await doldur(taslak, aktif); if (urunNo() !== n0) return; sonuc = r; if (H[kd]) { H[kd].bitti = Date.now(); sakla(); } } catch (e) { sonuc = [{ ad: 'Doldurma durdu', h: e.message }]; } finally { calis = false; ciz(true); } });
+    b('dol', async () => { if (calis) return; if (taslak.kategori && KAT.length && !katCoz(taslak.kategori).yol && !taslak.katSoru) { taslak.katSoru = true; ciz(true); const x = G.getElementById('kat'); x.focus(); x.select(); return; } if (taslak.desi && !/^\d+(\.\d+)?$/.test(taslak.desi)) { G.getElementById('desi').focus(); return; } calis = true; ciz(true); const n0 = urunNo(), kd = kodN(sayfa().kod); try { const r = await doldur(taslak, aktif, true); if (urunNo() !== n0) return; sonuc = r; if (H[kd]) { H[kd].bitti = Date.now(); sakla(); } } catch (e) { sonuc = [{ ad: 'Doldurma durdu', h: e.message }]; } finally { calis = false; ciz(true); } });
     if (odak && G.getElementById(odak) && odak === 'yap') G.getElementById(odak).focus();
   }
+  /* ——— toplu: liste sayfası sırayla açtırır, her sekme kendini doldurur; Kaydet yine kullanıcıda ——— */
+  let toplu = null;
+  const acilacak = () => { const s = listeUrun(), L = (s.sec.length ? s.sec : s.hepsi); return L.filter(x => { const h = H[kodN(x.kod)]; return h && !h.bitti && x.no && !/BİTT[İI]Ğ[İI]NDE/i.test(x.ad); }); };
+  async function topluAc() {
+    const L = acilacak(); if (toplu || !L.length) return; toplu = { n: 0, say: L.length, bak: 0, dur: false }; ciz(true);
+    for (const x of L) { if (toplu.dur || !canli()) break; toplu.n++; ciz(true); let v = null; try { v = await chrome.runtime.sendMessage({ topluUrun: { no: x.no, kod: x.kod, kok: location.origin } }); } catch (e) {} if (!v || !v.ok) toplu.bak++; if (v && v.dur) break; }
+    try { await chrome.runtime.sendMessage({ topluBitti: true }); } catch (e) {} const t = toplu; toplu = null; mesaj = t.n + ' sekme hazır' + (t.bak ? ', ' + t.bak + ' tanesine bak' : ''); ciz(true);
+  }
+  async function kendiniDoldur(kod) {
+    const t0 = Date.now(); if (!await varOlana(() => $('#name') && $('#name').value && $('#sku') && $('#sku').value && $('#volumetricWeight') && secici('kategori') && secici('marka') && editor(), 45000)) return { ok: false, hata: 'sayfa açılmadı' }; await bekle(700);
+    const X = await chrome.storage.local.get(['urunMetin', 'urunKat', 'urunMarka', 'urunOgren']); H = X.urunMetin || {}; KAT = X.urunKat || []; MARKA = X.urunMarka || []; OGREN = X.urunOgren || {};
+    const u = sayfa(), k = kodN(u.kod); if (k !== kodN(kod) || !H[k]) return { ok: false, hata: 'kod tutmuyor: ' + u.kod }; if (calis) return { ok: false, hata: 'zaten dolduruluyor' };
+    const o = karar(Object.assign({}, H[k]), u), bu = barkodUyar(o, u), n0 = urunNo(), ks = !o.paket && o.kategori && KAT.length && !katCoz(o.kategori).yol; if (ks) o.kategori = ''; calis = true; acik = true; taslak = o; ciz(true); let R;
+    try { R = await doldur(o, true, true); } catch (e) { R = [{ ad: 'Doldurma durdu', h: e.message }]; } calis = false; if (urunNo() !== n0) return { ok: false, hata: 'sayfa değişti' };
+    if (!o.kategori) R.push({ ad: 'Kategori', h: 'elle seç' }); if (bu) R.push({ ad: 'Barkod', h: bu }); sonuc = R; const kot = R.filter(x => x.h).length; acik = true; ciz(true); document.title = (kot ? '⚠ ' : '✓ ') + o.ad;
+    const Y = (await chrome.storage.local.get('urunMetin')).urunMetin || {}; if (Y[k]) { Y[k].bitti = Date.now(); await chrome.storage.local.set({ urunMetin: Y }); }
+    return { ok: !kot, kot, ms: Date.now() - t0 };
+  }
+  chrome.runtime.onMessage.addListener((m, g, cevap) => { if (!m || !m.ensarDoldur) return; kendiniDoldur(m.ensarDoldur).then(cevap, e => cevap({ ok: false, hata: String(e.message) })); return true; });
   const zt = setInterval(() => { try { ciz(false); } catch (e) {} }, 700);
 })();

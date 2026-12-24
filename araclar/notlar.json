@@ -1,10 +1,5 @@
 [
- {
-  "tip": "iyilesti",
-  "metin": "Ürünü doldur: Bosch ölçüm aletleri (mavi de yeşil de) BOSCH Dijital'e gidiyor."
- },
- {
-  "tip": "duzeltme",
-  "metin": "Bosch panç, uç, bıçak, disk gibi aksesuarlar sitedeki gibi düz BOSCH oluyor, EXPERT aksesuarlar da. BOSCH Expert yalnız EXPERT makine, akü ve cihazlar için."
- }
+ { "tip": "yeni", "metin": "Ürün listesinde '… ürünü aç ve doldur' düğmesi: ürünleri sekme sekme açar; ad, açıklama, SEO, desi, marka, kategori, resim ve Aktif'i doldurur. Sen bakıp Kaydet'e basarsın." },
+ { "tip": "yeni", "metin": "35 Bosch ürününün metni ve resmi hazır geldi, yapıştırman gerekmiyor." },
+ { "tip": "yeni", "metin": "Ürünü doldur artık Bosch'un resmi sitesinden ürün resmini de ekler. Emin olmadığı resmi koymaz." }
 ]
