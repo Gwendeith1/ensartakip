@@ -1,5 +1,23 @@
 [
   {
+    "surum": "2.5.0",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "IdeaSoft ürün sayfasında 'Ürünü doldur': Claude'un cevabını yapıştır; ad, açıklama (kalın başlık ve maddelerle), SEO, desi, marka ve kategori tek seferde dolsun. Kaydet'e yine sen basarsın."
+      },
+      {
+        "tip": "yeni",
+        "metin": "'Claude'a kopyala': ürünün adını, stok kodunu ve barkodunu tek tıkla kopyalar. Ürün listesinde seçili ürünleri topluca kopyalar."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Birden çok ürünün metni bir kez yapıştırılır; ürünü açınca kendi metni stok kodundan bulunur. Kod ya da barkod tutmazsa uyarır."
+      }
+    ]
+  },
+  {
     "surum": "2.4.1",
     "tarih": "2026-12-24",
     "notlar": [

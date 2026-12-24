@@ -103,6 +103,7 @@ async function duyur2(hedef, haric) {
 chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   (async () => {
     if (m && m.n11 === 'kontrol') { cevap(await n11Kontrol(true)); return; }
+    if (m && m.tinymce) { cevap(await tinymceYaz(m.tinymce, gonderen)); return; }
     if (m && m.isKayit) { cevap(await isKayit(m)); return; }
     if (m && m.sipAc) { cevap(await siparisAc(m.sipAc)); return; }
     const yol = String(m && m.yol || '');
@@ -143,6 +144,17 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
   return true;
 });
 
+// Ürün Doldur: TinyMCE'nin kendi setContent'i yalnız sayfanın kendi dünyasında çalışır (yalnız kullanıcı Doldur'a basınca)
+async function tinymceYaz(o, g) {
+  if (!g || !g.tab || !/^https:\/\/[^/]+\.myideasoft\.com\//.test(g.url || '')) return { ok: false };
+  try {
+    const r = await chrome.scripting.executeScript({ target: { tabId: g.tab.id }, world: 'MAIN', args: [String(o.id || ''), String(o.html || '')], func: (id, h) => {
+      const T = window.tinymce; if (!T) return { ok: false }; const L = T.get ? [].concat(T.get() || []) : T.editors || [], e = L.find(x => x.iframeElement && x.iframeElement.id === id); if (!e) return { ok: false };
+      e.undoManager.transact(() => e.setContent(h)); e.setDirty(true); (e.dispatch || e.fire).call(e, 'input'); (e.dispatch || e.fire).call(e, 'change'); e.save(); (e.dispatch || e.fire).call(e, 'blur'); return { ok: true };
+    } });
+    return (r && r[0] && r[0].result) || { ok: false };
+  } catch (e) { return { ok: false, hata: e.message }; }
+}
 // "İşimi kaydet" (is-kaydi.js): olaylar sırayla tek yerde toplanır; bitince özetlenip programa yollanır
 let iskSira = Promise.resolve();
 function isKayit(m) { const p = iskSira.then(() => isKayit2(m)).catch(() => ({ ok: false })); iskSira = p; return p; }
@@ -203,7 +215,7 @@ chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(surumDenetle);
 surumDenetle();
 // Güncellemeden (yeniden yüklemeden) sonra açık sekmelerdeki eski betik kopar: yenisini kendimiz takalım, F5 gerekmesin
 const SEKMELER = [[['icerik.js', 'gelistirici.js'], ['https://*.myideasoft.com/*'], false], [['kargo.js', 'gelistirici.js'], ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'], true],
-  [['n11-hesap.js', 'n11.js', 'gelistirici.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js', 'gelistirici.js'], ['https://so.n11.com/*'], false], [['n11-hesap.js', 'urun-ideasoft.js', 'is-kaydi.js'], ['https://*.myideasoft.com/*'], false]];
+  [['n11-hesap.js', 'n11.js', 'gelistirici.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js', 'gelistirici.js'], ['https://so.n11.com/*'], false], [['n11-hesap.js', 'urun-ideasoft.js', 'is-kaydi.js', 'urun-doldur.js'], ['https://*.myideasoft.com/*'], false]];
 async function yenidenTak() {
   for (const [dosya, url, hepsi] of SEKMELER) {
     let sekmeler = []; try { sekmeler = await chrome.tabs.query({ url }); } catch (e) {}

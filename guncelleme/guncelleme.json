@@ -1,17 +1,25 @@
 {
-  "surum": "2.4.1",
+  "surum": "2.5.0",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "duzeltme",
-      "metin": "İşimi kaydet: hızlı art arda tıklamalarda ekran görüntüsü artık atlanmıyor."
+      "tip": "yeni",
+      "metin": "IdeaSoft ürün sayfasında 'Ürünü doldur': Claude'un cevabını yapıştır; ad, açıklama (kalın başlık ve maddelerle), SEO, desi, marka ve kategori tek seferde dolsun. Kaydet'e yine sen basarsın."
+    },
+    {
+      "tip": "yeni",
+      "metin": "'Claude'a kopyala': ürünün adını, stok kodunu ve barkodunu tek tıkla kopyalar. Ürün listesinde seçili ürünleri topluca kopyalar."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Birden çok ürünün metni bir kez yapıştırılır; ürünü açınca kendi metni stok kodundan bulunur. Kod ya da barkod tutmazsa uyarır."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.4.1.ensar",
-    "sha256": "87adeb8f6e1a91327c51340f1c487b17d844594f619cf41f043797707055ba77",
-    "boyut": 1335228
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.5.0.ensar",
+    "sha256": "5f12c437af40da0c87867393ffea93893126029518421d9708648a4e7f2364e2",
+    "boyut": 1359402
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",
