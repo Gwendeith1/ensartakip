@@ -9,9 +9,9 @@ const v = { sutun: ['STOK KODU', 'STOK CİNSİ', 'MİKTAR', 'BİRİM FİYAT', 'B
 let f = L.fisForm({ ogeler: ust.concat(alt, detay) }, null, 1);
 A.equal(f.no, '99001'); A.equal(f.alan.aciklama.dg, 'SHOP - ARAS - 99001'); A.equal(f.alan.genelToplam.dg, '1.283.00'); A.equal(f.alan.genelToplam.x, 1589); A.equal(f.alan.toplam.dg, '1.069,17'); A.equal(f.alan.cari.dg, 'EST99001'); A.equal(f.alan.unvan.dg, 'ALİ DENEME'); A.equal(f.alan.efatura.isaret, false);
 f = L.fisForm({ ogeler: ust.concat(alt, genel) }, f, 2); // Genel sekmesine geçildi: açıklama hatırlanır
-A.equal(f.alan.ozelKod.dg, 'SHOP'); A.equal(f.alan.kdvDahil.isaret, true); A.equal(f.alan.aciklama.gorundu, false); A.equal(f.alan.sevkAdresi.dg, '');
+A.equal(f.alan.ozelKod, undefined); A.equal(f.alan.kdvDahil.isaret, true); A.equal(f.alan.aciklama.gorundu, false); A.equal(f.alan.sevkAdresi.dg, '');
 const h = L.fisHesap(v, s), k = L.fisKontrol(f, v, h, s), g = Object.fromEntries(k.satir.map(x => [x.k, x]));
-A.equal(g.aciklama.ok, true); A.equal(g.ozelKod.ok, true); A.equal(g.kdvDahil.ok, false); A.equal(g.sevkAdresi.ok, false); A.equal(g.iskontolu.ok, false); A.match(g.iskontolu.not, /38,00 TL fazla/); A.match(g.kdvDurumu.not, /2\. satır.*DAHİL ama.*üstüne eklemiş/); A.equal(g.belge.ok, true);
+A.equal(g.aciklama.ok, true); A.equal(g.ozelKod, undefined); A.equal(g.kdvDahil.ok, false); A.equal(g.sevkAdresi.ok, false); A.equal(g.iskontolu.ok, false); A.match(g.iskontolu.not, /38,00 TL fazla/); A.match(g.kdvDurumu.not, /2\. satır.*DAHİL ama.*üstüne eklemiş/); A.equal(g.belge.ok, true);
 f.alan.aciklama.dg = 'SHOP - DHL - 99001'; A.equal(L.fisKontrol(f, v, h, s).satir.find(x => x.k === 'aciklama').not, 'kargo firması farklı');
 A.equal(L.fisForm({ ogeler: ust.map(o => o[2] === '1-99001' ? [...o.slice(0, 2), '1-99002', ...o.slice(3)] : o).concat(alt) }, f, 3).alan.aciklama, undefined); // başka fişte eski değer taşınmaz
 // Bakiye: normalde fiş toplamına eşit; Ziraat tek çekimde 0 normal, fiş site tutarına eşitlenir

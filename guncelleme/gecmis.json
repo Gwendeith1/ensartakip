@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.2.1",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Faturadaki Özel Kod artık okunmuyor ve hata sayılmıyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo'da küçük bir pencere (Özel Kodlar, Ürün Seç gibi) açılınca işaret kutuları onun üstüne çizilmiyor."
+      }
+    ]
+  },
+  {
     "surum": "2.2.0",
     "tarih": "2026-12-24",
     "notlar": [

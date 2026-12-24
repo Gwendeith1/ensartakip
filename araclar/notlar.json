@@ -1,30 +1,10 @@
 [
  {
-  "tip": "iyilesti",
-  "metin": "Logo'da sekme ya da sayfa değişince eski kutular hemen siliniyor, yeni sayfa beklemeden okunuyor."
- },
- {
-  "tip": "iyilesti",
-  "metin": "Başka programa geçince panel ve kutular hemen kayboluyor, Logo'ya dönünce hemen geliyor."
- },
- {
-  "tip": "iyilesti",
-  "metin": "Cari Kart açılınca hemen okunuyor, kapanınca işaretleri ekranda kalmıyor."
- },
- {
-  "tip": "iyilesti",
-  "metin": "Logo'da bir kutudan çıkınca fiş yeniden okunuyor. Okuma uzun sürerse program Logo'yu yormamak için arayı kendiliğinden açıyor."
+  "tip": "duzeltme",
+  "metin": "Faturadaki Özel Kod artık okunmuyor ve hata sayılmıyor."
  },
  {
   "tip": "duzeltme",
-  "metin": "Geliştirici modunda alan adları kutudaki yazıyı kapatmıyor; sığmayınca yalnız küçük ✓ / ✗ görünüyor."
- },
- {
-  "tip": "duzeltme",
-  "metin": "Başka fişe geçince önceki fişin bilgisi panelde kalmıyor."
- },
- {
-  "tip": "iyilesti",
-  "metin": "IdeaSoft'ta sayfa değişince geliştirici modu işaretleri hemen yenileniyor."
+  "metin": "Logo'da küçük bir pencere (Özel Kodlar, Ürün Seç gibi) açılınca işaret kutuları onun üstüne çizilmiyor."
  }
 ]

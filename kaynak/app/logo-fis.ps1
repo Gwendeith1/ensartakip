@@ -189,16 +189,20 @@ public static class LogoFis {
     for (IntPtr h = GetWindow(mdiP, 5); h != IntPtr.Zero && n < 40; h = GetWindow(h, 2), n++) { if (!IsWindowVisible(h)) continue; if (ilk == IntPtr.Zero) ilk = h; if (Onde(h)) return h; }
     return ilk;
   }
+  [DllImport("user32.dll", EntryPoint = "GetWindowLong")] static extern int GetWindowLongA(IntPtr h, int i);
   // Hızlı nöbet: Logo öne mi, hangi sekme önde, hangi kutular görünüyor, imleç nerede, Cari Kart açık mı. Yalnız Win32 sorgusu: Logo'ya hiç mesaj gitmez.
   public static string Iz() {
     IntPtr ana = Ana(); if (ana == IntPtr.Zero) return "{\"iz\":\"\",\"on\":\"\"}";
     uint pid, onPid; uint tid = GetWindowThreadProcessId(ana, out pid); GetWindowThreadProcessId(GetForegroundWindow(), out onPid); RECT r; GetWindowRect(ana, out r);
     IntPtr sy = Sayfa(ana); long k = 17; int n = 0;
     if (pid == onPid && sy != IntPtr.Zero) EnumChildWindows(sy, (h, l) => { if (IsWindowVisible(h)) { unchecked { k = k * 31 + h.ToInt64(); } n++; } return n < 1500; }, IntPtr.Zero);
-    IntPtr cari = IntPtr.Zero;
-    EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; uint p; GetWindowThreadProcessId(h, out p); if (p != pid) return true; var s = new StringBuilder(64); InternalGetWindowText(h, s, 64); if (s.ToString().Trim().StartsWith("Cari Kart")) { cari = h; return false; } return true; }, IntPtr.Zero);
+    // üstten alta sırayla: fişin (ya da açık Cari Kart'ın) üstünde duran Logo pencereleri 'engel' olur, oralara kutu çizilmez
+    IntPtr cari = IntPtr.Zero; var engel = new List<string>();
+    EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; uint p; GetWindowThreadProcessId(h, out p); if (p != pid) return true; if (h == ana) return false;
+      var s = new StringBuilder(64); InternalGetWindowText(h, s, 64); if (s.ToString().Trim().StartsWith("Cari Kart")) { cari = h; return false; }
+      RECT e; if ((GetWindowLongA(h, -20) & 0x20) == 0 && GetWindowRect(h, out e) && e.R - e.L >= 30 && e.B - e.T >= 20 && engel.Count < 12) engel.Add("[" + e.L + "," + e.T + "," + e.R + "," + e.B + "]"); return true; }, IntPtr.Zero);
     var g = new GUI(); g.cb = Marshal.SizeOf(typeof(GUI)); long od = GetGUIThreadInfo(tid, ref g) ? g.focus.ToInt64() : 0;
-    return "{\"iz\":\"" + k + "\",\"sayfa\":\"" + sy.ToInt64() + "\",\"odak\":\"" + od + "\",\"cari\":\"" + cari.ToInt64() + "\",\"on\":\"" + (pid == onPid ? "1" : "0") + "|" + (IsIconic(ana) ? "1" : "0") + "|" + r.L + "|" + r.T + "|" + r.R + "|" + r.B + "\"}";
+    return "{\"iz\":\"" + k + "\",\"sayfa\":\"" + sy.ToInt64() + "\",\"odak\":\"" + od + "\",\"cari\":\"" + cari.ToInt64() + "\",\"engel\":[" + string.Join(",", engel.ToArray()) + "],\"on\":\"" + (pid == onPid ? "1" : "0") + "|" + (IsIconic(ana) ? "1" : "0") + "|" + r.L + "|" + r.T + "|" + r.R + "|" + r.B + "\"}";
   }
   // açık fişin sayfasındaki alanlar
   public static string Form() {

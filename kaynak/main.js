@@ -1023,6 +1023,7 @@ function lpIzSonuc(v) {
   LP.anaYok = !v.on; if (v.on && v.on !== LP.onHam) { LP.onHam = v.on; lpEkran(v.on); }
   // Cari Kart açıldı / kapandı: başlık izleyicisini beklemeden
   const c = v.cari && v.cari !== '0' ? v.cari : ''; if (c !== (LP.cariP || '')) { LP.cariP = c; const w = (LIZ.sonW || []).filter(t => !/^\s*Cari Kart/i.test(t)); if (c) { w.push('Cari Kart'); gelLogo('fis', []); } LIZ.sonW = w; lzKanca(w); }
+  { const im = JSON.stringify(v.engel || []); if (im !== LP.engelIm) { LP.engelIm = im; LP.engel = v.engel || []; if (LP.engel.length && (LP.engelLog = (LP.engelLog || 0) + 1) <= 6) logoIzleLog('üstteki pencere: ' + im); try { gelCiz(); } catch (e) {} } } // Logo'nun kendi küçük penceresi açıldı/kapandı
   if (!LP.on) return;
   if (v.sayfa !== LP.sayfa) { LP.sayfa = v.sayfa; LP.fisVeri = null; LP.form = null; LP.fisImza = ''; } // başka sekme: eski fişin bilgisi kalmasın
   if (v.iz !== LP.iz) { LP.iz = v.iz; LP.odak = v.odak; if (!LP.cariP) gelLogo('fis', []); LP.formSonra = 0; LP.fisSonra = 0; lpTur(); }
@@ -1244,6 +1245,8 @@ function gelLogo(grup, kutular) {
   if (!gelAcik()) return; const z = Date.now();
   GEL.kutu = [].concat((kutular || []).filter(k => k && k.w > 0 && k.h > 0).slice(0, 160).map(k => Object.assign({}, k, { grup, z }))); gelCiz();
 }
+// başka bir Logo penceresinin (Özel Kodlar, Ürün Seç, açılır liste…) altında kalan kutular çizilmez
+const gelAcikta = () => GEL.kutu.filter(k => !(LP.engel || []).some(e => k.x < e[2] && k.x + k.w > e[0] && k.y < e[3] && k.y + k.h > e[1]));
 function gelCiz() {
   const z = Date.now(); GEL.kutu = GEL.kutu.filter(k => z - k.z < 9000);
   if (!gelAcik() || !LP.on || !LP.r || !GEL.kutu.length) { if (GEL.pen && !GEL.pen.isDestroyed() && GEL.pen.isVisible()) GEL.pen.hide(); return; }
@@ -1254,7 +1257,7 @@ function gelCiz() {
   }
   const a = dip(LP.r); GEL.pen.setBounds({ x: Math.round(a.x), y: Math.round(a.y), width: Math.round(a.width), height: Math.round(a.height) });
   const pb = LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible() ? LP.pencere.getBounds() : null; // panelin üstüne çizme
-  GEL.pen.webContents.send('gel-kutu', GEL.kutu.map(k => { const d = dip({ x: Math.round(k.x), y: Math.round(k.y), width: Math.round(k.w), height: Math.round(k.h) }); return { ad: k.ad, deger: k.deger, tur: k.tur || '', yan: k.yan || '', x: d.x - a.x, y: d.y - a.y, w: d.width, h: d.height, sira: k.sira }; }).filter(k => !pb || k.x + a.x + k.w <= pb.x || k.x + a.x >= pb.x + pb.width || k.y + a.y + k.h <= pb.y || k.y + a.y >= pb.y + pb.height));
+  GEL.pen.webContents.send('gel-kutu', gelAcikta().map(k => { const d = dip({ x: Math.round(k.x), y: Math.round(k.y), width: Math.round(k.w), height: Math.round(k.h) }); return { ad: k.ad, deger: k.deger, tur: k.tur || '', yan: k.yan || '', x: d.x - a.x, y: d.y - a.y, w: d.width, h: d.height, sira: k.sira }; }).filter(k => !pb || k.x + a.x + k.w <= pb.x || k.x + a.x >= pb.x + pb.width || k.y + a.y + k.h <= pb.y || k.y + a.y >= pb.y + pb.height));
   if (!GEL.pen.isVisible()) GEL.pen.showInactive();
 }
 setInterval(() => { if (GEL.pen || GEL.kutu.length) { try { gelCiz(); } catch (e) {} } }, 1000);

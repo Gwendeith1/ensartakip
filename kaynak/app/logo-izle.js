@@ -260,7 +260,7 @@ function formKutulari(ogeler) {
 }
 const FIS_ALAN = [
   ['tarih', /^TARIH$/, 'Tarih'], ['belge', /^BELGE NO$/, 'Belge No'], ['cari', /^CARI KODU$/, 'Cari Kodu'], ['unvan', /^UNVANI?$/, 'Ünvan'], ['fatTipi', /^FAT TIPI$|^FATURA TIPI$/, 'Fat. Tipi'], ['vade', /^VADE$/, 'Vade'],
-  ['aciklama', /^ACIKLAMA$/, 'Açıklama'], ['ozelKod', /^OZEL KOD$/, 'Özel Kod'], ['sevkAdresi', /^SEVKIYAT ADRESI$|^SEVK ADRESI$/, 'Sevkiyat Adresi'], ['odemeTipi', /^ODEME TIPI$/, 'Ödeme Tipi'], ['fisTipi', /^FIS TIPI$/, 'Fiş Tipi'],
+  ['aciklama', /^ACIKLAMA$/, 'Açıklama'], ['sevkAdresi', /^SEVKIYAT ADRESI$|^SEVK ADRESI$/, 'Sevkiyat Adresi'], ['odemeTipi', /^ODEME TIPI$/, 'Ödeme Tipi'], ['fisTipi', /^FIS TIPI$/, 'Fiş Tipi'],
   ['bakiye', /^BAKIYE$/, 'Bakiye', 1], ['araToplam', /^ARA TOPLAM$/, 'Ara Toplam', 1], ['kdvToplam', /^KDV TOPLAMI?$/, 'Kdv Toplamı', 1], ['genelToplam', /^GENEL TOPLAM$/, 'Genel Toplam', 1], ['genelIskonto', /^GENEL ISKONTO$/, 'Genel İskonto', 1], ['iskontolu', /^ISKONTOLU TOPLAM$/, 'İskontolu Toplam', 1], ['indirim', /^INDIRIM$/, 'İndirim', 1], ['toplam', /^TOPLAM$/, 'Toplam', 1]];
 const FIS_ISARET = [['kdvDahil', /^KDV DAHIL$/, 'KDV Dahil'], ['tevkifat', /^TEVKIFATLI$/, 'Tevkifatlı'], ['efatura', /^E ?FATURA$/, 'E-Fatura']];
 // açık fişin alanları. Genel / Detaylar sekmelerinden yalnız görünen okunur; aynı fişte daha önce görülen değer 'once' ile korunur (gorundu: şu an ekranda mı)
@@ -292,7 +292,6 @@ function fisKontrol(f, v, h, s) {
     ek('aciklama', bek || 'SHOP - ? - ' + s.no, !g ? false : !m ? false : m[2] !== String(s.no) ? false : fr ? m[1] === (fr === 'dhl' ? 'DHL' : 'ARAS') : null,
       !g ? 'boş: açıklamayı yapıştır' : !m ? 'SHOP - firma - sipariş no biçiminde değil' : m[2] !== String(s.no) ? 'sipariş no farklı' : fr && m[1] !== (fr === 'dhl' ? 'DHL' : 'ARAS') ? 'kargo firması farklı' : '');
   }
-  if (A.ozelKod) ek('ozelKod', 'SHOP', norm(A.ozelKod.dg) === 'SHOP', norm(A.ozelKod.dg) === 'SHOP' ? '' : A.ozelKod.dg ? '' : 'boş');
   if (A.sevkAdresi && /adres/.test(s.faturaFark || '')) ek('sevkAdresi', 'dolu olmalı', !!A.sevkAdresi.dg, A.sevkAdresi.dg ? '' : 'teslimat adresi farklı: sevk adresini seç');
   const kd = satirKdv(v || {}), hesapDahil = kd.length && kd.every(x => x.hesap === 'DAHIL');
   if (A.kdvDahil) ek('kdvDahil', 'işaretli değil', !A.kdvDahil.isaret, A.kdvDahil.isaret ? 'işaretliyken birim fiyat KDV dahil sayılır; paneldeki birim fiyatlar KDV hariçtir' : '');

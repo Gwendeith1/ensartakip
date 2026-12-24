@@ -1,46 +1,26 @@
 {
-  "surum": "2.2.0",
-  "programSurum": "2.2.0",
+  "surum": "2.2.1",
+  "programSurum": "2.2.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "iyilesti",
-      "metin": "Logo'da sekme ya da sayfa değişince eski kutular hemen siliniyor, yeni sayfa beklemeden okunuyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Başka programa geçince panel ve kutular hemen kayboluyor, Logo'ya dönünce hemen geliyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Cari Kart açılınca hemen okunuyor, kapanınca işaretleri ekranda kalmıyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Logo'da bir kutudan çıkınca fiş yeniden okunuyor. Okuma uzun sürerse program Logo'yu yormamak için arayı kendiliğinden açıyor."
+      "tip": "duzeltme",
+      "metin": "Faturadaki Özel Kod artık okunmuyor ve hata sayılmıyor."
     },
     {
       "tip": "duzeltme",
-      "metin": "Geliştirici modunda alan adları kutudaki yazıyı kapatmıyor; sığmayınca yalnız küçük ✓ / ✗ görünüyor."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Başka fişe geçince önceki fişin bilgisi panelde kalmıyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "IdeaSoft'ta sayfa değişince geliştirici modu işaretleri hemen yenileniyor."
+      "metin": "Logo'da küçük bir pencere (Özel Kodlar, Ürün Seç gibi) açılınca işaret kutuları onun üstüne çizilmiyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.2.0.ensar",
-    "sha256": "648ccdcd1dc3d5bb611e3d5a351a4ecd695596f23c8836220c954fbb140a48f7",
-    "boyut": 1306858
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.2.1.ensar",
+    "sha256": "92533afe13121b4901e92140cefd54755b4486b8e77abf683ff4ab4112dd95f1",
+    "boyut": 1307277
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.2.0.exe",
-    "sha256": "0b64263814d2898e9d2cbd5a03b2b391e100ce9f5c99e5fd12914c60c1e7cd05",
-    "boyut": 74812262,
-    "programSurum": "2.2.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.2.1.exe",
+    "sha256": "86da70ab1aec286366d0961f17835c78efe772fe67a398dd864a5f84d5d69d1c",
+    "boyut": 74819441,
+    "programSurum": "2.2.1"
   }
 }
