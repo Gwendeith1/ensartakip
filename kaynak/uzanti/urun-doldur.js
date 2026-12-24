@@ -49,7 +49,12 @@
   // Bosch alt markası: stok kodunun başı seriyi belli eder. Belirsizse '' döner, metindeki marka kalır.
   function boschMarka(ad, kod) {
     if (!/\bbosch\b/i.test(ad)) return null; const k = kodN(kod);
-    if (/\bexpert\b/i.test(ad)) return ['BOSCH Expert', 'adında EXPERT geçiyor'];
+    // 24.12'de sitedeki dağılım: BOSCH = aksesuar / sarf / yedek parça (EXPERT panç dahil), Expert = EX… makine, akü ve ölçüm cihazı, Dijital = mavi ya da yeşil bütün ölçüm aletleri (kullanıcının ekran görüntüsü)
+    if (/(^|\s)(EX[A-Z]{2}\s?\d|D-TECT\s?18V)/.test(ad.toUpperCase()) && /expert/i.test(ad)) return ['BOSCH Expert', 'EXPERT makine serisi'];
+    const aks = /pan[çc](?![a-zçğıöşü])|matkap ucu|freze ucu|vidalama ucu|bits ucu|testere (ucu|bıça[ğk]ı|disk)|bıça[ğk]ı|kesme (diski|taşı)|taşlama (diski|taşı)|elmas disk|zımpara (kağıdı|diski|bandı)|keski(?![a-zçğıöşü])|merkezleme|adaptör|başsız çivi|zımba teli|yedek|gözlü[ğk]|taşıma çanta|toz torbası/i.test(ad.toLocaleLowerCase('tr'));
+    if (/^(2608|2609|1608M|1619P)/.test(k) || (/^2607/.test(k) && !/akü|şarj/i.test(ad)) || (aks && !/^06/.test(k))) return ['BOSCH', 'aksesuar / sarf / yedek parça'];
+    if (/\bexpert\b/i.test(ad)) return ['BOSCH Expert', 'EXPERT serisi'];
+    if (/(^|\s)(GLM|GLL|GCL|GRL|GTL|GIM|GAM|GDH|GMM|GMP|GMS|GOL|GTC|GIS|PLL|PLR|PMD)\s?\d/.test(ad) || /filio|zamo|quigo|truvo|universal(distance|level|detect|temp)|advanced(distance|level|detect)|nem ölç|gaz .{0,20}(ölç|tespit)|higrometre|lazer ?metre|lazer (terazi|hizalama)|hizalama lazer|çizgi lazer|mesafe ölç|termal kamera|duvar tarama|dedektör|dijital (su )?terazi|açı ölçer|multimetre|pensampermetre/i.test(ad.toLocaleLowerCase('tr'))) return ['BOSCH Dijital', 'ölçüm aleti'];
     if (/^06008|^F016/.test(k)) return ['BOSCH Bahçe', 'kod ' + k.slice(0, 5) + '…: bahçe serisi'];
     if (/^0603/.test(k)) return ['BOSCH Yeşil Seri', 'kod 0603…: yeşil seri'];
     if (/^06(01|02|11|15)/.test(k)) return ['BOSCH Profesyonel', 'kod ' + k.slice(0, 4) + '…: mavi seri'];
@@ -148,7 +153,7 @@ AÇIKLAMA:
 başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İçeriği (düz metin)`;
   function istek(bosch) {
     let t = ISTEK; const M = [...new Set((bosch ? MARKA_BOSCH : []).concat(MARKA.filter(m => bosch || !/^bosch/i.test(m))))].filter(m => !/kampanya/i.test(m));
-    if (bosch) t += '\n\nBOSCH marka kuralı: mavi seri (0601/0611/0615…, G ile başlayan model) = BOSCH Profesyonel; adında EXPERT geçen = BOSCH Expert; yeşil ev serisi (0603…) = BOSCH Yeşil Seri; bahçe aletleri = BOSCH Bahçe; pense, tornavida gibi el aletleri = BOSCH El Aletleri; hiçbirine uymayan = BOSCH.';
+    if (bosch) t += '\n\nBOSCH marka kuralı: ölçüm aletleri (lazer metre, hizalama lazeri, nem / ısı ölçer, dedektör, dijital terazi; mavi de yeşil de) = BOSCH Dijital; EXPERT serisi makine, akü ve cihaz (EX… modeller) = BOSCH Expert; aksesuar, sarf ve yedek parça (panç, uç, bıçak, disk, adaptör; EXPERT olanlar dahil) = BOSCH; mavi seri makine (0601/0611/0615…, G ile başlayan model) = BOSCH Profesyonel; yeşil ev serisi makine (0603…) = BOSCH Yeşil Seri; bahçe aletleri = BOSCH Bahçe; pense gibi el aletleri = BOSCH El Aletleri.';
     if (M.length && !bosch) t += '\n\nMARKA yalnız şunlardan biri olabilir: ' + M.slice(0, 200).join(', ');
     if (KAT.length) { const A = {}; KAT.filter(y => !/^(kampanya|size özel)/i.test(y)).forEach(y => { const p = yolu(y); if (p.length === 1) A[p[0]] = A[p[0]] || []; else (A[p[0]] = A[p[0]] || []).push(p.slice(1).join(' > ')); }); t += '\n\nKATEGORİ yalnız aşağıdakilerden biri olabilir, adını aynen ve tam yoluyla yaz (ör. ' + (KAT.find(y => y.includes(' > ')) || KAT[0]) + '). Uygunu yoksa - yaz.\n' + Object.entries(A).map(([k, v]) => k + ': ' + (v.join(', ') || '(alt kategori yok)')).join('\n'); }
     return t;

@@ -1,33 +1,21 @@
 {
-  "surum": "2.6.1",
+  "surum": "2.6.2",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Ürünü doldur: Bosch markası kendiliğinden dağılıyor (mavi seri Profesyonel, EXPERT Expert, yeşil seri, bahçe, el aletleri). Nedeni altında yazıyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Kategori listesi panelden okunuyor: KATEGORİ yanındaki ağaç simgesine bir kez basman yeterli. Claude'a kopyala artık sitedeki gerçek kategorileri de gönderiyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Kategori birden çok yerde varsa hangisi olduğu soruluyor, tek tıkla seçiliyor. Kaydettiğin seçimleri öğrenip sonraki aynı model grubunda öneriyor."
+      "tip": "iyilesti",
+      "metin": "Ürünü doldur: Bosch ölçüm aletleri (mavi de yeşil de) BOSCH Dijital'e gidiyor."
     },
     {
       "tip": "duzeltme",
-      "metin": "Panelin kendi penceresi açıkken kutumuz düğmelerin üstünü kapatmıyor."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Öğrenilen kategori, metinde yazan kategorinin üstüne yazmıyor."
+      "metin": "Bosch panç, uç, bıçak, disk gibi aksesuarlar sitedeki gibi düz BOSCH oluyor, EXPERT aksesuarlar da. BOSCH Expert yalnız EXPERT makine, akü ve cihazlar için."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.6.1.ensar",
-    "sha256": "363053219326aeded427bf39482167c776d757525e1a677ee2571a5ec6c67854",
-    "boyut": 1370812
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.6.2.ensar",
+    "sha256": "2f36eab905670f02782993a1bf188635c120beb2f9e83dc801d2d9e0f15dcc1d",
+    "boyut": 1372490
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",

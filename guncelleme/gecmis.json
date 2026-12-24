@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.6.2",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "iyilesti",
+        "metin": "Ürünü doldur: Bosch ölçüm aletleri (mavi de yeşil de) BOSCH Dijital'e gidiyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Bosch panç, uç, bıçak, disk gibi aksesuarlar sitedeki gibi düz BOSCH oluyor, EXPERT aksesuarlar da. BOSCH Expert yalnız EXPERT makine, akü ve cihazlar için."
+      }
+    ]
+  },
+  {
     "surum": "2.6.1",
     "tarih": "2026-12-24",
     "notlar": [
