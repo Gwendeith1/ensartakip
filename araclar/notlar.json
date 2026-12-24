@@ -1,2 +1,3 @@
-[ { "tip": "yeni", "metin": "Kalan Bosch ürünlerinden 12'sinin metni de eklendi: toplam 47 ürün hazır." },
-  { "tip": "iyilesti", "metin": "Fiyatı şüpheli ürün toplu doldurmada Aktif yapılmıyor, nedeni sekmede yazıyor." } ]
+[ { "tip": "duzeltme", "metin": "Dolmuş ama kaydedilmemiş ürün listede hâlâ pasifse yeniden açılabiliyor. Sekmesi zaten açık olan ikinci kez açılmıyor." },
+  { "tip": "iyilesti", "metin": "Barkodu tutmayan ürünler toplu doldurmada atlanıyor." },
+  { "tip": "yeni", "metin": "GAS 18V-3N yedek filtrenin metni eklendi, iki taşlama metni düzeltildi." } ]

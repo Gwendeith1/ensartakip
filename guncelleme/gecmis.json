@@ -1,5 +1,23 @@
 [
   {
+    "surum": "2.7.3",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Dolmuş ama kaydedilmemiş ürün listede hâlâ pasifse yeniden açılabiliyor. Sekmesi zaten açık olan ikinci kez açılmıyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Barkodu tutmayan ürünler toplu doldurmada atlanıyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "GAS 18V-3N yedek filtrenin metni eklendi, iki taşlama metni düzeltildi."
+      }
+    ]
+  },
+  {
     "surum": "2.7.2",
     "tarih": "2026-12-24",
     "notlar": [

@@ -1,7 +1,8 @@
 {
- "surum": 3,
+ "surum": 4,
  "urunler": [
   {
+   "atla": "barkod tutmuyor",
    "kod": "2607001510",
    "barkod": "3165140300360",
    "ad": "BOSCH PH 1x25 mm Yıldız Bits Uç",
@@ -12,6 +13,7 @@
    "metin": "BOSCH PH 1x25 mm Yıldız Bits Uç\nBosch PH1 vidalama ucu, ısıl işlem görmüş modifiye çelikten üretilmiştir. Yüksek torka karşı dayanıklıdır ve sağlam vidalama sağlar.\nÜzerindeki renk kodu, tip ve boyut işaretleri sayesinde ihtiyaç duyulan uç hızlıca bulunur.\nBaşlıca Özellikler\nIsıl işlem görmüş modifiye çelik\nYüksek torka karşı dayanıklı yapı\nRenk kodu ile kolay tip ve boyut ayrımı\nTeknik Özellikler\nBoyut: PH1\nUzunluk: 25 mm\nŞaft: 1/4\" altıgen\nPaket İçeriği\n1 adet Vidalama Ucu"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "2607002506",
    "barkod": "3165140354332",
    "ad": "BOSCH PZ 2x50 mm Yıldız Bits Uç",
@@ -22,6 +24,7 @@
    "metin": "BOSCH PZ 2x50 mm Yıldız Bits Uç\nBosch PZ2 vidalama ucu, ısıl işlem görmüş modifiye çelikten üretilmiştir. Yüksek torka karşı dayanıklıdır ve sağlam vidalama sağlar.\nÜzerindeki renk kodu, tip ve boyut işaretleri sayesinde ihtiyaç duyulan uç hızlıca bulunur.\nBaşlıca Özellikler\nIsıl işlem görmüş modifiye çelik\nYüksek torka karşı dayanıklı yapı\nRenk kodu ile kolay tip ve boyut ayrımı\nTeknik Özellikler\nBoyut: PZ2\nUzunluk: 50 mm\nŞaft: 1/4\" altıgen\nPaket İçeriği\n1 adet Vidalama Ucu"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "2608521219",
    "barkod": "3165140476027",
    "ad": "BOSCH PH 2x25 mm Yıldız Bits Uç",
@@ -32,6 +35,7 @@
    "metin": "BOSCH PH 2x25 mm Yıldız Bits Uç\nBosch PH2 vidalama ucu, ısıl işlem görmüş modifiye çelikten üretilmiştir. Yüksek torka karşı dayanıklıdır ve sağlam vidalama sağlar.\nÜzerindeki renk kodu, tip ve boyut işaretleri sayesinde ihtiyaç duyulan uç hızlıca bulunur.\nBaşlıca Özellikler\nIsıl işlem görmüş modifiye çelik\nYüksek torka karşı dayanıklı yapı\nRenk kodu ile kolay tip ve boyut ayrımı\nTeknik Özellikler\nBoyut: PH2\nUzunluk: 25 mm\nŞaft: 1/4\" altıgen\nPaket İçeriği\n1 adet Vidalama Ucu"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "2608590081",
    "barkod": "3165140434942",
    "ad": "BOSCH CYL-1 10x120 mm Beton Matkap Ucu",
@@ -42,6 +46,7 @@
    "metin": "BOSCH CYL-1 10x120 mm Beton Matkap Ucu\nBosch CYL-1 matkap ucu, duvar işlerinde delme için optimize edilmiştir. 2 kanallı U biçimli yapısı tozu iyi atar.\nSilindirik şaftı standart üç çeneli mandrenlere uyar.\nBaşlıca Özellikler\nDuvar işlerinde delme için optimize edilmiş yapı\nİyi toz atma sağlayan 2 kanallı U biçimli tasarım\nAşınmaya dirençli standart karbür uç\nStandart üç çeneli mandrenlerle uyumlu silindirik şaft\nTeknik Özellikler\nÇap: 10 mm\nToplam Uzunluk: 120 mm\nÇalışma Uzunluğu: 80 mm\nŞaft: Silindirik\nPaket İçeriği\n1 adet CYL-1 Matkap Ucu"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "2608597715",
    "barkod": "3165140187275",
    "ad": "BOSCH CYL-3 5x85 mm Beton Matkap Ucu",
@@ -72,6 +77,7 @@
    "metin": "BOSCH Standard for Stone 180 mm Elmas Testere\nBosch Standard for Stone elmas kesme diski, taş kesmek için tasarlanmıştır ve her tür taşta uzun kullanım ömrü sunar.\n22,23 mm göbek çapıyla standart kilit somunlu büyük taşlama makinelerinde kullanılır.\nBaşlıca Özellikler\nTaş kesimi için tasarlanmış elmas disk\nYan aşınmayı azaltan düşük sürtünmeli segmanlar\nStandart kilit somunlu taşlama makineleriyle uyumlu\nTeknik Özellikler\nÇap: 180 mm\nDelik Çapı: 22,23 mm\nKesim Genişliği: 2 mm\nSegman Yüksekliği: 10 mm\nPaket İçeriği\n1 adet Elmas Kesme Diski"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "2608603242",
    "barkod": "3165140665834",
    "ad": "BOSCH Standard for Concrete 180 mm Elmas Testere",
@@ -202,6 +208,7 @@
    "metin": "BOSCH C450 150 mm 15 Delik Cırtlı 60 Kum Zımpara\nBosch C450 Standard for General Purpose zımpara diski; metal, ahşap, boya ve alçıda güvenilir sonuç verir.\nYüksek kaliteli alüminyum oksit tanecikleri ahşap ve metal yüzeylerin zımparalanmasına uygundur.\nBaşlıca Özellikler\nMetal, ahşap, boya ve alçı için\nYüksek kaliteli alüminyum oksit tanecikler\n15 delikli yapı\nTeknik Özellikler\nÇap: 150 mm\nKum: 60\nDelik: 15 delik\nPaket İçeriği\n1 adet Zımpara Diski"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "2608633104",
    "barkod": "3165140035286",
    "ad": "BOSCH T 130 RF Seramik Dekupaj Testere Bıçağı 3 Parça",
@@ -262,6 +269,7 @@
    "metin": "BOSCH S 922 EHM Paslanmaz İçin Tilki Kuyruğu Testere Ucu 150 mm\nBosch EXPERT S 922 EHM tilki kuyruğu testere ucu, ince ve tok metal kesiminde uzun kullanım ömrü için üretilmiştir.\nKarbür dişleri Bosch Carbide Technology ile yüksek dayanıklılık sağlar.\nBaşlıca Özellikler\nSert malzemelerde Bosch S922EF bıçağa göre 50 kata kadar daha uzun ömür\nBosch Carbide Technology karbür dişler\nİnce ve tok metal kesimi için\nTeknik Özellikler\nTip: S 922 EHM\nToplam Uzunluk: 150 mm\nYükseklik: 19 mm\nKalınlık: 1 mm\nDiş Aralığı: 1,4 mm (18 TPI)\nDiş Malzemesi: Karbür\nMalzeme Kalınlığı: 1,5 – 4 mm\nMaks. Kesme Kalınlığı: 100 mm\nPaket İçeriği\n1 adet S 922 EHM Tilki Kuyruğu Testere Ucu"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "2608900372",
    "barkod": "4059952534626",
    "ad": "BOSCH EXPERT S 1255 CHC Metal İçin Tilki Kuyruğu Testere Ucu 300 mm",
@@ -313,7 +321,7 @@
   },
   {
    "kod": "1600A01B9Y",
-   "barkod": "",
+   "barkod": "3165140970297",
    "ad": "BOSCH GAL 18V-40 Şarj Cihazı + GBA 18V 4.0 Ah Akü Seti",
    "marka": "BOSCH",
    "kategori": "Makina Aksesuarları > Yedek Akü",
@@ -322,6 +330,7 @@
    "metin": "BOSCH GAL 18V-40 Şarj Cihazı + GBA 18V 4.0 Ah Akü Seti\nBosch başlangıç seti, bir adet GBA 18V 4.0 Ah akü ve kompakt GAL 18V-40 şarj cihazından oluşur.\nŞarj cihazı 4,0 Ah aküyü 48 dakikada %80, 65 dakikada tam şarj eder.\nBaşlıca Özellikler\nBosch Professional 18V Sistemi ve AMPShare kapsamındaki alet ve şarj cihazlarıyla uyumlu\nCOOLPACK 1.0 ile iyileştirilmiş soğutma\nŞarj seviyesi göstergeli akü\nTeknik Özellikler\nAkü Gerilimi: 18 V\nAkü Kapasitesi: 4,0 Ah\nHücre Tipi: Li-Ion\nŞarj Akımı: 4 A\nAkü Ağırlığı: 0,619 kg\nŞarj Cihazı Ağırlığı: 0,55 kg\nPaket İçeriği\n1 adet GBA 18V 4.0 Ah Akü\n1 adet GAL 18V-40 Şarj Cihazı"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "1609201795",
    "barkod": "3165140013109",
    "ad": "BOSCH 50 mm Sıcak Hava Tabancası Yassı Nozul",
@@ -372,8 +381,9 @@
    "metin": "BOSCH 7x150 mm Renkli Mum Silikon 10 Parça\nBosch 7 mm renkli mum silikon; kağıt, karton, deri, cam, metal ve plastik üzerinde renkli yapıştırma ve dekorasyon işlerinde kullanılır.\n7 mm mum silikon kullanan tabancalarla uyumludur.\nBaşlıca Özellikler\nBeş farklı renk: kırmızı, sarı, açık mavi, yeşil ve siyah\nDekorasyon ve hobi işlerine uygun\n7 mm mum silikon tabancalarıyla uyumlu\nTeknik Özellikler\nÇap: 7 mm\nUzunluk: 150 mm\nPaket Ağırlığı: 60 g\nPaket İçeriği\n10 adet Renkli Mum Silikon"
   },
   {
+   "atla": "barkod tutmuyor",
    "kod": "0615990N2P",
-   "barkod": "",
+   "barkod": "4059952678603",
    "ad": "BOSCH GSB 185-LI Darbeli Şarjlı Matkap 18 Volt Çift Akülü + 82 Parça Aksesuar Seti",
    "marka": "BOSCH",
    "kategori": "Makina ve Aletler > Vidalama > Şarjlı Vidalama",
@@ -383,23 +393,33 @@
   },
   {
    "kod": "0601824803",
-   "barkod": "",
+   "barkod": "3165140869874",
    "ad": "BOSCH GWS 14-125 Avuç Taşlama 1400 Watt",
    "marka": "BOSCH",
    "kategori": "Makina ve Aletler > Taş Motoru > Avuç Taşlama",
    "desi": "",
    "gorsel": "",
-   "metin": "BOSCH GWS 14-125 Avuç Taşlama 1400 Watt\nBosch GWS 14-125 Professional, 1.400 W sınıfında düzenli kullanım için geliştirilmiş 125 mm avuç taşlama makinesidir.\nMetal, fayans ve tuğla kesme ile taşlama işlerinde kullanılır.\nBaşlıca Özellikler\n1.400 W güçlü motor\n125 mm disk çapı\nM14 taşlama mili\nTeknik Özellikler\nNominal Giriş Gücü: 1.400 W\nÇıkış Gücü: 820 W\nBoşta Devir: 11.800 dev/dak\nDisk Çapı: 125 mm\nTaşlama Mili Dişi: M14\nPaket İçeriği\n1 adet GWS 14-125 Avuç Taşlama Makinesi"
+   "metin": "BOSCH GWS 14-125 Avuç Taşlama 1400 Watt\nBosch GWS 14-125 Professional, 1.400 W sınıfında düzenli kullanım için geliştirilmiş 125 mm avuç taşlama makinesidir.\nMetal, fayans ve tuğla kesme ile taşlama işlerinde kullanılır.\nBaşlıca Özellikler\n1.400 W güçlü motor\n125 mm disk çapı\nM14 taşlama mili\nTeknik Özellikler\nNominal Giriş Gücü: 1.400 W\nÇıkış Gücü: 820 W\nDisk Çapı: 125 mm\nTaşlama Mili Dişi: M14\nPaket İçeriği\n1 adet GWS 14-125 Avuç Taşlama Makinesi"
   },
   {
    "kod": "06018C0122",
-   "barkod": "",
-   "ad": "BOSCH GWS 22-180 + GWS 1400 Taşlama Seti 2200 Watt + 1400 Watt",
+   "barkod": "4053423662689",
+   "ad": "BOSCH GWS 2200-180 H + GWS 1400 Taşlama Seti 2200 Watt + 1400 Watt",
    "marka": "BOSCH",
    "kategori": "Makina ve Aletler > Taş Motoru > Büyük Taşlama",
    "desi": "",
    "gorsel": "",
-   "metin": "BOSCH GWS 22-180 + GWS 1400 Taşlama Seti 2200 Watt + 1400 Watt\nBosch taşlama seti, 180 mm GWS 22-180 büyük taşlama ile 125 mm GWS 1400 avuç taşlama makinesini bir arada sunar.\nİki farklı disk çapı sayesinde hem büyük hem küçük kesme ve taşlama işlerinde kullanılır.\nBaşlıca Özellikler\n2.200 W büyük taşlama ve 1.400 W avuç taşlama bir arada\n180 mm ve 125 mm disk çapı\nM14 taşlama mili\nTeknik Özellikler\nGWS 22-180 Giriş Gücü: 2.200 W\nGWS 22-180 Disk Çapı: 180 mm\nGWS 1400 Giriş Gücü: 1.400 W\nGWS 1400 Disk Çapı: 125 mm\nTaşlama Mili Dişi: M14\nPaket İçeriği\n1 adet GWS 22-180 Büyük Taşlama Makinesi\n1 adet GWS 1400 Avuç Taşlama Makinesi"
+   "metin": "BOSCH GWS 2200-180 H + GWS 1400 Taşlama Seti 2200 Watt + 1400 Watt\nBosch taşlama seti, 180 mm GWS 2200-180 H büyük taşlama ile 125 mm GWS 1400 avuç taşlama makinesini bir arada sunar.\nİki farklı disk çapı sayesinde hem büyük hem küçük kesme ve taşlama işlerinde kullanılır.\nBaşlıca Özellikler\n2.200 W büyük taşlama ve 1.400 W avuç taşlama bir arada\n180 mm ve 125 mm disk çapı\nGWS 2200-180 H modelinde PROtection koruma şalteri\nTeknik Özellikler\nGWS 2200-180 H Giriş Gücü: 2.200 W\nGWS 2200-180 H Disk Çapı: 180 mm\nGWS 1400 Giriş Gücü: 1.400 W\nGWS 1400 Disk Çapı: 125 mm\nTaşlama Mili Dişi: M14\nPaket İçeriği\n1 adet GWS 2200-180 H Büyük Taşlama Makinesi\n1 adet GWS 1400 Avuç Taşlama Makinesi"
+  },
+  {
+   "kod": "1619PB2034",
+   "barkod": "",
+   "ad": "BOSCH GAS 18V-3N Yedek Filtre",
+   "marka": "BOSCH",
+   "kategori": "Makina ve Aletler > Süpürge ve Halı-Zemin Yıkama",
+   "desi": "0.3",
+   "gorsel": "",
+   "metin": "BOSCH GAS 18V-3N Yedek Filtre\nBosch yedek filtre, GAS 18V-3N akülü elektrikli süpürge için orijinal yedek parçadır.\nBaşlıca Özellikler\nOrijinal Bosch yedek parça\nGAS 18V-3N ile uyumlu\nTeknik Özellikler\nParça Numarası: 1619PB2034\nUyumlu Model: GAS 18V-3N\nPaket İçeriği\n1 adet Yedek Filtre"
   },
   {
    "kod": "06039D8003",

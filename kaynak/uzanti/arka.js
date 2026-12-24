@@ -309,6 +309,7 @@ async function topluPencere(g) {
 async function topluUrun(o, g) {
   if (!g || !g.tab || !/^https:\/\/[^/]+\.myideasoft\.com$/.test(o.kok || '') || !/^\d+$/.test(o.no || '')) return { ok: false };
   try {
+    for (const s of await chrome.tabs.query({ url: o.kok + '/*' })) if (new RegExp('/products/edit/' + o.no + '(\\D|$)').test(s.url || '')) return { ok: true, acik: true }; // sekmesi açık: üstüne ikinci kez açma
     const ilk = !TP, P = await topluPencere(g); if (!P) return { ok: false, dur: !ilk };
     const t = await chrome.tabs.create({ windowId: P.pencere, url: o.kok + '/panel/products/edit/' + o.no, active: true }); let v = null; const z = Date.now();
     while (Date.now() - z < 60000) { await new Promise(r => setTimeout(r, 400)); try { v = await Promise.race([chrome.tabs.sendMessage(t.id, { ensarDoldur: o.kod }), new Promise(r => setTimeout(() => r({ ok: false, hata: 'süre doldu' }), 100000))]); if (v) break; } catch (e) { try { await chrome.tabs.get(t.id); } catch (x) { return { ok: false, hata: 'sekme kapandı' }; } } }

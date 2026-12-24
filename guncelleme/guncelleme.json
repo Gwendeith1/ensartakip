@@ -1,21 +1,25 @@
 {
-  "surum": "2.7.2",
+  "surum": "2.7.3",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Kalan Bosch ürünlerinden 12'sinin metni de eklendi: toplam 47 ürün hazır."
+      "tip": "duzeltme",
+      "metin": "Dolmuş ama kaydedilmemiş ürün listede hâlâ pasifse yeniden açılabiliyor. Sekmesi zaten açık olan ikinci kez açılmıyor."
     },
     {
       "tip": "iyilesti",
-      "metin": "Fiyatı şüpheli ürün toplu doldurmada Aktif yapılmıyor, nedeni sekmede yazıyor."
+      "metin": "Barkodu tutmayan ürünler toplu doldurmada atlanıyor."
+    },
+    {
+      "tip": "yeni",
+      "metin": "GAS 18V-3N yedek filtrenin metni eklendi, iki taşlama metni düzeltildi."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.2.ensar",
-    "sha256": "8fa234f5d5358730475511e131ed5ba4e9e2e78f876f50a2ec9960337686c0e6",
-    "boyut": 1429854
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.3.ensar",
+    "sha256": "ddac6b0de5d59ae6a6f608988ba7657b0228fdc0342895488aca4768ba72e5ff",
+    "boyut": 1431340
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",
