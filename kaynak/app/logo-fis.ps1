@@ -118,7 +118,7 @@ public static class LogoFis {
   // Pencere ilk kez okunurken ağaç gezilir; sonraki okumalarda yalnız bilinen kutuların değeri sorulur (Logo'yu yormaz).
   // Bir kutu gizlenince (Genel / Detaylar sekmesi değişince) ya da pencere taşınınca yeniden gezilir.
   class Oge { public IAccessible k; public object id; public int rol; public string ad; public int x, y, w, h; }
-  class FormB { public IntPtr pen = IntPtr.Zero; public List<Oge> l = new List<Oge>(); public RECT r; public DateTime z; public bool tam; }
+  class FormB { public IntPtr pen = IntPtr.Zero; public List<Oge> l = new List<Oge>(); public RECT r; public DateTime z; }
   static FormB fCari = new FormB(), fFis = new FormB();
   static StringBuilder ogeler; static int ogeSay;
   static int DurumH(Oge o) { try { return Convert.ToInt32(o.k.get_accState(o.id)); } catch { return 0x8000; } }
@@ -242,7 +242,8 @@ public static class LogoFis {
   }
 }
 '@
-try { Add-Type -TypeDefinition $kod -ReferencedAssemblies 'Accessibility' } catch { [Console]::Out.WriteLine('{"hata":"Add-Type"}'); [Console]::Out.Flush(); exit 1 }
+# -IgnoreWarnings: Windows PowerShell derleyici UYARISINI da hata sayar (2.1.0'da kullanılmayan bir alan yüzünden okuyucu hiç açılmadı)
+try { Add-Type -TypeDefinition $kod -ReferencedAssemblies 'Accessibility' -IgnoreWarnings } catch { [Console]::Out.WriteLine('{"hata":"Add-Type: ' + ($_.Exception.Message -replace '["\\\r\n\t]', ' ').PadRight(160).Substring(0, 160).Trim() + '"}'); [Console]::Out.Flush(); exit 1 }
 [LogoFis]::Dpi()
 [Console]::Out.WriteLine('{"hazir":true}'); [Console]::Out.Flush()
 while ($true) {

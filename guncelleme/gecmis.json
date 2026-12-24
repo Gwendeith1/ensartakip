@@ -1,5 +1,15 @@
 [
   {
+    "surum": "2.1.2",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo okuyucusu yeniden çalışıyor: 2.1'de 'Fiş okunamadı: Add-Type' hatasıyla hiç açılmıyordu. Fiş alanları, bakiye, toplamlar ve Cari Kart kontrolü bu sürümle devreye girer."
+      }
+    ]
+  },
+  {
     "surum": "2.1.1",
     "tarih": "2026-12-24",
     "notlar": [
