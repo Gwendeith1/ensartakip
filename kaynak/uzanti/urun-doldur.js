@@ -227,7 +227,7 @@ başlık, kısa paragraflar, Başlıca Özellikler, Teknik Özellikler, Paket İ
     const X = await chrome.storage.local.get(['urunMetin', 'urunKat', 'urunMarka', 'urunOgren']); H = X.urunMetin || {}; KAT = X.urunKat || []; MARKA = X.urunMarka || []; OGREN = X.urunOgren || {};
     const u = sayfa(), k = kodN(u.kod); if (k !== kodN(kod) || !H[k]) return { ok: false, hata: 'kod tutmuyor: ' + u.kod }; if (calis) return { ok: false, hata: 'zaten dolduruluyor' };
     const o = karar(Object.assign({}, H[k]), u), bu = barkodUyar(o, u), n0 = urunNo(), ks = !o.paket && o.kategori && KAT.length && !katCoz(o.kategori).yol; if (ks) o.kategori = ''; calis = true; acik = true; taslak = o; ciz(true); let R;
-    try { R = await doldur(o, true, true); } catch (e) { R = [{ ad: 'Doldurma durdu', h: e.message }]; } calis = false; if (urunNo() !== n0) return { ok: false, hata: 'sayfa değişti' };
+    try { R = await doldur(o, !o.dikkat, true); if (o.dikkat) R.push({ ad: 'Aktif yapılmadı', h: o.dikkat }); } catch (e) { R = [{ ad: 'Doldurma durdu', h: e.message }]; } calis = false; if (urunNo() !== n0) return { ok: false, hata: 'sayfa değişti' };
     if (!o.kategori) R.push({ ad: 'Kategori', h: 'elle seç' }); if (!o.desi) R.push({ ad: 'Desi', h: 'elle yaz' }); if (bu) R.push({ ad: 'Barkod', h: bu }); sonuc = R; const kot = R.filter(x => x.h).length; acik = true; ciz(true); document.title = (kot ? '⚠ ' : '✓ ') + o.ad;
     const Y = (await chrome.storage.local.get('urunMetin')).urunMetin || {}; if (Y[k]) { Y[k].bitti = Date.now(); await chrome.storage.local.set({ urunMetin: Y }); }
     return { ok: !kot, kot, ms: Date.now() - t0 };

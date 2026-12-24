@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.7.2",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Kalan Bosch ürünlerinden 12'sinin metni de eklendi: toplam 47 ürün hazır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Fiyatı şüpheli ürün toplu doldurmada Aktif yapılmıyor, nedeni sekmede yazıyor."
+      }
+    ]
+  },
+  {
     "surum": "2.7.1",
     "tarih": "2026-12-24",
     "notlar": [

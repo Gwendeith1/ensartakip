@@ -1,4 +1,2 @@
-[
- { "tip": "yeni", "metin": "6 Bosch ürününün metni daha eklendi: toplam 41 ürün hazır." },
- { "tip": "duzeltme", "metin": "Denetim kamerası artık BOSCH Dijital markasına gidiyor." }
-]
+[ { "tip": "yeni", "metin": "Kalan Bosch ürünlerinden 12'sinin metni de eklendi: toplam 47 ürün hazır." },
+  { "tip": "iyilesti", "metin": "Fiyatı şüpheli ürün toplu doldurmada Aktif yapılmıyor, nedeni sekmede yazıyor." } ]

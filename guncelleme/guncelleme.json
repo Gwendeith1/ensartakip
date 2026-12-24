@@ -1,21 +1,21 @@
 {
-  "surum": "2.7.1",
+  "surum": "2.7.2",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "6 Bosch ürününün metni daha eklendi: toplam 41 ürün hazır."
+      "metin": "Kalan Bosch ürünlerinden 12'sinin metni de eklendi: toplam 47 ürün hazır."
     },
     {
-      "tip": "duzeltme",
-      "metin": "Denetim kamerası artık BOSCH Dijital markasına gidiyor."
+      "tip": "iyilesti",
+      "metin": "Fiyatı şüpheli ürün toplu doldurmada Aktif yapılmıyor, nedeni sekmede yazıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.1.ensar",
-    "sha256": "4874065bbd26685e8595a1544e1d9c0996a86e4971e0178e233bd59d16978bf9",
-    "boyut": 1424822
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.2.ensar",
+    "sha256": "8fa234f5d5358730475511e131ed5ba4e9e2e78f876f50a2ec9960337686c0e6",
+    "boyut": 1429854
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",

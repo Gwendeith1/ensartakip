@@ -1,5 +1,5 @@
 {
- "surum": 2,
+ "surum": 3,
  "urunler": [
   {
    "kod": "2607001510",
@@ -410,6 +410,67 @@
    "desi": "2.4",
    "gorsel": "",
    "metin": "BOSCH EasyDrill 18V-38 Şarjlı Matkap 18 Volt Tek Akülü\nBosch EasyDrill 18V-38, delme ve vidalama işleri için kompakt ve kullanımı kolay bir şarjlı matkaptır.\n18V POWER FOR ALL ALLIANCE aküleriyle uyumludur ve taşıma çantası içinde gelir.\nBaşlıca Özellikler\n38 Nm maksimum tork\n20+1 tork kademesi ve 2 vites\n10 mm hızlı kilitlemeli mandren\n18V POWER FOR ALL ALLIANCE uyumlu\nTeknik Özellikler\nAkü Gerilimi: 18 V\nMaks. Tork: 38 Nm\nTork (yumuşak/sert): 23 / 32 Nm\nBoşta Devir: 0–430 / 0–1.630 dev/dak\nMandren: 10 mm\nMaks. Delme Çapı: ahşap 30 mm, çelik 10 mm\nMaks. Vida Çapı: 8 mm\nPaket İçeriği\n1 adet EasyDrill 18V-38 Şarjlı Matkap\n1 adet PBA 18V Akü\n1 adet AL 18V-20 Şarj Cihazı\n1 adet Çift Taraflı Vidalama Ucu\n1 adet Taşıma Çantası"
+  },
+  {
+   "kod": "2608584614",
+   "barkod": "3165140262149",
+   "ad": "BOSCH (Beyaz) Bi-Metal Panç 17 mm",
+   "marka": "BOSCH",
+   "kategori": "Makina Aksesuarları > Panç",
+   "desi": "0.1",
+   "gorsel": "",
+   "metin": "BOSCH (Beyaz) Bi-Metal Panç 17 mm\nBosch Progressor 17 mm bi-metal panç, ahşap ve metalde delik açmak için kullanılır.\nPower Change adaptörüyle kullanılır; adaptör ayrı satılır.\nBaşlıca Özellikler\n%8 kobalt alaşımlı HSS bi-metal\nHızlı kesim için progresif diş tasarımı\nPower Change adaptörüyle hızlı değişim\nTeknik Özellikler\nÇap: 17 mm\nMalzeme: HSS bi-metal\nBağlantı: Power Change\nPaket İçeriği\n1 adet 17 mm Bi-Metal Panç"
+  },
+  {
+   "kod": "2608584615",
+   "barkod": "3165140262156",
+   "ad": "BOSCH (Beyaz) Bi-Metal Panç 19 mm",
+   "marka": "BOSCH",
+   "kategori": "Makina Aksesuarları > Panç",
+   "desi": "0.1",
+   "gorsel": "",
+   "metin": "BOSCH (Beyaz) Bi-Metal Panç 19 mm\nBosch Progressor 19 mm bi-metal panç, ahşap ve metalde delik açmak için kullanılır.\nPower Change adaptörüyle kullanılır; adaptör ayrı satılır.\nBaşlıca Özellikler\n%8 kobalt alaşımlı HSS bi-metal\nHızlı kesim için progresif diş tasarımı\nPower Change adaptörüyle hızlı değişim\nTeknik Özellikler\nÇap: 19 mm\nMalzeme: HSS bi-metal\nBağlantı: Power Change\nPaket İçeriği\n1 adet 19 mm Bi-Metal Panç"
+  },
+  {
+   "kod": "2608580750",
+   "barkod": "3165140618649",
+   "ad": "BOSCH 76 mm Yapı Malzemeleri için Delik Açma Testeresi",
+   "marka": "BOSCH",
+   "kategori": "Makina Aksesuarları > Panç",
+   "desi": "0.4",
+   "gorsel": "",
+   "metin": "BOSCH 76 mm Yapı Malzemeleri için Delik Açma Testeresi\nBosch Speed for Multi Construction 76 mm delik açma testeresi; ahşap, laminat, plastik, akrilik cam, duvar ve alçıpanda delik açmak için kullanılır.\nBosch Multi Construction adaptörleriyle kullanılır.\nBaşlıca Özellikler\nElmasla taşlanmış karbür dişler\nKesintisiz delme için geniş talaş kanalları\nFarklı yapı malzemelerinde kullanım\nTeknik Özellikler\nÇap: 76 mm\nDiş Sayısı: 3\nDiş Malzemesi: Karbür\nPaket İçeriği\n1 adet 76 mm Delik Açma Testeresi"
+  },
+  {
+   "kod": "2608522364",
+   "barkod": "3165140851541",
+   "ad": "BOSCH Impact Control Pick and Click Boş Vidalama Ucu Kutusu",
+   "marka": "BOSCH",
+   "kategori": "El Aletleri > Bits Uç",
+   "desi": "0.1",
+   "gorsel": "",
+   "metin": "BOSCH Impact Control Pick and Click Boş Vidalama Ucu Kutusu\nBosch Pick and Click saklama kutusu, vidalama uçlarını düzenli saklamak için kullanılan boş kutudur.\nPick and Click M ve L boş kutularındaki yuvalara oturur.\nBaşlıca Özellikler\nVidalama uçları için düzenli saklama\nPick and Click sistemiyle uyumlu\nKendi uç setini oluşturma imkanı\nTeknik Özellikler\nSistem: Pick and Click\nUyumlu Kutular: M ve L boş kutular\nPaket İçeriği\n1 adet Boş Kutu (vidalama ucu dahil değildir)"
+  },
+  {
+   "kod": "0603354006",
+   "barkod": "4053423206463",
+   "ad": "BOSCH PSM 8100 A Titreşimli Zımpara 90 Watt",
+   "marka": "BOSCH",
+   "kategori": "Makina ve Aletler > Zımpara Makinası",
+   "desi": "1.6",
+   "gorsel": "",
+   "metin": "BOSCH PSM 8100 A Titreşimli Zımpara 90 Watt\nBosch PSM 8100 A, 90 W gücünde kompakt bir titreşimli zımpara makinesidir.\nElektrikli süpürgeye bağlanabilir ve karton kutuda gelir.\nBaşlıca Özellikler\n90 W motor gücü\nElektrikli süpürge bağlantısı\nP80, P120 ve P180 zımpara kağıtları dahil\nTeknik Özellikler\nNominal Giriş Gücü: 90 W\nTitreşim Sayısı: 26.000 dev/dak\nSalınım Çapı: 1,4 mm\nKablo Uzunluğu: 2,5 m\nAğırlık: 1,3 kg\nPaket İçeriği\n1 adet PSM 8100 A Zımpara Makinesi\nP80, P120 ve P180 Zımpara Kağıtları"
+  },
+  {
+   "dikkat": "fiyat 0,66 TL görünüyordu: fiyatı düzelt, sonra aç",
+   "kod": "1600A00HR1",
+   "barkod": "",
+   "ad": "BOSCH GAL 1210 CV Hızlı Şarj Cihazı 10.8 / 12 Volt",
+   "marka": "BOSCH",
+   "kategori": "Makina Aksesuarları > Şarj Cihazı",
+   "desi": "0.3",
+   "gorsel": "",
+   "metin": "BOSCH GAL 1210 CV Hızlı Şarj Cihazı 10.8 / 12 Volt\nBosch GAL 1210 CV şarj cihazı, 10,8 V ve 12 V lityum iyon Bosch aküleri için üretilmiştir.\nHem Bosch Professional hem Ev ve Bahçe serisinin 10,8 / 12 V aküleriyle uyumludur.\nBaşlıca Özellikler\n10,8 V ve 12 V lityum iyon akülerle uyumlu\nHafif ve kompakt yapı\nTeknik Özellikler\nAkü Gerilimi: 10,8 / 12 V\nŞarj Akımı: 1 A\nŞarj Süresi: 1,5 Ah yaklaşık 94 dk, 2,0 Ah yaklaşık 110 dk\nAğırlık: 0,25 kg\nPaket İçeriği\n1 adet GAL 1210 CV Şarj Cihazı"
   }
  ]
 }
