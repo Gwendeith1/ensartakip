@@ -11,7 +11,7 @@
   // değeri sayfada yazdığı yerde bul: metin düğümünde geçen en kısa görünür parça (menü ve bizim kutular hariç)
   let dugumler = null, dugumZ = 0;
   function dugumAl() {
-    if (dugumler && Date.now() - dugumZ < 900) return dugumler;
+    if (dugumler && Date.now() - dugumZ < 400) return dugumler;
     dugumler = []; dugumZ = Date.now(); const y = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = y.nextNode()) && dugumler.length < 6000) { const v = n.nodeValue; if (v && v.trim().length > 1) { const p = n.parentElement; if (p && !/^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName)) dugumler.push(n); } }
     return dugumler;
@@ -84,7 +84,7 @@
     ic.querySelector('.p>div').innerHTML = son.length ? son.map(g => `<h5>${esc(g.ad)}</h5><dl>${g.l.slice(0, 40).map(x => `<dt>${esc(x.ad)}</dt><dd class="${x.yok ? 'yok' : ''}">${x.yok ? 'sayfada yok / boş' : esc(x.deger)}</dd>`).join('')}</dl>${g.l.length > 40 ? '<h5>ve ' + (g.l.length - 40) + ' satır daha</h5>' : ''}`).join('') : '<h5>Bu sayfada okunan bir alan yok</h5>';
   }
   const ciz = () => { if (!acik) return; kur(); if (!Object.keys(globalThis.__ensarOkunan || {}).length && window.top !== window) { kok.style.display = 'none'; return; } topla(); kok.style.display = window.top !== window && !son.length ? 'none' : ''; const p = ic.querySelector('.p>div'), y = p.scrollTop; panel(); p.scrollTop = y; kutular(); };
-  function ayarla(b) { if (b === acik) return; acik = b; clearInterval(cizZ); if (b) { ciz(); cizZ = setInterval(() => { if (!document.hidden) ciz(); }, 1000); } else if (kok) { kok.remove(); kok = null; ic = null; son = []; dugumler = null; } }
+  function ayarla(b) { if (b === acik) return; acik = b; clearInterval(cizZ); if (b) { ciz(); cizZ = setInterval(() => { if (!document.hidden) ciz(); }, 600); } else if (kok) { kok.remove(); kok = null; ic = null; son = []; dugumler = null; } }
   let bekleyen = 0; const kaydir = () => { if (acik && !bekleyen) bekleyen = requestAnimationFrame(() => { bekleyen = 0; kutular(); }); };
   addEventListener('scroll', kaydir, true); addEventListener('resize', kaydir);
   function sor() {
@@ -92,5 +92,7 @@
     if (document.hidden) return;
     try { chrome.runtime.sendMessage({ yol: '/durum' }, x => { void chrome.runtime.lastError; ayarla(!!(x && x.ok && x.veri && x.veri.gelistirici)); }); } catch (e) {}
   }
-  const sorZ = setInterval(sor, 6000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sor(); }); setTimeout(sor, 600);
+  // sayfa içi geçişte (adres değişince) eski işaretler hemen silinir, yenisi gelir gelmez çizilir
+  let adres = location.href; setInterval(() => { if (location.href === adres) return; adres = location.href; dugumler = null; if (!acik) return; son = []; kutular(); [80, 250, 500].forEach(ms => setTimeout(() => { dugumler = null; ciz(); }, ms)); }, 120);
+  const sorZ = setInterval(sor, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) sor(); }); setTimeout(sor, 600);
 })();

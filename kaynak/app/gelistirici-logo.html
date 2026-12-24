@@ -2,14 +2,24 @@
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:600 10.5px/1.35 'Segoe UI',system-ui,sans-serif}
 .k{position:fixed;border:2px solid #2F6FED;border-radius:3px;box-sizing:border-box}
 .k span{position:absolute;right:1px;top:50%;transform:translateY(-50%);background:#2F6FED;color:#fff;padding:0 5px;border-radius:3px;white-space:nowrap}
+.k i{position:absolute;right:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#2F6FED;color:#fff;font:700 10px/14px 'Segoe UI';text-align:center} .k.ok i{background:#1E8A4C} .k.hata i{background:#D0342C}
 .k.sol span{right:auto;left:1px} .k.dis span{right:calc(100% + 3px)}
 .k.ok{border-color:#1E8A4C} .k.ok span{background:#1E8A4C} .k.hata{border-color:#D0342C;background:rgba(208,52,44,.10)} .k.hata span{background:#D0342C}
 .k.bos{border:1px dashed #77776f} .k.bos span{background:#6b6b66} .k.hucre{border:1px solid rgba(47,111,237,.75);border-radius:0}
 #b{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#1B1B1A;color:#fff;border-radius:999px;padding:3px 12px;font-size:12px}
 </style></head><body><div id="b" hidden></div><div id="k"></div><script>
 const esc = t => String(t == null ? '' : t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+// ad yalnız kutudaki yazıyı kapatmıyorsa yazılır; sığmazsa köşede küçük ✓ / ✗ kalır
+const olc = document.createElement('canvas').getContext('2d');
+function etiket(k) {
+  const im = k.tur === 'hata' ? '✗' : k.tur === 'ok' ? '✓' : ''; if (!k.ad) return k.tur === 'hata' ? '<i>✗</i>' : '';
+  olc.font = "600 10.5px 'Segoe UI'"; const ad = olc.measureText(k.ad + (im ? ' ' + im : '')).width + 14; olc.font = "12px 'Tahoma'"; const dg = k.deger && k.deger !== '(boş)' ? olc.measureText(k.deger).width + 26 : 0;
+  return k.yan === 'dis' || ad + dg <= k.w ? '<span>' + esc(k.ad) + (im ? ' ' + im : '') + '</span>' : im ? '<i title="">' + im + '</i>' : '';
+}
+let son = '';
 window.ensar && window.ensar.on('gel-kutu', L => {
-  document.getElementById('k').innerHTML = L.map(k => `<div class="k ${esc(k.tur)} ${esc(k.yan)}" style="left:${k.x}px;top:${k.y}px;width:${k.w}px;height:${k.h}px">${k.ad ? '<span>' + esc(k.ad) + (k.tur === 'hata' ? ' ✗' : k.tur === 'ok' ? ' ✓' : '') + '</span>' : ''}</div>`).join('');
+  const im = JSON.stringify(L); if (im === son) return; son = im;
+  document.getElementById('k').innerHTML = L.map(k => `<div class="k ${esc(k.tur)} ${esc(k.yan)}" style="left:${k.x}px;top:${k.y}px;width:${k.w}px;height:${k.h}px">${etiket(k)}</div>`).join('');
   const b = document.getElementById('b'); b.hidden = !L.length; b.textContent = 'Geliştirici modu: Logo’da ' + L.length + ' yer okunuyor';
 });
 </script></body></html>

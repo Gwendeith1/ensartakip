@@ -418,13 +418,13 @@ function kanca(api, w, z) {
   }
   KC.bilgiOnce = bilgi;
   if (!cariAcik) { if (KC.cariOnce && KC.iyi) KC.iyiKapandi = z; KC.cariOnce = false; if (KC.bildirildi && api.cariBildir) { api.cariBildir(null); KC.bildirildi = false; } return; }
-  KC.cariOnce = true;
+  KC.acikOnce = KC.cariOnce; KC.cariOnce = true;
   if (!bekleyen.length && !api.cariBildir) return;
-  if (KC.okuyor && z - KC.okuyor < 8000) return;
-  if (z - KC.sonOku < (bekleyen.length ? 1800 : 2500)) return;
+  if (KC.okuyor && z - KC.okuyor < 5000) return;
+  if (KC.acikOnce && z - KC.sonOku < Math.max(650, (KC.ms || 0) * 10)) return; // ilk açılışta beklemez
   KC.okuyor = z; KC.sonOku = z;
   api.oku('cari', v => {
-    KC.okuyor = 0;
+    KC.okuyor = 0; KC.ms = (v && v.ms) || 0;
     if (!v || v.hata || v.yok) { if (KC.log++ < 5) api.log('cari okuma: ' + (v && (v.hata || (v.yok ? 'pencere yok' : '')))); return; }
     const a = cariAlanlar(v.ogeler);
     if (api.gel && api.gel() && api.isaret) { const no = (/^EST(\d{4,9})$/i.exec(a.kod || '') || [])[1], s1 = no && S[no], ks = s1 ? cariKontrol(a, s1) : null, D = {}; ((ks && ks.satir) || []).forEach(x => { D[x.ad] = x.ok; });
