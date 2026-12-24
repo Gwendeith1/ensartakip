@@ -1,5 +1,23 @@
 [
   {
+    "surum": "2.4.0",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "İşimi kaydet artık her ürünün ne kadar sürede açıldığını ölçüyor; bitince ürün ürün süre ve ortalama gösteriyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "İşimi kaydet ekran görüntüsü de alabiliyor. Üstteki göstergeden duraklatılır; WhatsApp, banka, e-posta, sipariş ve Logo ekranda görünürken görüntü almaz."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kayıtlar yalnız bilgisayarında durur, 14 gün sonra kendiliğinden silinir."
+      }
+    ]
+  },
+  {
     "surum": "2.3.0",
     "tarih": "2026-12-24",
     "notlar": [

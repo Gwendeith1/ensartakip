@@ -1,7 +1,7 @@
 // Ensar Asistan - masaüstü programı (Electron ana süreç)
 // Not: iç adlar (exe adı, userData klasörü 'Ensar Is Takip', kayıt klasörü, AUMID) bilerek eski hâlinde; değiştirilirse kullanıcının ayarları ve kayıtları kopar.
 'use strict';
-const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, clipboard, nativeImage, shell, dialog, powerMonitor, globalShortcut, screen, net } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, clipboard, nativeImage, shell, dialog, powerMonitor, globalShortcut, screen, net, desktopCapturer } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -1637,6 +1637,75 @@ function kargoIsle(o) {
   return Object.assign({ ok: true, okunan: n }, oz);
 }
 
+/* ---- "İşimi kaydet": ekran görüntüleri ----
+   Yalnız kullanıcı panelde kaydı başlatınca. Özel pencere (sohbet, banka, posta, sipariş, Logo) ekranda görünürken görüntü ALINMAZ. Dosyalar Raporlar/Is-kaydi-… klasöründe kalır, 14 gün sonra silinir. */
+const EK = { acik: false, zaman: null, kareler: [], pen: null, ps: null, gor: null, gorZ: 0 };
+const OZEL_PENCERE = /whats\s*app|telegram|messenger|instagram|facebook|discord|skype|teams|bank|ziraat|garanti bbva|yap[ıi] kredi|vak[ıi]f|internet şube|e-?devlet|gmail|gelen kutusu|outlook|\be-?posta\b|\bmail\b|şifre|parola|password|oturum aç|giriş yap|üye giriş|sign in|log ?in\b|logo asistan|sipari[şs]|müşteri|\bcari\b|fatura|ensar asistan|bitwarden|keepass|1password|lastpass|aras kargo|dhl/i;
+const ozelMi = L => (L || []).some(t => OZEL_PENCERE.test(t) || OZEL_PENCERE.test(String(t).toLocaleLowerCase('tr')));
+const iki = x => String(x).padStart(2, '0');
+function ekranEngel() { // '' = görüntü alınabilir
+  if (!EK.acik || EK.dur) return 'duraklatıldı';
+  if (EK.gizli) return 'gizli sayfa';
+  if (EK.gor && Date.now() - EK.gorZ < 8000) return ozelMi(EK.gor) ? 'özel pencere' : '';
+  return EK.panelde ? '' : 'pencere bilinmiyor'; // pencere bilgisi yoksa yalnız panel öndeyken
+}
+function ekranYay() { const g = ekranEngel(); if (EK.pen && !EK.pen.isDestroyed()) EK.pen.webContents.send('ekran-durum', { dur: !!EK.dur, gizli: !!g, n: EK.kareler.length }); }
+function ekranKomut(o) {
+  if (o.is === 'basla') {
+    ekranBitir(); eskiKayitSil(); const d = new Date(+o.bas || Date.now());
+    Object.assign(EK, { acik: true, bas: +d, klasor: path.join(klasor('Raporlar'), 'Is-kaydi-' + d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + '-' + iki(d.getHours()) + iki(d.getMinutes()) + iki(d.getSeconds())), kareler: [], dur: false, gizli: false, panelde: true, son: 0, kucuk: null, gor: null, gorZ: 0, bekle: false, hata: '' });
+    fs.mkdirSync(EK.klasor, { recursive: true }); onPencereBaslat(); gosterge();
+    EK.zaman = setInterval(() => { if (Date.now() - EK.bas > 3 * 3600000) return ekranBitir(); ekranKare('zaman'); ekranYay(); }, 3000); setTimeout(() => ekranKare('başlangıç'), 900);
+    gelOlay('panel', 'Ekran kaydı başladı', ''); return { ok: true };
+  }
+  if (!EK.acik) return { ok: false };
+  if (o.gizli !== undefined) EK.gizli = !!o.gizli; if (o.panelde !== undefined) EK.panelde = !!o.panelde;
+  ekranYay();
+  if (o.is === 'kare') setTimeout(() => ekranKare(String(o.neden || '').slice(0, 80)), 350);
+  return { ok: true, n: EK.kareler.length, dur: EK.dur };
+}
+async function ekranKare(neden) {
+  if (EK.bekle && neden !== 'zaman') { EK.tekrar = neden; return; }
+  if (EK.bekle || ekranEngel() || EK.kareler.length >= 900 || Date.now() - EK.son < 900) return;
+  EK.bekle = true; const kl = EK.klasor, z = Date.now(); EK.son = z;
+  try {
+    const e = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()), b = Math.min(1, 1600 / (e.size.width * e.scaleFactor));
+    const L = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(e.size.width * e.scaleFactor * b), height: Math.round(e.size.height * e.scaleFactor * b) } });
+    const k = (L.find(x => String(x.display_id) === String(e.id)) || L[0] || {}).thumbnail; if (!k || k.isEmpty()) { EK.hata = 'görüntü boş'; return; }
+    // ekran değişmediyse yeniden kaydetme
+    const c = k.resize({ width: 64, height: 36 }).toBitmap(); let f = 0; if (EK.kucuk && EK.kucuk.length === c.length) { for (let i = 0; i < c.length; i += 4) if (Math.abs(c[i + 1] - EK.kucuk[i + 1]) > 10) f++; if (f < 4 && neden === 'zaman') return; }
+    await new Promise(r => setTimeout(r, 1200)); // bu arada özel pencere / sayfa bildirilirse görüntü hiç yazılmaz
+    if (EK.klasor !== kl || ekranEngel()) return;
+    EK.kucuk = c; const ad = 'kare-' + String(EK.kareler.length + 1).padStart(4, '0') + '.jpg'; fs.writeFileSync(path.join(kl, ad), k.toJPEG(62));
+    EK.kareler.push({ f: ad, z, neden });
+  } catch (e) { EK.hata = e.message; } finally { EK.bekle = false; ekranYay(); if (EK.tekrar) { const n = EK.tekrar; EK.tekrar = ''; setTimeout(() => ekranKare(n), 50); } }
+}
+function onPencereBaslat() {
+  if (process.platform !== 'win32' || TEST) return;
+  try {
+    const g = path.join(app.getPath('temp'), 'ensar-on-pencere.ps1'); fs.writeFileSync(g, '\ufeff' + fs.readFileSync(arayuzDosya('on-pencere.ps1'), 'utf8'), 'utf8');
+    const cp = require('child_process').spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', g, String(process.pid)], { windowsHide: true }); EK.ps = cp; let t = '';
+    cp.stdout.setEncoding('utf8'); cp.stdout.on('data', v => { t += v; let i; while ((i = t.indexOf('\n')) >= 0) { const x = t.slice(0, i).trim(); t = t.slice(i + 1); try { const o = JSON.parse(x.replace(/^\ufeff/, '')); if (o.gor) { const once = ekranEngel(); EK.gor = o.gor.concat(o.on || []).filter(a => a !== 'Ensar kayıt göstergesi'); EK.gorZ = Date.now(); if (once !== ekranEngel()) ekranYay(); } else if (o.hata) EK.hata = o.hata; } catch (e) {} } });
+    cp.on('error', e => { EK.hata = e.message; });
+  } catch (e) { EK.hata = e.message; }
+}
+function gosterge() {
+  if (EK.pen && !EK.pen.isDestroyed()) EK.pen.destroy();
+  const a = screen.getPrimaryDisplay().workArea, w = 330;
+  EK.pen = new BrowserWindow({ width: w, height: 42, x: Math.round(a.x + (a.width - w) / 2), y: a.y + 4, frame: false, transparent: true, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true } });
+  EK.pen.setAlwaysOnTop(true, 'screen-saver'); try { EK.pen.setContentProtection(true); } catch (e) {} EK.pen.loadFile(arayuzDosya('ekran-kaydi.html')); EK.pen.webContents.on('did-finish-load', () => { if (EK.acik) { EK.pen.showInactive(); ekranYay(); } });
+}
+function ekranBitir() { clearInterval(EK.zaman); if (EK.ps) { try { EK.ps.kill(); } catch (e) {} EK.ps = null; } if (EK.pen && !EK.pen.isDestroyed()) EK.pen.destroy(); EK.pen = null; EK.acik = false; }
+function eskiKayitSil() { try { const r = klasor('Raporlar'), s = Date.now() - 14 * 86400000; for (const f of fs.readdirSync(r)) if (/^Is-kaydi-\d{4}-\d\d-\d\d-\d{6}$/.test(f) && fs.statSync(path.join(r, f)).mtimeMs < s) fs.rmSync(path.join(r, f), { recursive: true, force: true }); } catch (e) {} }
+function isKaydiYaz(o) {
+  const d = new Date(o.bas); if (!Array.isArray(o.olay) || isNaN(d)) return { ok: false };
+  const ekranli = EK.bas === +d && EK.klasor; if (ekranli) ekranBitir();
+  const k = ekranli ? EK.klasor : path.join(klasor('Raporlar'), 'Is-kaydi-' + d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + '-' + iki(d.getHours()) + iki(d.getMinutes()) + iki(d.getSeconds())); fs.mkdirSync(k, { recursive: true });
+  if (ekranli) { o.kareler = EK.kareler; if (EK.hata) o.ekranHata = EK.hata; EK.bas = 0; }
+  fs.writeFileSync(path.join(k, 'kayit.json'), JSON.stringify(o, null, 1)); gelOlay('panel', 'İş kaydı alındı: ' + o.olay.length + ' adım' + (ekranli ? ', ' + o.kareler.length + ' görüntü' : ''), path.basename(k));
+  return { ok: true, dosya: path.basename(k), kare: ekranli ? o.kareler.length : 0, hata: o.ekranHata || '' };
+}
+
 function sunucuKur() {
   const srv = http.createServer((req, res) => {
     const origin = req.headers.origin || '';
@@ -1666,11 +1735,10 @@ function sunucuKur() {
       return;
     }
     // "İşimi kaydet" (uzantı is-kaydi.js): yalnız kullanıcı başlatınca; bilgisayarda kalır
-    if (req.method === 'POST' && u.pathname === '/is-kaydi') {
+    if (req.method === 'POST' && (u.pathname === '/is-kaydi' || u.pathname === '/is-ekran')) {
       const L = []; let n = 0;
       req.on('data', c => { L.push(c); n += c.length; if (n > 20971520) req.destroy(); });
-      req.on('end', () => { try { const o = JSON.parse(Buffer.concat(L).toString('utf8')), d = new Date(o.bas), i = x => String(x).padStart(2, '0'); if (!Array.isArray(o.olay) || isNaN(d)) return json(400, { ok: false });
-        const ad = 'is-kaydi-' + d.getFullYear() + '-' + i(d.getMonth() + 1) + '-' + i(d.getDate()) + '-' + i(d.getHours()) + i(d.getMinutes()) + i(d.getSeconds()) + '.json'; fs.writeFileSync(path.join(klasor('Raporlar'), ad), JSON.stringify(o, null, 1)); gelOlay('panel', 'İş kaydı alındı: ' + o.olay.length + ' adım', ad); json(200, { ok: true, dosya: ad }); } catch (e) { json(400, { ok: false }); } });
+      req.on('end', () => { try { const o = JSON.parse(Buffer.concat(L).toString('utf8')); json(200, u.pathname === '/is-ekran' ? ekranKomut(o) : isKaydiYaz(o)); } catch (e) { json(400, { ok: false }); } });
       return;
     }
     if (req.method === 'POST' && u.pathname === '/arama') {
@@ -1969,6 +2037,7 @@ function ipcKur() {
   ipcMain.handle('kargo-maliyet', (e, gun) => kargoMaliyet(+gun || 30));
   ipcMain.handle('virman-liste', () => virmanListe());
   ipcMain.handle('virman-bas', (e, g) => { if (/^\d{4}-\d{2}-\d{2}$/.test(g || '')) { ayar.virmanBas = g; ayarKaydet(); } return virmanListe(); });
+  ipcMain.handle('ekran-duraklat', (e, b) => { EK.dur = !!b; ekranYay(); return { dur: EK.dur, gizli: !!ekranEngel(), n: EK.kareler.length }; });
   ipcMain.handle('gelistirici', (e, b) => b === undefined || b === null ? gelAcik() : gelAyarla(b));
   ipcMain.handle('gel-liste', () => GEL.l);
   ipcMain.handle('sistem-durum', () => sistemDurum());
@@ -2003,8 +2072,8 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
-app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });
+app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); ekranBitir(); });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });

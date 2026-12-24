@@ -146,29 +146,46 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
 // "İşimi kaydet" (is-kaydi.js): olaylar sırayla tek yerde toplanır; bitince özetlenip programa yollanır
 let iskSira = Promise.resolve();
 function isKayit(m) { const p = iskSira.then(() => isKayit2(m)).catch(() => ({ ok: false })); iskSira = p; return p; }
+const ekranYolla = g => sunucu('/is-ekran', g).catch(() => ({ ok: false }));
 async function isKayit2(m) {
   const d = (await al('isk')) || {};
-  if (m.isKayit === 'basla') { if (d.acik) return { ok: true }; await chrome.storage.local.set({ iskOlay: [], isk: { acik: true, z: Date.now(), son: Date.now() } }); return { ok: true }; }
-  if (m.isKayit === 'olay') { if (!d.acik) return { ok: false }; const L = (await al('iskOlay')) || []; if (L.length < 8000) { L.push(m.olay); await chrome.storage.local.set({ iskOlay: L }); } return { ok: true }; }
+  if (m.isKayit === 'basla') {
+    if (d.acik) return { ok: true }; const z = Date.now(); let ekran = false; if (m.ekran) ekran = !!(await ekranYolla({ is: 'basla', bas: z })).ok;
+    await chrome.storage.local.set({ iskOlay: [], isk: { acik: true, z, ekran, ekranYok: !!m.ekran && !ekran } }); return { ok: true, ekran };
+  }
+  if (m.isKayit === 'olay') {
+    if (!d.acik) return { ok: false }; const o = m.olay, L = (await al('iskOlay')) || []; if (L.length < 8000) { L.push(o); await chrome.storage.local.set({ iskOlay: L }); }
+    if (d.ekran) { const g = { is: /^(tik|alan|sayfa|yapistir|dosya|birak|not)$/.test(o.t) ? 'kare' : 'durum', neden: (o.t + ' ' + (o.ad || '')).trim(), gizli: o.y === '(gizli sayfa)' }; if (o.t === 'git') g.panelde = false; else if (o.t === 'don' || o.t === 'tik') g.panelde = true; if (o.t === 'git') g.gizli = false; ekranYolla(g); }
+    return { ok: true };
+  }
   if (m.isKayit === 'bitir') {
     if (!d.acik) return { ok: false };
     const L = ((await al('iskOlay')) || []).sort((a, b) => a.z - b.z), kayit = { bas: d.z, bit: m.z || Date.now(), surum: chrome.runtime.getManifest().version, olay: L }, ozet = isOzet(kayit); kayit.ozet = ozet;
-    let ok = false; try { const v = await sunucu('/is-kaydi', kayit); ok = !!(v && v.ok); } catch (e) {}
+    let ok = false, kare = 0; try { const v = await sunucu('/is-kaydi', kayit); ok = !!(v && v.ok); kare = v && v.kare || 0; } catch (e) {}
     await chrome.storage.local.set({ isk: { acik: false }, iskSon: ok ? null : kayit, iskOlay: [] });
-    return { ok, kayit, ozet };
+    return { ok, kayit, ozet, kare, ekran: !!d.ekran };
   }
   return { ok: false };
 }
-// her adımın süresi: bir önceki olaydan bu olaya geçen zaman o adıma yazılır (2 dk'dan uzun boşluk mola sayılır)
+// Süreler: iki olay arası zaman, o an açık olan ürüne ve sonraki olayın adımına yazılır. 10 dk'dan uzun boşluk mola sayılır.
+// Ürün anahtarı o.u: ürün sayfasının numarası ya da 'yeni' (kaydedince numara alırsa aynı ürün sayılır). Ürün sayfası dışı = 'liste'.
 function isOzet(k) {
-  const T = {}, U = new Set(); let once = k.bas;
-  for (const o of k.olay) {
-    const sn = Math.min(120, Math.max(0, (o.z - once) / 1000)); once = o.z;
-    const u = /product/i.test(o.y || '') && /(\d+)(?:\/|$)/.exec(o.y); if (u) U.add(u[1]);
-    if (o.t === 'don') { T['Başka sekmede / programda'] = (T['Başka sekmede / programda'] || 0) + o.sn; continue; }
-    const ad = o.t === 'sayfa' ? 'Sayfanın açılması' : o.t === 'dosya' || o.t === 'birak' ? 'Görsel / dosya yükleme' : o.t === 'git' || o.t === 'not' ? 'Bakma / düşünme' : (o.alan || o.ad || 'Diğer'); T[ad] = (T[ad] || 0) + sn;
+  const T = {}, U = new Map(); let once = k.bas, u = '', disari = 0, liste = 0, mola = 0;
+  const ek = (ad, sn) => { T[ad] = (T[ad] || 0) + sn; };
+  for (const o of k.olay.concat({ z: k.bit, t: 'son' })) {
+    let sn = Math.max(0, (o.z - once) / 1000); once = o.z; if (sn > 600) { mola += sn; sn = 0; }
+    if (u) { const x = U.get(u); x.sn += sn; if (o.t === 'don') x.disari += sn; } else liste += sn;
+    if (o.t === 'don') { disari += sn; ek('Başka sekmede / programda', sn); }
+    else ek(o.t === 'sayfa' ? 'Sayfanın açılması' : o.t === 'dosya' || o.t === 'birak' ? 'Görsel / dosya yükleme' : /^(git|not|son)$/.test(o.t) ? 'Bakma / düşünme' : (o.alan || o.ad || 'Diğer'), sn);
+    if (o.u !== undefined && o.u !== u && o.t !== 'don' && o.t !== 'git') {
+      if (u === 'yeni' && o.u && o.u !== 'yeni' && !U.has(o.u)) { U.set(o.u, U.get('yeni')); U.delete('yeni'); } // yeni ürün kaydedildi, numara aldı
+      u = o.u; if (u && !U.has(u)) U.set(u, { sn: 0, disari: 0, ad: '', kaydet: 0 });
+    }
+    if (u && o.un) U.get(u).ad = o.un;
+    if (u && o.t === 'tik' && /^(değişiklikleri )?kaydet/i.test(o.ad || '')) U.get(u).kaydet++;
   }
-  return { sn: (k.bit - k.bas) / 1000, urun: U.size, en: Object.entries(T).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 6) };
+  const L = [...U].map(([no, x]) => ({ no, ad: x.ad, sn: Math.round(x.sn), disari: Math.round(x.disari), kaydet: x.kaydet })).filter(x => x.sn >= 3), top = L.reduce((a, x) => a + x.sn, 0);
+  return { sn: Math.round((k.bit - k.bas) / 1000 - mola), mola: Math.round(mola), urun: L.length, ort: L.length ? Math.round(top / L.length) : 0, liste: Math.round(liste), disari: Math.round(disari), urunler: L, en: Object.entries(T).filter(x => x[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 6) };
 }
 // açık unutulan kayıt: 45 dk hiç olay yoksa kendiliğinden biter
 chrome.alarms && chrome.alarms.onAlarm.addListener(async a => { if (a.name !== 'aktar') return; const d = await al('isk'); if (!d || !d.acik) return; const L = (await al('iskOlay')) || [], son = L.length ? L[L.length - 1].z : d.z; if (Date.now() - son > 45 * 60000) isKayit({ isKayit: 'bitir', z: son }); });

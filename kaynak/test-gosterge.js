@@ -1,0 +1,7 @@
+// kayıt göstergesi: durum yazısı, Duraklat düğmesi, özel pencerede görüntü alınmaması
+module.exports = (win, app) => { const fs = require('fs'), b2 = ms => new Promise(r => setTimeout(r, ms)), R = {}; win.webContents.once('did-finish-load', async () => { try { const T = global.ensarTest, EK = T.EK;
+  const f = (g) => new Promise(r => { const q = require('http').request({ host: '127.0.0.1', port: 47321, path: '/is-ekran', method: 'POST', headers: { origin: 'chrome-extension://x' } }, c => { c.resume(); c.on('end', r); }); q.end(JSON.stringify(g)); });
+  await b2(800); await f({ is: 'basla', bas: Date.now() }); await b2(3200); const yazi = () => EK.pen.webContents.executeJavaScript('document.body.innerText'); R.acik = await yazi(); fs.writeFileSync('/tmp/g.png', (await EK.pen.webContents.capturePage()).toPNG()); R.n1 = EK.kareler.length;
+  EK.gor = ['WhatsApp']; EK.gorZ = Date.now(); await f({ is: 'kare', neden: 'tik' }); await b2(2500); R.ozel = await yazi(); R.n2 = EK.kareler.length;
+  EK.gor = ['Ürün']; EK.gorZ = Date.now(); await f({ is: 'kare', neden: 'tik' }); await b2(2500); R.n2b = EK.kareler.length; EK.gorZ = Date.now(); await EK.pen.webContents.executeJavaScript("document.getElementById('b').click()"); await b2(300); R.dur = await yazi(); await f({ is: 'kare', neden: 'tik' }); await b2(2000); R.n3 = EK.kareler.length;
+  } catch (e) { R.hata = e.stack; } console.log('SONUC ' + JSON.stringify(R)); app.cikiliyor = true; app.exit(0); }); };

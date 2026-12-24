@@ -1,10 +1,14 @@
 [
  {
   "tip": "yeni",
-  "metin": "IdeaSoft ürün sayfalarında altta 'İşimi kaydet' düğmesi: ürün açarken yaptığın adımları ve sürelerini kaydeder, bitince en çok vakit alan yerleri gösterir."
+  "metin": "İşimi kaydet artık her ürünün ne kadar sürede açıldığını ölçüyor; bitince ürün ürün süre ve ortalama gösteriyor."
  },
  {
   "tip": "yeni",
-  "metin": "Kayıt yalnız sen başlatınca çalışır ve bilgisayarında kalır. Şifreler, sipariş ve üye sayfalarındaki bilgiler, başka siteler kaydedilmez."
+  "metin": "İşimi kaydet ekran görüntüsü de alabiliyor. Üstteki göstergeden duraklatılır; WhatsApp, banka, e-posta, sipariş ve Logo ekranda görünürken görüntü almaz."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "Kayıtlar yalnız bilgisayarında durur, 14 gün sonra kendiliğinden silinir."
  }
 ]

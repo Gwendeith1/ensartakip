@@ -7,13 +7,13 @@ https.createServer({ key: fs.readFileSync(__dirname + '/k.pem'), cert: fs.readFi
   try {
     await b2(2500); await p.goto('https://test.myideasoft.com/panel/orders/edit/5'); await b2(2000); S.siparisteDugme = await g();
     await p.goto('https://test.myideasoft.com/panel/products/edit/501'); await b2(2000); S.once = await g(); await p.screenshot({ path: '/tmp/i1.png' });
-    await g('bas'); await b2(900); S.acik = await g(); await p.screenshot({ path: '/tmp/i2.png' });
-    await p.click('#ad'); await p.type('#ad', 'BOSCH Deneme', { delay: 30 }); await p.keyboard.press('Tab'); await b2(200);
+    await g('bas'); await b2(900); S.soru = await g(); await p.screenshot({ path: '/tmp/i4.png' }); await g('tamam'); await b2(1800); S.acik = await g(); await p.screenshot({ path: '/tmp/i2.png' });
+    await p.click('#ad'); await p.type('#ad', 'BOSCH Deneme', { delay: 30 }); await p.keyboard.press('Tab'); await b2(1500);
     await p.click('#pw'); await p.type('#pw', 'GIZLISIFRE'); await p.click('#d'); await p.type('#d', '0.5'); await p.select('#s', 'BOSCH');
-    const fr = await (await p.$('#fr')).contentFrame(); await fr.click('body'); await fr.type('body', ' yeni açıklama'); await p.click('#kaydet'); await b2(500);
+    const fr = await (await p.$('#fr')).contentFrame(); await fr.click('body'); await fr.type('body', ' yeni açıklama'); await p.click('#kaydet'); await b2(4500);
     await p.evaluate(() => history.pushState({}, '', '/panel/products/edit/502')); await b2(1000);
     await p.evaluate(() => history.pushState({}, '', '/panel/orders/edit/9')); await b2(900); await p.click('#kod'); await p.type('#kod', 'MUSTERIADI'); await p.click('#d'); await b2(300);
-    await p.evaluate(() => history.pushState({}, '', '/panel/products/edit/502')); await b2(900);
+    await p.evaluate(() => history.pushState({}, '', '/panel/products/edit/502')); await b2(4000);
     await g('dur'); await b2(1200); S.kart = await g(); await p.screenshot({ path: '/tmp/i3.png' });
   } catch (e) { S.hata = String(e.stack); }
   console.log('KROM ' + JSON.stringify(S, null, 1)); fs.writeFileSync('/tmp/faz1', '1'); await b.close(); process.exit(0);
