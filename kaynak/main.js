@@ -941,6 +941,8 @@ function lpDurum() {
   let fis = LP.fis && z - LP.fisZ < 10 * 60000 ? LP.fis : null;
   if (!fis && cariA && cariA.unvan) fis = { cari: String(cariA.kod || '').toUpperCase(), ad: cariA.unvan, kaynak: 'cari' }; // fiş sekmesi yok, Cari Kart açık
   const k = LI.panelSiparis(S, fis, LP.son, LP.sonZ, z);
+  // fişteki Belge No '1-12345' sipariş numarasının kendisi: ada göre tahminden önce gelir
+  { const f = LP.form && z - LP.form.z < 12000 ? LP.form : null; if (f && f.no && S[f.no] && k.no !== f.no && !cariA) Object.assign(k, { no: f.no, durum: 'tutuyor', oneri: null, adaylar: [] }); }
   const ozet = no => { const s = S[no]; if (!s) return null; if (LI.panelOzet) return LI.panelOzet(s);
     const f = LI.logoFirma(s), ku = LI.tlSayi(s.kargoUcret), top = LI.tlSayi(s.tutar);
     return { no: s.no, ad: s.faturaAd || s.musteri || s.alici || s.hesap || '', musteri: s.musteri || '', faturaAd: s.faturaAd || '', alici: s.alici || '', ref: s.ref || '', tarih: s.tarih || '', durum: s.durum || '', iptal: !!s.iptal,
@@ -950,8 +952,11 @@ function lpDurum() {
   const fv = LP.fisVeri && z - LP.fisZ < 20000 ? LP.fisVeri : null;
   let hesap = null; try { if (fv && k.no && LI.fisHesap && S[k.no]) hesap = LI.fisHesap(fv, S[k.no]); } catch (e) {}
   const logo = fv ? { okundu: !fv.yok && !fv.hata, yok: !!fv.yok, hata: fv.hata || '', ms: fv.ms || 0, z: LP.fisZ } : { okundu: false, bekliyor: true };
+  let kontrol = null; const fm = LP.form && z - LP.form.z < 12000 ? LP.form : null;
+  try { if (fm && k.no && LI.fisKontrol) kontrol = LI.fisKontrol(fm, fv, hesap, S[k.no]); } catch (e) {}
+  if (gelAcik()) { try { if (cariA && LI.cariKontrol) {} else if (fm || fv) gelLogo('fis', (fm && LI.fisKutular ? LI.fisKutular(fm, kontrol) : []).concat(fv && LI.hucreKutular ? LI.hucreKutular(fv, hesap) : [])); } catch (e) {} }
   let cari = null; try { if (cariA && k.no && LI.cariKontrol) cari = LI.cariKontrol(cariA, S[k.no]); } catch (e) {}
-  return { hazir: true, hesapAcik: !!LP.hesapAcik, logo, hesap, cari, okuyor: LP.okuyor, fis, durum: k.durum, s: k.no ? ozet(k.no) : null, oneri: k.oneri ? ozet(k.oneri) : null, adaylar: (k.adaylar || []).map(ozet).filter(Boolean) };
+  return { hazir: true, hesapAcik: !!LP.hesapAcik, logo, hesap, cari, kontrol, okuyor: LP.okuyor, fis, durum: k.durum, s: k.no ? ozet(k.no) : null, oneri: k.oneri ? ozet(k.oneri) : null, adaylar: (k.adaylar || []).map(ozet).filter(Boolean) };
 }
 function lpGonder() { const d = lpDurum(); for (const w of [LP.pencere, LP.hesap]) if (w && !w.isDestroyed()) { try { w.webContents.send('lp-durum', d); } catch (e) {} } }
 // Logo'daki açık fişin satır tablosu: kalıcı ama boşta bekleyen okuyucu (logo-fis.ps1); yalnızca panel görünürken ve Logo öndeyken istenir
@@ -985,7 +990,7 @@ function lpFisKomut(komut, cb) {
 }
 function lpFisSonuc(v) {
   LP.fisBekle = 0; LP.fisVeri = v; LP.fisZ = Date.now();
-  if (gelAcik()) { gelOlay('Logo', v.hata ? 'Fiş okunamadı: ' + v.hata : v.yok ? 'Fiş tablosu ekranda değil' : 'Fiş okundu: ' + (v.satir || []).length + ' satır (' + (v.ms || 0) + ' ms)', (v.satir || []).slice(0, 4).join('\n')); if (Array.isArray(v.yer) && v.yer.length === 4 && !v.yok) gelLogo('fis', [{ ad: 'Fiş satırları', deger: (v.satir || []).length + ' satır', x: v.yer[0], y: v.yer[1], w: v.yer[2], h: v.yer[3], tur: 'tablo' }]); }
+  if (gelAcik()) { gelOlay('Logo', v.hata ? 'Fiş okunamadı: ' + v.hata : v.yok ? 'Fiş tablosu ekranda değil' : 'Fiş okundu: ' + (v.satir || []).length + ' satır (' + (v.ms || 0) + ' ms)', (v.satir || []).slice(0, 4).join('\n')); }
   // teşhis: ilk okumalar ve her başarısızlığın ilk birkaçı
   if ((LP.fisLog = (LP.fisLog || 0) + 1) <= 6 || (v.yok && LP.fisLog <= 30)) logoIzleLog('fiş okuma: ' + (v.hata ? 'HATA ' + v.hata : v.yok ? 'tablo bulunamadı' : (v.satir || []).length + ' satır · sütunlar: ' + (v.sutun || []).join(' | ') + ' · ilk: ' + String((v.satir || [])[0] || '').slice(0, 160)) + ' · ' + (v.ms || 0) + ' ms ' + (v.dugum || 0) + ' düğüm (' + (v.kaynak || '') + ')');
   lpGonder();
@@ -997,7 +1002,13 @@ function lpFisIste() {
   if (Date.now() - LP.fisZ < aralik - 100) return;
   if (LP.fisBekle && Date.now() - LP.fisBekle < 10000) return;
   const cp = lpFisSurec(); if (!cp) return;
-  if (lpFisKomut('oku', lpFisSonuc)) LP.fisBekle = Date.now();
+  if (lpFisKomut(gelAcik() ? 'oku yer' : 'oku', lpFisSonuc)) LP.fisBekle = Date.now();
+  // fişin üst ve alt alanları (Belge No, Açıklama, Özel Kod, KDV Dahil, Genel Toplam…): satırlar bulunduysa, 4 sn'de bir
+  if (LI.fisForm && LP.fisVeri && !LP.fisVeri.yok && !LP.fisVeri.hata && Date.now() - (LP.formIste || 0) > 3800) { LP.formIste = Date.now(); lpFisKomut('form', v => {
+    const once = LP.form; let f = null; try { f = LI.fisForm(v, once, Date.now()); } catch (e) { logoIzleLog('form hata: ' + e.message); }
+    if ((LP.formLog = (LP.formLog || 0) + 1) <= 4) logoIzleLog('form okuma: ' + (f ? Object.keys(f.alan).map(x => f.alan[x].ad).join(', ') : v.hata || v.neden || 'fiş alanı bulunamadı') + ' · ' + (v.ogeler || []).length + ' öğe ' + (v.ms || 0) + ' ms ölçek ' + (v.olcek || '?') + (LP.formLog <= 2 ? ' · ' + (v.ogeler || []).map(o => o[0] + ':' + String(o[1]).slice(0, 18) + (o[0] === 41 ? '' : '=' + (o[2] ? 'dolu' : 'boş')) + '@' + o[3] + ',' + o[4]).join(' | ').slice(0, 1200) : ''));
+    if (f) { if (!once || once.anahtar !== f.anahtar || JSON.stringify(Object.keys(once.alan).map(x => once.alan[x].dg)) !== JSON.stringify(Object.keys(f.alan).map(x => f.alan[x].dg))) gelOlay('Logo', 'Fiş alanları okundu: ' + (f.belge || '?') + ' (' + f.ms + ' ms)', Object.keys(f.alan).map(x => f.alan[x].ad + ': ' + (f.alan[x].dg || '(boş)')).join('\n')); LP.form = f; lpGonder(); }
+  }); }
 }
 setInterval(() => { try { lpFisIste(); } catch (e) {} }, 500);
 function lpHesapAc(ac) {
@@ -1202,7 +1213,7 @@ function gelAyarla(b) { ayar.gelistirici = !!b; ayarKaydet(); if (b) gelOlay('pr
 // Logo üstü işaretler: fiziksel piksel kutular [{ad, deger, x, y, w, h, tur}] → tıklamayı geçiren saydam pencere
 function gelLogo(grup, kutular) {
   if (!gelAcik()) return; const z = Date.now();
-  GEL.kutu = GEL.kutu.filter(k => k.grup !== grup && z - k.z < 9000).concat((kutular || []).filter(k => k && k.w > 0 && k.h > 0).slice(0, 40).map(k => Object.assign({}, k, { grup, z }))); gelCiz();
+  GEL.kutu = [].concat((kutular || []).filter(k => k && k.w > 0 && k.h > 0).slice(0, 160).map(k => Object.assign({}, k, { grup, z }))); gelCiz();
 }
 function gelCiz() {
   const z = Date.now(); GEL.kutu = GEL.kutu.filter(k => z - k.z < 9000);
@@ -1213,7 +1224,7 @@ function gelCiz() {
     GEL.pen.setIgnoreMouseEvents(true); GEL.pen.setAlwaysOnTop(true, 'screen-saver'); GEL.pen.loadFile(arayuzDosya('gelistirici-logo.html')); GEL.pen.webContents.on('did-finish-load', () => gelCiz());
   }
   const a = dip(LP.r); GEL.pen.setBounds({ x: Math.round(a.x), y: Math.round(a.y), width: Math.round(a.width), height: Math.round(a.height) });
-  GEL.pen.webContents.send('gel-kutu', GEL.kutu.map(k => { const d = dip({ x: Math.round(k.x), y: Math.round(k.y), width: Math.round(k.w), height: Math.round(k.h) }); return { ad: k.ad, deger: k.deger, tur: k.tur || '', x: d.x - a.x, y: d.y - a.y, w: d.width, h: d.height }; }));
+  GEL.pen.webContents.send('gel-kutu', GEL.kutu.map(k => { const d = dip({ x: Math.round(k.x), y: Math.round(k.y), width: Math.round(k.w), height: Math.round(k.h) }); return { ad: k.ad, deger: k.deger, tur: k.tur || '', yan: k.yan || '', x: d.x - a.x, y: d.y - a.y, w: d.width, h: d.height }; }));
   if (!GEL.pen.isVisible()) GEL.pen.showInactive();
 }
 setInterval(() => { if (GEL.pen || GEL.kutu.length) { try { gelCiz(); } catch (e) {} } }, 1000);
@@ -1950,7 +1961,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });

@@ -1,102 +1,54 @@
 {
-  "surum": "2.0.0",
-  "programSurum": "2.0.0",
+  "surum": "2.1.0",
+  "programSurum": "2.1.0",
   "tarih": "2026-12-24",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Güncel sipariş süzgeci: IdeaSoft'ta 2022–2025 siparişlerine baksan bile programa eklenmez, kargo eşleştirmesine, havalelere ve sayılara karışmaz. Sınır 30 gün; Ayarlar → Program'dan değişir."
-    },
-    {
       "tip": "duzeltme",
-      "metin": "Eski siparişlerin 'bugün gelmiş' görünmesinin sebebi bulundu: IdeaSoft geçmiş yılları '11.11.22' diye iki haneli yazıyordu, program bunu okuyamayıp bugünün tarihini koyuyordu."
+      "metin": "Logo'daki işaretlerin kayması düzeltildi: Windows %125 ekran ölçeğinde konumlar küçük okunuyordu, çerçeveler artık kutuların üstüne oturur."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Fişte tek büyük çerçeve yerine her alan ve her hücre ayrı ayrı işaretlenir: yeşil siparişle tutuyor, kırmızı tutmuyor, mavi yalnız okundu, kesik çizgi boş."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Açıklama (SHOP - ARAS - no) ve Özel Kod (SHOP) Logo'dan okunur; kargo firması ya da sipariş no yanlışsa panel söyler."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Alttaki toplamlar okunur: Ara Toplam, Kdv Toplamı, Genel Toplam, Genel İskonto, İskontolu Toplam. Sitedeki tutarla farkı panelde yazar."
+    },
+    {
+      "tip": "yeni",
+      "metin": "KDV Dahil kutusu işaretli mi bakılır. KDV DURUMU 'DAHİL' yazıp Logo KDV'yi yine üstüne eklemişse hangi satır olduğu söylenir."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Teslimat adresi farklı siparişte Sevkiyat Adresi boş bırakıldıysa panel uyarır; Tevkifatlı işaretliyse de söyler."
     },
     {
       "tip": "iyilesti",
-      "metin": "İlk açılışta programa karışmış eski siparişler arşive taşınır (silinmez), Havaleler'e düşürdükleri 'bekliyor' kayıtları da kalkar. 120 günden eski kapanmış siparişler de arşive geçer."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Geliştirici düğmesi (sol menü altı): açınca IdeaSoft, Aras, DHL, N11 ve EnsarShop sayfalarında okunan her yer renkli çerçeveyle işaretlenir, sağ üstte okunan değerler ve boş kalanlar listelenir."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Geliştirici modu Logo'da da çalışır: Cari Kart alanları ve fiş satırları Logo'nun üstünde işaretlenir. İşaretler tıklamayı geçirir, Logo'ya dokunmaz."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Geliştirici penceresinde sistem durumu ve canlı akış: uzantı, Aras, DHL, Logo en son ne zaman okundu, eşleştirme isabeti kaç, program o an ne okudu. 'Hepsini kopyala' ile bana gönderebilirsin."
+      "metin": "Cari Kart eksiksiz okunur: ad, soyad, telefon, e-posta, adres, şehir, ilçe, vergi dairesi, Tck / Vergi No, Şahıs Şirketi. Sitedeki fatura bilgileriyle tek tek karşılaştırılır."
     },
     {
       "tip": "iyilesti",
-      "metin": "IdeaSoft API artık kendiliğinden hiç çalışmaz: sayfa açılınca, kargo okununca ya da saat başı istek yok. Yalnız sen düğmeye basınca gider; bugünkü istek sayısı Ayarlar'da yazar."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Sıradaki sipariş düğmesi: takip no girilecek ya da Teslim Edildi yapılacak siparişleri kartın altından sırayla açar. API olmadan hızlı giriş için."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Ziraat virman listesi: ORDER- ile başlayan siparişler sipariş tarihi ve tutarıyla listelenir, 'Virmanı girdim' deyince düşer. Girilmeyen varsa kırmızı çip ve gün sonunda uyarı çıkar."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Virmanı girilmiş bir sipariş sonradan iptal olursa liste bunu ayrıca söyler."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Kargo kârı / zararı (Araçlar): müşteriden alınan kargo ücreti (÷1,2) ile kargonun yazdığı ücret sipariş sipariş karşılaştırılır, en çok zarar edilen üstte."
-    },
-    {
-      "tip": "yeni",
-      "metin": "'Numara doğru' düğmesi: takip no başkasının uyarısında paket gerçekten o kişiye gittiyse gönderi siparişe bağlanır ve iki adın aynı müşteri olduğu öğrenilir."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Beklenenden pahalı gönderi uyarısı: aynı firma, parça ve yakın desideki kendi gönderilerine göre ücret 1,7 katını geçerse 'Desi / ücret bak'a düşer (son 14 gün)."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Teslim edilemeyen ve yolda geciken gönderilerde müşteriye hazır WhatsApp mesajı; göndermek yine sende."
+      "metin": "Panel siparişi fişteki Belge No'dan bulur (1-12345), ada göre tahmin etmez."
     },
     {
       "tip": "iyilesti",
-      "metin": "DHL raporundaki 'Fiyat' sütunu artık kargo ücreti olarak okunur."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kargo eşleştirme: ünvanın kısaltılmış ilk kelimesi de tanınır (DENEMEGRUP ELEKTRONİK ↔ DENEME ELEKTRONİK gibi)."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Logo Cari Kart kontrolü: cari kodu ve ünvan artık okunuyor; Vergi No kutusunun boş olması 'okunamadı' değil 'boş' sayılıyor, yani TC düzeltmesi doğru anlaşılıyor."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Yılı yazmayan tarihlerde ('28 Ara 10:00') yılbaşı geçişi düzeltildi: ocakta aralık siparişleri doğru yıla yazılır."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Kargo eşle ekranı, durumu dünden beri görülmeyen siparişleri söyler: IdeaSoft listesini bir kez açman yeter."
-    },
-    {
-      "tip": "duzeltme",
-      "metin": "Kargo eşle ekranındaki eski 'Doldur kilitli' yazısı kaldırıldı; Doldur zaten açıktı."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Disk yükü azaldı: sipariş yedeği her değişiklikte değil 10 dakikada bir yazılır, ana dosya arşivle küçülür."
+      "metin": "Cari Kart ve fiş okuması hafifledi: ekran bir kez taranır, sonra yalnız kutuların değeri sorulur."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.0.0.ensar",
-    "sha256": "2d1dde26969301b5452a725e9803bef0234cfbdc1cba5b719cce9b5f415e2e66",
-    "boyut": 1277297
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.1.0.ensar",
+    "sha256": "2937c784de84e5caf31885b8753645eb86d4e8263a25ae90d692a8ec4d6fe170",
+    "boyut": 1296673
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.0.0.exe",
-    "sha256": "fb04b4b0edc9889555b0fe52790327013b94e60acf10dc4f3bb20d250a3cc7d4",
-    "boyut": 74820437,
-    "programSurum": "2.0.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.1.0.exe",
+    "sha256": "a6c6e3f473e07999a53b735589f55cb0bd27183f86fb303ac39ad6c27ebd203a",
+    "boyut": 74817762,
+    "programSurum": "2.1.0"
   }
 }

@@ -1,14 +1,15 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Ensar Asistan – Logo işaretleri</title><style>
-html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:600 12px/1.45 'Segoe UI',system-ui,sans-serif}
-.k{position:fixed;border:2px solid #2F6FED;border-radius:4px;background:rgba(47,111,237,.08);box-sizing:border-box}
-.k span{position:absolute;left:-2px;bottom:100%;background:#2F6FED;color:#fff;padding:0 7px;border-radius:4px 4px 0 0;white-space:nowrap}
-.k.tablo{border-color:#1E8A4C;background:rgba(30,138,76,.05)} .k.tablo span{background:#1E8A4C;bottom:auto;top:0;left:auto;right:0;border-radius:0 0 0 4px}
-.k.bos{border:1px dashed #8b8b86;background:none} .k.bos span{background:#6b6b66}
-#b{position:fixed;right:14px;top:8px;background:#1B1B1A;color:#fff;border-radius:999px;padding:4px 12px}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:600 10.5px/1.35 'Segoe UI',system-ui,sans-serif}
+.k{position:fixed;border:2px solid #2F6FED;border-radius:3px;box-sizing:border-box}
+.k span{position:absolute;right:1px;top:50%;transform:translateY(-50%);background:#2F6FED;color:#fff;padding:0 5px;border-radius:3px;white-space:nowrap}
+.k.sol span{right:auto;left:1px} .k.dis span{right:calc(100% + 3px)}
+.k.ok{border-color:#1E8A4C} .k.ok span{background:#1E8A4C} .k.hata{border-color:#D0342C;background:rgba(208,52,44,.10)} .k.hata span{background:#D0342C}
+.k.bos{border:1px dashed #77776f} .k.bos span{background:#6b6b66} .k.hucre{border:1px solid rgba(47,111,237,.75);border-radius:0}
+#b{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#1B1B1A;color:#fff;border-radius:999px;padding:3px 12px;font-size:12px}
 </style></head><body><div id="b" hidden></div><div id="k"></div><script>
 const esc = t => String(t == null ? '' : t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 window.ensar && window.ensar.on('gel-kutu', L => {
-  document.getElementById('k').innerHTML = L.map(k => `<div class="k ${esc(k.tur)}" style="left:${k.x - 2}px;top:${k.y - 2}px;width:${k.w + 4}px;height:${k.h + 4}px"><span>${esc(k.ad)}${k.tur === 'tablo' ? ': ' + esc(k.deger) : ''}</span></div>`).join('');
+  document.getElementById('k').innerHTML = L.map(k => `<div class="k ${esc(k.tur)} ${esc(k.yan)}" style="left:${k.x}px;top:${k.y}px;width:${k.w}px;height:${k.h}px">${k.ad ? '<span>' + esc(k.ad) + (k.tur === 'hata' ? ' ✗' : k.tur === 'ok' ? ' ✓' : '') + '</span>' : ''}</div>`).join('');
   const b = document.getElementById('b'); b.hidden = !L.length; b.textContent = 'Geliştirici modu: Logo’da ' + L.length + ' yer okunuyor';
 });
 </script></body></html>

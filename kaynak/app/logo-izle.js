@@ -242,31 +242,98 @@ function fisHesap(v, s) {
 }
 const tl = (v, n = 2) => v == null ? '' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
 
+// ---- Form okuma: etiket ↔ kutu eşleme (Cari Kart ve açık fişin üst / alt alanları) ----
+// ogeler: [[rol, ad, deger, x, y, w, h]] (41 etiket, 42 kutu, 44/45 işaret kutusu "1"/"0", 46 açılır liste)
+function formKutulari(ogeler) {
+  const L = (ogeler || []).map(o => ({ rol: o[0], ad: String(o[1] || '').trim(), dg: String(o[2] == null ? '' : o[2]).trim(), x: +o[3] || 0, y: +o[4] || 0, w: +o[5] || 0, h: +o[6] || 0 }));
+  const ET = L.filter(o => o.rol === 41 && norm(o.ad)), ic = (a, b) => a !== b && a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
+  // DevExpress kutusu iki kez gelir (dış çerçeve + içindeki yazı alanı): içteki atılır, dış boşsa değeri alınır
+  const K0 = L.filter(o => o.rol === 42 || o.rol === 46), K = [];
+  for (const o of K0) { const dis = K0.find(b => ic(o, b) && (b.w * b.h > o.w * o.h || K0.indexOf(b) < K0.indexOf(o))); if (dis) { if (!dis.dg) dis.dg = o.dg; } else K.push(o); }
+  for (const k of K) {
+    let en = null, eu = 1e9;
+    for (const e of ET) { const m = e.y + e.h / 2; if (e.x + e.w > k.x + 6 || m < k.y - 3 || m > k.y + k.h + 3) continue; const u = k.x - (e.x + e.w); if (u < eu && u < 260 && !K.some(b => b !== k && b.x > e.x + e.w - 4 && b.x + b.w <= k.x + 4 && m >= b.y && m <= b.y + b.h)) { eu = u; en = e; } }
+    if (en) { k.et = en.ad.replace(/[*:]+$/, '').trim(); k.etN = norm(k.et); }
+  }
+  const C = L.filter(o => (o.rol === 44 || o.rol === 45) && norm(o.ad)).map(o => Object.assign(o, { etN: norm(o.ad), et: o.ad, isaret: o.dg === '1' }));
+  return { K, C, ET };
+}
+const FIS_ALAN = [
+  ['tarih', /^TARIH$/, 'Tarih'], ['belge', /^BELGE NO$/, 'Belge No'], ['cari', /^CARI KODU$/, 'Cari Kodu'], ['unvan', /^UNVANI?$/, 'Ünvan'], ['fatTipi', /^FAT TIPI$|^FATURA TIPI$/, 'Fat. Tipi'], ['vade', /^VADE$/, 'Vade'],
+  ['aciklama', /^ACIKLAMA$/, 'Açıklama'], ['ozelKod', /^OZEL KOD$/, 'Özel Kod'], ['sevkAdresi', /^SEVKIYAT ADRESI$|^SEVK ADRESI$/, 'Sevkiyat Adresi'], ['odemeTipi', /^ODEME TIPI$/, 'Ödeme Tipi'], ['fisTipi', /^FIS TIPI$/, 'Fiş Tipi'],
+  ['araToplam', /^ARA TOPLAM$/, 'Ara Toplam', 1], ['kdvToplam', /^KDV TOPLAMI?$/, 'Kdv Toplamı', 1], ['genelToplam', /^GENEL TOPLAM$/, 'Genel Toplam', 1], ['genelIskonto', /^GENEL ISKONTO$/, 'Genel İskonto', 1], ['iskontolu', /^ISKONTOLU TOPLAM$/, 'İskontolu Toplam', 1], ['indirim', /^INDIRIM$/, 'İndirim', 1], ['toplam', /^TOPLAM$/, 'Toplam', 1]];
+const FIS_ISARET = [['kdvDahil', /^KDV DAHIL$/, 'KDV Dahil'], ['tevkifat', /^TEVKIFATLI$/, 'Tevkifatlı'], ['efatura', /^E ?FATURA$/, 'E-Fatura']];
+// açık fişin alanları. Genel / Detaylar sekmelerinden yalnız görünen okunur; aynı fişte daha önce görülen değer 'once' ile korunur (gorundu: şu an ekranda mı)
+function fisForm(v, once, z) {
+  if (!v || v.yok || v.hata || !Array.isArray(v.ogeler)) return null;
+  const { K, C, ET } = formKutulari(v.ogeler), f = { z: z || Date.now(), alan: {}, ms: v.ms || 0, olcek: v.olcek || '' };
+  for (const [k, re, ad, para] of FIS_ALAN) { const a = K.filter(o => o.etN && re.test(o.etN)).sort((p, q) => p.x - q.x)[0]; if (a) f.alan[k] = { ad, dg: a.dg, x: a.x, y: a.y, w: a.w, h: a.h, gorundu: true, para: !!para }; }
+  for (const [k, re, ad] of FIS_ISARET) { const a = C.find(o => re.test(o.etN)); if (a) f.alan[k] = { ad, isaret: a.isaret, dg: a.isaret ? 'işaretli' : 'işaretli değil', x: a.x, y: a.y, w: a.w, h: a.h, gorundu: true }; }
+  if (!f.alan.belge && !f.alan.cari && !f.alan.genelToplam) return null; // fiş ekranı değil
+  f.belge = f.alan.belge ? f.alan.belge.dg : ''; f.anahtar = f.belge + '|' + (f.alan.cari ? f.alan.cari.dg : '');
+  if (once && once.anahtar === f.anahtar) for (const k in once.alan) if (!f.alan[k]) f.alan[k] = Object.assign({}, once.alan[k], { gorundu: false });
+  f.no = (/^\s*1-(\d{4,9})\s*$/.exec(f.belge) || [])[1] || '';
+  return f;
+}
+// KDV durumu satır satır: Logo tutara KDV eklemiş mi (hariç), eklememiş mi (dahil) — yazıya değil hesaba bakar
+function satirKdv(v) {
+  const L = fisSatirlari(v); if (!L) return []; const S = v.sutun.map(norm), iD = S.indexOf('KDV DURUMU'), iT = S.indexOf('TUTAR'), iTop = S.indexOf('TOPLAM TUTAR'), iAd = S.indexOf('STOK CINSI'), iK = S.findIndex(x => /^KDV ?%?$/.test(x));
+  if (iT < 0 || iTop < 0) return [];
+  return v.satir.map((h, i) => { h = String(h).split(';'); const t = sayi(h[iT]), top = sayi(h[iTop]), kdv = sayi(h[iK]) || 0, yazi = iD >= 0 ? norm(h[iD]) : ''; if (!t || !top || !kdv) return null;
+    const eklendi = Math.abs(top - t * (1 + kdv / 100)) < 0.03, dahil = Math.abs(top - t) < 0.03; return { i, ad: (h[iAd] || '').trim(), yazi, hesap: eklendi ? 'HARIC' : dahil ? 'DAHIL' : '', tutar: t, toplam: top }; }).filter(Boolean);
+}
+// Fiş ↔ sipariş kontrol listesi: [{k, ad, logo, site, ok (true|false|null), not}]
+function fisKontrol(f, v, h, s) {
+  if (!f || !s) return null; const S = [], A = f.alan, ek = (k, site, ok, not) => { const a = A[k]; if (!a) return; S.push({ k, ad: a.ad, logo: a.dg, site: site == null ? '' : String(site), ok, not: not || '', eski: !a.gorundu }); };
+  if (A.belge && f.no) ek('belge', '1-' + s.no, f.no === String(s.no), f.no === String(s.no) ? '' : 'bu fiş başka siparişin');
+  if (A.unvan) { const ok = siparisAdlari(s).concat((s.ek && s.ek.fatura && s.ek.fatura.ad) || '').filter(Boolean).some(x => adAyni(A.unvan.dg, x)); ek('unvan', s.faturaAd || s.musteri || '', ok); }
+  if (A.aciklama) {
+    const fr = logoFirma(s), g = norm(A.aciklama.dg), m = /SHOP ?(DHL|ARAS) ?(\d{4,9})/.exec(g), bek = fr ? logoAciklama(s, fr) : '';
+    ek('aciklama', bek || 'SHOP - ? - ' + s.no, !g ? false : !m ? false : m[2] !== String(s.no) ? false : fr ? m[1] === (fr === 'dhl' ? 'DHL' : 'ARAS') : null,
+      !g ? 'boş: açıklamayı yapıştır' : !m ? 'SHOP - firma - sipariş no biçiminde değil' : m[2] !== String(s.no) ? 'sipariş no farklı' : fr && m[1] !== (fr === 'dhl' ? 'DHL' : 'ARAS') ? 'kargo firması farklı' : '');
+  }
+  if (A.ozelKod) ek('ozelKod', 'SHOP', norm(A.ozelKod.dg) === 'SHOP', norm(A.ozelKod.dg) === 'SHOP' ? '' : A.ozelKod.dg ? '' : 'boş');
+  if (A.sevkAdresi && /adres/.test(s.faturaFark || '')) ek('sevkAdresi', 'dolu olmalı', !!A.sevkAdresi.dg, A.sevkAdresi.dg ? '' : 'teslimat adresi farklı: sevk adresini seç');
+  const kd = satirKdv(v || {}), hesapDahil = kd.length && kd.every(x => x.hesap === 'DAHIL');
+  if (A.kdvDahil) ek('kdvDahil', 'işaretli değil', !A.kdvDahil.isaret, A.kdvDahil.isaret ? 'işaretliyken birim fiyat KDV dahil sayılır; paneldeki birim fiyatlar KDV hariçtir' : '');
+  kd.filter(x => x.yazi && x.hesap && x.yazi !== x.hesap).forEach(x => S.push({ k: 'kdvDurumu', ad: 'KDV durumu', logo: x.yazi === 'DAHIL' ? 'DAHİL' : 'HARİÇ', site: '', ok: null, not: (x.i + 1) + '. satır (' + x.ad.slice(0, 26) + '): yazıda ' + (x.yazi === 'DAHIL' ? 'DAHİL' : 'HARİÇ') + ' ama Logo KDV’yi ' + (x.hesap === 'HARIC' ? 'üstüne eklemiş' : 'eklememiş') + ' (' + tl(x.tutar) + ' → ' + tl(x.toplam) + ')', satir: x.i }));
+  const son = A.iskontolu && sayi(A.iskontolu.dg) ? 'iskontolu' : 'genelToplam', hedef = tlSayi(s.tutar);
+  if (A[son]) { const t = sayi(A[son].dg); if (t != null && hedef != null) { const d = yuv(t - hedef); ek(son, tl(hedef), Math.abs(d) < 0.01, Math.abs(d) < 0.01 ? '' : 'Logo ' + tl(Math.abs(d)) + ' TL ' + (d > 0 ? 'fazla' : 'eksik')); } }
+  if (A.kdvToplam) { const t = sayi(A.kdvToplam.dg), b = hedef != null && h && h.satirlar.every(r => r.kdv === 20) ? yuv(hedef - hedef / 1.2) : null; if (t != null) ek('kdvToplam', b == null ? '' : tl(b), b == null ? null : Math.abs(t - b) < 0.03); }
+  if (A.genelIskonto && sayi(A.genelIskonto.dg)) ek('genelIskonto', '', null, 'genel iskonto girilmiş');
+  if (A.tevkifat && A.tevkifat.isaret) ek('tevkifat', 'işaretli değil', false, 'web siparişinde tevkifat beklenmez');
+  return { satir: S, hata: S.filter(x => x.ok === false).length, tamam: S.filter(x => x.ok).length, kdvDahil: !!(A.kdvDahil && A.kdvDahil.isaret), hesapDahil: !!hesapDahil,
+    aciklama: A.aciklama ? (S.find(x => x.k === 'aciklama') || {}).ok : undefined, sevk: (S.find(x => x.k === 'sevkAdresi') || {}).ok };
+}
+// geliştirici modu: Logo üstünde her alan ayrı kutu; yeşil tutuyor, kırmızı tutmuyor, mavi okundu, kesik çizgi boş
+function fisKutular(f, kontrol) {
+  if (!f) return []; const D = {}; ((kontrol && kontrol.satir) || []).forEach(x => { D[x.k] = x; });
+  return Object.keys(f.alan).filter(k => f.alan[k].gorundu).map(k => { const a = f.alan[k], d = D[k]; return { ad: a.isaret !== undefined && !(d && d.ok === false) ? '' : a.ad, deger: a.dg, x: a.x, y: a.y, w: a.w, h: a.h, tur: d && d.ok === false ? 'hata' : d && d.ok ? 'ok' : !a.dg ? 'bos' : '', yan: a.para ? 'sol' : a.isaret !== undefined ? 'dis' : 'sag' }; });
+}
+function hucreKutular(v, h) {
+  if (!v || !Array.isArray(v.hucre)) return []; const S = v.sutun || [], N = S.map(norm), R = (h && h.satirlar) || [];
+  const fiyat = N.map(x => /^BIRIM FIYAT$|^TOPLAM TUTAR$/.test(x));
+  return v.hucre.filter(c => S[c[1]] && String((String(v.satir[c[0]] || '').split(';'))[c[1]] || '').trim()).map(c => { const r = R[c[0]], kotu = r && r.fark != null && Math.abs(r.fark) > 0.009; return { ad: '', deger: S[c[1]], x: c[2], y: c[3], w: c[4], h: c[5], tur: fiyat[c[1]] && r && r.fark != null ? (kotu ? 'hata' : 'ok') : 'hucre' }; });
+}
+
 // ---- Cari Kart: TC doğru alana yazıldı mı ----
 // ogeler: [[rol, ad, deger, x, y, w, h]] (41 etiket, 42 alan). Etiketin sağındaki ilk alanın değeri.
 function cariAlanlar(ogeler) {
-  const L = (ogeler || []).map(o => ({ rol: o[0], ad: String(o[1] || ''), dg: String(o[2] || ''), x: +o[3] || 0, y: +o[4] || 0, w: +o[5] || 0, h: +o[6] || 0 }));
-  const etiket = re => L.find(o => o.rol !== 42 && re.test(norm(o.ad)));
-  const alanSag = et => {
-    if (!et) return null;
-    const cy = et.y + et.h / 2;
-    const c = L.filter(o => o.rol === 42 && o.x >= et.x + et.w - 4 && Math.abs((o.y + o.h / 2) - cy) <= Math.max(et.h, o.h) * 0.7)
-      .sort((a, b) => a.x - b.x);
-    return c[0] || null;
-  };
-  const rak = o => o ? String(o.dg || o.ad || '').replace(/\D/g, '') : null;
-  const metin = o => o ? String(o.dg || o.ad || '').trim() : null;
-  const tE = etiket(/^TC ?K(IMLIK)? ?NO$|^TCK NO$|^T C KIMLIK NO$/), vE = etiket(/^VERGI NO$|^VERGI NUMARASI$/);
-  const uE = etiket(/UNVAN/), kE = etiket(/^CARI KOD/), vdE = etiket(/^VERGI DAIRESI$/);
-  // boş kutular okuyucudan gelmez: etiket görünüyor ama yanında alan yoksa kutu BOŞTUR ('' = boş, null = etiket hiç okunamadı)
-  const vA = alanSag(vE), tA = alanSag(tE), bos = (e, v) => e && v == null ? '' : v;
-  // Cari kodu / ünvan etiketleri bu Logo'da okunmuyor: kod biçiminden (ES30861, EST23405, 120.01.001), ünvan kodun hemen altındaki geniş kutudan bulunur
-  const E = L.filter(o => o.rol === 42 && o.dg.trim());
-  const kA = alanSag(kE) || E.find(o => /^(ES|EST|C|CH|M)\d{3,}$/i.test(o.dg.trim())) || null;
-  let uA = alanSag(uE); if (!uA && kA) uA = E.filter(o => o !== kA && Math.abs(o.x - kA.x) <= 12 && o.y > kA.y + kA.h * 0.6 && o.y < kA.y + kA.h * 2.4 && o.w > kA.w * 2 && /\p{L}/u.test(o.dg)).sort((a, b) => a.y - b.y)[0] || null;
-  const vdA = alanSag(vdE), yer = (ad, a, e) => a ? { ad, deger: String(a.dg || a.ad).trim(), x: a.x, y: a.y, w: a.w, h: a.h } : e ? { ad, deger: '(boş)', x: e.x, y: e.y, w: e.w + 140, h: Math.max(e.h, 18), tur: 'bos' } : null;
-  return { tck: bos(tE, rak(tA)), vergiNo: bos(vE, rak(vA)), etiketTc: !!tE, etiketVergi: !!vE, unvan: metin(uA), kod: metin(kA), vergiDairesi: metin(vdA),
-    yerler: [yer('Cari kodu', kA), yer('Ünvan', uA), yer('Tck No', tA, tE), yer('Vergi No', vA, vE), yer('Vergi Dairesi', vdA, vdE)].filter(Boolean) };
+  const { K, C, ET } = formKutulari(ogeler), bul = re => K.find(o => o.etN && re.test(o.etN)) || null, etVar = re => ET.some(e => re.test(norm(e.ad)));
+  const rak = (o, re) => o ? o.dg.replace(/\D/g, '') : etVar(re) ? '' : null, metin = (o, re) => o ? o.dg : re && etVar(re) ? '' : null; // etiket var, kutu yok = boş; etiket de yok = okunamadı
+  const TC = /^TC ?K(IMLIK)? ?NO$|^TCK NO$|^T C KIMLIK NO$/, VN = /^VERGI NO$|^VERGI NUMARASI$/;
+  // cari kodu / ünvan etiketi okunamazsa kodun biçiminden (ES30861, EST23405), ünvan kodun hemen altındaki geniş kutudan
+  const kA = bul(/^CARI KODU?$/) || K.find(o => /^(ES|EST|C|CH|M)\d{3,}$/i.test(o.dg)) || null;
+  const uA = bul(/^UNVANI?$/) || (kA && K.filter(o => o !== kA && Math.abs(o.x - kA.x) <= 12 && o.y > kA.y + kA.h * 0.6 && o.y < kA.y + kA.h * 2.4 && o.w > kA.w * 2 && /\p{L}/u.test(o.dg)).sort((a, b) => a.y - b.y)[0]) || null;
+  const AL = { tck: bul(TC), vergiNo: bul(VN), vergiDairesi: bul(/^VERGI DAIRESI$/), adi: bul(/^ADI$/), soyadi: bul(/^SOYADI$/), gsm: bul(/^GSM NO$/), tel: bul(/^TEL NO$/), eposta: bul(/^E ?POSTA ?1$/), adres: bul(/^ADRES ?1$/), adres2: bul(/^ADRES ?2$/), sehir: bul(/^SEHIR$/), ilce: bul(/^ILCE$/), mahalle: bul(/^MAHALLE$/), ozelKod: bul(/^OZEL KOD ?1$/), odeme: bul(/^ODEME PLANI ?\(?VADE\)?$|^ODEME PLANI/) };
+  const AD = { tck: 'Tck No', vergiNo: 'Vergi No', vergiDairesi: 'Vergi Dairesi', adi: 'Adı', soyadi: 'Soyadı', gsm: 'Gsm No', tel: 'Tel No', eposta: 'E-Posta', adres: 'Adres-1', adres2: 'Adres-2', sehir: 'Şehir', ilce: 'İlçe', mahalle: 'Mahalle', ozelKod: 'Özel Kod-1', odeme: 'Ödeme Planı' };
+  const isr = re => { const c = C.find(o => re.test(o.etN)); return c ? c.isaret : null; };
+  const yer = (k, ad, a) => a ? { k, ad, deger: a.dg || '(boş)', x: a.x, y: a.y, w: a.w, h: a.h, tur: a.dg ? '' : 'bos', yan: 'sag' } : null;
+  const r = { tck: rak(AL.tck, TC), vergiNo: rak(AL.vergiNo, VN), etiketTc: etVar(TC), etiketVergi: etVar(VN), unvan: metin(uA), kod: metin(kA), vergiDairesi: metin(AL.vergiDairesi, /^VERGI DAIRESI$/) };
+  for (const k of ['adi', 'soyadi', 'gsm', 'tel', 'eposta', 'adres', 'adres2', 'sehir', 'ilce', 'mahalle', 'ozelKod']) r[k] = metin(AL[k]);
+  r.sahis = isr(/^SAHIS SIRKETI$/); r.efatura = isr(/^E ?FATURA MUKELLEFI$/);
+  r.yerler = [yer('kod', 'Cari kodu', kA), yer('unvan', 'Ünvan', uA)].concat(Object.keys(AL).map(k => yer(k, AD[k], AL[k])), C.filter(o => /^SAHIS SIRKETI$|^E ?FATURA MUKELLEFI$/.test(o.etN)).map(o => ({ k: 'isaret', ad: '', deger: o.isaret ? 'işaretli' : 'değil', x: o.x, y: o.y, w: o.w, h: o.h, tur: '' }))).filter(Boolean);
+  return r;
 }
 // 11 haneli TC kimlik no algoritma kontrolü
 function tcGecerli(t) {
@@ -288,8 +355,19 @@ function cariKontrol(a, s) {
     sat('Tck No', a.tck, kisi, a.tck === kisi, tcGecerli(kisi) ? '' : 'sitedeki 11 hane geçerli TC değil');
     if (a.vergiNo != null) sat('Vergi No', a.vergiNo, '(boş olmalı)', !a.vergiNo, a.vergiNo ? 'TC Vergi No alanına yazılmış: şirkete fatura kesilir' : '');
   }
-  if (!vkn && !kisi && (a.vergiNo || a.tck)) sat('Vergi/TC', a.vergiNo || a.tck, '(sitede yok)', null, 'sitede vergi/TC numarası girilmemiş');
-  const durum = baska ? 'baska' : S.some(r => r.ok === false) ? 'hata' : S.length && S.filter(r => r.ad !== 'Vergi/TC').every(r => r.ok) ? 'ok' : 'bilinmez';
+  // iletişim ve adres: farkı gösterir, tek başına "düzelt" uyarısı vermez (hafif)
+  const haf = (ad, logo, site, ok, not) => { if (logo == null || !site) return; S.push({ ad, logo, site, ok, not: ok ? '' : not || '', hafif: true }); };
+  const son10 = t => String(t || '').replace(/\D/g, '').slice(-10), soz = t => norm(t).split(' ').filter(x => x.length > 2 && !/^(MAH|MAHALLE|MAHALLESI|CAD|CADDE|CADDESI|SOK|SOKAK|SOKAGI|APT|DAIRE|KAT|BLOK)$/.test(x));
+  const tl10 = son10(f.tel || s.telefon);
+  if (tl10.length === 10) haf('Telefon', a.gsm || a.tel, f.tel || s.telefon, [a.gsm, a.tel].some(t => son10(t) === tl10), 'Logo’da farklı ya da boş');
+  haf('E-Posta', a.eposta, f.eposta, String(a.eposta || '').toLowerCase() === String(f.eposta || '').toLowerCase());
+  haf('Şehir', a.sehir, f.il, norm(a.sehir) === norm(f.il)); haf('İlçe', a.ilce, f.ilce, norm(a.ilce) === norm(f.ilce));
+  if (a.adres != null && f.adres) { const x = soz([a.adres, a.adres2, a.mahalle].filter(Boolean).join(' ')), y = soz(f.adres), n = y.filter(k => x.includes(k)).length; haf('Adres', a.adres, f.adres, y.length > 0 && n >= Math.ceil(y.length * 0.6), 'adres siteyle tutmuyor'); }
+  if (vkn) haf('V. Dairesi', a.vergiDairesi, f.vergiDairesi, !!a.vergiDairesi && norm(a.vergiDairesi).split(' ')[0] === norm(f.vergiDairesi).split(' ')[0]);
+  if (kisi && a.sahis === false) S.push({ ad: 'Şahıs Şirketi', logo: 'işaretli değil', site: 'TC ile fatura', ok: null, not: 'TC ile kesilen faturada genelde işaretli', hafif: true });
+  if (!vkn && !kisi && a.tck === '11111111111') sat('Tck No', a.tck, '(sitede TC yok)', true); else if (!vkn && !kisi && (a.vergiNo || a.tck)) sat('Vergi/TC', a.vergiNo || a.tck, '(sitede yok)', null, 'sitede vergi/TC numarası girilmemiş');
+  if (baska) for (let i = S.length - 1; i >= 0; i--) if (S[i].hafif) S.splice(i, 1);
+  const durum = baska ? 'baska' : S.some(r => r.ok === false && !r.hafif) ? 'hata' : S.length && S.filter(r => r.ad !== 'Vergi/TC' && !r.hafif).every(r => r.ok) ? 'ok' : 'bilinmez';
   return { kod: a.kod || '', unvan: a.unvan || '', satir: S, durum };
 }
 // açık sekmelerden fiş seç: seçili fiş sekmesi; yoksa açık olan tek/son SIPARIS/FATURA/İRSALİYE sekmesi
@@ -340,7 +418,9 @@ function kanca(api, w, z) {
     KC.okuyor = 0;
     if (!v || v.hata || v.yok) { if (KC.log++ < 5) api.log('cari okuma: ' + (v && (v.hata || (v.yok ? 'pencere yok' : '')))); return; }
     const a = cariAlanlar(v.ogeler);
-    if (api.gel && api.gel() && api.isaret) api.isaret('cari', a.yerler || []);
+    if (api.gel && api.gel() && api.isaret) { const no = (/^EST(\d{4,9})$/i.exec(a.kod || '') || [])[1], s1 = no && S[no], ks = s1 ? cariKontrol(a, s1) : null, D = {}; ((ks && ks.satir) || []).forEach(x => { D[x.ad] = x.ok; });
+      const E2 = { unvan: 'Ünvan', tck: 'Tck No', vergiNo: 'Vergi No', gsm: 'Telefon', eposta: 'E-Posta', adres: 'Adres', sehir: 'Şehir', ilce: 'İlçe', vergiDairesi: 'V. Dairesi' };
+      api.isaret('cari', (a.yerler || []).map(y => { const ok = D[E2[y.k]]; return ok === true && y.tur !== 'bos' ? Object.assign({}, y, { tur: 'ok' }) : ok === false ? Object.assign({}, y, { tur: 'hata' }) : y; })); }
     if (api.cariBildir) { api.cariBildir(a); KC.bildirildi = true; }
     if (!bekleyen.length) return;
     if (KC.log++ < 5) api.log('cari okuma: Tck No=' + (a.tck == null ? '(etiket yok)' : a.tck || '(boş)') + ' Vergi No=' + (a.vergiNo == null ? '(etiket yok)' : a.vergiNo || '(boş)') + ' · ' + (v.ogeler || []).length + ' öğe ' + (v.ms || 0) + ' ms'
@@ -353,4 +433,4 @@ function kanca(api, w, z) {
   });
 }
 
-module.exports = { cariKontrol, tcGecerli, sekmeSec, unvanSoz, kanca, cariAlanlar, panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };
+module.exports = { formKutulari, fisForm, fisKontrol, fisKutular, hucreKutular, satirKdv, cariKontrol, tcGecerli, sekmeSec, unvanSoz, kanca, cariAlanlar, panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };

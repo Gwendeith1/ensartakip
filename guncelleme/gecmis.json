@@ -1,5 +1,47 @@
 [
   {
+    "surum": "2.1.0",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo'daki işaretlerin kayması düzeltildi: Windows %125 ekran ölçeğinde konumlar küçük okunuyordu, çerçeveler artık kutuların üstüne oturur."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Fişte tek büyük çerçeve yerine her alan ve her hücre ayrı ayrı işaretlenir: yeşil siparişle tutuyor, kırmızı tutmuyor, mavi yalnız okundu, kesik çizgi boş."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Açıklama (SHOP - ARAS - no) ve Özel Kod (SHOP) Logo'dan okunur; kargo firması ya da sipariş no yanlışsa panel söyler."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Alttaki toplamlar okunur: Ara Toplam, Kdv Toplamı, Genel Toplam, Genel İskonto, İskontolu Toplam. Sitedeki tutarla farkı panelde yazar."
+      },
+      {
+        "tip": "yeni",
+        "metin": "KDV Dahil kutusu işaretli mi bakılır. KDV DURUMU 'DAHİL' yazıp Logo KDV'yi yine üstüne eklemişse hangi satır olduğu söylenir."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Teslimat adresi farklı siparişte Sevkiyat Adresi boş bırakıldıysa panel uyarır; Tevkifatlı işaretliyse de söyler."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Cari Kart eksiksiz okunur: ad, soyad, telefon, e-posta, adres, şehir, ilçe, vergi dairesi, Tck / Vergi No, Şahıs Şirketi. Sitedeki fatura bilgileriyle tek tek karşılaştırılır."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Panel siparişi fişteki Belge No'dan bulur (1-12345), ada göre tahmin etmez."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Cari Kart ve fiş okuması hafifledi: ekran bir kez taranır, sonra yalnız kutuların değeri sorulur."
+      }
+    ]
+  },
+  {
     "surum": "2.0.0",
     "tarih": "2026-12-24",
     "notlar": [

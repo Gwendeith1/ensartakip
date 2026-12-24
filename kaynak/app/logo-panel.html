@@ -152,16 +152,25 @@ function cariHtml(c) {
   return `<div class="ck ${c.durum}"><div class="cb">${bas}<small>${kac(c.kod || 'Cari Kart')}</small></div><div class="cr bs"><span></span><span>Logo</span><span>Sitede</span><span></span></div>`
     + c.satir.map(r => r.ok === true && r.ad === 'Ünvan' ? `<div class="cr ok tek"><span>${kac(r.ad)}</span><b>${v(r.logo)}</b><em>✓</em></div>` : `<div class="cr ${r.ok === true ? 'ok' : r.ok === false ? 'no' : ''}"><span>${kac(r.ad)}</span><b>${v(r.logo)}</b><i>${kac(r.site)}</i><em>${r.ok === true ? '✓' : r.ok === false ? '✗' : '?'}</em></div>${r.not ? `<div class="cn">${kac(r.not)}</div>` : ''}`).join('') + '</div>';
 }
+// açık fişin alan kontrolü: hatalar üstte, tutanlar tek satırda
+function kontrolHtml(k) {
+  if (!k || !k.satir.length) return ''; const kotu = k.satir.filter(r => r.ok === false), bil = k.satir.filter(r => r.ok === null && r.not), iyi = k.satir.filter(r => r.ok === true);
+  return `<div class="ck ${kotu.length ? 'hata' : 'ok'}"><div class="cb">${kotu.length ? '✗ Fişte ' + kotu.length + ' yer düzeltilecek' : '✓ Fiş alanları siparişle tutuyor'}</div>`
+    + kotu.map(r => `<div class="cr no"><span>${kac(r.ad)}</span><b>${r.logo ? kac(r.logo) : '(boş)'}</b><i>${kac(r.site)}</i><em>✗</em></div>${r.not ? `<div class="cn">${kac(r.not)}${r.eski ? ' (son görülen)' : ''}</div>` : ''}`).join('')
+    + bil.map(r => `<div class="cn" style="padding-left:9px;color:#FFE1A0;padding-top:4px">${kac(r.ad)}: ${kac(r.not)}</div>`).join('')
+    + (iyi.length ? `<div class="cn" style="padding:4px 9px 6px;color:#B9F0CB">✓ ${iyi.map(r => kac(r.ad)).join(', ')}</div>` : '') + '</div>';
+}
 // iş akışı adımları
 function adimlar(d) {
   const s = d.s, h = d.hesap, k = kopOku(s.no), L = [];
   L.push({ ad: 'Ünvan', uzun: 'Logo ünvanı', d: d.durum === 'tutuyor' && d.fis ? 'ok' : d.durum === 'farkli' || d.durum === 'coklu' ? 'no' : 'bek', git: 'fat' });
   const c = d.cari;
   if (s.vergiTc || c) L.push({ ad: s.vergiTc ? 'TC' : 'Cari', uzun: s.vergiTc ? 'Vergi no yerine TC' : 'Logo cari kartı', d: c ? (c.durum === 'ok' ? 'ok' : c.durum === 'bilinmez' ? 'bek' : 'no') : 'no', git: 'cari' });
-  L.push({ ad: 'Açıkl.', uzun: 'Açıklama (SHOP -)', d: k.aciklama ? 'ok' : 'bek', git: 'fat', tur: 'aciklama' });
+  L.push({ ad: 'Açıkl.', uzun: 'Açıklama (SHOP -)', d: d.kontrol && d.kontrol.aciklama !== undefined ? (d.kontrol.aciklama === false ? (k.aciklama ? 'no' : 'bek') : 'ok') : k.aciklama ? 'ok' : 'bek', git: 'fat', tur: 'aciklama' });
   if (s.kargo) { const kr = h && h.satirlar.find(r => r.kargo); L.push({ ad: 'Kargo', uzun: 'Kargo birim fiyatı', d: kr && kr.fark != null ? (Math.abs(kr.fark) < 0.01 ? 'ok' : 'no') : k.kargo ? 'ok' : 'bek', git: 'fat', tur: 'kargo' }); }
-  if (s.faturaFark && s.sevk) L.push({ ad: 'Sevk', uzun: 'Sevk adresi', d: k.sevk ? 'ok' : 'bek', git: 'cari', tur: 'sevk' });
+  if (s.faturaFark && s.sevk) L.push({ ad: 'Sevk', uzun: 'Sevk adresi', d: (d.kontrol && d.kontrol.sevk) || k.sevk ? 'ok' : 'bek', git: 'cari', tur: 'sevk' });
   L.push({ ad: 'Toplam', uzun: 'Toplam site = Logo', d: h && h.hedef != null ? (h.tamam ? 'ok' : 'no') : 'bek', git: 'fat' });
+  if (d.kontrol && d.kontrol.satir.some(r => r.ok === false && !/aciklama|genelToplam|iskontolu|kdvToplam|sevkAdresi|unvan/.test(r.k))) L.push({ ad: 'Alanlar', uzun: d.kontrol.satir.filter(r => r.ok === false && !/aciklama|genelToplam|iskontolu|kdvToplam|sevkAdresi|unvan/.test(r.k)).map(r => r.ad).join(', '), d: 'no', git: 'fat' });
   if (s.ziraat) L.push({ ad: 'Tahsil.', uzun: 'Tahsilat tarihi ve tutarı', d: k.tarih && k.tutar ? 'ok' : 'bek', git: 'fat', tur: k.tarih ? 'tutar' : 'tarih' });
   const ilk = L.findIndex(x => x.d !== 'ok'); if (ilk >= 0 && L[ilk].d === 'bek') L[ilk].sira = true;
   return L;
@@ -199,7 +208,7 @@ function ciz(d) {
     const neden = d.logo && d.logo.hata ? 'Logo okunamadı: ' + d.logo.hata : d.logo && d.logo.yok ? "Logo'da fiş tablosu görünmüyor" : "Logo fiş toplamı okunuyor…";
     top = `<div class="top bil"><div class="iki"><div><small>Sitede genel toplam</small><b>${s.toplam != null ? tl(s.toplam) : '—'}</b></div><div><small>Logo fiş toplamı</small><b>—</b></div></div><div class="sn"><span>${kac(neden)}</span><button class="k ik" data-hesap="${d.hesapAcik ? 0 : 1}">${d.hesapAcik ? 'Kapat' : '⤢ Hesap'}</button></div></div>`;
   }
-  const fat = (rz ? `<div class="rz">${rz}</div>` : '') + (d.cari ? cariHtml(d.cari) : kon) + top
+  const fat = (rz ? `<div class="rz">${rz}</div>` : '') + (d.cari ? cariHtml(d.cari) : kon) + kontrolHtml(d.kontrol) + top
     + `<div class="bl">LOGO'YA YAZILACAKLAR <em></em></div>`
     + (s.tarihGun ? kp('Tahsilat<br>tarihi', s.tarihGun, kac(s.tarihGun), (s.tarihTahmin ? 'programa geldiği gün (saat okunamadı)' : 'siparişin geldiği gün') + (s.saat ? ' · saat ' + s.saat : '') + (s.ziraat ? ' · 🏦 Ziraat POS' : ''), 'tarih', 'buyuk' + yp('tarih') + sv('tarih')) : '')
     + (s.ziraat ? kp('Tahsilat<br>tutarı', tutarYaz(s.toplam), tl(s.toplam) + ' TL', 'kopyalanan: ' + tutarYaz(s.toplam), 'tutar', yp('tutar') + sv('tutar')) : '')
