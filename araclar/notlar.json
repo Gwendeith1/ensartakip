@@ -1,3 +1,1 @@
-[ { "tip": "duzeltme", "metin": "Dolmuş ama kaydedilmemiş ürün listede hâlâ pasifse yeniden açılabiliyor. Sekmesi zaten açık olan ikinci kez açılmıyor." },
-  { "tip": "iyilesti", "metin": "Barkodu tutmayan ürünler toplu doldurmada atlanıyor." },
-  { "tip": "yeni", "metin": "GAS 18V-3N yedek filtrenin metni eklendi, iki taşlama metni düzeltildi." } ]
+[ { "tip": "duzeltme", "metin": "Barkodu paket barkodundan farklı diye atlanan 9 Bosch ürünü yeniden açılabiliyor." } ]

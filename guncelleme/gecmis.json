@@ -1,5 +1,15 @@
 [
   {
+    "surum": "2.7.4",
+    "tarih": "2026-12-24",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Barkodu paket barkodundan farklı diye atlanan 9 Bosch ürünü yeniden açılabiliyor."
+      }
+    ]
+  },
+  {
     "surum": "2.7.3",
     "tarih": "2026-12-24",
     "notlar": [

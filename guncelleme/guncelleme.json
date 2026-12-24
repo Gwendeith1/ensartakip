@@ -1,25 +1,17 @@
 {
-  "surum": "2.7.3",
+  "surum": "2.7.4",
   "programSurum": "2.4.1",
   "tarih": "2026-12-24",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Dolmuş ama kaydedilmemiş ürün listede hâlâ pasifse yeniden açılabiliyor. Sekmesi zaten açık olan ikinci kez açılmıyor."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Barkodu tutmayan ürünler toplu doldurmada atlanıyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "GAS 18V-3N yedek filtrenin metni eklendi, iki taşlama metni düzeltildi."
+      "metin": "Barkodu paket barkodundan farklı diye atlanan 9 Bosch ürünü yeniden açılabiliyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.3.ensar",
-    "sha256": "ddac6b0de5d59ae6a6f608988ba7657b0228fdc0342895488aca4768ba72e5ff",
-    "boyut": 1431340
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.7.4.ensar",
+    "sha256": "a4a534a6d57caef6738ff6c67ed4cf01145551fa5099f97ac811795d4f2daecd",
+    "boyut": 1431025
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",
