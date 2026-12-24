@@ -186,7 +186,7 @@ public static class LogoFis {
       for (int i = 0; i < bulunan.sutun.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.sutun[i]) + "\""); }
       sb.Append("],\"satir\":[");
       for (int i = 0; i < bulunan.satir.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.satir[i]) + "\""); }
-      sb.Append("]");
+      sb.Append("]"); RECT yr; if (hatirla != IntPtr.Zero && GetWindowRect(hatirla, out yr)) sb.Append(",\"yer\":[" + yr.L + "," + yr.T + "," + (yr.R - yr.L) + "," + (yr.B - yr.T) + "]");
     } else sb.Append(",\"yok\":true");
     sb.Append("}");
     return sb.ToString();

@@ -44,7 +44,7 @@
     // başlık satırının bütün hücreleri: desi / parça / ücret kendi sütunundan okunsun, yan sütunun sayısı karışmasın
     const hucre = [...belge.querySelectorAll('td,th')].filter(e => { if (e.querySelector('td,th')) return false; const r = e.getBoundingClientRect(); return r.width && Math.abs((r.top + r.bottom) / 2 - y) < 20; })
       .map(e => ({ ad: temiz(e.innerText), r: e.getBoundingClientRect() })).filter(h => h.ad && h.ad.length < 40);
-    const tur = a => { a = norm(a); return /desi/.test(a) ? 'desi' : /^(parca|adet|koli|kap)( |$)/.test(a) ? 'parca' : /ucret|tutar|navlun|bedel/.test(a) && !/tahsil|mal |kapida|deger|kdv$/.test(a) ? 'ucret' : 'x'; };
+    const tur = a => { a = norm(a); return /desi/.test(a) ? 'desi' : /^(parca|adet|koli|kap)( |$)/.test(a) ? 'parca' : /ucret|tutar|navlun|bedel|^fiyat$/.test(a) && !/tahsil|mal |kapida|deger|kdv$/.test(a) ? 'ucret' : 'x'; };
     hucre.forEach(h => { h.tur = tur(h.ad); });
     return { hucre, baslik: hucre.map(h => h.ad).join(' | ').slice(0, 400), sutun: aday, alt: Math.max(...Object.values(aday).map(r => r.bottom)) };
   }
@@ -163,7 +163,7 @@
 
   // ---------- izleme ----------
   let sonAnahtar = '', sonZ = 0, degisti = true, sonTam = 0, calisiyor = false, hemenZ = null;
-  const bizim = n => n.nodeType === 1 && (n.id === 'ensar-asistan-kargo' || n.id === 'ensar-asistan-yazdir' || n.id === 'ensar-kt-stil' || (n.classList && n.classList.contains('ensar-kt')));
+  const bizim = n => n.nodeType === 1 && (n.id === 'ensar-asistan-kargo' || n.id === 'ensar-asistan-yazdir' || n.id === 'ensar-kt-stil' || n.id === 'ensar-gelistirici' || (n.classList && n.classList.contains('ensar-kt')));
   try { new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; clearTimeout(hemenZ); hemenZ = setTimeout(() => { tara().catch(() => {}); }, 400); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
   async function tara() {
@@ -237,6 +237,14 @@
   async function tara2() {
     const T = tablo(document); if (!T) return;
     const l = satirlar(document, T); if (!l.length) return;
+    // geliştirici modu: okunan sütun başlıkları ve satırlar
+    (globalThis.__ensarOkunan ||= {}).kargo = { ad: FIRMA_AD + ' raporu', ver: () => {
+      const T2 = tablo(document); if (!T2) return [];
+      const AD = { takip: 'Takip no', alici: 'Alıcı', sehir: 'Şehir', tarih: 'Tarih', teslimTarih: 'Teslim tarihi', teslimSaat: 'Teslim saati', teslimAlan: 'Teslim alan', durum: 'Son durum', iade: 'İade' };
+      const c = Object.keys(T2.sutun).filter(k => AD[k]).map(k => ({ ad: 'sütun: ' + AD[k], deger: 'bulundu', r: T2.sutun[k], tur: k === 'takip' ? 'kimlik' : '' })).concat(T2.hucre.filter(h => h.tur !== 'x').map(h => ({ ad: 'sütun: ' + { desi: 'Desi', parca: 'Parça', ucret: 'Ücret' }[h.tur], deger: h.ad, r: h.r, tur: 'tamam' })));
+      const G2 = {}; ((sonV && sonV.gonderiler) || []).forEach(g => { G2[g.takip] = g; });
+      return c.concat([...SATIR].map(([t, s]) => { const g = G2[t], d = (l.find(x => x.takip === t) || {}); return { ad: g && g.no ? '#' + g.no + ' ile eşleşti' : g && g.web === false ? 'web siparişi değil' : 'eşleşen sipariş yok', deger: [t, d.alici, d.desi && d.desi + ' desi', d.ucret && d.ucret + ' TL'].filter(Boolean).join(' · '), el: s.satir, tur: g && g.no ? (s.satir.dataset.ensarG === 'sorun' || s.satir.dataset.ensarG === 'kontrol' ? 'uyari' : 'tamam') : 'sessiz' }; }));
+    } };
     const metin = document.body.innerText || '', ar = aralik(metin, l);
     const anahtar = JSON.stringify([ar, l]);
     if (anahtar === sonAnahtar && Date.now() - sonZ < 2 * 60000) { satirEtiketle(sonV); return; }

@@ -257,8 +257,16 @@ function cariAlanlar(ogeler) {
   const rak = o => o ? String(o.dg || o.ad || '').replace(/\D/g, '') : null;
   const metin = o => o ? String(o.dg || o.ad || '').trim() : null;
   const tE = etiket(/^TC ?K(IMLIK)? ?NO$|^TCK NO$|^T C KIMLIK NO$/), vE = etiket(/^VERGI NO$|^VERGI NUMARASI$/);
-  const uE = etiket(/^UNVAN(I)?$/), kE = etiket(/^CARI KODU$/), vdE = etiket(/^VERGI DAIRESI$/);
-  return { tck: rak(alanSag(tE)), vergiNo: rak(alanSag(vE)), etiketTc: !!tE, etiketVergi: !!vE, unvan: metin(alanSag(uE)), kod: metin(alanSag(kE)), vergiDairesi: metin(alanSag(vdE)) };
+  const uE = etiket(/UNVAN/), kE = etiket(/^CARI KOD/), vdE = etiket(/^VERGI DAIRESI$/);
+  // boş kutular okuyucudan gelmez: etiket görünüyor ama yanında alan yoksa kutu BOŞTUR ('' = boş, null = etiket hiç okunamadı)
+  const vA = alanSag(vE), tA = alanSag(tE), bos = (e, v) => e && v == null ? '' : v;
+  // Cari kodu / ünvan etiketleri bu Logo'da okunmuyor: kod biçiminden (ES30861, EST23405, 120.01.001), ünvan kodun hemen altındaki geniş kutudan bulunur
+  const E = L.filter(o => o.rol === 42 && o.dg.trim());
+  const kA = alanSag(kE) || E.find(o => /^(ES|EST|C|CH|M)\d{3,}$/i.test(o.dg.trim())) || null;
+  let uA = alanSag(uE); if (!uA && kA) uA = E.filter(o => o !== kA && Math.abs(o.x - kA.x) <= 12 && o.y > kA.y + kA.h * 0.6 && o.y < kA.y + kA.h * 2.4 && o.w > kA.w * 2 && /\p{L}/u.test(o.dg)).sort((a, b) => a.y - b.y)[0] || null;
+  const vdA = alanSag(vdE), yer = (ad, a, e) => a ? { ad, deger: String(a.dg || a.ad).trim(), x: a.x, y: a.y, w: a.w, h: a.h } : e ? { ad, deger: '(boş)', x: e.x, y: e.y, w: e.w + 140, h: Math.max(e.h, 18), tur: 'bos' } : null;
+  return { tck: bos(tE, rak(tA)), vergiNo: bos(vE, rak(vA)), etiketTc: !!tE, etiketVergi: !!vE, unvan: metin(uA), kod: metin(kA), vergiDairesi: metin(vdA),
+    yerler: [yer('Cari kodu', kA), yer('Ünvan', uA), yer('Tck No', tA, tE), yer('Vergi No', vA, vE), yer('Vergi Dairesi', vdA, vdE)].filter(Boolean) };
 }
 // 11 haneli TC kimlik no algoritma kontrolü
 function tcGecerli(t) {
@@ -332,6 +340,7 @@ function kanca(api, w, z) {
     KC.okuyor = 0;
     if (!v || v.hata || v.yok) { if (KC.log++ < 5) api.log('cari okuma: ' + (v && (v.hata || (v.yok ? 'pencere yok' : '')))); return; }
     const a = cariAlanlar(v.ogeler);
+    if (api.gel && api.gel() && api.isaret) api.isaret('cari', a.yerler || []);
     if (api.cariBildir) { api.cariBildir(a); KC.bildirildi = true; }
     if (!bekleyen.length) return;
     if (KC.log++ < 5) api.log('cari okuma: Tck No=' + (a.tck == null ? '(etiket yok)' : a.tck || '(boş)') + ' Vergi No=' + (a.vergiNo == null ? '(etiket yok)' : a.vergiNo || '(boş)') + ' · ' + (v.ogeler || []).length + ' öğe ' + (v.ms || 0) + ' ms'

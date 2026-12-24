@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol', 'api-ilerleme', 'lp-durum'];
+const KANALLAR = ['pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol', 'api-ilerleme', 'lp-durum', 'gel-olay', 'gel-durum', 'gel-kutu'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -42,6 +42,14 @@ contextBridge.exposeInMainWorld('ensar', {
   micaAyar: acik => ipcRenderer.invoke('mica-ayar', acik),
   kuryeAdaylar: () => ipcRenderer.invoke('kurye-adaylar'),
   kuryeAyar: acik => ipcRenderer.invoke('kurye-ayar', acik),
+  kargoMaliyet: g => ipcRenderer.invoke('kargo-maliyet', g),
+  virmanListe: () => ipcRenderer.invoke('virman-liste'),
+  virmanBas: g => ipcRenderer.invoke('virman-bas', g),
+  gelistirici: b => ipcRenderer.invoke('gelistirici', b),
+  gelListe: () => ipcRenderer.invoke('gel-liste'),
+  sistemDurum: () => ipcRenderer.invoke('sistem-durum'),
+  sipGun: n => ipcRenderer.invoke('sip-gun', n),
+  arsivEski: () => ipcRenderer.invoke('arsiv-eski'),
   desiUyari: () => ipcRenderer.invoke('desi-uyari'),
   desiOk: (takip, ok) => ipcRenderer.invoke('desi-ok', takip, ok),
   desiEsik: o => ipcRenderer.invoke('desi-esik', o),

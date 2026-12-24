@@ -62,6 +62,11 @@ const onekAyni = (x, y) => { const k = x.length <= y.length ? x : y, u = k === x
 function sirketPuan(a, b) {
   if (!SIRKET.test(norm(a)) && !SIRKET.test(norm(b))) return 0;
   const A = kelimeler(a), B = kelimeler(b);
+  // "DENEMEGRUP ELEKTRONİK MEDİKAL LTD" ↔ "DENEME ELEKTRONİK": ilk kelime ötekinin başı (≥5 harf) ve iş kolu kelimesi ortaksa büyük olasılık
+  if (A.length && B.length && !ayniKelime(A[0], B[0]) && Math.min(A[0].length, B[0].length) >= 5 && onekAyni(A[0], B[0])) {
+    const ham = t => norm(t).split(' ').filter(k => k.length >= 4 && !/^(limited|sirketi|sirket|anonim|sanayi|ticaret)$/.test(k)).slice(1), x = ham(a), y = ham(b);
+    return x.some(k => y.includes(k)) ? 2 : 1;
+  }
   if (!A.length || !B.length || A[0].length < 3 || !ayniKelime(A[0], B[0])) return 0; // ünvanın ilk ayırt edici kelimesi aynı olmalı
   const ek = A.slice(1).some(x => B.slice(1).some(y => ayniKelime(x, y) || onekAyni(x, y)));
   return ek ? 3 : 2;
@@ -100,10 +105,16 @@ function adPuan1(A, B) {
 const AY = { oca: 1, sub: 2, mar: 3, nis: 4, may: 5, haz: 6, tem: 7, agu: 8, eyl: 9, eki: 10, kas: 11, ara: 12 };
 function siparisTarihi(t, simdi) {
   t = String(t || '');
-  let m = /(\d{1,2})[./](\d{1,2})[./](\d{4})\D+(\d{1,2}):(\d{2})/.exec(t);
-  if (m) return { gun: m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]), saat: +m[4] };
-  m = /(\d{1,2})\s+([a-zçğıöşü]{3})\D*(\d{1,2})?:?(\d{2})?/i.exec(t.toLocaleLowerCase('tr'));
-  if (m) { const ay = AY[norm(m[2])]; if (!ay) return null; const b = new Date(simdi || Date.now()); let y = b.getFullYear(); if (ay > b.getMonth() + 2) y--; return { gun: y + '-' + pad(ay) + '-' + pad(+m[1]), saat: m[3] ? +m[3] : 0 }; }
+  // "07/12/2026 04:30:02" (detay), "09.01.23 23:07" (liste, geçmiş yıl): iki haneli yıl da yıldır
+  let m = /(?:^|\D)(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?!\d)(?:\D+(\d{1,2}):(\d{2}))?/.exec(t);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return { gun: (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + pad(+m[2]) + '-' + pad(+m[1]), saat: m[4] ? +m[4] : 0 };
+  m = /(\d{4})-(\d{2})-(\d{2})(?:\D+(\d{1,2}):)?/.exec(t); if (m) return { gun: m[1] + '-' + m[2] + '-' + m[3], saat: m[4] ? +m[4] : 0 };
+  m = /(\d{1,2})\s+([a-zçğıöşü]{3})[a-zçğıöşü]*\s*(\d{4})?\D*(\d{1,2})?:?(\d{2})?/i.exec(t.toLocaleLowerCase('tr'));
+  if (m) {
+    const ay = AY[norm(m[2])]; if (!ay) return null;
+    let y = +m[3] || 0; if (!y) { const b = new Date(simdi || Date.now()), yarin = isoGun(b.getTime() + 2 * 86400000); y = b.getFullYear(); if (y + '-' + pad(ay) + '-' + pad(+m[1]) > yarin) y--; } // yıl yazmıyorsa: gelecekte kalıyorsa geçen yıl
+    return { gun: y + '-' + pad(ay) + '-' + pad(+m[1]), saat: m[4] ? +m[4] : 0 };
+  }
   return null;
 }
 

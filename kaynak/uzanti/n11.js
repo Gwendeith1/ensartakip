@@ -17,6 +17,7 @@
     const fiyat = siteFiyat();
     if (!(fiyat > 0) || !/\/urun\//.test(location.pathname)) return;
     const kod = stokKodu(), anahtar = kod ? 'n11:' + kodN(kod) : '';
+    (globalThis.__ensarOkunan ||= {}).urunSayfa = { ad: 'EnsarShop ürün sayfası', ver: () => [{ ad: 'Site fiyatı', deger: tl(siteFiyat()), el: document.querySelector('.product-price-new') || document.querySelector('.product-price'), tur: 'tamam' }, { ad: 'Ürün adı', deger: (document.querySelector('h1') || {}).textContent || '', el: document.querySelector('h1') }, { ad: 'Stok kodu', deger: stokKodu(), tur: 'kimlik' }, { ad: 'Barkod (GTIN)', deger: meta('gtin13'), tur: 'kimlik' }] };
     const ay = Object.assign({ kom: 17, desi: 1, acik: false }, await st('n11Ayar') || {});
     // ürün kaydı: N11 sayfası fiyatı buradan alır
     let kayit = anahtar ? (await st(anahtar)) || {} : null;

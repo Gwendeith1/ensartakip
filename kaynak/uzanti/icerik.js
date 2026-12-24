@@ -364,6 +364,7 @@
     if (!baglanti) { m.innerHTML = `<b>Ensar Asistan'a ulaşılamadı</b><small>Uzantıyı tarayıcıda yenile (chrome://extensions → ↻)</small>`; return; }
     const s = sonKayit; if (!s) { m.innerHTML = '<b>Ensar Asistan</b><small>Sipariş okunuyor…</small>' + zmSatir(); return; }
     if (ZM.no === s.no && !ZM.kart) ZM.kart = performance.now();
+    if (s.eski) { m.innerHTML = `<div class="ust2"><b>#${String(s.no).replace(/\D/g, '')}</b><span class="dl2 gri">Eski sipariş</span></div><small class="ac2">Güncel değil, bu yüzden programa eklenmedi ve kargo eşleştirmesine girmez. Çıktı alırsan ya da faturasını işaretlersen takibe alınır.</small>${zmSatir()}`; return; }
     const c = s.cikti || [];
     // tek kart düzeni: başlık + durum etiketi, 4 adımlı şerit (adı ve saatiyle), açıklama, bilgiler, düğmeler
     const d = satirDurum(s, { durum: s.durum || '' }), kg = s.kargo;
@@ -403,7 +404,7 @@
     const fVar = c.length && !s.fatura && !s.iptal;
     const eskiBek = fVar && new Date(c[0].z).toDateString() !== new Date().toDateString();
     if (aramaForm) return; // form açıkken yeniden çizme
-    const ukBtn = `<button class="git ukap">Düzelttim, uyarıyı kaldır</button>`;
+    const ukBtn = `<button class="git ukap">Düzelttim, uyarıyı kaldır</button>`, tdBtn = `<button class="git y tdog">Numara doğru, bağla</button>`;
     const ukBagla = () => { const b = m.querySelector('.ukap'); if (b) b.onclick = async e => { e.stopPropagation(); b.disabled = true; b.textContent = 'Kaldırılıyor…'; const x = await gonder({ no: s.no, tur: 'uyariKapat' }); if (x && x.ok) ciz(true); else { b.disabled = false; b.textContent = 'Olmadı, tekrar dene'; } }; };
     const hBtn = `<button class="git y hac">Havaleyi programda aç</button>`;
     const hBagla = () => { const b = m.querySelector('.hac'); if (b) b.onclick = e => { e.stopPropagation(); gonder({ no: s.no, tur: 'havaleAc' }); }; };
@@ -411,7 +412,7 @@
     if (s.iptal) kart('gri', 'İptal', '', '');
     else if (havaleBek && /onay bekliyor/i.test(s.durum || '')) kart('mavi', 'Havale bekleniyor', `Ödeme ${s.banka && s.banka.ad ? kac2(s.banka.ad) + ' hesabına ' : ''}gelince programda Havaleler → Geldi ile işaretle; sonra siparişi onayla.`, hBtn + araBtn);
     else if (havaleBek) kart('kirmizi', 'Havale onaylanmadı', `Sipariş "${kac2(s.durum)}" ama ödeme programda "Geldi" olarak işaretlenmedi. Para geldiyse programda işaretle; gelmediyse paketi hazırlama.`, hBtn + araBtn);
-    else if (s.takipUyari) kart('kirmizi', 'Takip no başkasının', `${kac2(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${kac2(s.takipUyari.alici || '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt. Düzelttiysen uyarıyı kaldır.`, ukBtn + araBtn);
+    else if (s.takipUyari) kart('kirmizi', 'Takip no başkasının', `${kac2(s.takipUyari.takip)} numarası ${s.takipUyari.firma === 'dhl' ? 'DHL' : 'Aras'}'ta <b>${kac2(s.takipUyari.alici || '')}</b> adına kayıtlı. Yanlış numara yapıştırılmış olabilir; kontrol edip düzelt. Düzelttiysen uyarıyı kaldır. Paket gerçekten bu kişi adına gittiyse "Numara doğru" de: gönderi bu siparişe bağlanır, bu ad eşi öğrenilir.`, ukBtn + tdBtn + araBtn);
     else if (CIKTISIZ(s)) kart('kirmizi', 'Faturalı, çıktı yok', `Durum "${kac2(s.durum)}" (${gunAdi(s.fatura.z)}), ama kargo bilgisi hiç yazdırılmadı. Paket hazırlandı mı kontrol et. Çıktıyı Logo'dan faturayla aldıysan aşağıdan işaretle.`, `<button class="git y lcik">🧾 Logo'dan faturayla çıktı aldım</button>` + araBtn);
     else if (s.faturaSor && !s.fatura && /kargo|teslim|tamamlan|gönderil|sevk/i.test(s.durum || '')) kart('kirmizi', 'Fatura kesildi mi?', `Durum Hazırlanıyor'a hiç geçmedi, bu yüzden fatura işaretlenmedi. Faturayı kestiysen bas; kesmediysen şimdi kes.`, fBtn + araBtn);
     else if (eskiBek) kart('kirmizi', 'Fatura kesilmedi', `Çıktısı ${gunAdi(c[0].z)} alındı, durum hâlâ "${kac2(s.durum || 'Onaylandı')}". Tekrar göndermeden önce kontrol et; fatura kesildiyse durumu Hazırlanıyor yap ya da işaretle.`, fBtn + araBtn);
@@ -422,9 +423,23 @@
     else kart(d.r === 'kirmizi' ? 'kirmizi' : d.r === 'turuncu' ? 'turuncu' : d.r, d.dl || (c.length ? 'Çıktı alındı' : 'Çıktı alınmadı'), c.length ? '' : 'Yazdır düğmesine basınca çıktı kaydedilir.', araBtn);
     m.insertAdjacentHTML('beforeend', zmSatir());
     kopBagla(m);
+    const td = m.querySelector('.tdog'); if (td) td.onclick = async e => { e.stopPropagation(); td.disabled = true; td.textContent = 'Bağlanıyor…'; const x = await gonder({ no: s.no, tur: 'takipDogru' }); if (x && x.ok) ciz(true); else { td.disabled = false; td.textContent = 'Olmadı, tekrar dene'; } };
+    siraCiz(m, s);
     const lc = m.querySelector('.lcik'); if (lc) lc.onclick = async e => { e.stopPropagation(); lc.disabled = true; lc.textContent = 'İşaretleniyor…'; const x = await gonder({ no: s.no, tur: 'cikti', buton: "Logo'dan fatura ile çıktı" }); if (!(x && x.ok)) { lc.disabled = false; lc.textContent = 'Kaydedilemedi, tekrar dene'; } else ciz(true); };
     const ab = m.querySelector('.arb'); if (ab) ab.onclick = e => { e.stopPropagation(); aramaFormAc(); };
     if (flas) { r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
+  }
+  // Elle sırayla giriş: takip no girilecek / Teslim Edildi yapılacak sıradaki siparişe tek tıkla geç (API gerekmez)
+  let SIRA = { no: '', z: 0, v: null };
+  function siraCiz(m, s) {
+    if (!s.kargo || s.iptal) return;
+    const koy = v => { if (!v || !v.sonraki || m.querySelector('.sira2')) return; const x = v.sonraki, d = document.createElement('div'); d.className = 'git-l sira2';
+      d.innerHTML = `<button class="git m" title="${v.gir} siparişe takip no girilecek, ${v.teslim} sipariş Teslim Edildi yapılacak">Sıradaki: #${String(x.no).replace(/\D/g, '')} ${x.is === 'teslim' ? 'Teslim Edildi yap' : 'takip no gir'} (${v.kalan} kaldı)</button>`;
+      d.querySelector('button').onclick = e => { e.stopPropagation(); location.href = location.origin + '/panel/orders/edit/' + String(x.no).replace(/\D/g, ''); };
+      const z = m.querySelector('.zm'); m.insertBefore(d, z || null); };
+    const an = s.no + '|' + s.durum; if (SIRA.no === an && Date.now() - SIRA.z < 15000) { koy(SIRA.v); return; }
+    SIRA = { no: an, z: Date.now(), v: null };
+    yolla('/sira?no=' + s.no).then(x => { if (SIRA.no !== an || !x || !x.ok) return; SIRA.v = x.veri; if (sonKayit && sonKayit.no === s.no) koy(x.veri); });
   }
   let aramaForm = false;
   function aramaFormAc() {
@@ -678,6 +693,11 @@
       tr.querySelectorAll('.ensar-etiket').forEach(e => e.remove());
       tr.classList.remove('ensar-son-satir');
       const k = listeKayit[o.no], c = k && k.cikti || [], durum = o.durum || (k && k.durum) || '';
+      if (k && k.eski) { // güncel olmayan sipariş: programda tutulmaz, uyarı üretmez
+        x.d = { s: ['', '', '', ''], dl: '', r: 'gri', alt: '', simdi: -1, grup: '' };
+        const es = document.createElement('span'); es.className = 'ensar-etiket'; es.dataset.no = o.no; es.innerHTML = '<span class="ensar-dl gri" title="Ensar Asistan yalnız güncel siparişleri takip eder; bu sipariş programa eklenmedi">eski sipariş, takip dışı</span>';
+        hucre.insertAdjacentElement('afterend', es); return;
+      }
       if (c.length) nC++;
       const d = satirDurum(k, o); x.d = d;
       if (d.grup === 'fatura') nB++; if (d.grup === 'yaz') nY++; if (d.grup === 'kargo') nK++; if (d.grup === 'ciktisiz') nX++;
@@ -729,6 +749,9 @@
     if (odemeSayfasi()) { document.querySelectorAll('.ensar-etiket').forEach(e => e.remove()); listeOzet = null; return; }
     const satirlar = listeSatirlari(L).filter(x => !ODEME_YOK.test(x.o.durum || '')); if (!satirlar.length) return;
     listeSon = satirlar;
+    (globalThis.__ensarOkunan = globalThis.__ensarOkunan || {}).siparis = { ad: 'IdeaSoft sipariş listesi', ver: () => {
+      const L2 = listeTablosu(); if (!L2) return []; const AD = { id: 'ID', ref: 'Ref No', ad: 'Adı Soyadı', du: 'Sipariş Durumu', tar: 'Tarih', top: 'Toplam', not: 'Not', od: 'Ödeme türü' };
+      return Object.keys(L2.sutun).map(k => ({ ad: 'sütun: ' + (AD[k] || k), deger: 'bulundu', r: L2.sutun[k], tur: k === 'id' ? 'kimlik' : '' })).concat(listeSon.map(y => { const k = listeKayit[y.o.no]; return { ad: '#' + y.o.no + (k && k.eski ? ' eski, takip dışı' : k ? ' kayıtlı' : ''), deger: [y.o.musteri, y.o.durum, y.o.tarih, y.o.tutar, y.o.odeme, k && k.kargo && 'kargo ' + k.kargo.takip].filter(Boolean).join(' · '), el: y.tr, tur: k && k.eski ? 'sessiz' : y.d && y.d.r === 'kirmizi' ? 'uyari' : 'tamam' }; })); } };
     const anahtar = satirlar.map(x => x.o.no + ':' + x.o.durum + (ziraatMi(x.o.ref) ? ':z' : '')).join('|');
     const eksik = satirlar.some(({ tr }) => !tr.querySelector('.ensar-etiket')) && Object.keys(listeKayit).length;
     if (anahtar === listeAnahtar && Date.now() - listeZaman < 20000) { if (eksik) listeEtiketle(L, satirlar); else etiketTemizle(satirlar, listeOzet && listeOzet.son); return; }
@@ -958,7 +981,7 @@
   // ---------- izleme ----------
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
-  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-asistan-stil2');
+  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-asistan-stil2' || n.id === 'ensar-gelistirici');
   // sipariş sayfası adresi (/panel/orders/edit/123): içerik gelmeden de sipariş no bilinir
   const urlNo = () => (/\/orders\/(?:edit|detail|show)\/(\d{3,12})/.exec(location.pathname) || [])[1] || '';
   // bu adreste henüz sipariş okunamadıysa: sayfa gizli/yükleniyor olabilir (görünür olması yalnızca class/style değişimiyle olur)
@@ -985,6 +1008,12 @@
     if (un && ZM.sorulan !== un) { ZM.sorulan = un; const t1 = performance.now(); yolla('/siparis-url', { no: un, uz: SURUM, host: location.hostname }).then(x => { if (!x || !x.ok || !x.veri || urlNo() !== un) return; ZM.api = performance.now() - t1; listeKayit[un] = x.veri; if (!sonKayit || sonKayit.no !== un || ZM.no !== un) { sonKayit = Object.assign({}, x.veri, sayfaOku && sayfaOku.no === un && sayfaOku.durum ? { durum: sayfaOku.durum } : {}); rozetKur(); ciz(); } }).catch(() => {}); }
     // SPA geçişinde adres yeni siparişi gösterirken sayfada bir süre ÖNCEKİ sipariş durur: onu yeni sipariş sanma
     let s = oku(); if (s && un && s.no !== un) { ZM.bekle = 'önceki sipariş ekranda'; s = null; }
+    if (s) (globalThis.__ensarOkunan = globalThis.__ensarOkunan || {}).siparis = { ad: 'IdeaSoft sipariş sayfası #' + s.no, ver: () => {
+      if (urlNo() && urlNo() !== s.no) return []; const q = sayfaOku && sayfaOku.no === s.no ? sayfaOku : s, e = q.ek || {}, f = e.fatura || {}, v = e.sevk || {};
+      const L3 = [['Sipariş no', q.no, 'kimlik'], ['Ref No', q.ref, 'kimlik'], ['Sipariş tarihi', q.tarih], ['Durum', q.durum, 'tamam'], ['Müşteri', q.musteri], ['Telefon', q.telefon], ['Teslimat alıcısı', q.alici, 'tamam'], ['Teslimat ili', q.il], ['Teslimat adresi', v.adres || q.teslimAdres], ['Fatura adı', q.faturaAd, 'tamam'], ['Fatura adresi', f.adres || q.faturaAdres], ['Vergi / TC no', f.vergiNo || f.tc || q.vergiNo, q.vergiTc ? 'uyari' : 'kimlik'], ['Vergi dairesi', f.vergiDairesi], ['Seçilen kargo', q.kargoSecili], ['Kargo ücreti', q.kargoUcret], ['KDV', q.kdvTutar], ['Genel toplam', q.tutar, 'tamam'], ['Ödeme', q.odeme], ['Girili takip no', q.takipGirili, 'kimlik'], ['Girili firma', q.firmaGirili]].map(([ad, d, tur]) => ({ ad, deger: d || '', tur, metin: ad === 'Telefon' ? String(d || '').trim().slice(-9) : String(d || '').split('\n')[0].slice(0, 60) }));
+      (q.kalemler || []).forEach((k, i) => L3.push({ ad: 'Ürün ' + (i + 1), deger: [k.adet, k.ad, k.stok, k.tutar].filter(Boolean).join(' · '), metin: String(k.ad || k.stok || '').slice(0, 60), tur: 'tamam' }));
+      const tk = alanBul('kargo takip numarasi'); if (tk && tk.inp) { const fr = alanBul('kargo firmasi'); L3.push({ ad: 'Doldur: takip no kutusu', deger: tk.inp.value || '(boş)', el: tk.inp, tur: 'kimlik' }); if (fr && fr.inp) L3.push({ ad: 'Doldur: firma', deger: firmaDeger(fr) || '(seçilmedi)', el: fr.grup || fr.inp, tur: 'kimlik' }); }
+      return L3; } };
     if (s) { sayfaOku = s; if (ZM.no !== s.no) { ZM.no = s.no; ZM.oku = performance.now(); ZM.kart = 0; ZM.prog = 0; } }
     if (!s) {
       // sipariş sayfasına benziyor ama okunamadıysa sessiz kalma: kullanıcı kilidin çalışmadığını bilsin

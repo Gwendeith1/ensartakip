@@ -1,5 +1,86 @@
 [
- {"tip":"yeni","metin":"Desi / ücret kontrolü: Aras gönderisinin desisi 50'yi ya da ücreti 500 TL'yi geçince Siparişler'de kırmızı 'Desi / ücret bak' çıkar, bildirim gelir, Aras raporundaki satıra kırmızı etiket konur. Sınırları Kontrol penceresinden değiştirebilirsin."},
- {"tip":"yeni","metin":"Aynı içerikli siparişler genelde düşük desiyle giderken biri en az 2 katı ve 5 desi fazla yazılmışsa sınırın altında da uyarır. 'Baktım, normal' ile listeden çıkar."},
- {"tip":"duzeltme","metin":"Aras desisi 'parça desi' diye birleşik okunuyor, eski kontrol parça sayısını desi sanıyordu; parça, desi ve ücret artık kendi sütunundan okunur."}
+ {
+  "tip": "yeni",
+  "metin": "Güncel sipariş süzgeci: IdeaSoft'ta 2022–2025 siparişlerine baksan bile programa eklenmez, kargo eşleştirmesine, havalelere ve sayılara karışmaz. Sınır 30 gün; Ayarlar → Program'dan değişir."
+ },
+ {
+  "tip": "duzeltme",
+  "metin": "Eski siparişlerin 'bugün gelmiş' görünmesinin sebebi bulundu: IdeaSoft geçmiş yılları '11.11.22' diye iki haneli yazıyordu, program bunu okuyamayıp bugünün tarihini koyuyordu."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "İlk açılışta programa karışmış eski siparişler arşive taşınır (silinmez), Havaleler'e düşürdükleri 'bekliyor' kayıtları da kalkar. 120 günden eski kapanmış siparişler de arşive geçer."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Geliştirici düğmesi (sol menü altı): açınca IdeaSoft, Aras, DHL, N11 ve EnsarShop sayfalarında okunan her yer renkli çerçeveyle işaretlenir, sağ üstte okunan değerler ve boş kalanlar listelenir."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Geliştirici modu Logo'da da çalışır: Cari Kart alanları ve fiş satırları Logo'nun üstünde işaretlenir. İşaretler tıklamayı geçirir, Logo'ya dokunmaz."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Geliştirici penceresinde sistem durumu ve canlı akış: uzantı, Aras, DHL, Logo en son ne zaman okundu, eşleştirme isabeti kaç, program o an ne okudu. 'Hepsini kopyala' ile bana gönderebilirsin."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "IdeaSoft API artık kendiliğinden hiç çalışmaz: sayfa açılınca, kargo okununca ya da saat başı istek yok. Yalnız sen düğmeye basınca gider; bugünkü istek sayısı Ayarlar'da yazar."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Sıradaki sipariş düğmesi: takip no girilecek ya da Teslim Edildi yapılacak siparişleri kartın altından sırayla açar. API olmadan hızlı giriş için."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Ziraat virman listesi: ORDER- ile başlayan siparişler sipariş tarihi ve tutarıyla listelenir, 'Virmanı girdim' deyince düşer. Girilmeyen varsa kırmızı çip ve gün sonunda uyarı çıkar."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Virmanı girilmiş bir sipariş sonradan iptal olursa liste bunu ayrıca söyler."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Kargo kârı / zararı (Araçlar): müşteriden alınan kargo ücreti (÷1,2) ile kargonun yazdığı ücret sipariş sipariş karşılaştırılır, en çok zarar edilen üstte."
+ },
+ {
+  "tip": "yeni",
+  "metin": "'Numara doğru' düğmesi: takip no başkasının uyarısında paket gerçekten o kişiye gittiyse gönderi siparişe bağlanır ve iki adın aynı müşteri olduğu öğrenilir."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Beklenenden pahalı gönderi uyarısı: aynı firma, parça ve yakın desideki kendi gönderilerine göre ücret 1,7 katını geçerse 'Desi / ücret bak'a düşer (son 14 gün)."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Teslim edilemeyen ve yolda geciken gönderilerde müşteriye hazır WhatsApp mesajı; göndermek yine sende."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "DHL raporundaki 'Fiyat' sütunu artık kargo ücreti olarak okunur."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "Kargo eşleştirme: ünvanın kısaltılmış ilk kelimesi de tanınır (DENEMEGRUP ELEKTRONİK ↔ DENEME ELEKTRONİK gibi)."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "Logo Cari Kart kontrolü: cari kodu ve ünvan artık okunuyor; Vergi No kutusunun boş olması 'okunamadı' değil 'boş' sayılıyor, yani TC düzeltmesi doğru anlaşılıyor."
+ },
+ {
+  "tip": "duzeltme",
+  "metin": "Yılı yazmayan tarihlerde ('28 Ara 10:00') yılbaşı geçişi düzeltildi: ocakta aralık siparişleri doğru yıla yazılır."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "Kargo eşle ekranı, durumu dünden beri görülmeyen siparişleri söyler: IdeaSoft listesini bir kez açman yeter."
+ },
+ {
+  "tip": "duzeltme",
+  "metin": "Kargo eşle ekranındaki eski 'Doldur kilitli' yazısı kaldırıldı; Doldur zaten açıktı."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "Disk yükü azaldı: sipariş yedeği her değişiklikte değil 10 dakikada bir yazılır, ana dosya arşivle küçülür."
+ }
 ]

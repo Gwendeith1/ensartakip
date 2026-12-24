@@ -64,6 +64,7 @@
   let son = '';
   async function kaydet() {
     const o = oku(); if (!o) return;
+    (globalThis.__ensarOkunan ||= {}).urun = { ad: 'IdeaSoft ürün sayfası', ver: () => [['Stok kodu', /^stok kodu$/i, 'kimlik'], ['Barkod', /^barkod$/i, 'kimlik'], ['Fiyat 1', /^fiyat ?1$/i], ['İndirim', /^[iİ]ndirim$/i], ['KDV', /^kdv$/i], ['Stok', /^stok$/i]].map(([ad, re, tur]) => { const el = alan(re); return { ad, tur, el, deger: el ? el.value || '(boş)' : '' }; }).filter((x, i, l) => l.some(y => y.el)).concat(o.fiyat ? [{ ad: 'Hesaplanan fiyat', deger: o.fiyat + ' TL (' + o.not + ')', r: null, metin: ' ' }] : []) };
     const anahtar = JSON.stringify(o); if (anahtar === son) return; son = anahtar;
     const k = 'n11:' + kodN(o.kod);
     const x = (await chrome.storage.local.get(k))[k] || { kod: o.kod };

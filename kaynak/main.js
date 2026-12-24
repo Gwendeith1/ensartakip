@@ -349,6 +349,28 @@ let LI = require('./app/logo-izle.js'); // arayüz paketiyle gelen sürüm varsa
 const SIP_PORTLAR = [47321, 37321, 27321]; // ilki doluysa (ör. Windows'un ayırdığı aralık) sıradakiler denenir
 let sunucuDurum = { port: 0, hata: '' };
 let siparisler = null, uzantiSon = 0, uzantiSurum = '';
+/* ---------------- güncel sipariş süzgeci (2.0) ---------------- */
+// Program yalnızca GÜNCEL siparişlerle çalışır. IdeaSoft'ta eski sayfalara bakınca / müşteri arayınca ekrana gelen 2022–2025 siparişleri
+// eskiden "bugün gelmiş" gibi kaydoluyordu. Sınır: ayar.sipGun (varsayılan 30 gün). Programda zaten takip edilen sipariş yaşlanınca düşmez.
+const SIP_GUN = () => { const n = +ayar.sipGun; return n >= 7 && n <= 365 ? n : 30; };
+const eskiTarih = (tarih, ref) => { const t = KE.siparisTarihi(tarih, ref); return !!t && t.gun < KE.isoGun((ref || Date.now()) - SIP_GUN() * 86400000); };
+// ilk görüldüğünde zaten eski olan ve üzerinde hiçbir iş (çıktı / elle ya da Logo'dan fatura / eşleşmiş kargo) olmayan kayıt
+const eskiGiren = s => !!(s && s.no && eskiTarih(s.tarih, s.ilk) && !(s.cikti || []).length && !(s.fatura && (s.fatura.el || s.fatura.d === 'logo')) && !s.kargo && !s.etiket && !s.not && !s.arama);
+const ARSIV_YOL = () => path.join(klasor(), 'siparisler-arsiv.json');
+let arsivSon = { eski: [], kapali: 0 };
+// eski girenler + 120 günden eski kapanmış siparişler ana dosyadan arşive taşınır (silinmez)
+function sipArsivle(v) {
+  const sinir = KE.isoGun(Date.now() - 120 * 86400000), tasi = {}; let kapali = 0; const eski = [];
+  for (const k in v) { const s = v[k]; if (!s || !s.no) continue;
+    if (eskiGiren(s)) { tasi[k] = s; eski.push(s.no); }
+    else if ((s.iptal || /teslim|tamamlan|[iİ]ptal|[iİ]ade/i.test(s.durum || '')) && !(s.arama && !s.arama.bitti)) { const t = KE.siparisTarihi(s.tarih, s.ilk); if (t && t.gun < sinir) { tasi[k] = s; kapali++; } } }
+  if (!Object.keys(tasi).length) return 0;
+  let a = {}; try { a = JSON.parse(fs.readFileSync(ARSIV_YOL(), 'utf8')) || {}; } catch (e) { if (fs.existsSync(ARSIV_YOL())) return 0; } // arşiv okunamıyorsa üstüne yazma, taşıma da yapma
+  try { atomikYaz(ARSIV_YOL(), JSON.stringify(Object.assign(a, tasi))); } catch (e) { return 0; }
+  for (const k in tasi) delete v[k];
+  arsivSon = { eski, kapali }; ayar.arsivEski = [...new Set([...(ayar.arsivEski || []), ...eski])].slice(-300); ayarKaydet();
+  return Object.keys(tasi).length;
+}
 const SIP_YOL = () => path.join(klasor(), 'siparisler.json');
 // siparişler: siparisler.json + her gün Yedekler\siparisler-YYYY-MM-DD.json; ana dosya bozulursa en yeni yedekten açılır
 let sipYedektenAcildi = '';
@@ -364,7 +386,7 @@ function sipYukle() {
           if (s.faturaSor && !/kargo|teslim|tamamlan|gönderil|gonderil|sevk/i.test(s.durum || '')) delete s.faturaSor; if (!s.iptal && IPTAL_DURUM.test(s.durum || '')) s.iptal = Date.now();
           // eski sürüm: Hazırlanıyor'a hiç geçmeden Kargoya Verildi olanları "fatura kesildi" saymıştı → yeniden sor (son 14 gün)
           if (s.url && !IDEASOFT_HOST.test(hostAl(s.url))) { s.yabanci = true; }
-          const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } yabanciTemizle(v); try { mukerrerHesapla(v); } catch (e) {} return (siparisler = v); } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
+          const f = s.fatura; if (f && f.oto && !f.ilkGorus && !HAZIR_DURUM.test(f.d || '') && !(s.durumlar || []).some(x => HAZIR_DURUM.test(x.d || '')) && Date.now() - f.z < 14 * 86400000) { s.faturaSor = f.z; delete s.fatura; } } yabanciTemizle(v); let tasinan = 0; try { tasinan = sipArsivle(v); } catch (e) {} try { mukerrerHesapla(v); } catch (e) {} siparisler = v; if (tasinan) sipKaydet(); return siparisler; } } catch (e) {} try { fs.copyFileSync(SIP_YOL(), SIP_YOL() + '.bozuk-' + Date.now()); } catch (e) {} }
   // dosya yok ya da bozuk: en yeni yedeği dene
   try {
     const y = fs.readdirSync(klasor('Yedekler')).filter(f => /^siparisler-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse();
@@ -372,13 +394,13 @@ function sipYukle() {
   } catch (e) {}
   return (siparisler = {});
 }
-let sipZaman = null;
+let sipZaman = null, sipYedekZ = 0;
 function sipKaydet() {
   clearTimeout(sipZaman);
   sipZaman = setTimeout(() => {
     const json = JSON.stringify(siparisler);
     try { atomikYaz(SIP_YOL(), json); } catch (e) {}
-    try { atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), json); } catch (e) {}
+    if (Date.now() - sipYedekZ > 10 * 60000) { sipYedekZ = Date.now(); try { atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), json); } catch (e) {} } // yedek 10 dk'da bir yeter (her değişiklikte iki dosya yazılıyordu)
   }, 300);
 }
 // "müşteriyi arayacağım": siparişe not düşer, programda görev olarak açılır
@@ -401,6 +423,8 @@ function sipIsle(o) {
   if (o && o.no && ODEME_YOK.test(o.durum || '') && !sipYukle()[String(o.no)] && o.tur !== 'cikti') return null;
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
   const S = sipYukle(), z = Date.now();
+  // güncel olmayan sipariş: üzerinde bir iş yapılmadıkça (çıktı, fatura, Logo açıklaması, arama) kaydedilmez; uzantıya yalnızca geçici bilgi döner
+  if (!S[no] && eskiTarih(o.tarih) && !/^(cikti|fatura|logoKopya|doldur)$/.test(o.tur || '')) { gelOlay('sipariş', '#' + no + ' güncel değil, atlandı', String(o.tarih || '')); return o.toplu ? null : { no, eski: true, tarih: String(o.tarih || '').slice(0, 30), durum: durumTemiz(o.durum), cikti: [], durumlar: [] }; }
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
   al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40); al('kargoSecili', 40); al('kargoUcret', 20); al('kdvTutar', 20);
@@ -448,7 +472,10 @@ function sipIsle(o) {
       s.durum = d;
     }
   }
+  if (!o.toplu && o.tur && o.tur !== 'gorus') gelOlay('sipariş', '#' + no + ': ' + ({ cikti: 'çıktı alındı', fatura: 'fatura işaretlendi', doldur: 'Doldur kullanıldı', logoKopya: 'Logo açıklaması kopyalandı', takipDogru: 'numara doğru denildi', uyariKapat: 'uyarı kaldırıldı', havaleAc: 'havale açıldı', api: 'API ile okundu' }[o.tur] || o.tur), (o.buton || o.durum || '') + '');
+  if (o.tur === 'gorus' && GEL.sonSayfa !== no + s.durum) { GEL.sonSayfa = no + s.durum; gelOlay('sipariş', '#' + no + ' sayfası okundu', [s.musteri, s.durum, s.tutar, s.tarih, s.kargo && 'kargo ' + s.kargo.takip].filter(Boolean).join(', ')); }
   havaleKontrol(s);
+  if (o.tur === 'takipDogru') takipDogru(s);
   if (o.tur === 'havaleAc') { pencereGoster(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('havale-ac', s.no); }
   if (!o.toplu && (o.musteri || o.telefon || o.alici || !s.benzer)) mukerrerHesapla(sipYukle()); // toplu (liste) işlemde en sonda bir kez hesaplanır
   if (takipDegisti && s.doldur && s.takipGirili && s.doldur.kayit === undefined) { s.doldur.kayit = s.takipGirili === s.doldur.takip; karneEkle(s, true); }
@@ -531,7 +558,7 @@ function ideasoftMu(o) {
   return !u || IDEASOFT_HOST.test(hostAl(u));
 }
 function sipListeIsle(satirlar) {
-  const S = sipYukle(), sonuc = {}; let yeniKapali = false;
+  const S = sipYukle(), sonuc = {}, eskiler = {}; let yeniKapali = false;
   (Array.isArray(satirlar) ? satirlar : []).slice(0, 200).forEach(o => {
     const no = String(o && o.no || '').replace(/\D/g, ''); if (!no) return;
     const yeni = !S[no];
@@ -542,12 +569,13 @@ function sipListeIsle(satirlar) {
       const st = KE.siparisTarihi(o.tarih); if (!st || st.gun < KE.isoGun(Date.now() - 10 * 86400000)) return;
       S[no] = { no, ilk: Date.now(), cikti: [], durumlar: [], kapaliGeldi: true, kaynak: 'liste', fatura: { z: Date.now(), d: durumTemiz(o.durum), oto: true, ilkGorus: true } }; yeniKapali = true;
     }
-    sonuc[no] = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true, hesap: o.musteri })); // listedeki ad = hesap (üye) adı
+    const r = sipIsle(Object.assign({}, o, { tur: 'liste', toplu: true, hesap: o.musteri })); if (r) sonuc[no] = r; else eskiler[no] = { no, eski: true }; // listedeki ad = hesap (üye) adı; güncel olmayan sipariş null döner
   });
   mukerrerHesapla(S);
   if (yeniKapali && Object.keys(kargoYukle().G).length) kargoUygula(); // yeni gelenler hemen eşleşsin (sonuc aynı nesneler)
   sipKaydet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-toplu', sonuc);
-  return sonuc;
+  { const n = Object.keys(sonuc).length, e = Object.keys(eskiler).length; gelOlay('sipariş', 'IdeaSoft listesi okundu: ' + n + ' sipariş' + (e ? ', ' + e + ' eski atlandı' : ''), Object.keys(sonuc).slice(0, 25).map(x => '#' + x).join(' ')); }
+  return Object.assign(eskiler, sonuc);
 }
 /* ---------------- kargo eşleştirme (Aras / DHL panelinden okunan gönderiler) ---------------- */
 const KARGO_YOL = () => path.join(klasor(), 'kargolar.json');
@@ -602,6 +630,7 @@ function kargoOzet() {
         const g = K.G[k.takip], o = K.okuma[k.firma || 'aras']; r.push({ no: s.no, gun, guncel: !!(g && o && g.son >= o.z - 120000) }); }
       return r.sort((a, b) => b.gun - a.gun); })(),
     teslimEdilmeyen: K.okuma.arasTE || null,
+    virman: virmanListe().bekleyen.map(x => x.no),
     desi: desiUyarilari().uyarilar.map(x => ({ no: x.no, takip: x.takip, neden: x.neden, desi: x.desi, ucret: x.ucret }))
   };
   o.yolda = o.yoldaHam.filter(y => y.guncel); o.yoldaBilinmez = o.yoldaHam.filter(y => !y.guncel).length; delete o.yoldaHam;
@@ -823,7 +852,8 @@ const LZ_API = {
   bildir: (baslik, metin) => bildir({ baslik: String(baslik).slice(0, 120), metin: String(metin).slice(0, 400), gid: 'logo-kanca' }),
   ayar: () => ayar,
   // Logo'da açık Cari Kart'ın okunan alanları (logo-izle.js kanca) → panel karşılaştırır; null = kapandı
-  cariBildir: a => { LP.cari = a ? Object.assign({}, a, { z: Date.now() }) : null; lpGonder(); }
+  cariBildir: a => { LP.cari = a ? Object.assign({}, a, { z: Date.now() }) : null; if (a) gelOlay('Logo', 'Cari Kart okundu: ' + (a.unvan || a.kod || '?'), 'Kod ' + (a.kod || '-') + ' · Tck No ' + (a.tck || '-') + ' · Vergi No ' + (a.vergiNo || '-')); lpGonder(); },
+  gel: () => gelAcik(), isaret: (grup, kutular) => gelLogo(grup, kutular)
 };
 function lzKanca(w) { try { if (LI.kanca) LI.kanca(LZ_API, w || [], Date.now()); } catch (e) { if ((LIZ.kancaHata = (LIZ.kancaHata || 0) + 1) <= 5) logoIzleLog('kanca hata: ' + e.message); } }
 setInterval(() => { if (LIZ.sonW && LIZ.sonW.length) lzKanca(LIZ.sonW); }, 2000);
@@ -831,6 +861,7 @@ function logoFaturaIsle(f) {
   const S = sipYukle(), z = Date.now();
   if (!f.cari && LIZ.sonSekme && z - LIZ.sonSekme.z < 90000) { const k = LI.sekmeCoz && LI.sekmeCoz(LIZ.sonSekme.ad); if (k) f = Object.assign({}, f, k); }
   const b = LI.siparisBul(f, S, z);
+  gelOlay('Logo', 'Fatura kesildi → ' + (b.no ? '#' + b.no : 'sipariş bulunamadı'), (f.ad || '') + ' · ' + b.neden);
   logoIzleLog('faturalandı: ' + f.cari + ' ' + f.ad + ' → ' + (b.no ? '#' + b.no : 'sipariş yok') + ' (' + b.neden + ')');
   if (!b.no || !S[b.no]) { bildir({ baslik: "Logo'da fatura kesildi", metin: f.ad + ' (' + f.cari + ')\nProgramda eşleşen sipariş bulunamadı (' + b.neden + '): faturayı elle işaretle.', gid: 'logo-izle' }); return; }
   const s = S[b.no];
@@ -954,6 +985,7 @@ function lpFisKomut(komut, cb) {
 }
 function lpFisSonuc(v) {
   LP.fisBekle = 0; LP.fisVeri = v; LP.fisZ = Date.now();
+  if (gelAcik()) { gelOlay('Logo', v.hata ? 'Fiş okunamadı: ' + v.hata : v.yok ? 'Fiş tablosu ekranda değil' : 'Fiş okundu: ' + (v.satir || []).length + ' satır (' + (v.ms || 0) + ' ms)', (v.satir || []).slice(0, 4).join('\n')); if (Array.isArray(v.yer) && v.yer.length === 4 && !v.yok) gelLogo('fis', [{ ad: 'Fiş satırları', deger: (v.satir || []).length + ' satır', x: v.yer[0], y: v.yer[1], w: v.yer[2], h: v.yer[3], tur: 'tablo' }]); }
   // teşhis: ilk okumalar ve her başarısızlığın ilk birkaçı
   if ((LP.fisLog = (LP.fisLog || 0) + 1) <= 6 || (v.yok && LP.fisLog <= 30)) logoIzleLog('fiş okuma: ' + (v.hata ? 'HATA ' + v.hata : v.yok ? 'tablo bulunamadı' : (v.satir || []).length + ' satır · sütunlar: ' + (v.sutun || []).join(' | ') + ' · ilk: ' + String((v.satir || [])[0] || '').slice(0, 160)) + ' · ' + (v.ms || 0) + ' ms ' + (v.dugum || 0) + ' düğüm (' + (v.kaynak || '') + ')');
   lpGonder();
@@ -1094,6 +1126,9 @@ function desiUyarilari() {
     if (ucret) ucretN++; if (anahtar && desi) (urunDesi[anahtar] ||= []).push({ t: g.takip, desi });
     satir.push({ g, s, parca, desi, ucret, anahtar });
   }
+  // aynı firma, aynı parça sayısı ve yakın desideki gönderilerin olağan ücreti (kendi gönderilerinden öğrenilir; en az 5 örnek)
+  const UC = {}; for (const g of Object.values(K.G || {})) { const a = desiAyir(g.desi), u = ucretSay(g.ucret); if (u > 0 && a.desi > 0) (UC[g.firma + '|' + (a.parca || 1)] ||= []).push({ t: g.takip, d: a.desi, u }); }
+  const olagan = r => { const l = (UC[r.g.firma + '|' + (r.parca || 1)] || []).filter(x => x.t !== r.g.takip && Math.abs(x.d - r.desi) <= Math.max(1, r.desi * 0.12)).map(x => x.u).sort((a, b) => a - b); return l.length >= 5 ? l[Math.floor(l.length / 2)] : 0; };
   const yaz = n => String(Math.round(n * 100) / 100).replace('.', ','), L = [];
   for (const r of satir) {
     if (r.g.desiOk) continue;
@@ -1101,6 +1136,8 @@ function desiUyarilari() {
     if (r.desi >= E.desi) neden.push(yaz(r.desi) + ' desi (sınır ' + yaz(E.desi) + ')');
     if (r.ucret >= E.ucret) neden.push('ücret ' + yaz(r.ucret) + ' TL (sınır ' + yaz(E.ucret) + ')');
     if (med && r.desi >= med * 2 && r.desi - med >= 5) neden.push('aynı sipariş içeriği genelde ' + yaz(med) + ' desi, bu ' + yaz(r.desi));
+    const ol = r.ucret && r.desi && r.g.tarih >= KE.isoGun(Date.now() - 14 * 86400000) ? olagan(r) : 0; // geçmiş aylar listeyi doldurmasın
+     if (ol && r.ucret >= ol * 1.7 && r.ucret - ol >= 60) neden.push('ücret ' + yaz(r.ucret) + ' TL, bu desi genelde ' + yaz(ol) + ' TL (uzak bölge farkı olabilir)');
     if (neden.length) L.push({ no: r.s.no, musteri: r.s.musteri || r.s.alici || '', takip: r.g.takip, firma: r.g.firma, tarih: r.g.tarih, urun: String(r.s.urun || '').slice(0, 140), parca: r.parca, desi: r.desi, ucret: r.ucret, neden });
   }
   return { desiGoruldu: satir.some(r => r.desi > 0), ucretGoruldu: ucretN > 0, bakilan: satir.filter(r => r.desi > 0).length, esik: E, uyarilar: L.sort((a, b) => (b.tarih || '').localeCompare(a.tarih || '') || b.desi - a.desi).slice(0, 60) };
@@ -1114,13 +1151,90 @@ function desiBildir() {
   bildir({ baslik: B.length === 1 ? 'Kargoda yüksek desi: #' + B[0].no : B.length + ' kargoda desi / ücret yüksek', metin: B.slice(0, 3).map(x => '#' + x.no + ' ' + x.neden[0]).join('\n') + '\nSiparişler → Desi / ücret bak', gid: 'siparis' });
 }
 
+/* ---------------- kargo kâr / zarar (2.0) ---------------- */
+// Müşteriden alınan kargo ücreti (sitede KDV dahil → ÷1,2) ile kargo firmasının yazdığı ücret (Aras: Kdv'siz) karşılaştırması
+function kargoMaliyet(gun) {
+  const K = kargoYukle(), sinir = KE.isoGun(Date.now() - (gun || 30) * 86400000), L = []; let eksikSite = 0, eksikKargo = 0;
+  for (const s of Object.values(sipYukle())) {
+    if (!s || !s.kargo || s.iptal) continue; const g = K.G[s.kargo.takip]; if (!g || g.tarih < sinir) continue;
+    const u = ucretSay(g.ucret); if (!u) { eksikKargo++; continue; }
+    if (s.kargoUcret === undefined || s.kargoUcret === '') { eksikSite++; continue; }
+    const alinan = Math.round(ucretSay(s.kargoUcret) / 1.2 * 100) / 100, a = desiAyir(g.desi);
+    L.push({ no: s.no, musteri: s.musteri || s.alici || '', urun: String(s.urun || '').slice(0, 140), firma: g.firma, tarih: g.tarih, parca: a.parca, desi: a.desi, alinan, odenen: u, fark: Math.round((alinan - u) * 100) / 100 });
+  }
+  const t = k => Math.round(L.reduce((x, y) => x + y[k], 0) * 100) / 100;
+  return { gun: gun || 30, n: L.length, alinan: t('alinan'), odenen: t('odenen'), fark: t('fark'), zarar: L.filter(x => x.fark < 0).length, eksikSite, eksikKargo, satir: L.sort((a, b) => a.fark - b.fark).slice(0, 200) };
+}
+/* ---------------- Ziraat virman listesi (2.0) ---------------- */
+// Ref No'su ORDER- ile başlayan siparişler Ziraat Bankası ödemesidir; her biri için sipariş tarihiyle virman girilir. Hiçbiri atlanmasın.
+const ziraatSip = s => /^ORDER-/i.test(String(s && s.ref || ''));
+function virmanListe() {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ayar.virmanBas || '')) { ayar.virmanBas = bugun(); ayarKaydet(); }
+  const L = Object.values(sipYukle()).filter(s => s && s.no && ziraatSip(s) && !ODEME_YOK.test(s.durum || '')).map(s => { const t = KE.siparisTarihi(s.tarih, s.ilk); return { no: s.no, gun: t ? t.gun : KE.isoGun(s.ilk), tarih: s.tarih, musteri: s.musteri || s.hesap || s.alici || '', tutar: s.tutar || '', durum: s.durum || '', iptal: !!s.iptal, ref: s.ref, url: s.url || '', virman: s.virman || null }; })
+    .filter(x => x.gun >= ayar.virmanBas || x.virman).sort((a, b) => b.gun.localeCompare(a.gun) || Number(b.no) - Number(a.no));
+  return { bas: ayar.virmanBas, bekleyen: L.filter(x => !x.virman && !x.iptal && x.gun >= ayar.virmanBas), iptalGirilen: L.filter(x => x.virman && x.iptal), girilen: L.filter(x => x.virman && !x.iptal) };
+}
+/* ---------------- "numara doğru" (2.0) ---------------- */
+// Takip numarası başka ada kayıtlı görünüyor ama kullanıcı doğru diyor: gönderi siparişe bağlanır ve ad eşi öğrenilir (bir dahaki sefere sormaz)
+function takipDogru(s) {
+  const t = s.takipUyari ? s.takipUyari.takip : s.takipGirili, K = kargoYukle(), g = K.G[t]; if (!g) return uyariKapat(s);
+  K.ogren ||= {}; KE.ogrenEkle(K.ogren, KE.ozellik(s, g, false), true, [KE.adAnahtar(s.alici || s.musteri), KE.adAnahtar(g.alici)]); kargoKaydet();
+  s.uyariKapat = t; delete s.takipUyari; s.ogrenildi = t; s.kargo = kargoBilgi(g, { emin: true, onay: Date.now(), ideasoft: true }); sipKaydet(); return true;
+}
+/* ---------------- sıradaki elle giriş (2.0) ---------------- */
+// API'siz çalışma: takip no girilecek siparişler sırayla açılır; uzantı kartı "sıradaki" düğmesini gösterir
+function siraBilgi(no) {
+  const S = sipYukle(), o = kargoOzet(), al = (l, is) => (l || []).map(n => S[n]).filter(s => s && s.url && !(s.havale && s.havale.durum === 'bekliyor')).sort((a, b) => Number(a.no) - Number(b.no)).map(s => ({ no: s.no, url: s.url, is }));
+  const gir = al(o.girilecek, 'takip'), tes = al(o.teslimYap, 'teslim'), hepsi = gir.concat(tes), kalan = hepsi.filter(x => x.no !== String(no || ''));
+  const bu = hepsi.find(y => y.no === String(no)), i = kalan.findIndex(x => Number(x.no) > Number(no || 0) && x.is === (bu ? bu.is : 'takip'));
+  return { gir: gir.length, teslim: tes.length, kalan: kalan.length, sonraki: kalan[i >= 0 ? i : 0] || null };
+}
+/* ---------------- geliştirici modu (2.0) ---------------- */
+// Açıkken: uzantı okuduğu yerleri sayfada çerçeveler, Logo'da okunan alanlar ekranda işaretlenir, bütün okumalar canlı akışa düşer. Hiçbir şeyi değiştirmez.
+const GEL = { l: [], kutu: [], pen: null, z: 0 };
+const gelAcik = () => !!ayar.gelistirici;
+function gelOlay(kaynak, ozet, ayrinti) {
+  if (!gelAcik()) return; const x = { z: Date.now(), kaynak, ozet: String(ozet || '').slice(0, 160), ayrinti: String(ayrinti || '').slice(0, 600) };
+  GEL.l.push(x); if (GEL.l.length > 300) GEL.l.shift();
+  if (pencere && !pencere.isDestroyed()) pencere.webContents.send('gel-olay', x);
+}
+function gelAyarla(b) { ayar.gelistirici = !!b; ayarKaydet(); if (b) gelOlay('program', 'Geliştirici modu açıldı', ''); else { GEL.l = []; GEL.kutu = []; if (GEL.pen && !GEL.pen.isDestroyed()) GEL.pen.destroy(); GEL.pen = null; } tepsiMenu(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('gel-durum', !!b); return !!b; }
+// Logo üstü işaretler: fiziksel piksel kutular [{ad, deger, x, y, w, h, tur}] → tıklamayı geçiren saydam pencere
+function gelLogo(grup, kutular) {
+  if (!gelAcik()) return; const z = Date.now();
+  GEL.kutu = GEL.kutu.filter(k => k.grup !== grup && z - k.z < 9000).concat((kutular || []).filter(k => k && k.w > 0 && k.h > 0).slice(0, 40).map(k => Object.assign({}, k, { grup, z }))); gelCiz();
+}
+function gelCiz() {
+  const z = Date.now(); GEL.kutu = GEL.kutu.filter(k => z - k.z < 9000);
+  if (!gelAcik() || !LP.on || !LP.r || !GEL.kutu.length) { if (GEL.pen && !GEL.pen.isDestroyed() && GEL.pen.isVisible()) GEL.pen.hide(); return; }
+  const dip = r => { try { if (process.platform === 'win32') return screen.screenToDipRect(null, r); } catch (e) {} return r; };
+  if (!GEL.pen || GEL.pen.isDestroyed()) {
+    GEL.pen = new BrowserWindow({ width: 800, height: 600, frame: false, transparent: true, resizable: false, movable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
+    GEL.pen.setIgnoreMouseEvents(true); GEL.pen.setAlwaysOnTop(true, 'screen-saver'); GEL.pen.loadFile(arayuzDosya('gelistirici-logo.html')); GEL.pen.webContents.on('did-finish-load', () => gelCiz());
+  }
+  const a = dip(LP.r); GEL.pen.setBounds({ x: Math.round(a.x), y: Math.round(a.y), width: Math.round(a.width), height: Math.round(a.height) });
+  GEL.pen.webContents.send('gel-kutu', GEL.kutu.map(k => { const d = dip({ x: Math.round(k.x), y: Math.round(k.y), width: Math.round(k.w), height: Math.round(k.h) }); return { ad: k.ad, deger: k.deger, tur: k.tur || '', x: d.x - a.x, y: d.y - a.y, w: d.width, h: d.height }; }));
+  if (!GEL.pen.isVisible()) GEL.pen.showInactive();
+}
+setInterval(() => { if (GEL.pen || GEL.kutu.length) { try { gelCiz(); } catch (e) {} } }, 1000);
+// Sistem durumu: her parçanın son çalışması ve sağlığı
+function sistemDurum() {
+  const K = kargoYukle(), S = Object.values(sipYukle()), z = Date.now(), boy = p => { try { return fs.statSync(p).size; } catch (e) { return 0; } };
+  const es = S.filter(s => s && s.kargo), dg = S.filter(s => s && s.dogrulama), sonB = S.filter(s => s && !s.iptal && s.durum && !/teslim|onay bekliyor/i.test(s.durum) && z - (s.son || 0) > 2 * 86400000);
+  return { z, surum: app.getVersion(), uzanti: { son: uzantiSon, surum: uzantiSurum, paket: uzantiPaketSurum(), port: sunucuDurum.port, hata: sunucuDurum.hata },
+    aras: K.okuma.aras || null, dhl: K.okuma.dhl || null, te: K.okuma.arasTE || null, gonderi: Object.keys(K.G || {}).length,
+    esleme: { eslesen: es.length, emin: es.filter(s => s.kargo.emin || s.kargo.onay).length, olculen: dg.length, dogru: dg.filter(s => s.dogrulama.dogru).length, adEsi: Object.keys((K.ogren && K.ogren.ad) || {}).length },
+    logo: { izleyici: !!logoIzleSurec, on: !!LP.on, fis: LP.fisVeri ? { z: LP.fisZ, satir: (LP.fisVeri.satir || []).length, yok: !!LP.fisVeri.yok, hata: LP.fisVeri.hata || '', ms: LP.fisVeri.ms || 0 } : null, cari: LP.cari ? { z: LP.cari.z } : null },
+    api: apiDurum(), siparis: { n: S.length, bayat: sonB.length, boyut: boy(SIP_YOL()), arsiv: boy(ARSIV_YOL()), arsivEski: (ayar.arsivEski || []).length, gun: SIP_GUN() }, kargoBoyut: boy(KARGO_YOL()) };
+}
+
 /* ---------------- IdeaSoft API (isteğe bağlı) ---------------- */
 // Elle çalışan sistemden bağımsız: anahtar silinse ya da bağlantı kopsa da hiçbir şey bozulmaz. Bilgiler yalnızca bu bilgisayardaki ayar dosyasında.
 // Doğrulanan belge (ideasoft.dev): /panel/auth → code (30 sn) → /oauth/v2/token; access 24 sa, refresh 2 ay ve her yenilemede değişir.
 // Order PUT'ta shippingTrackingCode yazılabilir; shippingCompanyName/ProviderCode salt okunur (firma API ile değiştirilemez).
 function apiAyar() { return ayar.api || (ayar.api = {}); }
 const API_TABAN = m => (TEST && process.env.ENSAR_API_TABAN) || ('https://' + m); // test: sahte IdeaSoft sunucusu
-function apiDurum() { const a = apiAyar(); return { kayitli: !!(a.clientId && a.clientSecret), magaza: a.magaza || '', bagli: !!a.refresh, acik: a.acik !== false, sonHata: a.sonHata || '', sonTarama: a.sonTarama || 0, tokenSon: a.tokenSon || 0, idSon: a.clientId ? String(a.clientId).slice(-6) : '' }; }
+function apiDurum() { const a = apiAyar(); return { mod: a.mod === 'oto' ? 'oto' : 'elle', bugunIstek: a.say && a.say.gun === bugun() ? a.say.n : 0, kayitli: !!(a.clientId && a.clientSecret), magaza: a.magaza || '', bagli: !!a.refresh, acik: a.acik !== false, sonHata: a.sonHata || '', sonTarama: a.sonTarama || 0, tokenSon: a.tokenSon || 0, idSon: a.clientId ? String(a.clientId).slice(-6) : '' }; }
 const apiAcik = () => { const a = apiAyar(); return a.acik !== false && !!a.refresh; };
 function apiYay() { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('api-durum', apiDurum()); }
 const API_MAGAZA = m => String(m || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase();
@@ -1152,6 +1266,7 @@ async function apiKod(o) {
 async function apiIstek(yontem, yol, govde, tekrar) {
   const a = apiAyar(); if (!a.refresh && !a.token) throw new Error('API bağlı değil'); if (a.acik === false) throw new Error('API kapalı (Ayarlar → IdeaSoft API)');
   if (!a.token || Date.now() > (a.tokenSon || 0) - 120000) await apiToken({ grant_type: 'refresh_token', refresh_token: a.refresh });
+  { const g = bugun(); if (!a.say || a.say.gun !== g) a.say = { gun: g, n: 0 }; a.say.n++; gelOlay('API', yontem + ' ' + yol.split('?')[0], 'bugün ' + a.say.n + '. istek'); }
   const r = await net.fetch(`${API_TABAN(a.magaza)}/admin-api${yol}`, { method: yontem, headers: Object.assign({ 'Authorization': 'Bearer ' + a.token, 'Accept': 'application/json' }, govde ? { 'Content-Type': 'application/json' } : {}), body: govde ? JSON.stringify(govde) : undefined });
   if (r.status === 401 && !tekrar && a.refresh) { a.token = ''; return apiIstek(yontem, yol, govde, true); }
   const j = await r.json().catch(() => null);
@@ -1270,7 +1385,7 @@ async function sipUrlIsle(o) {
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
   if (!o.sessiz) lpSonGorulen(no);
   const S = sipYukle(), s = S[no];
-  if (!apiAcik() || (s && s.apiZ && Date.now() - s.apiZ < (o.zorla ? 20000 : 60000))) return s ? Object.assign({}, benzerEkle(s)) : null;
+  if (!apiAcik() || !apiOto() || (s && s.apiZ && Date.now() - s.apiZ < (o.zorla ? 20000 : 60000))) return s ? Object.assign({}, benzerEkle(s)) : null;
   try {
     const is = API_SIP[no] || (API_SIP[no] = apiSiparisGetir(no).finally(() => { delete API_SIP[no]; }));
     const v = await Promise.race([is, new Promise(r => setTimeout(() => r(undefined), 1800))]);
@@ -1364,7 +1479,8 @@ async function apiUygula(liste) {
 }
 // API açıkken: kargo raporu okununca (2 dk sonra) ve mesai içinde saatte bir salt okur tarama
 let apiOtoZ = null;
-function apiOtoTara(gecikme) { if (TEST || !apiAcik()) return; clearTimeout(apiOtoZ); apiOtoZ = setTimeout(() => { apiTara().catch(() => {}); }, gecikme || 120000); }
+const apiOto = () => apiAyar().mod === 'oto'; // 2.0: varsayılan 'elle' — API'ye yalnızca kullanıcı düğmeye basınca gidilir
+function apiOtoTara(gecikme) { if (TEST || !apiAcik() || !apiOto()) return; clearTimeout(apiOtoZ); apiOtoZ = setTimeout(() => { apiTara().catch(() => {}); }, gecikme || 120000); }
 
 // "uyarıyı kaldır": takip uyarısı ve kargo sorunu kullanıcı tarafından kapatılabilir; aynı numara/sorun geri gelmez
 function uyariKapat(s) {
@@ -1472,6 +1588,7 @@ function kargoIsle(o) {
   kargoKaydet();
   const oz = kargoUygula();
   try { desiBildir(); } catch (e) {}
+  gelOlay('kargo', (firma === 'dhl' ? 'DHL' : 'Aras') + ' raporu: ' + n + ' gönderi okundu', (bas || '?') + ' – ' + (bit || '?') + (o.baslik ? ' · sütunlar: ' + o.baslik : ''));
   return Object.assign({ ok: true, okunan: n }, oz);
 }
 
@@ -1483,12 +1600,12 @@ function sunucuKur() {
     if (izinli) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); }
     // Uzantının okuma (GET) isteklerinde tarayıcı Origin göndermez; bunlara izin ver (yanıtı bir web sitesi zaten okuyamaz).
     // Yazma (POST) yalnızca uzantıdan.
-    const okuma = req.method === 'GET' && !origin && /^\/(durum|siparis|siparisler|kargo-ozet)(\?|$)/.test(req.url || ''); // (eski desen 'siparisler?' tek siparişi /siparis?no= kaçırıyordu)
+    const okuma = req.method === 'GET' && !origin && /^\/(durum|siparis|siparisler|kargo-ozet|sira)(\?|$)/.test(req.url || ''); // (eski desen 'siparisler?' tek siparişi /siparis?no= kaçırıyordu)
     if (!izinli && !okuma) return json(403, { ok: false });
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     uzantiSon = Date.now();
     const u = new URL(req.url, 'http://127.0.0.1');
-    if (req.method === 'GET' && u.pathname === '/durum') return json(200, { ok: true, ad: UYGULAMA_ADI, surum: app.getVersion() });
+    if (req.method === 'GET' && u.pathname === '/durum') return json(200, { ok: true, ad: UYGULAMA_ADI, surum: app.getVersion(), gelistirici: gelAcik() });
     if (req.method === 'GET' && u.pathname === '/siparis') { const no = String(u.searchParams.get('no') || '').replace(/\D/g, ''); return json(200, benzerEkle(sipYukle()[no] || null)); }
     if (req.method === 'GET' && u.pathname === '/siparisler') {
       const S = sipYukle(), r = {};
@@ -1496,6 +1613,7 @@ function sunucuKur() {
       return json(200, r);
     }
     if (req.method === 'GET' && u.pathname === '/kargo-ozet') return json(200, kargoOzet());
+    if (req.method === 'GET' && u.pathname === '/sira') return json(200, siraBilgi(String(u.searchParams.get('no') || '').replace(/\D/g, '')));
     if (req.method === 'POST' && u.pathname === '/kargo') {
       let govde = '';
       req.on('data', c => { govde += c; if (govde.length > 2097152) req.destroy(); });
@@ -1740,6 +1858,7 @@ function ipcKur() {
   ipcMain.handle('api-durum', () => apiDurum());
   ipcMain.handle('api-kaydet', (e, o) => { const a = apiAyar(); o = o || {}; if (o.sil) { ayar.api = {}; ayarKaydet(); apiYay(); try { fs.unlinkSync(path.join(klasor(), 'api-kontrol.json')); } catch (x) {} return apiDurum(); }
     if (o.acik !== undefined) a.acik = !!o.acik;
+    if (o.mod !== undefined) a.mod = o.mod === 'oto' ? 'oto' : 'elle';
     const yeniId = o.clientId !== undefined && String(o.clientId).trim() && String(o.clientId).trim() !== a.clientId, yeniSecret = o.clientSecret && String(o.clientSecret).trim() !== a.clientSecret;
     if (yeniId) a.clientId = String(o.clientId).trim().slice(0, 200); if (yeniSecret) a.clientSecret = String(o.clientSecret).trim().slice(0, 200);
     if (yeniId || yeniSecret) { delete a.token; delete a.refresh; delete a.tokenSon; a.sonHata = ''; } // yeni anahtar: yeniden "Bağlan" gerekir
@@ -1787,11 +1906,21 @@ function ipcKur() {
     }
     if (alan === 'durumElle') { const d = String(deger || '').slice(0, 40); if (d) { s.durumlar = s.durumlar || []; s.durumlar.push({ z: Date.now(), d, el: true }); if (s.durumlar.length > 20) s.durumlar.shift(); s.durum = d; delete s.faturaSor; if (!s.fatura) s.fatura = { z: Date.now(), el: true, d: 'elle' }; } sipKaydet(); sipYay(s); return s; }
     if (alan === 'havaleGeldi') { s.havale = Object.assign({}, s.havale || {}, { durum: deger ? 'geldi' : 'bekliyor', z: Date.now() }); sipKaydet(); sipYay(s); return s; }
+    if (alan === 'takipDogru') { takipDogru(s); sipKaydet(); sipYay(s); kargoUygula(); return s; }
+    if (alan === 'virman') { if (deger) s.virman = { z: Date.now() }; else delete s.virman; sipKaydet(); sipYay(s); return s; }
     if (alan === 'uyariKapat') { uyariKapat(s); sipKaydet(); sipYay(s); kargoUygula(); return s; }
     if (alan === 'aramaBitti' && s.arama) { if (deger) s.arama.bitti = Date.now(); else delete s.arama.bitti; sipYay(s); }
     sipKaydet(); return s;
   });
   ipcMain.handle('kargo-ozet', () => kargoOzet());
+  ipcMain.handle('kargo-maliyet', (e, gun) => kargoMaliyet(+gun || 30));
+  ipcMain.handle('virman-liste', () => virmanListe());
+  ipcMain.handle('virman-bas', (e, g) => { if (/^\d{4}-\d{2}-\d{2}$/.test(g || '')) { ayar.virmanBas = g; ayarKaydet(); } return virmanListe(); });
+  ipcMain.handle('gelistirici', (e, b) => b === undefined || b === null ? gelAcik() : gelAyarla(b));
+  ipcMain.handle('gel-liste', () => GEL.l);
+  ipcMain.handle('sistem-durum', () => sistemDurum());
+  ipcMain.handle('sip-gun', (e, n) => { if (n !== undefined && n !== null) { n = Math.round(+n); if (n >= 7 && n <= 365) { ayar.sipGun = n; ayarKaydet(); } } return SIP_GUN(); });
+  ipcMain.handle('arsiv-eski', () => { sipYukle(); return ayar.arsivEski || []; });
   ipcMain.handle('siparis-ac', (e, url) => { disAc(url); return true; });
   ipcMain.handle('uzanti-klasor', () => { uzantiYaz(); const k = UZANTI_KLASOR(); shell.openPath(k); return k; });
   ipcMain.handle('uzanti-durum', () => ({ son: uzantiSon, klasor: UZANTI_KLASOR(), surum: uzantiSurum, paketSurum: uzantiPaketSurum(), port: sunucuDurum.port, hata: sunucuDurum.hata, yedektenAcildi: sipYedektenAcildi }));
@@ -1821,7 +1950,7 @@ app.whenReady().then(() => {
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); });

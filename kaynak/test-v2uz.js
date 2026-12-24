@@ -1,0 +1,5 @@
+// 2.0 uzantı testi için program tarafı: geliştirici açık, sıradaki sipariş için eşleşmiş kayıtlar (sahte)
+module.exports = (win, app) => { win.webContents.once('did-finish-load', async () => { const T = global.ensarTest, n = Date.now(), S = T.sipYukle(); for (const k in S) delete S[k]; T.ayar.gelistirici = true; T.ayar.api = {};
+  const g = new Date(n).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  for (const no of ['1901', '1950']) S[no] = { no, ilk: n, son: n, cikti: [{ z: n, b: 'kargo' }], durumlar: [], musteri: 'Deneme', durum: 'Hazırlanıyor', tarih: g + ' 09:00', url: 'https://127.0.0.1:8443/panel/orders/edit/' + no, fatura: { z: n, el: true }, kargo: { takip: '60900' + no, firma: 'aras', emin: true, tarih: new Date(n).toISOString().slice(0, 10), alici: 'DENEME' } };
+  const t = +process.env.SURE || 45000; setTimeout(() => { console.log('SONUC ' + JSON.stringify({ gel: T.GEL.l.slice(-12).map(x => x.ozet), kayit: Object.keys(T.sipYukle()).length })); app.cikiliyor = true; app.exit(0); }, t); }); };

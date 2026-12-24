@@ -178,6 +178,7 @@
     if (!P) return kutuKaldir();
     const o = oku(P);
     if (!o.n11In) return kutuKaldir();
+    (globalThis.__ensarOkunan ||= {}).n11so = { ad: 'N11 satışa açma penceresi', ver: () => o.n11In.isConnected ? [['GTIN', o.gtin, null, 'kimlik'], ['Ürün adı', o.baslik], ['Komisyon', o.kom >= 0 ? '%' + String(o.kom).replace('.', ',') : ''], ['Stok kodu', o.stokIn && o.stokIn.value, o.stokIn, 'kimlik'], ['Piyasa fiyatı', o.piyIn && o.piyIn.value, o.piyIn, 'tamam'], ['n11 fiyatı', o.n11In.value, o.n11In, 'tamam'], ['Stok adedi', o.adetIn && o.adetIn.value, o.adetIn, 'tamam'], ['Hazırlık süresi', o.hazIn && o.hazIn.value, o.hazIn, 'tamam'], ['KDV', o.kdvEl ? 'alan bulundu' : '', o.kdvEl, 'tamam']].map(([ad, deger, el, tur]) => ({ ad, deger: deger || (el ? '(boş)' : ''), el, tur })) : [] };
     const anahtar = [o.gtin, o.gtin ? '' : o.stok, o.kom, o.baslik].join('|');
     if (kutu && anahtar !== son && Date.now() - sonDoldur < 8000 && o.gtin && son.startsWith(o.gtin + '|')) return; // kendi doldurduğumuz alanlar yüzünden yeniden çizme
     if (anahtar === son && kutu) return;
