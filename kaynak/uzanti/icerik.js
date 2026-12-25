@@ -6,7 +6,7 @@
   // hız ölçümü (teşhis): sayfa açılışından karta kadar nerede zaman geçiyor
   let ZM = { t0: 0, betik: performance.now(), url: location.href, bekle: '' };
   // uzantı güncellenince eski betiğin bıraktığı kutu/etiketler: temizle (yenisi çizecek)
-  document.querySelectorAll('#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir,#ensar-asistan-kart,#ensar-asistan-stil2').forEach(e => e.remove());
+  document.querySelectorAll('#ensar-kargo-sira,#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir,#ensar-asistan-kart,#ensar-asistan-stil2').forEach(e => e.remove());
   const canli = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
   // yazdırırken (kargo çıktısı, fatura vb.) eklentinin hiçbir şeyi kâğıda çıkmasın
   try { const st = document.createElement('style'); st.id = 'ensar-asistan-yazdir'; st.textContent = '@media print{#ensar-asistan-rozet,#ensar-asistan-kargo,.ensar-etiket,.ensar-doldur{display:none!important;visibility:hidden!important}}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
@@ -778,6 +778,8 @@
     const G = [['ciktisiz', o.nX, 'faturalı, çıktısız', 'k'], ['uyari', (listeGrup.uyari || []).length, 'uyarı', 'k'], ['havale', (listeGrup.havale || []).length, 'havale bekleniyor', 'mv'], ['kargo', o.nK, 'kargoya verilmedi', 't'], ['fatura', o.nB, 'fatura bekliyor', 't'], ['teslim', (listeGrup.teslim || []).length, 'Teslim Edildi yapılacak', 'mv'], ['yaz', o.nY, 'yazdırılmadı', 'mv']].filter(x => x[1]);
     m.innerHTML = `<b>Bu sayfada</b>${G.length ? `<span class="git-l">${G.map(([g, n, ad, c]) => `<button class="git ${c}" data-g="${g}" title="Tıkla: bu siparişlere sırayla git">${n} ${ad}${GIT_SIRA[g] != null && (listeGrup[g] || []).length ? ` <em>${GIT_SIRA[g] + 1}/${(listeGrup[g] || []).length}</em>` : ''}</button>`).join('')}</span>` : '<small>Bu sayfada yapılacak iş yok</small>'}<small>${o.nC} çıktı alındı${o.son ? ' · kaldığın yer #' + o.son.no + ' (çıktı ' + gunSaat(o.son.z) + ')' : ''}</small>`;
     m.querySelectorAll('.git').forEach(b => b.onclick = e => { e.stopPropagation(); grubaGit(b.dataset.g); });
+    const ks = DOLDUR_ACIK ? ksAdaylar().uygun.length : 0;
+    if (ks) { const d = document.createElement('span'); d.className = 'git-l'; d.innerHTML = `<button class="git t ks" title="Firma ve takip numarasını sırayla yazar, Onayla'ya sen basarsın">📦 ${ks} kargoyu sırayla gir</button>`; d.firstChild.onclick = e => { e.stopPropagation(); ksAc(); }; m.appendChild(d); }
   }
 
 
@@ -978,10 +980,117 @@
     };
   }
 
+  // ---------- kargoları sırayla gir (2.9, API'siz) ----------
+  // Sipariş listesinde: durum menüsünden "Kargoya Verildi" seçilir, açılan pencereye firma + numara yazılır (yukarıdaki Doldur'un aynısı).
+  // ONAYLA'YA HER ZAMAN KULLANICI BASAR (kullanıcı isteği 25.12); o basınca sıradaki siparişe geçilir. Escape gönderilmez, Vazgeç'e basılmaz.
+  const KS = { calis: false, l: [], i: -1, onay: 0, dur: false, el: null, not: '', acik: false };
+  const ksSatir = no => { const a = document.querySelector(`a[href$="/orders/edit/${no}"]`), y = a && a.closest('datatable-body-row'); if (y) return y; const x = listeSon.find(z => z.o.no === no && z.tr.isConnected); return x ? x.tr : null; };
+  const ksSecici = tr => tr && (tr.querySelector('ng-select.order-status-select') || (tr.querySelectorAll('ng-select').length === 1 ? tr.querySelector('ng-select') : null));
+  const ksDurum = tr => { const n = ksSecici(tr); return n ? temiz((n.querySelector('.ng-value') || n).textContent) : ''; };
+  const ksAcikMi = d => /^(onaylandı|hazırlanıyor)$/i.test(temiz(d));
+  // sipariş sırayla girilebilir mi: '' = evet, yoksa nedeni
+  function ksEngel(k) {
+    const g = k && k.kargo; if (!g || !g.takip) return 'gönderi yok';
+    if (k.iptal || k.etiket === 'iptal') return 'iptal';
+    if (k.havale && k.havale.durum === 'bekliyor') return 'havale bekleniyor';
+    if (!(g.emin || g.onay)) return 'eşleşme emin değil';
+    if (!FIRMA_AD[g.firma]) return 'kargo firması bilinmiyor';
+    if (k.firmaSecili && k.firmaSecili !== g.firma) return 'müşteri başka kargo seçmiş';
+    if (k.takipGirili && String(k.takipGirili).replace(/\s/g, '') !== g.takip) return "IdeaSoft'ta başka numara var";
+    return '';
+  }
+  function ksAdaylar() {
+    const uygun = [], elle = [];
+    for (const y of listeSon) { const k = listeKayit[y.o.no]; if (!k || !k.kargo || !y.tr.isConnected) continue; const d = ksDurum(ksSatir(y.o.no)) || y.o.durum; if (!ksAcikMi(d)) continue;
+      const n = ksEngel(k), x = { no: y.o.no, ad: k.alici || k.musteri || y.o.musteri || '', kargodaki: k.kargo.alici || '', takip: k.kargo.takip, firma: k.kargo.firma, tarih: k.kargo.tarih, sec: true, son: '', neden: n }; (n ? elle : uygun).push(x); }
+    const s = (a, b) => Number(a.no) - Number(b.no); return { uygun: uygun.sort(s), elle: elle.sort(s) };
+  }
+  const ksKac = t => String(t == null ? '' : t).replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
+  function ksKapat() { KS.dur = true; KS.calis = false; KS.acik = false; if (KS.el) KS.el.remove(); KS.el = null; }
+  function ksCiz() {
+    if (!KS.acik) return;
+    if (!KS.el || !KS.el.isConnected) { KS.el = document.createElement('div'); KS.el.id = 'ensar-kargo-sira'; KS.el.attachShadow({ mode: 'open' }); document.documentElement.appendChild(KS.el); }
+    const sec = KS.l.filter(x => x.sec), bit = KS.l.filter(x => x.son === 'ok').length, IS = { ok: ['✓', 'y'], elle: ['✋', 't'], atla: ['–', 'g'], hata: ['✗', 'k'], simdi: ['▶', 's'] };
+    const kut = KS.el.shadowRoot, kay = kut.querySelector('.l') ? kut.querySelector('.l').scrollTop : 0;
+    kut.innerHTML = `<style>:host{all:initial}.p{position:fixed;right:18px;top:18px;width:400px;max-height:calc(100vh - 36px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.35);z-index:2147483645;font:14px/1.4 "Segoe UI",system-ui,sans-serif;color:#1c1c1c;overflow:hidden}
+      .b{background:#1c1c1c;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:8px}.b b{flex:1;font-size:15px}.b button{background:none;border:0;color:#bbb;font-size:20px;cursor:pointer}
+      .n{padding:10px 16px;font-weight:600;border-bottom:1px solid #eee}.n.s{background:#FFF6D9}.n.k{background:#FDE7E4;color:#8f1d14}.n.y{background:#E6F5EA;color:#1b6632}.n small{display:block;font-weight:400;color:#555}
+      .l{overflow:auto;padding:4px 8px}.r{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:10px}.r+.r{border-top:1px solid #f1f1f1}.r.simdi{background:#FFF6D9}.r small{display:block;color:#666;font-size:12px}.r i{font-style:normal;font-weight:700;text-align:center}.y{color:#1b8a3e}.t{color:#a86300}.k{color:#c0271a}.g{color:#888}.s{color:#a86300}
+      .f{font:700 11px "Segoe UI",sans-serif;padding:2px 7px;border-radius:6px;background:#eee}.f.dhl{background:#FFCC00;color:#C8102E}.f.aras{background:#E3ECFB;color:#143F8C}
+      h4{margin:8px 8px 2px;font-size:12.5px;color:#777;font-weight:600}.a{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #eee}.a button{font:700 14px "Segoe UI",sans-serif;border-radius:999px;padding:9px 16px;cursor:pointer;border:2px solid #ddd;background:#fff;color:#444}.a .m{background:#FFC20E;border-color:#FFC20E;color:#1c1c1c;flex:1}.a button:disabled{opacity:.5;cursor:default}</style>
+      <div class="p"><div class="b"><b>📦 Kargoları sırayla gir${KS.calis ? ` · ${bit}/${sec.length}` : ''}</b><button class="x" title="Kapat">×</button></div>
+      <div class="n ${KS.renk || ''}">${KS.not || (KS.l.length ? `${sec.length} sipariş girilecek<small>Firma ve numarayı ben yazarım, Onayla'ya sen basarsın. Bastıkça sıradaki açılır.</small>` : 'Bu sayfada girilecek kargo yok<small>Aras / DHL raporunu açıp programın okumasını bekle, sonra yeniden dene.</small>')}</div>
+      <div class="l">${KS.l.map((x, i) => `<label class="r ${x.son}">${KS.calis || KS.bitti ? `<i class="${(IS[x.son] || ['·', 'g'])[1]}">${x.sec ? (IS[x.son] || ['·'])[0] : ''}</i>` : `<input type="checkbox" data-i="${i}" ${x.sec ? 'checked' : ''}>`}<span><b>#${ksKac(x.no)}</b> ${ksKac(x.ad)}<small>${ksKac(x.takip)}${x.kargodaki && norm(x.kargodaki) !== norm(x.ad) ? ' · kargoda: ' + ksKac(x.kargodaki) : ''}${x.neden ? ' · ' + ksKac(x.neden) : ''}</small></span><span class="f ${ksKac(x.firma)}">${x.firma === 'dhl' ? 'DHL' : 'Aras'}</span></label>`).join('')}
+      ${(KS.elle || []).length ? `<h4>Elle bakılacak, buna girmiyorum</h4>${KS.elle.map(x => `<div class="r"><i class="t">✋</i><span><b>#${ksKac(x.no)}</b> ${ksKac(x.ad)}<small>${ksKac(x.neden)}</small></span><span class="f ${ksKac(x.firma)}">${x.firma === 'dhl' ? 'DHL' : 'Aras'}</span></div>`).join('')}` : ''}</div>
+      <div class="a">${KS.bekle ? '<button class="m dv">Devam et</button><button class="dr">Bitir</button>' : KS.calis ? '<button class="dr">Durdur</button>' : KS.bitti || !KS.l.length ? '<button class="m x">Kapat</button>' : `<button class="m bs" ${sec.length ? '' : 'disabled'}>Başlat (${sec.length})</button>`}</div></div>`;
+    kut.querySelector('.l').scrollTop = kay;
+    kut.querySelectorAll('.x').forEach(b => { b.onclick = ksKapat; });
+    kut.querySelectorAll('[data-i]').forEach(c => { c.onchange = () => { KS.l[+c.dataset.i].sec = c.checked; ksCiz(); }; });
+    const q = c => kut.querySelector(c); if (q('.bs')) q('.bs').onclick = () => { ksBaslat(); }; if (q('.dr')) q('.dr').onclick = () => { KS.dur = true; if (KS.bekle) KS.bekle(false); ksNot('Durduruluyor…', ''); }; if (q('.dv')) q('.dv').onclick = () => { if (KS.bekle) KS.bekle(true); };
+    const sm = q('.r.simdi'); if (sm) sm.scrollIntoView({ block: 'nearest' });
+  }
+  function ksNot(t, renk) { KS.not = t; KS.renk = renk || ''; ksCiz(); }
+  function ksAc() { if (KS.calis) return; const a = ksAdaylar(); Object.assign(KS, { l: a.uygun, elle: a.elle, acik: true, bitti: false, not: '', renk: '', bekle: null }); ksCiz(); }
+  // Onayla'ya kullanıcı gerçekten bastı mı (betik tıklaması sayılmaz)
+  window.addEventListener('click', e => { if (!KS.calis || !e.isTrusted) return; const b = e.target && e.target.closest && e.target.closest('button'); if (b && /^onayla$/i.test(temiz(b.textContent)) && b.closest('.modal-content,.modal-dialog,.modal-container,[role=dialog]')) KS.onay = Date.now(); }, true);
+  const ksBekle = async (f, ms, ara = 120) => { const son = Date.now() + ms; for (;;) { if (KS.dur || !canli()) return null; const v = f(); if (v) return v; if (Date.now() > son) return null; await bekle(ara); } };
+  const ksPencere = () => alanBul('kargo takip numarasi');
+  async function ksBir(x) {
+    const son = (d, n) => { x.son = d; x.neden = n || ''; return d; };
+    if (ksPencere()) return son('hata', 'açık bir kargo penceresi var, önce onu kapat');
+    // son hâli programdan yeniden sor: araya iptal / değişiklik girmiş olabilir
+    const c = await yolla('/siparis?no=' + x.no), k = c && c.ok && c.veri && c.veri.no === x.no ? c.veri : null; if (!k) return son('hata', 'programa ulaşılamadı');
+    listeKayit[x.no] = k; const eng = ksEngel(k); if (eng) return son('atla', eng);
+    if (k.kargo.takip !== x.takip || k.kargo.firma !== x.firma) return son('atla', 'gönderi eşleşmesi değişti, yeniden bak');
+    let tr = ksSatir(x.no); if (!tr) return son('atla', 'sipariş bu sayfada görünmüyor');
+    if (!ksAcikMi(ksDurum(tr))) return son('atla', 'durumu "' + (ksDurum(tr) || 'okunamadı') + '"');
+    tr.scrollIntoView({ block: 'center' }); await bekle(250);
+    const ns = ksSecici(tr), kont = ns && ns.querySelector('.ng-select-container'); if (!kont) return son('hata', 'durum menüsü bulunamadı');
+    if (document.querySelector('.ng-dropdown-panel')) return son('hata', 'açık bir menü var, kapatıp yeniden dene');
+    sonSatir = { no: x.no, z: Date.now() };
+    kont.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
+    const pan = await ksBekle(() => ns.querySelector('.ng-dropdown-panel') || document.querySelector('.ng-dropdown-panel'), 3000); if (!pan) return son('hata', 'durum menüsü açılmadı');
+    const sc = await ksBekle(() => [...pan.querySelectorAll('.ng-option')].find(o => norm(o.textContent) === 'kargoya verildi'), 1500); if (!sc) return son('hata', '"Kargoya Verildi" seçeneği bulunamadı');
+    sonSatir = { no: x.no, z: Date.now() }; KS.onay = 0;
+    sc.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window })); sc.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    if (!await ksBekle(ksPencere, 7000)) return son('hata', 'kargo penceresi açılmadı, siparişin durumuna bak');
+    sonSatir = { no: x.no, z: Date.now() };
+    // pencerenin içindeki kutu (doldurucu): aynı sipariş için Doldur'a basılır, sonucu o kutudan okunur
+    const ku = () => { try { doldurucu(); } catch (e) {} const e = document.querySelector('.ensar-doldur'); return e && e.dataset.no === x.no ? e : null; };
+    const b = await ksBekle(() => { const e = ku(); return e && (e.dataset.r === 'yesil' ? e : e.querySelector('.ensar-dbtn')); }, 4000);
+    // Doldur'un işi bitince kutuya 'dolu' yazılır; ondan önceki yeşil, doldurma sürerken görünen ara hâldir
+    const dl = b && b.matches('.ensar-dbtn') ? (b.click(), await ksBekle(() => { const e = document.querySelector('.ensar-doldur'); return e && e.dataset.dolu ? e : null; }, 8000)) : b;
+    const tk = ksPencere(), tam = !!(dl && dl.dataset.r === 'yesil' && tk && tk.inp.value.replace(/\s/g, '') === x.takip && norm(firmaDeger(alanBul('kargo firmasi'))) === norm(FIRMA_AD[x.firma]));
+    if (KS.dur) return son('elle', 'durduruldu, pencere açık kaldı');
+    if (tam) ksNot(`#${ksKac(x.no)} ${ksKac(x.ad)} hazır: Onayla'ya bas<small>${FIRMA_AD[x.firma]} · ${ksKac(x.takip)}</small>`, 's');
+    else ksNot(`#${ksKac(x.no)} tam doldurulamadı, elle düzelt<small>Olması gereken: ${FIRMA_AD[x.firma]} · ${ksKac(x.takip)}. Düzeltip Onayla'ya ya da Vazgeç'e bas.</small>`, 'k');
+    while (ksPencere()) { if (KS.dur || !canli()) return son('elle', 'durduruldu, pencere açık kaldı'); await bekle(150); }
+    if (!KS.onay) return son('atla', 'Onayla\'ya basılmadı');
+    // kaydedildi mi: satırın durumu Kargoya Verildi olmalı
+    const ok = await ksBekle(() => { const t = ksSatir(x.no); return t && norm(ksDurum(t)) === 'kargoya verildi'; }, 8000);
+    return ok ? son('ok') : son('hata', KS.dur ? 'durduruldu, durumunu kontrol et' : 'Onayla\'ya basıldı ama durumu Kargoya Verildi görünmüyor, kontrol et');
+  }
+  async function ksBaslat() {
+    if (KS.calis) return; Object.assign(KS, { calis: true, dur: false, bitti: false });
+    for (const x of KS.l.filter(y => y.sec)) {
+      if (KS.dur) break; x.son = 'simdi'; x.neden = ''; ksNot(`#${ksKac(x.no)} açılıyor…`, '');
+      let d; try { d = await ksBir(x); } catch (e) { x.son = d = 'hata'; x.neden = String(e && e.message || e).slice(0, 80); }
+      if (KS.dur) break;
+      if (d === 'hata' || (d === 'atla' && /basılmadı/.test(x.neden))) { // bir terslik varsa kendiliğinden sürme
+        const dv = new Promise(r => { KS.bekle = r; }); ksNot(`#${ksKac(x.no)}: ${ksKac(x.neden)}<small>Diğerleriyle devam edeyim mi?</small>`, d === 'hata' ? 'k' : 's');
+        const y = await dv; KS.bekle = null; if (!y) break;
+      } else await bekle(500);
+    }
+    KS.bekle = null; KS.calis = false; if (!KS.acik) return; KS.bitti = true;
+    const n = t => KS.l.filter(x => x.sec && x.son === t).length, tp = KS.l.filter(x => x.sec).length;
+    ksNot(`${n('ok')} sipariş Kargoya Verildi yapıldı${tp - n('ok') ? `<small>${tp - n('ok')} sipariş girilmedi, nedeni yanında yazıyor.</small>` : ''}`, n('ok') === tp ? 'y' : 's');
+    try { listeZaman = 0; listeAnahtar = ''; degisti = true; hemen(); } catch (e) {}
+  }
+
   // ---------- izleme ----------
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
-  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-asistan-stil2' || n.id === 'ensar-gelistirici');
+  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-kargo-sira' || n.id === 'ensar-asistan-stil2' || n.id === 'ensar-gelistirici');
   // sipariş sayfası adresi (/panel/orders/edit/123): içerik gelmeden de sipariş no bilinir
   const urlNo = () => (/\/orders\/(?:edit|detail|show)\/(\d{3,12})/.exec(location.pathname) || [])[1] || '';
   // bu adreste henüz sipariş okunamadıysa: sayfa gizli/yükleniyor olabilir (görünür olması yalnızca class/style değişimiyle olur)

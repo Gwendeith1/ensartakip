@@ -1,25 +1,21 @@
 {
-  "surum": "2.8.0",
+  "surum": "2.9.0",
   "programSurum": "2.4.1",
   "tarih": "2026-12-25",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Ziraat tahsilatı: Logo'da R › Tahsilat formunu açınca panel tarihi, tutarı, bankayı, taksidi ve açıklamayı siparişle karşılaştırıyor; yanlış olanı kaydetmeden önce kırmızı gösteriyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Panel sıradaki alanı söylüyor, değeri tek tıkla kopyalanıyor. Kaydettikten sonra 'Girildi'ye basınca sipariş virman listesinden düşüyor."
+      "metin": "Kargoları sırayla gir: IdeaSoft sipariş listesindeki yeni düğme durumu Kargoya Verildi yapıp firmayı ve takip numarasını yazıyor. Onayla'ya sen basıyorsun, bastıkça sıradaki açılıyor."
     },
     {
       "tip": "iyilesti",
-      "metin": "Ziraat siparişinde tahsilat, değerler kopyalanınca değil 'Girildi' denince tamam sayılıyor. Bu özellik için güncellemeden sonra programı bir kez kapatıp aç."
+      "metin": "Eşleşmesi emin olmayan, müşterinin seçtiği kargoyla tutmayan ya da havale bekleyen siparişlere dokunmuyor, nedenini yazıp sana bırakıyor. Eski elle giriş aynen duruyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.8.0.ensar",
-    "sha256": "52b07ba521134c43adf383e809108cb4175df464322359a290be0ab741a7c4e8",
-    "boyut": 1446147
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.9.0.ensar",
+    "sha256": "a500102f3df019e21f8ac040aa3ebbf711fe406e114cc07dc8047b862e57028b",
+    "boyut": 1460153
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",

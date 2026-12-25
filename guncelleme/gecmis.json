@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.9.0",
+    "tarih": "2026-12-25",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Kargoları sırayla gir: IdeaSoft sipariş listesindeki yeni düğme durumu Kargoya Verildi yapıp firmayı ve takip numarasını yazıyor. Onayla'ya sen basıyorsun, bastıkça sıradaki açılıyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Eşleşmesi emin olmayan, müşterinin seçtiği kargoyla tutmayan ya da havale bekleyen siparişlere dokunmuyor, nedenini yazıp sana bırakıyor. Eski elle giriş aynen duruyor."
+      }
+    ]
+  },
+  {
     "surum": "2.8.0",
     "tarih": "2026-12-25",
     "notlar": [
