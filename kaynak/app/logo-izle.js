@@ -133,7 +133,7 @@ function panelOzet(s) {
     havale: !!(s.havale && s.havale.durum === 'bekliyor'), faturaFark: /adres/.test(s.faturaFark || '') ? 'adres' : '', faturali: !!s.fatura, logoKopya: s.logoKopya || 0,
     fatura: (s.ek && s.ek.fatura) || null, sevk: (s.ek && s.ek.sevk) || null, faturaAdres: s.faturaAdres || '', teslimAdres: s.teslimAdres || '',
     vergiNo: s.vergiNo || '', vergiTc: s.vergiTcCozuldu ? '' : (s.vergiTc || ''), vergiCozuldu: !!s.vergiTcCozuldu,
-    tarihGun: tarihGun(s.tarih) || (s.ilk ? tarihGun(new Date(s.ilk).toISOString().slice(0, 10)) : ''), tarihTahmin: !tarihGun(s.tarih), saat: (/(\d{1,2}):(\d{2})/.exec(String(s.tarih || '')) || []).slice(1, 3).map(x => x.padStart(2, '0')).join(':'), belgeNo: '1-' + s.no, kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
+    tarihGun: tarihGun(s.tarih) || (s.ilk ? tarihGun(new Date(s.ilk).toISOString().slice(0, 10)) : ''), tarihTahmin: !tarihGun(s.tarih), saat: (/(\d{1,2}):(\d{2})/.exec(String(s.tarih || '')) || []).slice(1, 3).map(x => x.padStart(2, '0')).join(':'), belgeNo: '1-' + s.no, virman: s.virman || null, tahsilat: tahsilatKontrol(s), kdvTutar: tlSayi(s.kdvTutar), odeme: s.odeme || '', telefon: s.telefon || '', il: s.il || '',
     kalemler: (s.kalemler || []).map(k => ({ ad: k.ad, adet: k.adet, stok: k.stok, tutar: tlSayi(k.tutar) })) };
 }
 // sipariş tarihi → "17.12.2026". Biçimler: "17/12/2026 14:35:27" (sayfa), "2026-12-17T14:35" (API), "17 Ara 14:35" (liste, yılsız)
@@ -408,15 +408,76 @@ function sekmeSec(v) {
   const L = (v.sekmeler || []).filter(t => /^\s*(S[İI]PAR[İI][SŞ]|FATURA|[İI]RSAL[İI]YE)\s*-/i.test(String(t)));
   return L.length ? L[L.length - 1] : (v.sekme || '');
 }
+// ---- Ziraat tahsilatı (virman): faturadaki R → Tahsilat → Cari Tahsilat Formu → Kredi Kartı Tahsilatı ----
+// Kural (kullanıcı, 25.12): Tarih = paranın geldiği gün (sipariş günü; Logo bugünü yazar), tutar = sipariş toplamı, banka Ziraat POS-ENSARSHOP, taksit TEK, açıklama ENSARSHOP.
+const TH = { form: null, kart: null, no: '', iyi: null, z: 0, okuyor: 0, sonOku: 0, ms: 0, imza: '', dugme: '', baslik: '', log: 0 };
+const TH_BANKA = 'ZİRAAT BANKASI POS HESABI-ENSARSHOP', TH_ACIK = 'ENSARSHOP';
+function tahsilatAlan(v) {
+  const kutu = (o, re) => { const k = o && o.K.find(x => x.etN && re.test(x.etN)); return k ? k.dg : null; };
+  const f = v && v.form && v.form.ogeler ? formKutulari(v.form.ogeler) : null, c = v && v.kart && v.kart.ogeler ? formKutulari(v.kart.ogeler) : null;
+  let form = null, kart = null;
+  if (f) { const kod = f.ET.find(e => /^[A-Z]{1,5}\.?\d{3,}$/i.test(e.ad)), ad = kod && f.ET.filter(e => e !== kod && Math.abs(e.x - kod.x) < 12 && e.y > kod.y && e.y - kod.y < 60).sort((a, b) => a.y - b.y)[0]; form = { tarih: kutu(f, /^TARIH$/), kod: kod ? kod.ad.toUpperCase() : '', ad: ad ? ad.ad : '' }; }
+  if (c) kart = { kod: String(kutu(c, /^CARI KODU$/) || '').toUpperCase(), tutar: kutu(c, /TUTARI$/), banka: kutu(c, /^BANKA ADI$/), taksit: kutu(c, /^TAKSIT SAYISI$/), aciklama: kutu(c, /^ACIKLAMA$/) };
+  return { form, kart };
+}
+// açık form hangi siparişin: EST<no>, değilse virmanı girilmemiş Ziraat siparişleri içinde tek ad eşleşmesi
+function tahsilatNo(a, S, z) {
+  const kod = (a.form && a.form.kod) || (a.kart && a.kart.kod) || '', m = /^EST(\d{3,12})$/.exec(kod); if (m) return m[1];
+  const ad = a.form && a.form.ad; if (!ad) return '';
+  const L = Object.values(S).filter(s => s && s.no && !s.iptal && !s.virman && /^ORDER-/i.test(s.ref || '') && (s.ilk || 0) > z - 15 * 86400000 && siparisAdlari(s).some(x => adAyni(x, ad)));
+  return L.length === 1 ? L[0].no : '';
+}
+function tahsilatSatir(s, form, kart) {
+  const L = [], ek = (k, ad, logo, site, ok, kop) => L.push({ k, ad, logo: logo == null ? null : logo, site, ok, kop: kop || '' }), gun = tarihGun(s.tarih), top = tlSayi(s.tutar);
+  if (form) { const g = form.tarih == null ? null : tarihGun(form.tarih); ek('tarih', 'Tarih', form.tarih, gun, g == null || !gun ? null : !form.tarih ? null : g === gun, gun); }
+  if (kart) {
+    const t = kart.tutar ? sayi(kart.tutar) : null, tk = +((/(\d+)\s*taksit/i.exec(s.odeme || '') || [])[1] || 1), n = norm(kart.banka || ''), tn = norm(kart.taksit || '');
+    ek('tutar', 'Tutar', kart.tutar, top == null ? '' : tl(top), !t || top == null ? null : Math.abs(yuv(t - top)) < 0.01, top == null ? '' : Number.isInteger(top) ? String(top) : tl(top).replace(/\./g, ''));
+    ek('banka', 'Banka', kart.banka, TH_BANKA, !n ? null : /ZIRAAT/.test(n) && /ENSARSHOP/.test(n));
+    ek('taksit', 'Taksit', kart.taksit, tk > 1 ? String(tk) : 'TEK', !tn ? null : tk > 1 ? tn.includes(String(tk)) : /^TEK\b/.test(tn) || tn === '1');
+    ek('aciklama', 'Açıklama', kart.aciklama, TH_ACIK, !norm(kart.aciklama || '') ? null : norm(kart.aciklama) === TH_ACIK, TH_ACIK);
+  }
+  return L;
+}
+function tahsilatKontrol(s) {
+  if (!s || !/^ORDER-/i.test(s.ref || '')) return null;
+  const z = Date.now(), taze = z - TH.z < 15000 && (TH.form || TH.kart), iyi = !!(TH.iyi && TH.iyi.no === String(s.no) && z - TH.iyi.z < 60 * 60000);
+  if (taze && TH.no && TH.no !== String(s.no)) return { acik: '', baska: TH.no, satir: [], iyi };
+  if (!taze || !TH.no) return { acik: '', satir: [], iyi };
+  return { acik: TH.kart ? 'kart' : 'form', satir: tahsilatSatir(s, TH.form, TH.kart), iyi };
+}
+function kancaTahsilat(api, bas, z, cariAcik) {
+  const fA = bas.some(t => /^Cari Tahsilat/i.test(t)), kA = bas.some(t => /^Kredi Kart[ıi] Tahsilat/i.test(t));
+  const yay = () => { if (!cariAcik && api.cariBildir) api.cariBildir(null); }; // paneli tazeler
+  if (fA || kA || TH.form) { const b = bas.filter(t => !/Logo Asistan/i.test(t)).join(' | '); if (b !== TH.baslik) { TH.baslik = b; if (TH.log++ < 60) api.log('tahsilat pencereleri: ' + (b || '(kapandı)')); } }
+  if (!fA && !kA) { if (TH.form || TH.kart) { TH.form = TH.kart = null; TH.imza = ''; yay(); } return; }
+  if (TH.okuyor && z - TH.okuyor < 5000) return;
+  if (z - TH.sonOku < Math.max(650, TH.ms * 10)) return;
+  TH.okuyor = TH.sonOku = z;
+  if (!KC.s) { api.oku('oku', v => { TH.okuyor = 0; if (v && v.s) KC.s = v.s; }); return; } // eski okuyucu 'tahsilat' bilmez, yanıt sırası kayar: önce sürümünü öğren
+  if (KC.s < 7) { TH.okuyor = 0; if (!TH.eski) { TH.eski = 1; api.log('tahsilat okunamıyor: okuyucu eski (' + KC.s + '), program yeniden açılınca'); } return; }
+  api.oku('tahsilat', v => {
+    TH.okuyor = 0; if (!v || v.hata) { if (TH.log++ < 60) api.log('tahsilat okuma: ' + ((v && v.hata) || 'yanıt yok')); return; }
+    TH.ms = ((v.form && v.form.ms) || 0) + ((v.kart && v.kart.ms) || 0);
+    const a = tahsilatAlan(v), S = api.siparisler(); TH.form = a.form; TH.kart = a.kart; TH.z = Date.now(); if (a.form || a.kart) TH.no = tahsilatNo(a, S, z);
+    const s = S[TH.no];
+    if (s && a.kart) TH.iyi = a.form && tahsilatSatir(s, a.form, a.kart).every(x => x.ok) ? { no: String(s.no), z: Date.now() } : null;
+    const im = JSON.stringify([a, TH.no]), dg = (v.dugme || []).map(x => x[0] + (x[1] ? '' : ' (kapalı)')).join(', ');
+    if (dg !== TH.dugme) { TH.dugme = dg; if (TH.log++ < 60) api.log('tahsilat düğmeleri: ' + dg); }
+    if (im !== TH.imza) { TH.imza = im; if (TH.log++ < 60) api.log('tahsilat okundu: #' + (TH.no || '?') + ' · ' + JSON.stringify({ tarih: a.form && a.form.tarih, tutar: a.kart && a.kart.tutar, banka: a.kart && a.kart.banka, taksit: a.kart && a.kart.taksit, aciklama: a.kart && a.kart.aciklama }) + ' · ' + TH.ms + ' ms'); yay(); }
+  });
+}
 // Kanca: main her Logo başlık değişiminde ve 2 sn'de bir çağırır. api: {siparisler, isaretle, oku, log, bildir}. Logo'ya YAZMAZ.
 const KC = { cariOnce: false, bilgiOnce: false, okuyor: 0, sonOku: 0, iyi: null, log: 0 };
 function logParca(api, bas, metin) { const t = String(metin || ''); for (let i = 0; i < t.length && i < 24000; i += 1300) api.log(bas + (i ? ' (devam)' : '') + ': ' + t.slice(i, i + 1300)); }
 function kanca(api, w, z) {
   const bas = (w || []).map(t => String(t).trim());
+  kancaTahsilat(api, bas, z, bas.some(t => /^Cari Kart\b/i.test(t)));
   // fiş tablosu teşhisi: Logo açıkken 20 sn'de bir dene; bulunamazsa yapıyı günlüğe yaz (oturumda en çok 2 kez), bulununca sütunları yaz ve dur
   if (!KC.taniBitti && bas.some(t => /Logo Asistan/i.test(t)) && !KC.taniOkuyor && z - (KC.taniZ || 0) > 20000) {
     KC.taniZ = z; KC.taniOkuyor = true;
     api.oku('oku', v => {
+      if (v && v.s) KC.s = v.s;
       if (!v || v.hata) { KC.taniOkuyor = false; return; }
       if (!v.yok) { KC.taniOkuyor = false; KC.taniBitti = true; api.log('fiş tablosu bulundu · sütunlar: ' + (v.sutun || []).join(' | ') + ' · ilk: ' + String((v.satir || [])[0] || '').slice(0, 200)); return; }
       if (!(v.s >= 2)) { KC.taniOkuyor = false; return; } // eski okuyucu 'tani' bilmez: program yeniden açılınca
@@ -464,4 +525,4 @@ function kanca(api, w, z) {
   });
 }
 
-module.exports = { formKutulari, fisForm, fisKontrol, fisKutular, hucreKutular, satirKdv, cariKontrol, tcGecerli, sekmeSec, unvanSoz, kanca, cariAlanlar, panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };
+module.exports = { tahsilatAlan, tahsilatNo, tahsilatSatir, tahsilatKontrol, formKutulari, fisForm, fisKontrol, fisKutular, hucreKutular, satirKdv, cariKontrol, tcGecerli, sekmeSec, unvanSoz, kanca, cariAlanlar, panelOzet, fisHesap, fisSatirlari, sayi, tarihGun, cozumle, adim, adimEski, sekmeCoz, siparisBul, norm, SURE, fisCoz, adAyni, panelSiparis, logoFirma, logoAciklama, tlSayi };

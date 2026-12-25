@@ -285,6 +285,23 @@ public static class LogoFis {
     if (pen == IntPtr.Zero) return "{\"cari\":true,\"yok\":true}";
     return FormOku("cari", pen);
   }
+  // Ziraat tahsilatı: "Cari Tahsilat Formu" (tarih) ve üstünde açılan "Kredi Kartı Tahsilatı" (tutar, banka, taksit, açıklama). Yalnızca OKUR.
+  static readonly Dictionary<IntPtr, Oge> dugmeler = new Dictionary<IntPtr, Oge>();
+  static string Dugmeler(IntPtr pen) { // teşhis: düğmelerin adı ve basılabilir mi (Yazdır kaydedince mi açılıyor)
+    var sb = new StringBuilder("["); int n = 0; if (dugmeler.Count > 200) dugmeler.Clear();
+    foreach (var h in Gorunen(pen)) {
+      Oge o; if (!dugmeler.TryGetValue(h, out o)) { object a; o = null; try { if (AccessibleObjectFromWindow(h, 0xFFFFFFFC, ref G, out a) == 0 && a is IAccessible) { var k = (IAccessible)a; if (Rol(k, 0) == 43) o = new Oge { k = k, id = 0, rol = 43, ad = Ad(k, 0) }; } } catch { } dugmeler[h] = o; }
+      if (o == null || n >= 12) continue; if (n++ > 0) sb.Append(","); sb.Append("[\"" + J(o.ad.Length > 40 ? o.ad.Substring(0, 40) : o.ad) + "\"," + ((DurumH(o) & 1) != 0 ? "0" : "1") + "]");
+    }
+    return sb.Append("]").ToString();
+  }
+  public static string Tahsilat() {
+    IntPtr form = IntPtr.Zero, kart = IntPtr.Zero;
+    EnumWindows((h, l) => { if (!IsWindowVisible(h)) return true; var s = new StringBuilder(128); InternalGetWindowText(h, s, 128); string t = s.ToString().Trim();
+      if (form == IntPtr.Zero && t.StartsWith("Cari Tahsilat")) form = h; else if (kart == IntPtr.Zero && t.StartsWith("Kredi Kart") && t.Contains("Tahsilat")) kart = h; return true; }, IntPtr.Zero);
+    string f = form == IntPtr.Zero ? "null" : FormOku("form", form), k2 = kart == IntPtr.Zero ? "null" : FormOku("kart", kart);
+    return "{\"tahsilat\":true,\"form\":" + f + ",\"kart\":" + k2 + ",\"dugme\":" + (form == IntPtr.Zero ? "[]" : Dugmeler(form)) + "}";
+  }
   public static string Oku(bool yer) {
     yerIste = yer; yalnizFis = true; okuBas = degisim;
     saat = System.Diagnostics.Stopwatch.StartNew(); dugum = 0;
@@ -311,7 +328,7 @@ public static class LogoFis {
     if (bulunan != null && (!basliklar.ContainsKey(hatirla) || (DateTime.Now - baslikZ).TotalSeconds >= 20)) { basliklar.Clear(); basliklar[hatirla] = bulunan.sutun; baslikZ = DateTime.Now; }
     if (bulunan != null && yerIste && !yHazir) { yerler = bulunan.hucre; yerImza = yImza; yerSatir = Math.Min(12, bulunan.satir.Count); yerZ = DateTime.Now; }
     var sb = new StringBuilder();
-    sb.Append("{\"s\":6,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\",\"onde\":" + onSay + ",\"arka\":" + arkaSay);
+    sb.Append("{\"s\":7,\"ms\":" + saat.ElapsedMilliseconds + ",\"dugum\":" + dugum + ",\"kaynak\":\"" + kaynak + "\",\"onde\":" + onSay + ",\"arka\":" + arkaSay);
     if (bulunan != null) {
       sb.Append(",\"sutun\":[");
       for (int i = 0; i < bulunan.sutun.Count; i++) { if (i > 0) sb.Append(","); sb.Append("\"" + J(bulunan.sutun[i]) + "\""); }
@@ -336,6 +353,7 @@ while ($true) {
   if ($l -eq 'iz') { $s = '{"iz":"hata"}'; try { $s = [LogoFis]::Iz() } catch { }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
   if ($l.Trim() -eq 'tani') { $s = '{"tani":true,"hata":"tani"}'; try { $s = [LogoFis]::Tani() } catch { $s = '{"tani":true,"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
   if ($l.Trim() -eq 'cari') { $s = '{"hata":"cari"}'; try { $s = [LogoFis]::Cari() } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
+  if ($l.Trim() -eq 'tahsilat') { $s = '{"hata":"tahsilat"}'; try { $s = [LogoFis]::Tahsilat() } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
   if ($l.Trim() -eq 'form') { $s = '{"form":true,"hata":"form"}'; try { $s = [LogoFis]::Form() } catch { $s = '{"form":true,"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush(); continue }
   if ($l.Trim() -eq 'oku' -or $l.Trim() -eq 'oku yer') { $s = '{"hata":"okuma"}'; try { $s = [LogoFis]::Oku($l.Trim() -eq 'oku yer') } catch { $s = '{"hata":"' + ($_.Exception.Message -replace '["\\]', ' ') + '"}' }; [Console]::Out.WriteLine($s); [Console]::Out.Flush() }
 }

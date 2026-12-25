@@ -1,5 +1,23 @@
 [
   {
+    "surum": "2.8.0",
+    "tarih": "2026-12-25",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Ziraat tahsilatı: Logo'da R › Tahsilat formunu açınca panel tarihi, tutarı, bankayı, taksidi ve açıklamayı siparişle karşılaştırıyor; yanlış olanı kaydetmeden önce kırmızı gösteriyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Panel sıradaki alanı söylüyor, değeri tek tıkla kopyalanıyor. Kaydettikten sonra 'Girildi'ye basınca sipariş virman listesinden düşüyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Ziraat siparişinde tahsilat, değerler kopyalanınca değil 'Girildi' denince tamam sayılıyor. Bu özellik için güncellemeden sonra programı bir kez kapatıp aç."
+      }
+    ]
+  },
+  {
     "surum": "2.7.5",
     "tarih": "2026-12-25",
     "notlar": [
