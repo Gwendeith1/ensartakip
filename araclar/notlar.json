@@ -1,1 +1,10 @@
-[ { "tip": "duzeltme", "metin": "Barkodu paket barkodundan farklı diye atlanan 9 Bosch ürünü yeniden açılabiliyor." } ]
+[
+ {
+  "tip": "yeni",
+  "metin": "Logo paneli: 1-2 kuruşluk bölme farkında kırmızı uyarı yerine düzeltilmiş kargo birim fiyatını hazır veriyor, kopyalayıp yapıştırman yeterli."
+ },
+ {
+  "tip": "iyilesti",
+  "metin": "Kargodan 1 kuruş düşülüp ya da artırılıp toplam tutturulunca kargo satırı artık yanlış diye görünmüyor."
+ }
+]

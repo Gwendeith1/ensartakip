@@ -49,6 +49,7 @@
   .top .sn{display:flex;align-items:center;gap:8px;padding:6px 10px;font-weight:700}
   .top.esit{border-color:var(--yesil)}.top.esit .sn{background:var(--yesil);color:#fff}
   .top.fark{border-color:var(--kirmizi)}.top.fark .sn{background:var(--kirmiziZ);color:#FFD3CD}
+  .top.kurus{border-color:#8A6A1C}.top.kurus .sn{background:#3A2E12;color:#FFE1A0;font-weight:600;line-height:1.35}
   .top.bil .sn{background:var(--kart2);color:#B5B5BE;font-weight:500;font-size:11.5px}
   .top .sn span{flex:1}
   .bl{font-size:10px;color:var(--soluk);margin:9px 0 4px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:6px}
@@ -170,9 +171,9 @@ function adimlar(d) {
   const c = d.cari;
   if (s.vergiTc || c) L.push({ ad: s.vergiTc ? 'TC' : 'Cari', uzun: s.vergiTc ? 'Vergi no yerine TC' : 'Logo cari kartı', d: c ? (c.durum === 'ok' ? 'ok' : c.durum === 'bilinmez' ? 'bek' : 'no') : 'no', git: 'cari' });
   L.push({ ad: 'Açıkl.', uzun: 'Açıklama (SHOP -)', d: d.kontrol && d.kontrol.aciklama !== undefined ? (d.kontrol.aciklama === false ? (k.aciklama ? 'no' : 'bek') : 'ok') : k.aciklama ? 'ok' : 'bek', git: 'fat', tur: 'aciklama' });
-  if (s.kargo) { const kr = h && h.satirlar.find(r => r.kargo); L.push({ ad: 'Kargo', uzun: 'Kargo birim fiyatı', d: kr && kr.fark != null ? (Math.abs(kr.fark) < 0.01 ? 'ok' : 'no') : k.kargo ? 'ok' : 'bek', git: 'fat', tur: 'kargo' }); }
+  if (s.kargo) { const kr = h && h.satirlar.find(r => r.kargo); L.push({ ad: 'Kargo', uzun: 'Kargo birim fiyatı', d: h && h.kurus ? 'bek' : kr && kr.fark != null ? (Math.abs(kr.fark) < 0.01 || kr.kurusOk ? 'ok' : 'no') : k.kargo ? 'ok' : 'bek', git: 'fat', tur: 'kargo' }); }
   if (s.faturaFark && s.sevk) L.push({ ad: 'Sevk', uzun: 'Sevk adresi', d: (d.kontrol && d.kontrol.sevk) || k.sevk ? 'ok' : 'bek', git: 'cari', tur: 'sevk' });
-  L.push({ ad: 'Toplam', uzun: 'Toplam site = Logo', d: h && h.hedef != null ? (h.tamam ? 'ok' : 'no') : 'bek', git: 'fat' });
+  L.push({ ad: 'Toplam', uzun: 'Toplam site = Logo', d: h && h.hedef != null ? (h.tamam ? 'ok' : h.kurus ? 'bek' : 'no') : 'bek', git: 'fat' });
   if (d.kontrol && d.kontrol.satir.some(r => r.ok === false && !/aciklama|genelToplam|iskontolu|kdvToplam|sevkAdresi|unvan/.test(r.k))) L.push({ ad: 'Alanlar', uzun: d.kontrol.satir.filter(r => r.ok === false && !/aciklama|genelToplam|iskontolu|kdvToplam|sevkAdresi|unvan/.test(r.k)).map(r => r.ad).join(', '), d: 'no', git: 'fat' });
   if (s.ziraat) L.push({ ad: 'Tahsil.', uzun: 'Tahsilat tarihi ve tutarı', d: k.tarih && k.tutar ? 'ok' : 'bek', git: 'fat', tur: k.tarih ? 'tutar' : 'tarih' });
   const ilk = L.findIndex(x => x.d !== 'ok'); if (ilk >= 0 && L[ilk].d === 'bek') L[ilk].sira = true;
@@ -205,8 +206,8 @@ function ciz(d) {
   else kon = `<div class="kon bk">${d.okuyor ? "⋯ Logo'daki fiş okunuyor…" : "Logo'daki açık fiş okunamadı; fişi açınca ↻'ye bas."}</div>`;
   let top;
   if (h && h.hedef != null) {
-    top = `<div class="top ${h.tamam ? 'esit' : 'fark'}"><div class="iki"><div><small>Sitede genel toplam</small><b>${tl(h.hedef)}</b></div><div><small>Logo fiş toplamı</small><b>${tl(h.logoToplam)}</b></div></div>
-      <div class="sn"><span>${h.tamam ? '✓ Toplamlar eşit' : `✗ Fark ${isaret(h.fark)} TL`}</span>${h.tamam ? '' : `<button class="k" data-hesap="${d.hesapAcik ? 0 : 1}">${d.hesapAcik ? 'Hesabı kapat' : '⤢ Hesapla'}</button>`}</div></div>`;
+    top = `<div class="top ${h.tamam ? 'esit' : h.kurus ? 'kurus' : 'fark'}"><div class="iki"><div><small>Sitede genel toplam</small><b>${tl(h.hedef)}</b></div><div><small>Logo fiş toplamı</small><b>${tl(h.logoToplam)}</b></div></div>
+      <div class="sn"><span>${h.tamam ? '✓ Toplamlar eşit' : h.kurus ? `Kuruş farkı ${isaret(h.fark)} TL<br><small>Kargo birim fiyatını ${tl(h.kurus.birim, 5)} yap</small>` : `✗ Fark ${isaret(h.fark)} TL`}</span>${h.tamam ? '' : h.kurus ? `<button class="k" data-kop="${tl(h.kurus.birim, 5)}" data-tur="kargo" data-ad="Kargo birim">Kopyala</button>` : `<button class="k" data-hesap="${d.hesapAcik ? 0 : 1}">${d.hesapAcik ? 'Hesabı kapat' : '⤢ Hesapla'}</button>`}</div></div>`;
   } else {
     const neden = d.logo && d.logo.hata ? 'Logo okunamadı: ' + d.logo.hata : d.logo && d.logo.yok ? "Logo'da fiş tablosu görünmüyor" : "Logo fiş toplamı okunuyor…";
     top = `<div class="top bil"><div class="iki"><div><small>Sitede genel toplam</small><b>${s.toplam != null ? tl(s.toplam) : '—'}</b></div><div><small>Logo fiş toplamı</small><b>—</b></div></div><div class="sn"><span>${kac(neden)}</span><button class="k ik" data-hesap="${d.hesapAcik ? 0 : 1}">${d.hesapAcik ? 'Kapat' : '⤢ Hesap'}</button></div></div>`;
@@ -219,6 +220,7 @@ function ciz(d) {
       : `<div class="not">Açıklama: kargo firması belli değil, müşterinin seçtiğini seç</div><div class="cift">${kp('DHL', s.aciklamaDhl, 'DHL', '', 'aciklama', yp('aciklama'))}${kp('Aras', s.aciklamaAras, 'Aras', '', 'aciklama', yp('aciklama'))}</div>`)
     + (s.kargo == null ? `<div class="not">Kargo ücreti bilinmiyor: siparişi IdeaSoft'ta bir kez aç</div>`
       : s.kargo === 0 ? `<div class="not">Kargo ücretsiz (sitede 0,00)</div>`
+      : h && h.kurus ? kp('Kargo<br>birim fiyat', tl(h.kurus.birim, 5), tl(h.kurus.birim, 5), `kuruş farkı için ${h.kurus.yon === 'artır' ? 'artırıldı' : 'düşürüldü'} · normali ${tl(s.kargoHaric, 5)}`, 'kargo', sv('kargo'))
       : kp('Kargo<br>birim fiyat', tl(s.kargoHaric, 5), tl(s.kargoHaric, 5), `KDV hariç · ${tl(s.kargo)} ÷ 1,2 · KDV %20`, 'kargo', yp('kargo') + sv('kargo')))
     + kp('Belge No', s.belgeNo, null, '', 'belge', yp('belge'))
     + (!s.ziraat ? kp('Toplam', tutarYaz(s.toplam), tl(s.toplam) + ' TL', 'sitede genel toplam', 'tutar', yp('tutar')) : '');
@@ -244,7 +246,7 @@ function ciz(d) {
   sek.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.s === sekme); const ad = { fat: 'Fatura', cari: 'Cari & Sevk', sip: 'Sipariş' }[b.dataset.s]; b.innerHTML = kac(ad) + (b.dataset.s === 'cari' && (s.faturaFark || s.vergiTc || (d.cari && d.cari.durum !== 'ok')) ? '<span class="nok"></span>' : ''); });
   ic.innerHTML = (sekme === 'cari' ? cari : sekme === 'sip' ? sip : fat) + okuma;
   // küçük görünüm: tek satırlık şerit
-  const SR = { aciklama: [s.aciklama, 'Açıklama'], kargo: [tl(s.kargoHaric, 5), 'Kargo birim'], tarih: [s.tarihGun, 'Tahsilat tarihi'], tutar: [tutarYaz(s.toplam), 'Tahsilat tutarı'], sevk: [sB ? sevkTum(sB) : '', 'Sevk adresi'] };
+  const SR = { aciklama: [s.aciklama, 'Açıklama'], kargo: h && h.kurus ? [tl(h.kurus.birim, 5), 'Kuruş farkı, kargo birim'] : [tl(s.kargoHaric, 5), 'Kargo birim'], tarih: [s.tarihGun, 'Tahsilat tarihi'], tutar: [tutarYaz(s.toplam), 'Tahsilat tutarı'], sevk: [sB ? sevkTum(sB) : '', 'Sevk adresi'] };
   const sr = sira && sira.tur ? SR[sira.tur] : null, bekl = A.find(x => x.d !== 'ok');
   const c = d.cari, cp = [s.ziraat ? `<span class="cp zr" title="Ziraat Bankası POS ödemesi: virman bu tarihe">🏦 ${kac(ziraatYaz(s))}</span>` : '',
     c ? `<span class="cp ${c.durum === 'ok' ? 'okc' : c.durum === 'baska' ? 'bsk' : c.durum === 'hata' ? 'noc' : ''}" data-git="cari" title="Logo Cari Kart kontrolü">${c.durum === 'ok' ? 'Cari ✓' : c.durum === 'baska' ? 'Başka cari' : c.durum === 'hata' ? 'Cari ✗' : 'Cari…'}</span>` : s.vergiTc ? '<span class="cp noc" data-git="cari">TC ✗</span>' : '',

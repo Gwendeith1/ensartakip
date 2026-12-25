@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.7.5",
+    "tarih": "2026-12-25",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Logo paneli: 1-2 kuruşluk bölme farkında kırmızı uyarı yerine düzeltilmiş kargo birim fiyatını hazır veriyor, kopyalayıp yapıştırman yeterli."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargodan 1 kuruş düşülüp ya da artırılıp toplam tutturulunca kargo satırı artık yanlış diye görünmüyor."
+      }
+    ]
+  },
+  {
     "surum": "2.7.4",
     "tarih": "2026-12-24",
     "notlar": [

@@ -64,7 +64,7 @@ function ciz(d) {
   const ozet = `<div class="ozet"><div><small>Sitede genel toplam</small><b>${tl(h.hedef)}</b></div><div><small>Logo fiş toplamı</small><b>${tl(h.logoToplam)}</b></div>
     <div class="f ${h.tamam ? 'esit' : 'fark'}"><small>${h.tamam ? 'Durum' : 'Fark (Logo − site)'}</small><b>${h.tamam ? '✓ Eşit' : isaret(h.fark) + ' TL'}</b></div></div>`;
   const satir = h.satirlar.map(r => {
-    const ok = r.fark == null ? '' : Math.abs(r.fark) < 0.01 ? 'ok' : 'no';
+    const ok = r.fark == null ? '' : Math.abs(r.fark) < 0.01 || r.kurusOk ? 'ok' : 'no';
     const on = r.oneri.map(o => `<div class="on">→ ${kac(o.metin)} ${kop(o.deger, s.no)}</div>`).join('');
     const sit = r.site ? `${r.site.adet != null ? kac(r.site.adet) + ' ad. · ' : ''}${tl(r.site.haric, r.kargo ? 4 : 2)}<br><small style="color:var(--soluk)">KDV dahil ${tl(r.site.toplam)}</small>` : '<span style="color:var(--soluk)">sitede karşılığı yok</span>';
     return `<tr class="${ok}"><td><div class="ad">${kac(r.ad || r.stok)}<small>${kac(r.stok)}${r.site && r.site.siraIle ? ' · sıraya göre eşlendi' : ''}</small></div>${on}</td>

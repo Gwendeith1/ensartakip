@@ -238,7 +238,29 @@ function fisHesap(v, s) {
     });
     if (fark > 0) oneriler.push({ genel: true, metin: "Ya da Genel İskonto'ya " + tl(fark) + ' yaz (Logo fazla)', deger: tl(fark) });
   }
-  return { logoToplam, logoHaric, logoKdv, hedef, siteKdv, siteKargo, fark, tamam, satirlar, oneriler, siteHaric: K.length ? yuv(K.reduce((a, k) => a + (k.haric || 0), 0)) : null };
+  return kurusHesap({ logoToplam, logoHaric, logoKdv, hedef, siteKdv, siteKargo, fark, tamam, satirlar, oneriler, siteHaric: K.length ? yuv(K.reduce((a, k) => a + (k.haric || 0), 0)) : null });
+}
+// Kuruş farkı (kullanıcının yöntemi, 25.12): KDV'ye bölmeden kalan 1-2 kuruş kargo birim fiyatından düşülür / eklenir.
+// Şu anki birim fiyat orantıyla kaydırılır (KDV dahil/hariç fark etmez). Satırlardan biri gerçekten yanlışsa öneri verilmez.
+const KURUS = 0.05;
+function kurusHesap(h) {
+  const kucuk = v => v == null || Math.abs(v) <= KURUS + 1e-6, kr = h.satirlar.filter(r => r.kargo), k = kr.length === 1 ? kr[0] : null;
+  h.kurus = null; h.oneriler = h.oneriler.filter(o => !o.kurus);
+  h.satirlar.forEach(r => { r.kurusOk = false; });
+  if (h.fark == null || !h.satirlar.every(r => kucuk(r.fark))) return h;
+  if (h.tamam) { h.satirlar.forEach(r => { if (r.fark) r.kurusOk = true; }); return h; } // toplam tutuyor: satırdaki kuruş bilerek bırakılmıştır
+  if (!kucuk(h.fark) || !k || !k.birim || !(k.toplam > 0)) return h;
+  const birim = yuv(k.birim * (k.toplam - h.fark) / k.toplam, 5);
+  h.kurus = { fark: h.fark, eski: k.birim, birim, yon: h.fark > 0 ? 'düşür' : 'artır' };
+  h.satirlar.forEach(r => { r.oneri = []; });
+  h.oneriler = h.oneriler.filter(o => !o.genel); h.oneriler.unshift({ kurus: true, metin: 'Kuruş farkı: kargo birim fiyatını ' + tl(birim, 5) + ' yap (şu an ' + tl(k.birim, 5) + ')', deger: tl(birim, 5) });
+  return h;
+}
+// Fişin altındaki toplam Logo'nun kendi hesabıdır: satır toplamları kuruşa yuvarlandığı için onların toplamı 1-2 kuruş sapabilir
+function fisToplami(h, top) {
+  if (!h || h.hedef == null || top == null || Math.abs(top - h.logoToplam) > KURUS + 1e-6 || Math.abs(top - h.logoToplam) < 0.005) return h;
+  h.logoToplam = yuv(top); h.logoKdv = yuv(h.logoToplam - h.logoHaric); h.fark = yuv(top - h.hedef); h.tamam = Math.abs(h.fark) < 0.005;
+  return kurusHesap(h);
 }
 const tl = (v, n = 2) => v == null ? '' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
 
@@ -297,14 +319,15 @@ function fisKontrol(f, v, h, s) {
   if (A.kdvDahil) ek('kdvDahil', 'işaretli değil', !A.kdvDahil.isaret, A.kdvDahil.isaret ? 'işaretliyken birim fiyat KDV dahil sayılır; paneldeki birim fiyatlar KDV hariçtir' : '');
   kd.filter(x => x.yazi && x.hesap && x.yazi !== x.hesap).forEach(x => S.push({ k: 'kdvDurumu', ad: 'KDV durumu', logo: x.yazi === 'DAHIL' ? 'DAHİL' : 'HARİÇ', site: '', ok: null, not: (x.i + 1) + '. satır (' + x.ad.slice(0, 26) + '): yazıda ' + (x.yazi === 'DAHIL' ? 'DAHİL' : 'HARİÇ') + ' ama Logo KDV’yi ' + (x.hesap === 'HARIC' ? 'üstüne eklemiş' : 'eklememiş') + ' (' + tl(x.tutar) + ' → ' + tl(x.toplam) + ')', satir: x.i }));
   const son = A.iskontolu && sayi(A.iskontolu.dg) ? 'iskontolu' : 'genelToplam', hedef = tlSayi(s.tutar);
-  if (A[son]) { const t = sayi(A[son].dg); if (t != null && hedef != null) { const d = yuv(t - hedef); ek(son, tl(hedef), Math.abs(d) < 0.01, Math.abs(d) < 0.01 ? '' : 'Logo ' + tl(Math.abs(d)) + ' TL ' + (d > 0 ? 'fazla' : 'eksik')); } }
+  if (A[son]) { const t = sayi(A[son].dg); if (h && A[son].gorundu && (!f.no || f.no === String(s.no))) fisToplami(h, t); if (t != null && hedef != null) { const d = yuv(t - hedef); const ku = h && h.kurus && Math.abs(d) <= KURUS + 1e-6; ek(son, tl(hedef), Math.abs(d) < 0.01 ? true : ku ? null : false, Math.abs(d) < 0.01 ? '' : ku ? 'kuruş farkı ' + tl(d) + ' TL, kargo birim fiyatından kapat' : 'Logo ' + tl(Math.abs(d)) + ' TL ' + (d > 0 ? 'fazla' : 'eksik')); } }
   if (A.kdvToplam) { const t = sayi(A.kdvToplam.dg), b = hedef != null && h && h.satirlar.every(r => r.kdv === 20) ? yuv(hedef - hedef / 1.2) : null; if (t != null) ek('kdvToplam', b == null ? '' : tl(b), b == null ? null : Math.abs(t - b) < 0.03); }
   // Bakiye (Genel sekmesi): havale / taksit gibi önceden tahsil edilen siparişte cari bakiye fiş toplamına eşittir. Ziraat tek çekimde tahsilat sonradan girildiği için 0 görünür: orada site tutarına bakılır
   { const tek = /^ORDER-/i.test(s.ref || ''), ft = A[son] ? sayi(A[son].dg) : (h ? h.logoToplam : null);
     if (!A.bakiye) S.push({ k: 'bakiye', ad: 'Bakiye', logo: null, site: '', ok: null, not: 'henüz görülmedi: Logo’da Genel sekmesine bir kez tıkla' });
-    else { const b = Math.abs(sayi(A.bakiye.dg.replace(/[^\d.,-]/g, '')) || 0), esit = ft != null && Math.abs(b - ft) < 0.01, yakin = hedef != null && ft != null && Math.abs(ft - hedef) < 0.01;
+    else { const b = Math.abs(sayi(A.bakiye.dg.replace(/[^\d.,-]/g, '')) || 0), esit = ft != null && Math.abs(yuv(b - ft)) < 0.01, yakin = hedef != null && ft != null && Math.abs(ft - hedef) < 0.01;
       if (ft == null) ek('bakiye', '', null);
       else if (esit && b) ek('bakiye', tl(ft), true);
+      else if (b && h && h.kurus && Math.abs(b - ft) <= KURUS + 1e-6) ek('bakiye', tl(ft), null, 'kuruş farkı, kargo düzelince tutar');
       else if (!b && tek) { ek('bakiye', 'tek çekimde 0', yakin ? true : null, yakin ? '' : 'tek çekim: bakiye 0 normal, fişi site tutarına (' + tl(hedef) + ') eşitle'); S[S.length - 1].iyi = 'Tek çekim: bakiye 0 normal, fiş site tutarıyla eşit'; }
       else if (!b && /kap[ıi]da/i.test(s.odeme || '')) ek('bakiye', '', null, 'kapıda ödeme: bakiye 0');
       else ek('bakiye', tl(ft), false, !b ? 'bakiye 0: müşterinin ödemesi Logo’ya işlenmemiş olabilir' : 'bakiye ile fiş toplamı arasında ' + tl(Math.abs(b - ft)) + ' TL fark var'); } }
@@ -321,7 +344,7 @@ function fisKutular(f, kontrol) {
 function hucreKutular(v, h) {
   if (!v || !Array.isArray(v.hucre)) return []; const S = v.sutun || [], N = S.map(norm), R = (h && h.satirlar) || [];
   const fiyat = N.map(x => /^BIRIM FIYAT$|^TOPLAM TUTAR$/.test(x));
-  return v.hucre.filter(c => S[c[1]] && String((String(v.satir[c[0]] || '').split(';'))[c[1]] || '').trim()).map(c => { const r = R[c[0]], kotu = r && r.fark != null && Math.abs(r.fark) > 0.009; return { ad: '', deger: S[c[1]], x: c[2], y: c[3], w: c[4], h: c[5], tur: fiyat[c[1]] && r && r.fark != null ? (kotu ? 'hata' : 'ok') : 'hucre' }; });
+  return v.hucre.filter(c => S[c[1]] && String((String(v.satir[c[0]] || '').split(';'))[c[1]] || '').trim()).map(c => { const r = R[c[0]], kotu = r && r.fark != null && Math.abs(r.fark) > 0.009 && !r.kurusOk; return { ad: '', deger: S[c[1]], x: c[2], y: c[3], w: c[4], h: c[5], tur: fiyat[c[1]] && r && r.fark != null ? (kotu ? 'hata' : 'ok') : 'hucre' }; });
 }
 
 // ---- Cari Kart: TC doğru alana yazıldı mı ----
