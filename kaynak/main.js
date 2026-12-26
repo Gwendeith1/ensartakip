@@ -1148,6 +1148,50 @@ function kuryeZamanla(simdi) {
   return L;
 }
 
+/* ---------------- stok takibi: EnsarShop'ta biten ürün gelince haber ver ---------------- */
+// Kullanıcının bıraktığı ürün linkleri mesai içinde her N saatte bir okunur (tarayıcı gerekmez). Okuma kuralı app/stok-oku.js.
+const STOK_YOL = () => path.join(klasor(), 'stok-takip.json');
+let STK = null, stokSuruyor = null, stokDeneme = 0;
+function stokKural() { const y = arayuzDosya('stok-oku.js'); try { if (y !== path.join(__dirname, 'app', 'stok-oku.js')) { delete require.cache[require.resolve(y)]; return require(y); } } catch (e) {} return require('./app/stok-oku.js'); }
+function stokYukle() { if (!STK) { try { STK = JSON.parse(fs.readFileSync(STOK_YOL(), 'utf8')); } catch (e) {} if (!STK || !Array.isArray(STK.l)) STK = { l: [], saat: 3, son: 0 }; } return STK; }
+function stokKaydet() { try { const y = STOK_YOL(); fs.writeFileSync(y + '.tmp', JSON.stringify(STK, null, 1)); fs.renameSync(y + '.tmp', y); } catch (e) {} if (pencere && !pencere.isDestroyed()) pencere.webContents.send('stok-guncel', stokYukle()); }
+async function stokSayfa(url) {
+  const taban = TEST && process.env.ENSAR_STOK_TABAN; if (taban) url = url.replace('https://www.ensarshop.com', taban);
+  const k = new AbortController(), t = setTimeout(() => k.abort(), 25000);
+  try { const r = await net.fetch(url, { cache: 'no-store', credentials: 'omit', signal: k.signal }); return { kod: r.status, html: r.ok ? await r.text() : '' }; } finally { clearTimeout(t); }
+}
+// idler verilmezse hepsi. İnternet yoksa ya da site yanıt vermiyorsa stok bilgisi değişmez, 15 dk sonra yeniden denenir.
+function stokBak(idler) {
+  if (stokSuruyor) return stokSuruyor.then(() => idler ? stokBak(idler) : stokYukle());
+  stokSuruyor = (async () => {
+    const S = stokYukle(), K = stokKural(), L = S.l.filter(x => !idler || idler.includes(x.id)); let okunan = 0;
+    for (const x of L) {
+      let r; try { const s = await stokSayfa(x.url); r = s.html ? K.oku(s.html) : { durum: 'bilinmez', neden: s.kod === 404 || s.kod === 410 ? 'sayfa bulunamadı (link değişmiş ya da ürün kapalı)' : 'site ' + s.kod + ' verdi' }; if (s.html || s.kod === 404) okunan++; } catch (e) { r = { durum: 'bilinmez', neden: 'siteye ulaşılamadı' }; }
+      if (!S.l.includes(x)) continue; // bakılırken silindi
+      if (K.isle(x, r, Date.now())) bildir({ baslik: 'Ürün geldi: ' + x.stok + ' adet', metin: x.ad || x.url, gid: 'stok-' + x.id, kalici: true, eylemler: ['stokac'] });
+      if (L.length > 1) await new Promise(y => setTimeout(y, TEST ? 20 : 1200));
+    }
+    if (!idler) { stokDeneme = Date.now(); if (okunan || !L.length) S.son = Date.now(); }
+    stokKaydet(); return S;
+  })().finally(() => { stokSuruyor = null; });
+  return stokSuruyor;
+}
+function stokZamanla(simdi) {
+  const S = stokYukle(), z = simdi || Date.now(), sa = new Date(z).getHours();
+  if (!S.l.length || sa < 8 || sa >= 19 || z - (S.son || 0) < (S.saat || 3) * 3600000 - 30000 || z - stokDeneme < 15 * 60000) return null;
+  return stokBak();
+}
+async function stokEkle(metin) {
+  const S = stokYukle(), K = stokKural(), yeni = [], tekrar = [], bozuk = [];
+  for (const p of String(metin || '').split(/[\s,;]+/).filter(Boolean).slice(0, 100)) {
+    const u = K.adres(p); if (!u) { if (/[./]/.test(p)) bozuk.push(p.slice(0, 80)); continue; }
+    if (S.l.some(x => x.url === u)) { tekrar.push(u); continue; }
+    const x = { id: crypto.randomBytes(5).toString('hex'), url: u, ad: '', stok: null, ekl: Date.now(), z: 0 }; S.l.push(x); yeni.push(x);
+  }
+  if (yeni.length) { stokKaydet(); await stokBak(yeni.map(x => x.id)); }
+  return { yeni, tekrar, bozuk, S };
+}
+
 /* ---------------- absürt desi / ücret uyarısı ---------------- */
 // Aras raporu desiyi "parça desi" diye iki sayı verir: "3 129" = 3 parça, 129 desi. Tek sayı varsa desidir.
 function desiAyir(t) {
@@ -1674,7 +1718,7 @@ async function ekranKare(neden) {
     const L = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(e.size.width * e.scaleFactor * b), height: Math.round(e.size.height * e.scaleFactor * b) } });
     const k = (L.find(x => String(x.display_id) === String(e.id)) || L[0] || {}).thumbnail; if (!k || k.isEmpty()) { EK.hata = 'görüntü boş'; return; }
     // ekran değişmediyse yeniden kaydetme
-    const c = k.resize({ width: 64, height: 36 }).toBitmap(); let f = 0; if (EK.kucuk && EK.kucuk.length === c.length) { for (let i = 0; i < c.length; i += 4) if (Math.abs(c[i + 1] - EK.kucuk[i + 1]) > 10) f++; if (f < 4 && neden === 'zaman') return; }
+    const c = k.resize({ width: 160, height: 90 }).toBitmap(); let f = 0; if (EK.kucuk && EK.kucuk.length === c.length) { for (let i = 0; i < c.length; i += 4) if (Math.abs(c[i + 1] - EK.kucuk[i + 1]) > 10) f++; if (f < 14 && neden === 'zaman') return; }
     await new Promise(r => setTimeout(r, 1200)); // bu arada özel pencere / sayfa bildirilirse görüntü hiç yazılmaz
     if (EK.klasor !== kl || ekranEngel()) return;
     EK.kucuk = c; const ad = 'kare-' + String(EK.kareler.length + 1).padStart(4, '0') + '.jpg'; fs.writeFileSync(path.join(kl, ad), k.toJPEG(62));
@@ -1801,13 +1845,14 @@ function uzantiYaz() {
 
 /* ---------------- bildirim düğmeleri (ensarasistan:// protokolü) ---------------- */
 const PROTOKOL = 'ensarasistan';
-const EYLEM_AD = { bitti: '✓ Bitti', ertele: '⏰ 1 saat sonra', sordum: 'Sordum', geldi: 'Geldi, devam', guncelle: '⟳ Şimdi güncelle' };
+const EYLEM_AD = { bitti: '✓ Bitti', ertele: '⏰ 1 saat sonra', sordum: 'Sordum', geldi: 'Geldi, devam', guncelle: '⟳ Şimdi güncelle', stokac: 'Ürünü aç' };
 function protokolIsle(argv) {
   const u = (argv || []).find(a => typeof a === 'string' && a.toLowerCase().startsWith(PROTOKOL + '://'));
   if (!u) return false;
   const m = /^[a-z]+:\/\/([a-z]+)\/?([^/?#]*)/i.exec(u); if (!m) return false;
   const eylem = m[1].toLowerCase(), id = decodeURIComponent(m[2] || '');
   if (eylem === 'ac') { pencereGoster(); if (pencere && id) pencere.webContents.send('bildirim-tik', id); return true; }
+  if (eylem === 'stokac') { const x = stokYukle().l.find(y => 'stok-' + y.id === id); if (x) disAc(x.url); return true; }
   if (eylem === 'guncelle') pencereGoster(); // ilerleme görünsün
   if (EYLEM_AD[eylem] && pencere) pencere.webContents.send('bildirim-eylem', { eylem, id });
   return true;
@@ -1864,7 +1909,7 @@ function bildir({ baslik, metin, gid, kalici, eylemler }) {
     const eylemler = eylemli ? `<actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions>` : (kalici ? '<actions><action content="Kapat" activationType="system" arguments="dismiss"/></actions>' : '');
     // bildirim merkezinde konuya göre grupla
     const metinH = (baslik || '') + ' ' + (metin || '');
-    const kat = /güncelleme|sürüm hazır|yeni sürüm/i.test(metinH) ? ['program', 'Program'] : /havale|ödeme geldi/i.test(metinH) ? ['havale', 'Havaleler'] : /sipariş|fatura|kargo|takip|teslim|çıktı/i.test(metinH) ? ['siparis', 'Siparişler'] : ['gorev', 'Görevler'];
+    const kat = /^stok-/.test(gid || '') ? ['stok', 'Stok takibi'] : /güncelleme|sürüm hazır|yeni sürüm/i.test(metinH) ? ['program', 'Program'] : /havale|ödeme geldi/i.test(metinH) ? ['havale', 'Havaleler'] : /sipariş|fatura|kargo|takip|teslim|çıktı/i.test(metinH) ? ['siparis', 'Siparişler'] : ['gorev', 'Görevler'];
     const grup = `<header id="${kat[0]}" title="${kat[1]}" arguments="${PROTOKOL}://ac/" activationType="protocol"/>`;
     secenek.toastXml = `<toast${bas}${kalici ? ' scenario="reminder"' : ''}>${grup}<visual><binding template="ToastGeneric">${TOAST_LOGO}<text hint-maxLines="2">${xmlKac(baslik || UYGULAMA_ADI)}</text>${govde ? `<text>${xmlKac(govde)}</text>` : ''}${fazla ? `<text>${xmlKac(fazla)}</text>` : ''}<text placement="attribution">Ensar Asistan</text></binding></visual>${eylemler}</toast>`;
   }
@@ -2035,6 +2080,12 @@ function ipcKur() {
     sipKaydet(); return s;
   });
   ipcMain.handle('kargo-ozet', () => kargoOzet());
+  ipcMain.handle('stok-liste', () => stokYukle());
+  ipcMain.handle('stok-ekle', (e, metin) => stokEkle(metin));
+  ipcMain.handle('stok-sil', (e, id) => { const S = stokYukle(); S.l = S.l.filter(x => x.id !== id); stokKaydet(); return S; });
+  ipcMain.handle('stok-bak', (e, id) => stokBak(id ? [String(id)] : undefined));
+  ipcMain.handle('stok-saat', (e, n) => { const S = stokYukle(); n = Math.round(+n); if (n >= 1 && n <= 12) S.saat = n; stokKaydet(); return S; });
+  ipcMain.handle('stok-goruldu', () => { const S = stokYukle(); if (S.l.some(x => x.yeni)) { S.l.forEach(x => { x.yeni = false; }); stokKaydet(); } return S; });
   ipcMain.handle('kargo-maliyet', (e, gun) => kargoMaliyet(+gun || 30));
   ipcMain.handle('virman-liste', () => virmanListe());
   ipcMain.handle('virman-bas', (e, g) => { if (/^\d{4}-\d{2}-\d{2}$/.test(g || '')) { ayar.virmanBas = g; ayarKaydet(); } return virmanListe(); });
@@ -2068,12 +2119,13 @@ app.whenReady().then(() => {
   setTimeout(logoZamanla, 90000); setInterval(logoZamanla, 10 * 60000);
   setTimeout(logoIzleBaslat, 5000);
   if (!TEST) setInterval(() => { try { kuryeZamanla(); } catch (e) {} }, 60000);
+  if (!TEST) setInterval(() => { try { stokZamanla(); } catch (e) {} }, 60000);
   if (!TEST) setInterval(() => { const h = new Date().getHours(); if (h >= 8 && h < 19 && new Date().getDay() !== 0) apiOtoTara(1000); }, 60 * 60000);
   tusKaydet();
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { stokBak, stokEkle, stokZamanla, stokYukle, protokolIsle, EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); ekranBitir(); });

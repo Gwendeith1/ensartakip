@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.10.0",
+    "tarih": "2026-12-26",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Stok takibi: EnsarShop'ta biten ürünün linkini bırak, stoğa girince 'Ürün geldi: 12 adet' diye haber versin. Sol menüde, Belge / çıktı'nın üstünde."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Mesai içinde her 3 saatte bir kendisi bakıyor (sıklığı değiştirebilirsin), tarayıcının açık olması gerekmiyor. 'Şimdi bak' ile hemen de bakılır."
+      }
+    ]
+  },
+  {
     "surum": "2.9.2",
     "tarih": "2026-12-26",
     "notlar": [

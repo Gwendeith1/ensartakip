@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="2.9.2">
+<meta name="ensar-surum" content="2.10.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1458,6 +1458,7 @@
   <nav class="yan-araclar" aria-label="Araçlar">
     <button class="yan-btn" id="kisayolBtn" title="Kopyala-yapıştır kısayolları"><svg class="ik" aria-hidden="true"><use href="#i-pano"/></svg><span>Hızlı kopyala</span></button>
     <button class="yan-btn" id="ozetBtn" title="Haftalık özet"><svg class="ik" aria-hidden="true"><use href="#i-ozet"/></svg><span>Haftalık özet</span></button>
+    <button class="yan-btn" id="stokBtn" hidden title="Stok takibi: linkini bıraktığın ürün EnsarShop'ta stoğa girince haber verir"><svg class="ik" aria-hidden="true"><use href="#i-siparis"/></svg><span>Stok takibi</span><i class="sekme-say" id="stokSay" hidden></i></button>
     <button class="yan-btn" id="belgeBtn" title="Kurumsal belge / çıktı: sipariş formu, kargo etiketi, ödeme durumu, mail order, haftalık rapor"><svg class="ik" aria-hidden="true"><use href="#i-indir"/></svg><span>Belge / çıktı</span></button>
     <button class="yan-btn" id="raporBtn" title="Rapor"><svg class="ik" aria-hidden="true"><use href="#i-rapor"/></svg><span>Rapor</span></button>
     <button class="yan-btn" id="gunSonuBtn" title="Günü kapat, gün sonu raporu"><svg class="ik" aria-hidden="true"><use href="#i-ay"/></svg><span>Gün sonu</span></button>
@@ -1571,6 +1572,16 @@
   <div class="modal" style="max-width:940px">
     <div class="modal-bas"><h2>Geliştirici</h2><button class="kapat" data-kapat>×</button></div>
     <div id="gelIc" class="v2-ic"></div>
+  </div>
+</div>
+<div class="perde" id="stokPerde">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-bas"><h2>Stok takibi</h2><button class="kapat" data-kapat>×</button></div>
+    <div class="v2-ic">
+      <form id="stokForm" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px"><textarea id="stokLink" rows="2" placeholder="EnsarShop ürün linkini yapıştır (birden çoksa alt alta)" style="flex:1;resize:vertical;min-height:56px;padding:10px 12px;border:1.5px solid var(--cizgi,#ddd);border-radius:10px;font:inherit"></textarea><button class="btn btn-sari" id="stokEkleBtn">Ekle</button></form>
+      <p id="stokMesaj" style="margin:0 0 12px;font-size:13.5px;color:var(--gri)"></p>
+      <div id="stokIc"></div>
+    </div>
   </div>
 </div>
 <div class="perde" id="virmanPerde">
@@ -6421,7 +6432,7 @@ hizliCiz();
 if(M){
   el('programSekmeBtn').hidden = false;
   M.on('pano-yeni', async r=>{ if(r && r.png) await panoyaEkle({blob:new Blob([r.png],{type:'image/png'})}); else if(r && r.metin) await panoyaEkle({metin:r.metin.trim()}); panoCiz(); });
-  M.on('bildirim-tik', gid=>{ if(gid==='siparis'){ spYukle(); gorunum='siparis'; render(); return; } if(gid==='guncelleme') guncellemePenceresiAc(); else if(gid==='bugun') bugunuGoster(); else if(gid){ const g = bul(gid); if(g) modalAc(g); } });
+  M.on('bildirim-tik', gid=>{ if(/^stok-/.test(gid||'')){ if(window.ensarV2) ensarV2.stokAc(); return; } if(gid==='siparis'){ spYukle(); gorunum='siparis'; render(); return; } if(gid==='guncelleme') guncellemePenceresiAc(); else if(gid==='bugun') bugunuGoster(); else if(gid){ const g = bul(gid); if(g) modalAc(g); } });
   M.on('yeni-gorev', ()=>modalAc(null));
   M.on('sekme', sk=>{ gorunum = sk; veri.ayar.gorunum = sk; render(); });
   M.on('pano-izle-degisti', b=>{ veri.ayar.panoOto = b; kaydet(true); panoCiz(); });
@@ -6904,7 +6915,36 @@ if(M && M.sistemDurum){
   M.on('gel-durum', v=>{ gelAcik = !!v; gelRozet(); });
   setTimeout(()=>{ eskiHavaleTemizle().catch(()=>{}); }, 4000);
 }
-window.ensarV2 = { virmanAc, maliyetAc, gelAc, kargoMesaj, eskiHavaleTemizle };
+/* ---------- stok takibi: ürün EnsarShop'ta stoğa girince haber ver ---------- */
+let STOK = null;
+const stokZ = z => !z ? 'henüz bakılmadı' : (tsGun(z)===tsGun(Date.now())?'bugün':kisaTarih(tsGun(z)))+' '+new Date(z).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+function stokRozet(){ const n = STOK ? STOK.l.filter(x=>x.yeni).length : 0, s = el('stokSay'); s.hidden = !n; s.textContent = n; }
+async function stokAc(){ acPerde('stokPerde'); STOK = await M.stokListe(); stokCiz(); const yeni = STOK.l.filter(x=>x.yeni).map(x=>x.id); if(yeni.length){ STOK = await M.stokGoruldu(); stokCiz(yeni); } setTimeout(()=>el('stokLink').focus(), 60); }
+function stokCiz(yeni){
+  const ic = el('stokIc'), L = STOK.l.slice().sort((a,b)=>(b.geldi||0)-(a.geldi||0) || b.ekl-a.ekl); stokRozet();
+  const dur = x => x.stok==null ? '<b style="color:var(--gri)">?</b>' : x.stok>0 ? `<b class="v2-ar">${x.stok} adet</b>` : '<b class="v2-ek">Stokta yok</b>';
+  ic.innerHTML = L.length ? `<div class="v2-ust"><span style="font-size:13.5px">Son bakış: <b>${stokZ(STOK.son || Math.max(...L.map(x=>x.z||0)))}</b></span><span class="bosluk"></span><label style="font-size:13.5px">Mesaide her <select id="stokSaat">${[1,2,3,4,6].map(n=>`<option value="${n}" ${n===(STOK.saat||3)?'selected':''}>${n} saatte</option>`).join('')}</select> bir bak</label><button class="btn btn-cizgi btn-kucuk" id="stokSimdi">Şimdi bak</button></div>
+    <table class="v2-tab"><thead><tr><th>Ürün</th><th>Stok</th><th>Durum</th><th></th></tr></thead><tbody>${L.map(x=>`<tr${(yeni||[]).includes(x.id)?' style="background:var(--sari-acik,rgba(255,194,14,.14))"':''}><td><button class="v2-no" data-stac="${x.id}" style="text-align:left">${esc(x.ad||x.url.split('/').pop())}</button></td><td style="white-space:nowrap">${dur(x)}</td><td><small>${x.hata?`<span class="v2-ek">${esc(x.hata)}</span>`:x.stok>0?(x.geldi?'geldi: '+stokZ(x.geldi):'eklediğinde stoktaydı'):'gelince haber vereceğim'}</small><small>bakıldı: ${stokZ(x.z)}</small></td><td class="sy"><button class="btn btn-cizgi btn-kucuk" data-stsil="${x.id}">Takibi bırak</button></td></tr>`).join('')}</tbody></table>`
+    : '<div class="bos" style="padding:34px">Takip edilen ürün yok. Biten ürünün linkini yukarı yapıştır, stoğa girince kaç adet geldiğini bildireyim.</div>';
+  if(el('stokSaat')) el('stokSaat').onchange = async e=>{ STOK = await M.stokSaat(+e.target.value); stokCiz(); };
+  if(el('stokSimdi')) el('stokSimdi').onclick = async e=>{ e.target.disabled = true; e.target.textContent = 'Bakılıyor…'; STOK = await M.stokBak(); stokCiz(); toast('Stoklara bakıldı'); };
+  ic.querySelectorAll('[data-stac]').forEach(b=>b.onclick=()=>{ const x = STOK.l.find(y=>y.id===b.dataset.stac); if(x) M.siparisAc(x.url); });
+  ic.querySelectorAll('[data-stsil]').forEach(b=>b.onclick=async ()=>{ STOK = await M.stokSil(b.dataset.stsil); stokCiz(); });
+}
+if(M && M.stokListe){
+  el('stokBtn').hidden = false; el('stokBtn').onclick = ()=>stokAc();
+  M.stokListe().then(v=>{ STOK = v; stokRozet(); });
+  M.on('stok-guncel', v=>{ STOK = v; if(el('stokPerde').classList.contains('acik')) stokCiz(v.l.filter(x=>x.yeni).map(x=>x.id)); else stokRozet(); });
+  const ekle = async ()=>{ const t = el('stokLink').value.trim(), m = el('stokMesaj'), b = el('stokEkleBtn'); if(!t) return; b.disabled = true; m.textContent = 'Stoğuna bakılıyor…';
+    try{ const r = await M.stokEkle(t); STOK = r.S; const Y = r.yeni.map(x=>STOK.l.find(y=>y.id===x.id)||x), P = [];
+      Y.slice(0,4).forEach(x=>P.push((x.ad||'Ürün')+': '+(x.stok==null?(x.hata||'okunamadı'):x.stok>0?'şu an stokta, '+x.stok+' adet':'stokta yok, gelince haber vereceğim')));
+      if(Y.length>4) P.push('+'+(Y.length-4)+' ürün daha eklendi'); if(r.tekrar.length) P.push(r.tekrar.length===1?'Bu ürün zaten takipte':r.tekrar.length+' ürün zaten takipte');
+      if(r.bozuk.length || !Y.length && !r.tekrar.length) P.push('EnsarShop ürün linki değil: '+(r.bozuk[0]||t).slice(0,60)); m.innerHTML = P.map(esc).join('<br>'); if(Y.length || r.tekrar.length) el('stokLink').value = ''; stokCiz(); }
+    finally{ b.disabled = false; } };
+  el('stokForm').onsubmit = e=>{ e.preventDefault(); ekle(); };
+  el('stokLink').onkeydown = e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); ekle(); } };
+}
+window.ensarV2 = { stokAc, virmanAc, maliyetAc, gelAc, kargoMesaj, eskiHavaleTemizle };
 })();
 </script>
 </body>

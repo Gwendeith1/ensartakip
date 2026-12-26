@@ -1,18 +1,10 @@
 [
  {
-  "tip": "duzeltme",
-  "metin": "Kargo firması (Aras / DHL) çoğu siparişte okunmuyordu, düzeldi. Logo panelinde açıklama kendiliğinden hazır geliyor."
+  "tip": "yeni",
+  "metin": "Stok takibi: EnsarShop'ta biten ürünün linkini bırak, stoğa girince 'Ürün geldi: 12 adet' diye haber versin. Sol menüde, Belge / çıktı'nın üstünde."
  },
  {
   "tip": "yeni",
-  "metin": "Hediye çeki / indirim: sitedeki indirimi okuyup Logo'ya yazılacak iskonto yüzdesini ya da indirimli birim fiyatı hazır veriyor, toplamı buna göre karşılaştırıyor."
- },
- {
-  "tip": "yeni",
-  "metin": "Ziraat tahsilatı doğru girilip kaydedilince sipariş virman listesinden kendiliğinden düşüyor."
- },
- {
-  "tip": "iyilesti",
-  "metin": "Ücretsiz kargoda 'kargo ücreti bilinmiyor' yerine 'kargo ücretsiz' yazıyor."
+  "metin": "Mesai içinde her 3 saatte bir kendisi bakıyor (sıklığı değiştirebilirsin), tarayıcının açık olması gerekmiyor. 'Şimdi bak' ile hemen de bakılır."
  }
 ]
