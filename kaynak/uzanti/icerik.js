@@ -189,9 +189,16 @@
     const odeme = alanOku(metin, ['ödeme türü', 'ödeme tipi']);
     // müşterinin seçtiği kargo firması (Sipariş Detayı → "Kargo Firması : DHL eCommerce")
     // yalnızca "Sipariş Detayı" bölümünden (açık "Kargo Takip Numarası" penceresindeki seçim sanılmasın)
-    const sdi = k.indexOf('sipariş detayı'), sdB = sdi >= 0 ? metin.slice(sdi, sdi + 1200) : '';
+    // başlık satırı aranır: üstteki "Sipariş Detayını Yazdır" düğmesi de 'sipariş detayı' ile başlar (2.9.1'e kadar oradan okunup firma çoğu siparişte boş kalıyordu)
+    const sdm = /(?:^|\n)[^\S\n]*sipariş detayı[^\S\n]*(?=\n)/.exec(k), sdB = sdm ? metin.slice(sdm.index, sdm.index + 1500) : '';
     const ksH = sdB ? alanOku(sdB, ['kargo firması']) : '';
     const kargoSecili = /aras|dhl|mng|yurti|ptt|sürat|surat|ups|sendeo/i.test(ksH) ? ksH : '';
+    // sepet altı hesap: "Hediye Çeki İndirimi : 423,12 TL" (KDV hariç, ürünlerden düşülür). Logo'da iskonto olarak girilir
+    let hesap;
+    { const ai = k.indexOf('ara toplam'), gi = ai >= 0 ? k.indexOf('genel toplam', ai) : -1;
+      if (gi > ai) { const L = metin.slice(ai, gi).split('\n').map(temiz), tl = x => (/([\d.]+,\d{2})\s*tl\s*$/i.exec(x) || [])[1] || '';
+        const ind = L.filter(x => /[iİ]ndirim/.test(x) && !/dahil/i.test(x) && tl(x)).map(x => ({ ad: temiz(x.replace(/:?\s*-?\s*[\d.,]+\s*tl\s*$/i, '').replace(/[:\s]+$/, '')).slice(0, 40), tutar: tl(x) })).slice(0, 4);
+        hesap = { ara: tl(L[0]), kargo: L.some(x => /^kargo/i.test(x)), indirim: ind }; } }
     let banka;
     if (/havale|eft/i.test(odeme)) {
       const bi = k.indexOf('banka hesapları');
@@ -205,7 +212,7 @@
     if (teslimAdres && faturaAdres && adrN(teslimAdres) !== adrN(faturaAdres)) fark.push('adres');
     const faturaFark = fark.join('+');
     const vergiTc = vergiNo.length === 11 ? (tcGecerli(vergiNo) ? 'tc' : '11') : '';
-    return { no, ref, tarih, tutar, kargoUcret, kdvTutar, ek: fatB || sevkB ? { fatura: fatB, sevk: sevkB } : undefined, kalemler: kalemler(metin), vergiNo, vergiTc, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
+    return { no, ref, tarih, tutar, kargoUcret, kdvTutar, ek: fatB || sevkB || hesap ? Object.assign(fatB || sevkB ? { fatura: fatB, sevk: sevkB } : {}, hesap ? { hesap } : {}) : undefined, kalemler: kalemler(metin), vergiNo, vergiTc, urun: urunler(metin), durum: durumOku(), url: location.href, musteri, telefon, alici, il, takipGirili, firmaGirili, odeme, banka, kargoSecili, teslimAdres, faturaAd, faturaAdres, faturaFark };
   }
 
   // ---------- sayfadaki küçük rozet ----------
@@ -394,10 +401,12 @@
       const kopHTML = fB || sB ? `<div class="kopb">${fB ? `<div><span>🧾 Fatura / cari</span>${kb('Tümü', fatTum(fB))}${kb('Ünvan', fB.ad)}${kb(fB.vergiNo ? 'VKN' : 'TCKN', fB.vergiNo || fB.tc)}${kb('V.D.', fB.vergiDairesi)}${kb('Adres', fB.adres)}${kb('İlçe', fB.ilce)}${kb('İl', fB.il)}${kb('Tel', fB.tel)}${kb('E-posta', fB.eposta)}</div>` : ''}${sB && !ff ? `<div><span>📦 Teslimat</span>${kb('Tümü', sevkTum(sB))}${kb('Alıcı', sB.ad)}${kb('Adres', sB.adres)}${kb('Tel', sB.tel)}</div>` : ''}</div>` : '';
       const zRef = (sayfaOku && sayfaOku.no === s.no && sayfaOku.ref) || s.ref || '', zTar = (sayfaOku && sayfaOku.no === s.no && sayfaOku.tarih) || s.tarih || '';
       const zbHTML = ziraatMi(zRef) ? `<div class="zb"><b>🏦 Ziraat Bankası</b><div>Virmanı gir${zTar ? `, sipariş tarihi: <b>${kac2(String(zTar).split(/\s/)[0].replace(/\//g, '.'))}</b>` : ''}</div><div class="zbn">Ref No: ${kac2(zRef)}</div></div>` : '';
+      const hI = ((ek.hesap || {}).indirim || []), hA = Number(String((ek.hesap || {}).ara || '').replace(/\./g, '').replace(',', '.')), hT = hI.reduce((t, x) => t + Number(x.tutar.replace(/\./g, '').replace(',', '.')), 0), hY = hA ? Math.round(hT / hA * 10000) / 100 : 0;
+      const hcHTML = hI.length ? `<div class="zb" style="background:#7A5A12"><b>🎟 ${kac2(hI.map(x => x.ad).join(' + '))}${hY && Math.abs(hY - Math.round(hY)) < 0.005 ? ' %' + Math.round(hY) : ''}</b><div>${kac2(hI.map(x => x.tutar).join(' + '))} TL (KDV hariç). Logo'da iskonto gir, panelde hazır.</div></div>` : '';
       const vt = sayfaOku && sayfaOku.no === s.no && sayfaOku.vergiNo !== undefined ? sayfaOku : s;
       const vtCoz = s.vergiTcCozuldu && (!vt.vergiNo || s.vergiTcCozuldu.tck === vt.vergiNo);
       const vtHTML = vtCoz ? `<div class="zb" style="background:#1F7A3A"><b>✓ TC Logo'da doğru alana yazıldı</b><div>Cari Kart'ta Tck No: ${kac2(s.vergiTcCozuldu.tck)} · Vergi No boş</div></div>` : vt.vergiTc ? `<div class="ff"><b>⚠ Vergi no yerine TC yazılmış</b><div>Vergi Numarası: <b>${kac2(vt.vergiNo)}</b> (11 hane${vt.vergiTc === 'tc' ? ', geçerli TC kimlik no' : ''})</div><div class="ffn">Logo bu numaraya bağlı şirkete fatura kesebilir. Logo Cari Kart'ta numarayı Tck No alanına yaz, Vergi No'yu boş bırak ve kaydet: uyarı kendiliğinden kalkar.</div></div>` : '';
-      m.innerHTML = zbHTML + vtHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${kopHTML}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
+      m.innerHTML = zbHTML + hcHTML + vtHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${kopHTML}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
       kopBagla(m); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
     };
     const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
@@ -1138,7 +1147,7 @@
       if (bekliyor()) { okunamadi = false; if (kok) ciz(); return; } // sipariş adresi: içerik gelene dek bekle, kartı silme
       if (kok) { kok.remove(); kok = null; sonKayit = null; } okunamadi = false; sonAnahtar = ''; return;
     }
-    const a = s.no + '|' + s.durum + '|' + (s.takipGirili || '') + '|' + (s.firmaGirili || '') + '|' + (s.faturaFark || '');
+    const a = s.no + '|' + s.durum + '|' + (s.takipGirili || '') + '|' + (s.firmaGirili || '') + '|' + (s.faturaFark || '') + '|' + [s.kargoSecili, s.kargoUcret, s.kdvTutar, s.tutar, (s.kalemler || []).length].join('|'); // sayfa parça parça geliyor: geç gelen kargo / tutar da programa gitsin
     if (a === sonAnahtar) return;
     sonAnahtar = a;
     // başka siparişe geçildiyse eskisini gösterme: listeden bilinen hâli hemen çiz, program cevabıyla tazelenir

@@ -1,0 +1,2 @@
+// krom53 için program tarafı
+module.exports = (win, app) => { const fs = require('fs'), bekle = ms => new Promise(r => setTimeout(r, ms)); win.webContents.once('did-finish-load', async () => { for (let i = 0; i < 130 && !fs.existsSync('/tmp/faz1'); i++) await bekle(1000); const S = global.ensarTest.sipYukle(), a = s => s && { firma: s.firmaSecili, secili: s.kargoSecili, ek: s.ek && s.ek.hesap, kdv: s.kdvTutar, kalem: (s.kalemler || []).length }; console.log('SONUC ' + JSON.stringify([a(S['1801']), a(S['1802'])])); app.cikiliyor = true; app.exit(0); }); };

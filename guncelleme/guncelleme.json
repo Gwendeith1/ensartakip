@@ -1,21 +1,29 @@
 {
-  "surum": "2.9.0",
+  "surum": "2.9.2",
   "programSurum": "2.4.1",
-  "tarih": "2026-12-25",
+  "tarih": "2026-12-26",
   "notlar": [
     {
+      "tip": "duzeltme",
+      "metin": "Kargo firması (Aras / DHL) çoğu siparişte okunmuyordu, düzeldi. Logo panelinde açıklama kendiliğinden hazır geliyor."
+    },
+    {
       "tip": "yeni",
-      "metin": "Kargoları sırayla gir: IdeaSoft sipariş listesindeki yeni düğme durumu Kargoya Verildi yapıp firmayı ve takip numarasını yazıyor. Onayla'ya sen basıyorsun, bastıkça sıradaki açılıyor."
+      "metin": "Hediye çeki / indirim: sitedeki indirimi okuyup Logo'ya yazılacak iskonto yüzdesini ya da indirimli birim fiyatı hazır veriyor, toplamı buna göre karşılaştırıyor."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Ziraat tahsilatı doğru girilip kaydedilince sipariş virman listesinden kendiliğinden düşüyor."
     },
     {
       "tip": "iyilesti",
-      "metin": "Eşleşmesi emin olmayan, müşterinin seçtiği kargoyla tutmayan ya da havale bekleyen siparişlere dokunmuyor, nedenini yazıp sana bırakıyor. Eski elle giriş aynen duruyor."
+      "metin": "Ücretsiz kargoda 'kargo ücreti bilinmiyor' yerine 'kargo ücretsiz' yazıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.9.0.ensar",
-    "sha256": "a500102f3df019e21f8ac040aa3ebbf711fe406e114cc07dc8047b862e57028b",
-    "boyut": 1460153
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.9.2.ensar",
+    "sha256": "fc890de7cc3d9500c9b8b55ddb4f8688ef60b6cf0fdc18916008c3d63d5376be",
+    "boyut": 1467044
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.4.1.exe",

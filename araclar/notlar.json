@@ -1,10 +1,18 @@
 [
  {
+  "tip": "duzeltme",
+  "metin": "Kargo firması (Aras / DHL) çoğu siparişte okunmuyordu, düzeldi. Logo panelinde açıklama kendiliğinden hazır geliyor."
+ },
+ {
   "tip": "yeni",
-  "metin": "Kargoları sırayla gir: IdeaSoft sipariş listesindeki yeni düğme durumu Kargoya Verildi yapıp firmayı ve takip numarasını yazıyor. Onayla'ya sen basıyorsun, bastıkça sıradaki açılıyor."
+  "metin": "Hediye çeki / indirim: sitedeki indirimi okuyup Logo'ya yazılacak iskonto yüzdesini ya da indirimli birim fiyatı hazır veriyor, toplamı buna göre karşılaştırıyor."
+ },
+ {
+  "tip": "yeni",
+  "metin": "Ziraat tahsilatı doğru girilip kaydedilince sipariş virman listesinden kendiliğinden düşüyor."
  },
  {
   "tip": "iyilesti",
-  "metin": "Eşleşmesi emin olmayan, müşterinin seçtiği kargoyla tutmayan ya da havale bekleyen siparişlere dokunmuyor, nedenini yazıp sana bırakıyor. Eski elle giriş aynen duruyor."
+  "metin": "Ücretsiz kargoda 'kargo ücreti bilinmiyor' yerine 'kargo ücretsiz' yazıyor."
  }
 ]

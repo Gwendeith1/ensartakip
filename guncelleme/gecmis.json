@@ -1,5 +1,27 @@
 [
   {
+    "surum": "2.9.2",
+    "tarih": "2026-12-26",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Kargo firması (Aras / DHL) çoğu siparişte okunmuyordu, düzeldi. Logo panelinde açıklama kendiliğinden hazır geliyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Hediye çeki / indirim: sitedeki indirimi okuyup Logo'ya yazılacak iskonto yüzdesini ya da indirimli birim fiyatı hazır veriyor, toplamı buna göre karşılaştırıyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Ziraat tahsilatı doğru girilip kaydedilince sipariş virman listesinden kendiliğinden düşüyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Ücretsiz kargoda 'kargo ücreti bilinmiyor' yerine 'kargo ücretsiz' yazıyor."
+      }
+    ]
+  },
+  {
     "surum": "2.9.0",
     "tarih": "2026-12-25",
     "notlar": [

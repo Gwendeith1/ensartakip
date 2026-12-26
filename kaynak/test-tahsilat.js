@@ -20,5 +20,8 @@ module.exports = (win, app) => { const fs = require('fs'), bekle = ms => new Pro
     await js("document.querySelector('#bar [data-vir]').click()"); await bekle(900); R.sonra = await bar(); R.bekleyen2 = T.virmanListe().bekleyen.map(x => x.no); R.virman = !!S['99001'].virman;
     await js("mini=false;ciz(D);document.querySelector('[data-vir=\"0\"]').click()"); await bekle(600); R.geri = !!S['99001'].virman;
     cevap = { form: X.form(gun, 'EST99002', 'VELİ ÖRNEK'), kart: null }; await w('Cari Tahsilat Formu'); await js("mini=true;ciz(D)"); R.baska = await bar();
+    // gerçek Logo'da kaydedince Kaydet kapanır, Yazdır açılır: hepsi doğruyken kendiliğinden işaretlenir; yanlış tarihte işaretlenmez
+    const F2 = [['[F4] Yazdır', 0], ['[F2] Kaydet', 1]], K2 = [['[F4] Yazdır', 1], ['[F2] Kaydet', 0]], kay = async (g, t) => { delete S['99001'].virman; cevap = { form: X.form(g), kart: X.kart(t, B, 'TEK', 'ENSARSHOP'), dugme: F2 }; await w('Kredi Kartı Tahsilatı', 'Cari Tahsilat Formu'); cevap = { form: X.form(g), kart: null, dugme: F2 }; await w('Cari Tahsilat Formu'); const once = !!S['99001'].virman; cevap = { form: X.form(g), kart: null, dugme: K2 }; await w('UYARI', 'Cari Tahsilat Formu'); return [once, S['99001'].virman && S['99001'].virman.oto]; };
+    await w(); R.yanlisTarih = await kay(bug, '675'); await w(); R.yanlisTutar = await kay(gun, '657'); await w(); R.otoDogru = await kay(gun, '675');
     R.istek = istek;
     } catch (e) { R.hata = e.stack; } console.log('SONUC ' + JSON.stringify(R, null, 1)); app.cikiliyor = true; app.exit(0); }); };
