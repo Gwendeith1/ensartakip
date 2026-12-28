@@ -6,7 +6,7 @@
   // hız ölçümü (teşhis): sayfa açılışından karta kadar nerede zaman geçiyor
   let ZM = { t0: 0, betik: performance.now(), url: location.href, bekle: '' };
   // uzantı güncellenince eski betiğin bıraktığı kutu/etiketler: temizle (yenisi çizecek)
-  document.querySelectorAll('#ensar-kargo-sira,#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir,#ensar-asistan-kart,#ensar-asistan-stil2').forEach(e => e.remove());
+  document.querySelectorAll('#ensar-not,#ensar-kargo-sira,#ensar-asistan-rozet,.ensar-etiket,.ensar-doldur,#ensar-asistan-yazdir,#ensar-asistan-kart,#ensar-asistan-stil2').forEach(e => e.remove());
   const canli = () => { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } };
   // yazdırırken (kargo çıktısı, fatura vb.) eklentinin hiçbir şeyi kâğıda çıkmasın
   try { const st = document.createElement('style'); st.id = 'ensar-asistan-yazdir'; st.textContent = '@media print{#ensar-asistan-rozet,#ensar-asistan-kargo,.ensar-etiket,.ensar-doldur{display:none!important;visibility:hidden!important}}'; (document.head || document.documentElement).appendChild(st); } catch (e) {}
@@ -307,6 +307,9 @@
       .ki li{background:#F3F3EF;border-radius:10px;padding:8px 12px;color:#2b2b28}
       .ki .f{border-radius:999px!important;padding:2px 10px!important}
       .ki .not{color:#6b6b66;font-size:13px}
+      .nt{background:#FFC20E;color:#1A1A19;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px;line-height:1.4;animation:ntg .5s ease-out 3} .nt b{display:block;font-size:12px;color:#5C4500!important} .nt div{font-weight:700;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow:auto} .nt p{display:flex;gap:6px;margin:8px 0 0}
+      .nt button{border:0;border-radius:999px;padding:6px 14px;font:700 12.5px 'Segoe UI',system-ui,sans-serif;cursor:pointer;background:#1A1A19;color:#FFC20E} .nt button+button{background:rgba(0,0,0,.12);color:#1A1A19}
+      .nto button{margin-left:4px;border:1px solid currentColor;border-radius:999px;background:none;color:inherit;padding:1px 9px;font:600 11.5px 'Segoe UI',system-ui,sans-serif;cursor:pointer} .nto{font-size:12.5px;opacity:.8;margin-bottom:8px;white-space:pre-wrap;word-break:break-word} @keyframes ntg{50%{background:#FFE28A}} @media (prefers-reduced-motion:reduce){.nt{animation:none}}
       .ka{padding:12px 24px 22px!important}
       .ka button{border:none!important;border-radius:999px!important;padding:11px 20px!important;font-weight:700!important;transition:transform .12s,background .15s}
       .ka button:active{transform:scale(.97)}
@@ -380,7 +383,12 @@
     const fBtn = `<button class="git y fkes">Faturayı kestim</button>`;
     const fBagla = () => { const b = m.querySelector('.fkes'); if (b) b.onclick = async e => { e.stopPropagation(); b.disabled = true; b.textContent = 'Kaydediliyor…'; const x = await gonder(Object.assign({}, oku() || { no: s.no }, { tur: 'fatura' })); if (x && x.ok) { ciz(true); } else { b.disabled = false; b.textContent = 'Kaydedilemedi, tekrar dene'; } }; };
     const kac2 = t => String(t == null ? '' : t).replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
+    // siparişe bırakılan not: kartın en üstünde; "Yaptım" deyince küçülür
+    const ntHTML = !s.not ? '' : s.notOk ? `<div class="nto">✓ Notun: ${kac2(s.not)} <button data-nt="0">Geri al</button><button data-nt="d">Düzenle</button></div>` : `<div class="nt"><b>📝 Notun</b><div>${kac2(s.not)}</div><p><button data-nt="1">Yaptım</button><button data-nt="d">Düzenle</button></p></div>`;
+    const ntBagla = () => m.querySelectorAll('[data-nt]').forEach(b => { b.onclick = async e => { e.stopPropagation(); if (b.dataset.nt === 'd') return notAc(s.no, s.alici || s.musteri || '', s.not || ''); b.disabled = true; const x = await gonder({ no: s.no, tur: 'not', notOk: b.dataset.nt === '1' }); if (x && x.ok) ciz(true); else b.disabled = false; }; });
+    if (s.not && !s.notOk && NOT_GOR !== s.no + s.not) { NOT_GOR = s.no + s.not; kucult = false; r.classList.remove('flas'); void r.offsetWidth; r.classList.add('flas'); }
     const kart = (renk, etiket, aciklama, dugmeler) => {
+      if (!s.not) dugmeler = (dugmeler || '') + '<button class="git" data-nt="d">📝 Not bırak</button>';
       r.classList.toggle('uyari', renk === 'kirmizi' && !kucult); r.classList.toggle('turuncu', renk === 'turuncu' && !kucult);
       const a = s.arama, bg = new Date(), bugunIso = bg.getFullYear() + '-' + String(bg.getMonth() + 1).padStart(2, '0') + '-' + String(bg.getDate()).padStart(2, '0');
       const bilgi = [
@@ -406,8 +414,8 @@
       const vt = sayfaOku && sayfaOku.no === s.no && sayfaOku.vergiNo !== undefined ? sayfaOku : s;
       const vtCoz = s.vergiTcCozuldu && (!vt.vergiNo || s.vergiTcCozuldu.tck === vt.vergiNo);
       const vtHTML = vtCoz ? `<div class="zb" style="background:#1F7A3A"><b>✓ TC Logo'da doğru alana yazıldı</b><div>Cari Kart'ta Tck No: ${kac2(s.vergiTcCozuldu.tck)} · Vergi No boş</div></div>` : vt.vergiTc ? `<div class="ff"><b>⚠ Vergi no yerine TC yazılmış</b><div>Vergi Numarası: <b>${kac2(vt.vergiNo)}</b> (11 hane${vt.vergiTc === 'tc' ? ', geçerli TC kimlik no' : ''})</div><div class="ffn">Logo bu numaraya bağlı şirkete fatura kesebilir. Logo Cari Kart'ta numarayı Tck No alanına yaz, Vergi No'yu boş bırak ve kaydet: uyarı kendiliğinden kalkar.</div></div>` : '';
-      m.innerHTML = zbHTML + hcHTML + vtHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${kopHTML}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
-      kopBagla(m); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
+      m.innerHTML = ntHTML + zbHTML + hcHTML + vtHTML + ffHTML + `<div class="ust2"><b>#${kac2(s.no)}</b><span class="dl2 ${renk}">${kac2(etiket)}</span>${s.durum ? `<span class="dr2">${kac2(s.durum)}</span>` : ''}</div>${sey}${aciklama ? `<small class="ac2">${aciklama}</small>` : ''}${bilgi ? `<div class="bl-l">${bilgi}</div>` : ''}${kopHTML}${dugmeler ? `<div class="git-l">${dugmeler}</div>` : ''}`;
+      kopBagla(m); ntBagla(); fBagla(); ukBagla(); try { hBagla(); } catch (e) {}
     };
     const araBtn = s.iptal ? '' : `<button class="git ar arb">📞 ${s.arama && !s.arama.bitti ? 'Aramayı düzenle' : 'Müşteriyi arayacağım'}</button>`;
     const fVar = c.length && !s.fatura && !s.iptal;
@@ -449,6 +457,30 @@
     const an = s.no + '|' + s.durum; if (SIRA.no === an && Date.now() - SIRA.z < 15000) { koy(SIRA.v); return; }
     SIRA = { no: an, z: Date.now(), v: null };
     yolla('/sira?no=' + s.no).then(x => { if (SIRA.no !== an || !x || !x.ok) return; SIRA.v = x.veri; if (sonKayit && sonKayit.no === s.no) koy(x.veri); });
+  }
+  let NOT_GOR = '';
+  // not yazma penceresi: sipariş sayfasından da, listeden de aynı pencere açılır
+  const NOT_HAZIR = ['Adres değişecek: ', 'Müşteriyi ara: ', 'Ürün değişecek: ', 'Birlikte gönderilecek: '];
+  function notAc(no, ad, eski) {
+    const v = document.getElementById('ensar-not'); if (v) v.remove(); kartGizle(0);
+    const h = document.createElement('div'); h.id = 'ensar-not'; const g = h.attachShadow({ mode: 'open' }), ka = t => String(t || '').replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
+    g.innerHTML = `<style>:host{all:initial}.p{position:fixed;inset:0;background:rgba(20,20,19,.5);display:grid;place-items:center;z-index:2147483646;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:#1A1A19}.k{width:min(460px,calc(100vw - 32px));background:#fff;border-radius:18px;box-shadow:0 30px 70px -20px rgba(0,0,0,.55);padding:20px 22px;box-sizing:border-box}
+      h3{margin:0;font-size:17px}h3 small{display:block;font-weight:400;font-size:13px;color:#666}textarea{width:100%;box-sizing:border-box;margin:12px 0 8px;min-height:96px;resize:vertical;border:1.5px solid #CBCDC6;border-radius:12px;padding:10px 12px;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:#1A1A19;background:#fff}textarea:focus{outline:3px solid rgba(255,194,14,.45);border-color:#E5A800}
+      .h{display:flex;flex-wrap:wrap;gap:6px}button{font:600 13px "Segoe UI",system-ui,sans-serif;border:1px solid #CBCDC6;background:#fff;color:#1A1A19;border-radius:999px;padding:6px 12px;cursor:pointer}button:hover{border-color:#1A1A19}p{margin:10px 0 0;font-size:12.5px;color:#666}.a{display:flex;gap:8px;margin-top:14px;align-items:center}.a .y{background:#FFC20E;border-color:#FFC20E;font-size:14px;padding:9px 20px}.a .s{margin-left:auto;color:#A3241E}.e{color:#A3241E}button:disabled{opacity:.6}</style>
+      <div class="p"><div class="k" role="dialog" aria-label="Sipariş notu"><h3>#${ka(no)} için not<small>${ka(ad)}</small></h3><textarea maxlength="500" placeholder="Örn. adres değişecek, yeni adresi sor"></textarea><div class="h">${NOT_HAZIR.map((t, i) => `<button data-h="${i}">${ka(t.replace(/: $/, ''))}</button>`).join('')}</div><p>Bu siparişi IdeaSoft'ta ya da Logo'da açınca karşına çıkar, "Yaptım" diyene kadar durur.</p><div class="a"><button class="y">Kaydet</button><button class="v">Vazgeç</button>${eski ? '<button class="s">Notu sil</button>' : ''}</div></div></div>`;
+    document.documentElement.appendChild(h); const t = g.querySelector('textarea'), kapat = () => h.remove(); t.value = eski || ''; setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 30);
+    const yaz = async metin => {
+      g.querySelectorAll('.a button').forEach(b => { b.disabled = true; });
+      const x = await yolla('/siparis', { tur: 'not', no: String(no), not: metin, uz: SURUM, host: location.hostname }), tuttu = x && x.ok && x.veri && (x.veri.not || '') === metin;
+      if (!tuttu) { g.querySelectorAll('.a button').forEach(b => { b.disabled = false; }); const p = g.querySelector('p'); p.className = 'e'; p.textContent = x && x.ok ? 'Not kaydedilmedi: Ensar Asistan programını güncelle.' : 'Kaydedilemedi, tekrar dene.'; return; }
+      listeKayit[no] = x.veri; if (sonKayit && sonKayit.no === String(no)) { sonKayit = x.veri; NOT_GOR = x.veri.no + (x.veri.not || ''); ciz(); }
+      const L = listeTablosu(); if (L) { listeEtiketle(L, listeSatirlari(L)); listeCiz(); } kapat();
+    };
+    g.querySelector('.y').onclick = () => { const m = t.value.trim(); if (m || eski) yaz(m); else t.focus(); };
+    g.querySelector('.v').onclick = kapat; if (g.querySelector('.s')) g.querySelector('.s').onclick = () => yaz('');
+    g.querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { const m = NOT_HAZIR[+b.dataset.h]; t.value = t.value.trim() ? t.value.trim() + '\n' + m : m; t.focus(); }; });
+    // yazılanlar IdeaSoft'un kısayollarına gitmesin
+    for (const o of ['keydown', 'keyup', 'keypress', 'input']) h.addEventListener(o, e => { e.stopPropagation(); if (o !== 'keydown') return; if (e.key === 'Escape') { e.preventDefault(); kapat(); } else if (e.key === 'Enter' && !e.shiftKey && g.activeElement === t) { e.preventDefault(); g.querySelector('.y').click(); } });
   }
   let aramaForm = false;
   function aramaFormAc() {
@@ -594,6 +626,8 @@
       span.ensar-etiket .ensar-cip .ensar-kop:hover{border-color:#1A1A19}
       span.ensar-etiket .ensar-cip .ensar-kop.emin{border-color:#9FD4B2;color:#1B6B3F} span.ensar-etiket .ensar-cip .ensar-kop.belirsiz{border-color:#F0C9A6;color:#9A4A0C;background:#FFF8F1}
       span.ensar-etiket .ensar-cip .k{background:#FCE7E5;color:#A3241E} span.ensar-etiket .ensar-cip .s{background:#FFF1C4;color:#6E5200} span.ensar-etiket .ensar-cip .m{background:#EEE7F7;color:#5b2ea8} span.ensar-etiket .ensar-cip .e{background:#F3E8D8;color:#7a4a20}
+      span.ensar-etiket .ensar-nb{cursor:pointer} span.ensar-etiket .ensar-cip .ensar-nb{background:transparent;border:1px dashed #B9BBB4;color:#62645F} span.ensar-etiket .ensar-cip .ensar-nb:hover{border-color:#1A1A19;color:#1A1A19}
+      span.ensar-etiket .ensar-ntl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;background:#FFC20E;color:#1A1A19;border-radius:8px;padding:4px 8px;margin:3px 0;font:700 12px/1.35 'Segoe UI',system-ui,sans-serif;white-space:normal;word-break:break-word;max-width:190px}
       span.ensar-etiket .ensar-cip .son{background:#FFC20E;color:#1A1A19;font-weight:800}
       .ensar-vurgu{outline:3px solid #FFC20E!important;outline-offset:-3px;background:rgba(255,194,14,.12)!important;transition:outline-color .3s,background .3s}
       @media print{span.ensar-etiket,#ensar-asistan-kart{display:none!important}}
@@ -727,14 +761,18 @@
       const ETAD = { iptal: 'İptal', iade: 'İade', degisim: 'Değişim', teslimat: 'Teslimat değişikliği', bekle: 'Bekletiliyor', diger: 'Not' };
       if (k && k.etiket && ETAD[k.etiket]) cip.push(`<span class="e" title="${kac(k.not || '')}">🏷 ${ETAD[k.etiket]}</span>`);
       if (k && k.arama && !k.arama.bitti) cip.push(`<span class="m" title="${kac(k.arama.konu || '')}">📞 ${kac(k.arama.saat)}</span>`);
+      const notlu = k && k.not && !k.notOk, acikS = !/kargo|teslim|tamamlan|[iİ]ptal|[iİ]ade/i.test(durum);
+      if (k && !k.not && acikS) cip.push('<span class="ensar-nb" title="Bu siparişe not bırak: açınca karşına çıkar">＋ not</span>');
+      if (k && k.not && k.notOk) cip.push(`<span class="ensar-nb" title="${kac(k.not)}">✓ not</span>`);
       if (son && son.no === o.no) { cip.push(`<span class="son" title="Kaldığın yer: çıktısı alınmış en yeni sipariş. Üstündekiler henüz yazdırılmadı.">KALDIĞIN YER</span>`); tr.classList.add('ensar-son-satir'); }
       const sp = document.createElement('span'); sp.className = 'ensar-etiket'; sp.dataset.no = o.no;
-      sp.innerHTML = `<span class="ensar-sey">${d.s.map((v, i) => `<i class="${v}${i === d.simdi ? ' simdi' : ''}"></i>`).join('')}</span>${d.dl ? `<span class="ensar-dl ${d.r}">${kac(d.dl)}${d.alt ? `<small>${kac(d.alt)}</small>` : ''}</span>` : ''}${cip.length ? `<span class="ensar-cip">${cip.join('')}</span>` : ''}`;
+      sp.innerHTML = `<span class="ensar-sey">${d.s.map((v, i) => `<i class="${v}${i === d.simdi ? ' simdi' : ''}"></i>`).join('')}</span>${d.dl ? `<span class="ensar-dl ${d.r}">${kac(d.dl)}${d.alt ? `<small>${kac(d.alt)}</small>` : ''}</span>` : ''}${notlu ? `<span class="ensar-ntl ensar-nb" title="${kac(k.not)}">📝 ${kac(k.not)}</span>` : ''}${cip.length ? `<span class="ensar-cip">${cip.join('')}</span>` : ''}`;
       hucre.insertAdjacentElement('afterend', sp);
       sp.querySelectorAll('.ensar-kop').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const t0 = b.innerHTML; navigator.clipboard.writeText(b.dataset.t).then(() => { b.textContent = '✓ kopyalandı'; setTimeout(() => { b.innerHTML = t0; }, 1500); }); }, true));
+      sp.querySelectorAll('.ensar-nb').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); notAc(o.no, o.musteri || k.musteri || '', k.not || ''); }, true));
       sp.addEventListener('mouseenter', () => { clearTimeout(kartZ); kartZ = setTimeout(() => kartGoster(sp, x), 280); });
       sp.addEventListener('mouseleave', () => kartGizle(220));
-      sp.addEventListener('click', e => { if (!e.target.closest('.ensar-kop')) { e.stopPropagation(); } }, true);
+      sp.addEventListener('click', e => { if (!e.target.closest('.ensar-kop,.ensar-nb')) { e.stopPropagation(); } }, true);
     });
     etiketTemizle(satirlar, son);
     listeOzet = { nC, nB, nY, nK, nX, son };
@@ -1011,7 +1049,7 @@
   function ksAdaylar() {
     const uygun = [], elle = [];
     for (const y of listeSon) { const k = listeKayit[y.o.no]; if (!k || !k.kargo || !y.tr.isConnected) continue; const d = ksDurum(ksSatir(y.o.no)) || y.o.durum; if (!ksAcikMi(d)) continue;
-      const n = ksEngel(k), x = { no: y.o.no, ad: k.alici || k.musteri || y.o.musteri || '', kargodaki: k.kargo.alici || '', takip: k.kargo.takip, firma: k.kargo.firma, tarih: k.kargo.tarih, sec: true, son: '', neden: n }; (n ? elle : uygun).push(x); }
+      const n = ksEngel(k), x = { no: y.o.no, ad: k.alici || k.musteri || y.o.musteri || '', kargodaki: k.kargo.alici || '', takip: k.kargo.takip, firma: k.kargo.firma, tarih: k.kargo.tarih, sec: !(k.not && !k.notOk), son: '', neden: n || (k.not && !k.notOk ? 'notun var: ' + k.not : '') }; (n ? elle : uygun).push(x); }
     const s = (a, b) => Number(a.no) - Number(b.no); return { uygun: uygun.sort(s), elle: elle.sort(s) };
   }
   const ksKac = t => String(t == null ? '' : t).replace(/[<>&"]/g, x => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[x]));
@@ -1099,7 +1137,7 @@
   // ---------- izleme ----------
   let sonAnahtar = '';
   let degisti = true, sonTam = 0;
-  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-kargo-sira' || n.id === 'ensar-asistan-stil2' || n.id === 'ensar-gelistirici');
+  const bizim = n => n.nodeType === 1 && (n.classList.contains('ensar-etiket') || n.id === 'ensar-asistan-rozet' || n.id === 'ensar-asistan-kart' || n.id === 'ensar-kargo-sira' || n.id === 'ensar-not' || n.id === 'ensar-asistan-stil2' || n.id === 'ensar-gelistirici');
   // sipariş sayfası adresi (/panel/orders/edit/123): içerik gelmeden de sipariş no bilinir
   const urlNo = () => (/\/orders\/(?:edit|detail|show)\/(\d{3,12})/.exec(location.pathname) || [])[1] || '';
   // bu adreste henüz sipariş okunamadıysa: sayfa gizli/yükleniyor olabilir (görünür olması yalnızca class/style değişimiyle olur)

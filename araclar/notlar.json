@@ -1,10 +1,5 @@
 [
- {
-  "tip": "yeni",
-  "metin": "Stok takibi: EnsarShop'ta biten ürünün linkini bırak, stoğa girince 'Ürün geldi: 12 adet' diye haber versin. Sol menüde, Belge / çıktı'nın üstünde."
- },
- {
-  "tip": "yeni",
-  "metin": "Mesai içinde her 3 saatte bir kendisi bakıyor (sıklığı değiştirebilirsin), tarayıcının açık olması gerekmiyor. 'Şimdi bak' ile hemen de bakılır."
- }
+ { "tip": "yeni", "metin": "Siparişe not bırak: IdeaSoft listesinde siparişin altındaki '＋ not'a bas, yaz, Enter. O siparişi IdeaSoft'ta ya da Logo'da açınca notun en üstte sarı olarak çıkar." },
+ { "tip": "yeni", "metin": "Not, sen 'Yaptım' diyene kadar durur. Küçük Logo panelinde de görünür. Not kalan siparişleri Siparişler'de 'Notun var' ile topluca görürsün." },
+ { "tip": "iyilesti", "metin": "Kargoları sırayla girerken, açık notu olan sipariş kendiliğinden seçilmez; notu yanında yazar." }
 ]

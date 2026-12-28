@@ -65,6 +65,7 @@ function yerelIsle(s, o) {
   s.son = z;
   if (o.tur === 'cikti') { s.cikti = (s.cikti || []).concat({ z, b: o.buton || '' }).slice(-20); }
   if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true }; delete s.faturaSor; }
+  if (o.tur === 'not') { if (o.not !== undefined) { if (o.not !== s.not) delete s.notOk; s.not = o.not; } if (o.notOk !== undefined) s.notOk = o.notOk ? z : 0; }
   if (o.durum && o.durum !== s.durum) {
     s.durumlar = (s.durumlar || []).concat({ z, d: o.durum }).slice(-20);
     if (FATURA_DURUM.test(o.durum) && !s.fatura) s.fatura = { z, d: o.durum, oto: true, ilkGorus: !s.durum };
@@ -138,6 +139,7 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
       cevap({ ok: true, veri: v });
       // yalnızca gerçekten bir şey değiştiyse duyur (görüş tekrarları sekmeler arasında döngü kurmasın)
       if (v && ((o.tur && o.tur !== 'gorus') || !once || once.durum !== v.durum || once.takipGirili !== v.takipGirili)) duyur('kargo', gonderen && gonderen.tab && gonderen.tab.id);
+      if (v && o.tur === 'not') duyur('ideasoft', gonderen && gonderen.tab && gonderen.tab.id);
     } catch (e) {
       const s = yerelIsle(await al('s:' + no), o); await sakla(s);
       const q = (await al('kuyruk')) || [];

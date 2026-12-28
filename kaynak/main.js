@@ -380,6 +380,7 @@ function sipYukle() {
   try { ham = fs.readFileSync(SIP_YOL(), 'utf8'); } catch (e) {}
   if (ham !== null) { try { const v = JSON.parse(ham); if (v && typeof v === 'object') { for (const k in v) { const s = v[k]; if (!s) continue;
           if (ODEME_YOK.test(s.durum || '') && !(s.cikti || []).length && !s.fatura) { delete v[k]; continue; }
+          if (s.not && !s.notZ) { s.notZ = s.ilk || 1; if (s.iptal || s.kapaliGeldi || KARGO_GITTI.test(s.durum || '') || /[iİ]ptal|[iİ]ade/.test(s.durum || '')) s.notOk = Date.now(); } // 2.11 öncesi notlar: işi bitmiş siparişinki yeniden çıkmasın
           if (s.durum && BILINEN_DURUM.test(s.durum) && durumTemiz(s.durum) !== s.durum) s.durum = durumTemiz(s.durum);
           if (s.kargo && s.kargo.teslim && s.kargo.teslim.alan) s.kargo.teslim.alan = alanTemiz(s.kargo.teslim.alan);
           if (s.kapaliGeldi && !s.fatura && /hazırlan|hazirlan|kargo|teslim|tamamlan/i.test(s.durum || '')) s.fatura = { z: s.ilk || Date.now(), d: s.durum, oto: true, ilkGorus: true };
@@ -419,12 +420,17 @@ const BILINEN_DURUM = /(onay bekliyor|onaylandı|hazırlanıyor|kargoya verildi|
 function durumTemiz(t) { const d = String(t || '').replace(/\s+/g, ' ').trim(); const m = BILINEN_DURUM.exec(d); return m ? m[1].replace(/^./, c => c.toLocaleUpperCase('tr')) : d.slice(0, 40); }
 const FATURA_DURUM = /hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk/i, IPTAL_DURUM = /[iİ]ptal|[iİ]ade/i, HAZIR_DURUM = /hazırlan|hazirlan/i;
 function sipYay(s) { if (pencere && !pencere.isDestroyed()) pencere.webContents.send('siparis-guncel', s); if (LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible()) lpGonder(); }
+// Siparişe bırakılan not: sipariş IdeaSoft'ta ya da Logo'da açılınca gösterilir. Metin değişince yeniden "yapılacak" olur; notOk = "Yaptım" denen an.
+function notYaz(s, metin, yapildi) {
+  if (metin !== undefined && metin !== null) { const t = String(metin).trim().slice(0, 500); if (!t) { delete s.not; delete s.notZ; delete s.notOk; } else if (t !== s.not) { s.not = t; s.notZ = Date.now(); delete s.notOk; } }
+  if (yapildi !== undefined) { if (yapildi && s.not) s.notOk = Date.now(); else delete s.notOk; }
+}
 function sipIsle(o) {
   if (o && o.no && ODEME_YOK.test(o.durum || '') && !sipYukle()[String(o.no)] && o.tur !== 'cikti') return null;
   const no = String(o.no || '').replace(/\D/g, '').slice(0, 20); if (!no) return null;
   const S = sipYukle(), z = Date.now();
   // güncel olmayan sipariş: üzerinde bir iş yapılmadıkça (çıktı, fatura, Logo açıklaması, arama) kaydedilmez; uzantıya yalnızca geçici bilgi döner
-  if (!S[no] && eskiTarih(o.tarih) && !/^(cikti|fatura|logoKopya|doldur)$/.test(o.tur || '')) { gelOlay('sipariş', '#' + no + ' güncel değil, atlandı', String(o.tarih || '')); return o.toplu ? null : { no, eski: true, tarih: String(o.tarih || '').slice(0, 30), durum: durumTemiz(o.durum), cikti: [], durumlar: [] }; }
+  if (!S[no] && eskiTarih(o.tarih) && !/^(cikti|fatura|logoKopya|doldur|not)$/.test(o.tur || '')) { gelOlay('sipariş', '#' + no + ' güncel değil, atlandı', String(o.tarih || '')); return o.toplu ? null : { no, eski: true, tarih: String(o.tarih || '').slice(0, 30), durum: durumTemiz(o.durum), cikti: [], durumlar: [] }; }
   const s = S[no] || (S[no] = { no, ilk: z, cikti: [], durumlar: [] });
   const al = (k, n) => { if (o[k]) s[k] = String(o[k]).slice(0, n); };
   al('ref', 60); al('tarih', 30); al('tutar', 30); al('urun', 300); al('musteri', 80); al('telefon', 40); al('alici', 80); al('il', 40); al('hesap', 80); al('odeme', 40); al('kargoSecili', 40); al('kargoUcret', 20); al('kdvTutar', 20);
@@ -445,6 +451,7 @@ function sipIsle(o) {
   if (o.tur === 'liste' && !s.kaynak) s.kaynak = 'liste';
   if (o.tur === 'uyariKapat') { uyariKapat(s); try { const oz = kargoOzet(); if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', oz); } catch (e) {} }
   if (o.tur === 'logoKopya') s.logoKopya = z;
+  if (o.tur === 'not') notYaz(s, o.not, o.notOk);
   if (o.tur === 'fatura' && !s.fatura) { s.fatura = { z, el: true, d: 'eklenti' }; delete s.faturaSor; }
   if (o.tur === 'doldur' && o.sonuc && typeof o.sonuc === 'object') {
     const r = o.sonuc;
@@ -472,7 +479,7 @@ function sipIsle(o) {
       s.durum = d;
     }
   }
-  if (!o.toplu && o.tur && o.tur !== 'gorus') gelOlay('sipariş', '#' + no + ': ' + ({ cikti: 'çıktı alındı', fatura: 'fatura işaretlendi', doldur: 'Doldur kullanıldı', logoKopya: 'Logo açıklaması kopyalandı', takipDogru: 'numara doğru denildi', uyariKapat: 'uyarı kaldırıldı', havaleAc: 'havale açıldı', api: 'API ile okundu' }[o.tur] || o.tur), (o.buton || o.durum || '') + '');
+  if (!o.toplu && o.tur && o.tur !== 'gorus') gelOlay('sipariş', '#' + no + ': ' + ({ not: 'not yazıldı', cikti: 'çıktı alındı', fatura: 'fatura işaretlendi', doldur: 'Doldur kullanıldı', logoKopya: 'Logo açıklaması kopyalandı', takipDogru: 'numara doğru denildi', uyariKapat: 'uyarı kaldırıldı', havaleAc: 'havale açıldı', api: 'API ile okundu' }[o.tur] || o.tur), (o.buton || o.durum || '') + '');
   if (o.tur === 'gorus' && GEL.sonSayfa !== no + s.durum) { GEL.sonSayfa = no + s.durum; gelOlay('sipariş', '#' + no + ' sayfası okundu', [s.musteri, s.durum, s.tutar, s.tarih, s.kargo && 'kargo ' + s.kargo.takip].filter(Boolean).join(', ')); }
   havaleKontrol(s);
   if (o.tur === 'takipDogru') takipDogru(s);
@@ -2061,7 +2068,8 @@ function ipcKur() {
     const S = sipYukle(), s = S[String(no)]; if (!s) return null;
     if (alan === 'sil') { delete S[s.no]; sipKaydet(); return { silindi: s.no }; }
     if (alan === 'fatura') { if (deger) { s.fatura = { z: Date.now(), el: true }; delete s.faturaSor; } else delete s.fatura; }
-    if (alan === 'not') s.not = String(deger || '').slice(0, 200);
+    if (alan === 'not') { notYaz(s, deger || ''); sipKaydet(); sipYay(s); return s; }
+    if (alan === 'notOk') { notYaz(s, undefined, !!deger); sipKaydet(); sipYay(s); return s; }
     if (alan === 'arama') return aramaKur(s.no, deger);
     if (alan === 'benzerOk') { s.benzerOk = (s.benzer || []).slice(); (s.benzer || []).forEach(n => { const o = sipYukle()[n]; if (o) o.benzerOk = [...new Set([...(o.benzerOk || []), s.no])]; }); sipKaydet(); sipYay(s); return s; }
     if (alan === 'iade' && deger && /^(geldi|para|gonder)$/.test(deger.adim)) { s.iade ||= {}; if (deger.v) s.iade[deger.adim] = Date.now(); else delete s.iade[deger.adim]; if (!Object.keys(s.iade).length) delete s.iade; sipKaydet(); sipYay(s); return s; }

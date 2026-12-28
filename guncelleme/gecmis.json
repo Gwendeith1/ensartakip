@@ -1,5 +1,23 @@
 [
   {
+    "surum": "2.11.0",
+    "tarih": "2026-12-28",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Siparişe not bırak: IdeaSoft listesinde siparişin altındaki '＋ not'a bas, yaz, Enter. O siparişi IdeaSoft'ta ya da Logo'da açınca notun en üstte sarı olarak çıkar."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Not, sen 'Yaptım' diyene kadar durur. Küçük Logo panelinde de görünür. Not kalan siparişleri Siparişler'de 'Notun var' ile topluca görürsün."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Kargoları sırayla girerken, açık notu olan sipariş kendiliğinden seçilmez; notu yanında yazar."
+      }
+    ]
+  },
+  {
     "surum": "2.10.0",
     "tarih": "2026-12-26",
     "notlar": [

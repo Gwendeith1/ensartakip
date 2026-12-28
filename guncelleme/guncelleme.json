@@ -1,26 +1,30 @@
 {
-  "surum": "2.10.0",
-  "programSurum": "2.10.0",
-  "tarih": "2026-12-26",
+  "surum": "2.11.0",
+  "programSurum": "2.11.0",
+  "tarih": "2026-12-28",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Stok takibi: EnsarShop'ta biten ürünün linkini bırak, stoğa girince 'Ürün geldi: 12 adet' diye haber versin. Sol menüde, Belge / çıktı'nın üstünde."
+      "metin": "Siparişe not bırak: IdeaSoft listesinde siparişin altındaki '＋ not'a bas, yaz, Enter. O siparişi IdeaSoft'ta ya da Logo'da açınca notun en üstte sarı olarak çıkar."
     },
     {
       "tip": "yeni",
-      "metin": "Mesai içinde her 3 saatte bir kendisi bakıyor (sıklığı değiştirebilirsin), tarayıcının açık olması gerekmiyor. 'Şimdi bak' ile hemen de bakılır."
+      "metin": "Not, sen 'Yaptım' diyene kadar durur. Küçük Logo panelinde de görünür. Not kalan siparişleri Siparişler'de 'Notun var' ile topluca görürsün."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Kargoları sırayla girerken, açık notu olan sipariş kendiliğinden seçilmez; notu yanında yazar."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.10.0.ensar",
-    "sha256": "1e22d7c9199a1334f8d0a86c59f65ad1402e164383bb57995ec12af62ebbdd38",
-    "boyut": 1475486
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.11.0.ensar",
+    "sha256": "1b11d7a28ef2c1cd37964927c410d40e49d660f0f2decc45da1cae9790a00d53",
+    "boyut": 1486227
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.10.0.exe",
-    "sha256": "911f33862dd550d4215b798ef43c1ae805116835f45484f67d45c602ee5273d8",
-    "boyut": 74851720,
-    "programSurum": "2.10.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.11.0.exe",
+    "sha256": "ab1d946800282255f8dbca968142e6ef324eb94b4e026c0043fede4d52ae61b1",
+    "boyut": 74879053,
+    "programSurum": "2.11.0"
   }
 }

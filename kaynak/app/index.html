@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="2.10.0">
+<meta name="ensar-surum" content="2.11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -762,6 +762,7 @@
   .sp-satir > *, .ke-sat > *{min-width:0}
   .sp-adim{margin-top:4px;font-size:12px;color:#555;white-space:normal!important;overflow:visible!important;line-height:1.5}
   .sp-not{margin-top:5px;font-size:12.5px;line-height:1.4;background:#FFF7E0;border-left:3px solid var(--sari);padding:3px 8px;border-radius:6px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:break-word;color:#4a3d12;cursor:pointer}
+  .sp-not.acik{background:#FFC20E;border-color:#E5A800!important;color:#1A1A19;font-weight:700} .sp-not button{margin-left:4px;white-space:nowrap;font:600 11.5px inherit;font-family:inherit;border:1px solid rgba(0,0,0,.25);border-radius:999px;padding:1px 10px;background:#fff;color:#1A1A19;cursor:pointer}
   .sp-not.mor{background:#F3EEFC;border-left-color:#7c4dce;color:#3f2a6b;cursor:default}
   .sp-satir > div:nth-child(4), .ke-sat > div{overflow:hidden}
   .sp-satir .ak, .ke-sat .ak{overflow:visible}
@@ -5737,11 +5738,13 @@ let SIP = {}, spFiltre = 'hepsi', spAra = '', spUzanti = {son:0}, KOZ = null;
 const SP_ETIKET = {iptal:['İptal','#555','#eee'], iade:['İade','#9a3412','#FBE3D9'], degisim:['Değişim','#5b2ea8','#EDE5FA'], teslimat:['Teslimat değişikliği','#1d4ed8','#DCE8FB'], bekle:['Bekletiliyor','#a0501a','#FDE3CF'], diger:['Not var','#22633b','#DDF3E5']};
 const spEtiketHap = x => x.etiket && SP_ETIKET[x.etiket] ? `<span class="sp-hap" style="background:${SP_ETIKET[x.etiket][2]};color:${SP_ETIKET[x.etiket][1]}" title="${esc(x.not||'')}">🏷 ${SP_ETIKET[x.etiket][0]}</span>` : '';
 // not ve arama konusu: ürün satırının altında, tamamı okunur (tıkla: notu düzenle)
-const spNotSatir = x => (x.not ? `<div class="sp-not" data-notduz title="Tıkla: notu düzenle">${x.etiket && SP_ETIKET[x.etiket] ? '🏷 <b>'+SP_ETIKET[x.etiket][0]+'</b> · ' : '📝 '}${esc(x.not)}</div>` : '')
+const spNotSatir = x => (x.not ? `<div class="sp-not ${x.notOk?'':'acik'}" data-notduz title="Tıkla: notu düzenle">${x.notOk?'✓ ':''}${x.etiket && SP_ETIKET[x.etiket] ? '🏷 <b>'+SP_ETIKET[x.etiket][0]+'</b> · ' : '📝 '}${esc(x.not)} <button data-notok title="${x.notOk?'Yeniden göster':'Sipariş açılınca artık gösterilmez'}">${x.notOk?'Geri al':'Yaptım'}</button></div>` : '')
   + (x.arama && x.arama.konu ? `<div class="sp-not mor">📞 <b>${x.arama.bitti ? 'Arandı' : (x.arama.gun!==bugunISO() ? kisaTarih(x.arama.gun)+' ' : '')+esc(x.arama.saat||'')}</b> · ${esc(x.arama.konu)}</div>` : '');
 const spEtiketSec = x => `<select data-et title="Etiket: iptal, iade, değişim…" style="font:inherit;font-size:12px;border:1px solid var(--cizgi);border-radius:8px;padding:4px 2px;background:#fff;width:${x.etiket?'auto':'46px'};max-width:110px"><option value="">🏷</option>${Object.entries(SP_ETIKET).map(([k,v])=>`<option value="${k}" ${x.etiket===k?'selected':''}>${v[0]}</option>`).join('')}${x.etiket?'<option value="-">✕ Kaldır</option>':''}<optgroup label="Durumu elle işaretle"><option value="@kargo">✓ Kargoya verildi</option><option value="@teslim">✓ Teslim edildi</option></optgroup></select>`;
 async function spEtiketBagla(kap){
-  kap.querySelectorAll('[data-notduz]').forEach(n=>{ const r = n.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
+  kap.querySelectorAll('[data-notok]').forEach(n=>{ const r = n.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
+    n.onclick = async e=>{ e.stopPropagation(); const y = await M.siparisIsaret(x.no,'notOk',!x.notOk); if(y){ SIP[x.no] = y; siparisCiz(); } }; });
+  kap.querySelectorAll('[data-notduz],[data-notyaz]').forEach(n=>{ const r = n.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
     n.onclick = async e=>{ e.stopPropagation(); const v = await soruSor('#'+x.no+' · not', x.not||''); if(v===null) return; const y = await M.siparisIsaret(x.no,'not',v); if(y){ SIP[x.no] = y; siparisCiz(); } }; });
   kap.querySelectorAll('[data-et]').forEach(sel=>{ const r = sel.closest('[data-no]'); const x = r && SIP[r.dataset.no]; if(!x) return;
     sel.onclick = e=>e.stopPropagation();
@@ -6097,7 +6100,7 @@ function logoDugme(x){
 function siparisCiz(){
   const kap = el('gorunum'), b = bugunISO(), L = Object.values(SIP);
   musKur();
-  const yolL = spYolda(), yolS = new Set(yolL.map(y=>y.no)), iadeN = L.filter(spIadeAcik).length;
+  const yolL = spYolda(), yolS = new Set(yolL.map(y=>y.no)), iadeN = L.filter(spIadeAcik).length, notN = L.filter(x=>x.not && !x.notOk).length;
   const bugunCikti = L.filter(x=>(x.cikti||[]).some(c=>tsGun(c.z)===b)).length;
   const bugunGelen = L.filter(x=>spGun(x)===b && !spOdemeYok(x) && !x.iptal).length;
   const bugunKargo = L.filter(x=>spKargoZ(x)===b).length;
@@ -6110,7 +6113,7 @@ function siparisCiz(){
   const keN = KOZ ? ['takipUyari','sorunlu','girilecek','kontrol','eksik'].reduce((t,k)=>t+(KOZ[k]||[]).filter(n=>SIP[n]).length,0) : 0;
   const ciktisizN = L.filter(spCiktisiz).length, benzerN = L.filter(x=>spBenzer(x).length && !x.iptal).length;
   const odemeN = L.filter(spOdemeYok).length;
-  let liste = L.filter(x=> q || spFiltre.startsWith('g-') || spFiltre==='yolda' || spFiltre==='iade' || spFiltre==='kargo' || !x.kapaliGeldi || (x.cikti||[]).length).filter(x=> q || spFiltre==='odeme' || !spOdemeYok(x)).filter(x=> q ? true : spFiltre==='yolda' ? yolS.has(x.no) : spFiltre==='iade' ? spIadeAcik(x) : spFiltre==='odeme' ? spOdemeYok(x) : spFiltre==='kargo' ? kargoS.has(x) : spFiltre==='ciktisiz' ? spCiktisiz(x) : spFiltre==='benzer' ? (spBenzer(x).length && !x.iptal) : spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='yeni' ? yazS.has(x) : spFiltre.startsWith('g-') ? spAkt(x, spFiltre.slice(2), spGunSec || b) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
+  let liste = L.filter(x=> q || spFiltre.startsWith('g-') || spFiltre==='yolda' || spFiltre==='iade' || spFiltre==='notlu' || spFiltre==='kargo' || !x.kapaliGeldi || (x.cikti||[]).length).filter(x=> q || spFiltre==='odeme' || !spOdemeYok(x)).filter(x=> q ? true : spFiltre==='yolda' ? yolS.has(x.no) : spFiltre==='iade' ? spIadeAcik(x) : spFiltre==='notlu' ? !!(x.not && !x.notOk) : spFiltre==='odeme' ? spOdemeYok(x) : spFiltre==='kargo' ? kargoS.has(x) : spFiltre==='ciktisiz' ? spCiktisiz(x) : spFiltre==='benzer' ? (spBenzer(x).length && !x.iptal) : spFiltre==='bek' ? ((x.cikti||[]).length && !x.fatura && !x.iptal) : spFiltre==='yeni' ? yazS.has(x) : spFiltre.startsWith('g-') ? spAkt(x, spFiltre.slice(2), spGunSec || b) : spFiltre==='bugun' ? spGun(x)===b : spFiltre==='hafta' ? spGun(x)>=hafta : true)
     .filter(x=>!q || ('#'+x.no+' '+(x.ref||'')+' '+(x.urun||'')+' '+(x.tutar||'')+' '+(x.musteri||'')).toLocaleLowerCase('tr').includes(q) || (qRakam.length>=4 && String(x.telefon||'').replace(/\D/g,'').includes(qRakam)));
   const gunler = {}; liste.forEach(x=>{ (gunler[spFiltre.startsWith('g-') && !q ? (spGunSec || b) : spGun(x)] ||= []).push(x); });
   const gunTum = Object.keys(gunler).sort().reverse().slice(0, 45);
@@ -6129,7 +6132,7 @@ function siparisCiz(){
       <div class="ur"><div>${x.musteri?`<b>${esc(x.musteri)}</b>${x.urun?' · ':''}`:''}${esc(x.urun||(x.musteri?'':'—'))}</div><small>${x.telefon?'☎ '+esc(x.telefon)+' · ':''}${[x.tutar, x.durum?'durum: '+x.durum:''].filter(Boolean).map(esc).join(' · ')}</small>${spAdimlar(x)}${spBenzerSatir(x)}${spNotSatir(x)}${spIadeSatir(x)}${spDestekSatir(x)}${spMusSatir(x)}</div>
       <div class="ck">${c.length?`⎙ <b>${saatYaz(c[c.length-1].z)}</b>${c.length>1?' · '+c.length+' kez':''}`:'—'}${kargoN>1?`<br><span class="uyar2" title="${c.map(y=>kisaTarih(tsGun(y.z))+' '+saatYaz(y.z)+' · '+esc(y.b||'')).join('\n')}">⚠ ${kargoN}× kargo çıktısı</span>`:''}</div>
       <div>${hap}${x.etiket?'<br>'+spEtiketHap(x).replace('class="sp-hap"','class="sp-hap" style="margin-top:4px;"').replace('" style="background','background'):''}${x.kargo?`<br><span class="sp-hap" data-takip="${esc(x.kargo.takip)}" style="margin-top:4px;cursor:copy;background:${x.kargo.emin||x.kargo.onay?'#DDF3E5;color:#22633b':'#FDE3CF;color:#a0501a'}" title="${x.kargo.emin||x.kargo.onay?'':'Emin değilim · '}Alıcı: ${esc(x.kargo.alici||'')} · gönderi ${kisaTarih(x.kargo.tarih)} — tıkla: kopyala">🚚 ${x.kargo.emin||x.kargo.onay?'':'? '}${esc(x.kargo.takip)} ⧉</span>${x.kargo.teslim?`<br><span class="sp-hap" style="margin-top:4px;background:#DCE8FB;color:#1d4ed8">📬 Teslim ${kisaTarih(x.kargo.teslim.tarih)} ${esc(x.kargo.teslim.saat||'')}</span>`:''}`:''}${x.arama?`<br><span class="sp-hap" style="margin-top:4px;background:${x.arama.bitti?'#DDF3E5;color:#22633b':'#EDE5FA;color:#5b2ea8'}" title="${esc(x.arama.konu||'')}">${x.arama.bitti?'✓ Arandı':'📞 '+(x.arama.gun!==b?kisaTarih(x.arama.gun)+' ':'')+x.arama.saat}</span>`:''}</div>
-      <div class="ak">${x.iptal||(!c.length&&!x.faturaSor)?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Faturayı kestim: programda işaretler (durum Hazırlanıyor'a geçmese de). IdeaSoft sipariş sayfasındaki eklenti kutusunda da aynı düğme var.">🧾 Faturayı kestim</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Aç ↗</button>':''}${logoDugme(x)}${spEtiketSec(x)}<button data-ara title="Müşteriyi arayacağım: göreve ekle, saatinde hatırlat">📞</button><button data-dsyeni title="Destek kaydı aç (arıza, şikayet, iade…)">🛠</button><button data-belge title="Bu sipariş için belge / çıktı (sipariş formu, kargo etiketi, ödeme durumu)">🖨</button><button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
+      <div class="ak">${x.not?'':'<button data-notyaz title="Not bırak: bu siparişi IdeaSoft\'ta ya da Logo\'da açınca karşına çıkar">📝 Not</button>'}${x.iptal||(!c.length&&!x.faturaSor)?'':x.fatura?`<button data-f="0" title="Fatura işaretini kaldır">Geri al</button>`:`<button class="kes" data-f="1" title="Faturayı kestim: programda işaretler (durum Hazırlanıyor'a geçmese de). IdeaSoft sipariş sayfasındaki eklenti kutusunda da aynı düğme var.">🧾 Faturayı kestim</button>`}${x.url?'<button data-ac title="IdeaSoft\'ta sipariş sayfasını aç">Aç ↗</button>':''}${logoDugme(x)}${spEtiketSec(x)}<button data-ara title="Müşteriyi arayacağım: göreve ekle, saatinde hatırlat">📞</button><button data-dsyeni title="Destek kaydı aç (arıza, şikayet, iade…)">🛠</button><button data-belge title="Bu sipariş için belge / çıktı (sipariş formu, kargo etiketi, ödeme durumu)">🖨</button><button data-kop2 title="Numarayı kopyala">⧉</button><button data-sil title="Listeden sil">🗑</button></div>
     </div>`;
   };
   const G = spGunSec || b, dun = gunEkle(b,-1);
@@ -6143,7 +6146,7 @@ function siparisCiz(){
   const uzIp = spUzanti.hata ? 'Program uzantıyı dinleyemiyor ('+spUzanti.hata+'). Programı yeniden başlat.' : spUzanti.son ? 'Son bağlantı: '+(tsGun(spUzanti.son)===b?'bugün ':kisaTarih(tsGun(spUzanti.son))+' ')+saatYaz(spUzanti.son)+' · kurulum için tıkla' : 'IdeaSoft siparişlerini otomatik not etmek için kur';
   const tile = (t, bas, n, alt, ip) => `<button class="spa ${spFiltre==='g-'+t?'sec':''}" data-fl="g-${t}" title="${esc(ip)}"><small>${bas}</small><b>${n}</b><i>${alt||'&nbsp;'}</i></button>`;
   const cip = (fl, yazi, n, renk, ip, her) => (n || her || spFiltre===fl) ? `<button class="chip spc ${spFiltre===fl?'sec':''} ${n&&renk?renk:''}" data-fl="${fl}" ${ip?`title="${esc(ip)}"`:''}>${yazi}${n!=null?` <span class="spc-n">${n}</span>`:''}</button>` : '';
-  const yapN = bek.length + kargoB.length + ciktisizN + yaz.length + yolL.length + keN + benzerN + iadeN + ((KOZ && KOZ.desi && KOZ.desi.length) || 0) + ((KOZ && KOZ.virman && KOZ.virman.length) || 0);
+  const yapN = bek.length + kargoB.length + ciktisizN + yaz.length + yolL.length + keN + benzerN + notN + iadeN + ((KOZ && KOZ.desi && KOZ.desi.length) || 0) + ((KOZ && KOZ.virman && KOZ.virman.length) || 0);
   kap.innerHTML = `<div class="spb">
       <div class="spb-gun">
         <button class="spb-ok" data-gun="-1" title="Önceki gün">‹</button>
@@ -6182,6 +6185,7 @@ function siparisCiz(){
       ${cip('kesle', 'Kargo eşle', keN, 'mavi', 'Aras / DHL listesiyle siparişleri eşleştir', true)}
       ${KOZ && KOZ.desi && KOZ.desi.length ? `<button class="chip spc kirmizi" id="spDesiBtn" title="Desisi ya da kargo ücreti sınırı aşan gönderiler">Desi / ücret bak <span class="spc-n">${KOZ.desi.length}</span></button>` : ''}
       ${KOZ && KOZ.virman && KOZ.virman.length ? `<button class="chip spc kirmizi" id="spVirmanBtn" title="Ziraat Bankası (ORDER-…) siparişleri: virmanı girilmemiş">Virman girilecek <span class="spc-n">${KOZ.virman.length}</span></button>` : ''}
+      ${cip('notlu', 'Notun var', notN, 'sari', 'Not bıraktığın, henüz Yaptım demediğin siparişler')}
       ${cip('benzer', 'Aynı müşteri', benzerN, 'sari')}
       ${cip('yolda', 'Yolda geciken', yolL.length, 'sari', 'Kargoya verileli 3+ iş günü oldu, teslim edilmedi')}
       ${cip('iade', 'İade / değişim', iadeN, 'turuncu')}
