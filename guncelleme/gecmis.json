@@ -1,5 +1,15 @@
 [
   {
+    "surum": "2.12.1",
+    "tarih": "2026-12-28",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo paneli: fatura kesildikten sonra bakiyenin 0 olması artık hata sayılmıyor, '✓ Fatura kesildi, bakiye 0' yazıyor. Fatura kesilmeden bakiye 0 ise uyarı sürüyor."
+      }
+    ]
+  },
+  {
     "surum": "2.12.0",
     "tarih": "2026-12-28",
     "notlar": [

@@ -18,6 +18,9 @@ A.equal(L.fisForm({ ogeler: ust.map(o => o[2] === '1-99001' ? [...o.slice(0, 2),
 { const bk = (b, top, ek) => { const g2 = genel.map(o => o[2] === '0,00' ? [...o.slice(0, 2), b, ...o.slice(3)] : o), al2 = alt.map(o => o[2] === '1.283.00' ? [...o.slice(0, 2), top, ...o.slice(3)] : o); return L.fisKontrol(L.fisForm({ ogeler: ust.concat(al2, g2) }, null, 1), v, h, Object.assign({}, s, ek)).satir.find(x => x.k === 'bakiye'); };
   A.equal(bk('1.245,00', '1.245.00').ok, true); A.equal(bk('-1.245,00', '1.245.00').ok, true); A.equal(bk('0,00', '1.245.00').ok, false); A.match(bk('1.200,00', '1.245.00').not, /45,00 TL fark/);
   A.equal(bk('0,00', '1.245.00', { ref: 'ORDER-1' }).ok, true); A.equal(bk('0,00', '1.283.00', { ref: 'ORDER-1' }).ok, null);
+  // fatura kesilince bakiye 0'a iner: hata değil. Kesilmeden 0 ise uyarı sürer
+  const fz = bk('0,00', '1.245.00', { fatura: { z: 1 } }); A.equal(fz.ok, true); A.match(fz.iyi, /Fatura kesildi/); A.match(bk('200,00', '1.245.00', { fatura: { z: 1 } }).not, /200,00 TL kalmış/); A.equal(bk('0,00', '1.283.00', { ref: 'ORDER-1', fatura: { z: 1 } }).ok, null);
+  { const no = n => L.fisKontrol(L.fisForm({ ogeler: ust.concat(alt, genel, [et('Fiş No', 27, 265), ...ku(n, 95, 257, 133)]) }, null, 1), v, h, s).satir.find(x => x.k === 'bakiye').ok; A.equal(no('ENS2026000000001'), true); A.equal(no('00012345'), false); A.equal(no(''), false); }
   A.match(L.fisKontrol(L.fisForm({ ogeler: ust.concat(alt, detay) }, null, 1), v, h, s).satir.find(x => x.k === 'bakiye').not, /Genel sekmesine/); }
 A.equal(L.hucreKutular(v, h).length, 3); A.equal(L.hucreKutular(v, h)[2].tur, 'hata');
 // Cari Kart
