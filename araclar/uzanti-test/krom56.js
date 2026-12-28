@@ -1,0 +1,12 @@
+// 2.13: uzantı penceresi. kos.sh krom56.js ./test-pencere.js
+const puppeteer = require('puppeteer-core'), fs = require('fs'), UZ = process.argv[2], b2 = ms => new Promise(r => setTimeout(r, ms));
+(async () => { const S = {}; const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: false, pipe: true, enableExtensions: [UZ], args: ['--no-sandbox', '--no-proxy-server'] });
+  try { await b2(3000); const sw = (await b.targets()).find(t => t.type() === 'service_worker'), id = new URL(sw.url()).host, p = await b.newPage(); await p.setViewport({ width: 380, height: 640, deviceScaleFactor: 2 });
+    await p.goto('chrome-extension://' + id + '/pencere.html'); await b2(800);
+    // tarayıcıdaki eski kopyalar: hepsi 'Hazırlanıyor' sanıyor; program bazılarının teslim olduğunu biliyor
+    await p.evaluate(async () => { const g = 864e5, n = Date.now(), o = {}; for (let i = 0; i < 12; i++) o['s:' + (24000 + i)] = { no: String(24000 + i), musteri: 'Eski Kopya ' + i, durum: 'Hazırlanıyor', ilk: n - 20 * g, fatura: { z: n - 20 * g }, cikti: [] }; for (let i = 0; i < 11; i++) o['s:' + (24100 + i)] = { no: String(24100 + i), durum: 'Onaylandı', ilk: n - g }; await chrome.storage.local.set(o); });
+    await p.reload(); await b2(2500); const yazi = () => p.evaluate(() => document.getElementById('liste').innerText.replace(/\n+/g, ' | ')); S.bag = await p.evaluate(() => document.getElementById('bd').textContent); S.liste = await yazi(); await p.screenshot({ path: '/tmp/ui/p1.png' });
+    await p.evaluate(() => document.querySelector('[data-gr=kar]').click()); await b2(200); S.kar = await yazi(); await p.screenshot({ path: '/tmp/ui/p2.png' }); await p.evaluate(() => document.querySelector('[data-gr=esk]').click()); await b2(200); await p.screenshot({ path: '/tmp/ui/p3.png' });
+    await p.type('#ara', 'örnek mak'); await b2(200); S.ara = await yazi(); S.tasma = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    fs.writeFileSync('/tmp/faz1', '1'); await b2(4500); await p.reload(); await b2(6000); S.kapali = await p.evaluate(() => document.getElementById('bd').textContent + ' / ' + document.getElementById('uyari').textContent); await p.screenshot({ path: '/tmp/ui/p4.png' });
+  } catch (e) { S.hata = String(e.stack || e); } console.log('KROM ' + JSON.stringify(S, null, 1)); fs.writeFileSync('/tmp/faz1', '1'); await b.close(); process.exit(0); })();

@@ -1,17 +1,37 @@
 {
-  "surum": "2.12.1",
+  "surum": "2.13.0",
   "programSurum": "2.12.0",
   "tarih": "2026-12-28",
   "notlar": [
     {
+      "tip": "yeni",
+      "metin": "Sol menü 20 satırdan 12'ye indi ve üç bölüme ayrıldı: Satış, İşlerim, Araçlar."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Liste, Durumlar, Haftalık plan ve Arşiv artık Görevler sayfasının üstünde. Gün sonu, haftalık özet ve rapor 'Raporlar' altında."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Trendyol ve Stok takibi pencere yerine kendi sayfasında açılıyor. Hızlı kopyala üst çubukta."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Sipariş satırları kısaldı, düğmeler hizalandı. Geniş ekranda sağ taraf boş kalmıyor."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Uzantı penceresi yenilendi: yapılacaklar tek listede, basınca siparişler açılıyor. Sipariş arama eklendi."
+    },
+    {
       "tip": "duzeltme",
-      "metin": "Logo paneli: fatura kesildikten sonra bakiyenin 0 olması artık hata sayılmıyor, '✓ Fatura kesildi, bakiye 0' yazıyor. Fatura kesilmeden bakiye 0 ise uyarı sürüyor."
+      "metin": "Uzantı penceresi haftalar önceki siparişleri 'dünden kargoya verilmedi' diye göstermiyor, durumları programdan tazeliyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.12.1.ensar",
-    "sha256": "f7c1506e59b8e4e9d2c1c0ccd982caa2744d257e34f5e0b5872725f54ec00f61",
-    "boyut": 1532001
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.13.0.ensar",
+    "sha256": "81f33745ebcc3d611ff101431ad8c43c1a3b4979f9d5448bc54f21b68fcda257",
+    "boyut": 1546255
   },
   "kurulum": {
     "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.12.0.exe",

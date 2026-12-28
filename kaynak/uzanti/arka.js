@@ -41,13 +41,28 @@ async function siparisAc(no) {
   await chrome.tabs.create({ url: hedef, active: true });
   return { ok: true, sekme: 'yeni' };
 }
+// simge penceresi: tarayıcıdaki kopyalar eskiyebilir (7 Aralık'ın siparişi 'dünden' diye çıkıyordu) → açık görünenleri programdan tazele
+async function pencereVeri() {
+  const r = { ok: false }; try { const d = await sunucu('/durum'); r.ok = true; r.surum = d.surum || ''; } catch (e) {}
+  const oku = async () => { const h = await chrome.storage.local.get(null); return { h, S: Object.keys(h).filter(k => k.startsWith('s:')).map(k => h[k]).filter(s => s && s.no) }; };
+  let v = await oku();
+  if (r.ok) {
+    const L = v.S.filter(s => !s.iptal && !/teslim|tamamlan|[iİ]ptal|[iİ]ade/i.test(s.durum || '')).map(s => s.no), yeni = {};
+    try { for (let i = 0; i < L.length && i < 1000; i += 200) Object.assign(yeni, await sunucu('/siparisler?no=' + L.slice(i, i + 200).join(','))); await toptanSakla(yeni); const sil = L.filter(no => !yeni[no]).map(no => 's:' + no); if (sil.length) r.programdaYok = sil.map(k => k.slice(2)); v = await oku(); } catch (e) {}
+    try { r.kargo = await sunucu('/kargo-ozet'); delete r.kargo.gonderiler; } catch (e) {}
+    try { const t = await sunucu('/trendyol', { tur: 'ozet' }); r.trendyol = t && t.say || null; } catch (e) {}
+  }
+  r.siparisler = v.S; r.kuyruk = (v.h.kuyruk || []).length; r.host = v.h.ideasoftHost || '';
+  r.n11 = Object.keys(v.h).filter(k => k.startsWith('n11:') && v.h[k] && v.h[k].acik).map(k => ({ degisti: !!v.h[k].degisti }));
+  return r;
+}
 const ACIK = d => !/hazırlan|hazirlan|kargo|teslim|tamamlan|gönderil|gonderil|sevk|[iİ]ptal|[iİ]ade/i.test(d || '');
 let simgeZ = null;
 function simgeGuncelle() {
   clearTimeout(simgeZ);
   simgeZ = setTimeout(async () => {
     const hepsi = await chrome.storage.local.get(null);
-    const n = Object.keys(hepsi).filter(k => k.startsWith('s:')).map(k => hepsi[k]).filter(s => (s.cikti || []).length && !s.fatura && !s.iptal && ACIK(s.durum)).length;
+    const n = Object.keys(hepsi).filter(k => k.startsWith('s:')).map(k => hepsi[k]).filter(s => (s.cikti || []).length && !s.fatura && !s.iptal && ACIK(s.durum) && (Date.now() - (s.son || 0) < 3 * 864e5 || Date.now() - Math.max(s.durumZ || 0, ...s.cikti.map(c => c.z || 0)) < 10 * 864e5)).length; // penceredeki 'taze' kuralı
     try { await chrome.action.setBadgeBackgroundColor({ color: '#E8833A' }); await chrome.action.setBadgeText({ text: n ? String(n) : '' }); await chrome.action.setTitle({ title: 'Ensar Asistan – Sipariş Takibi' + (n ? ' · ' + n + ' sipariş fatura bekliyor' : '') }); } catch (e) {}
   }, 300);
 }
@@ -111,6 +126,7 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
     if (m && m.topluBitti) { await topluKapat(); cevap({ ok: true }); return; }
     if (m && m.isKayit) { cevap(await isKayit(m)); return; }
     if (m && m.sipAc) { cevap(await siparisAc(m.sipAc)); return; }
+    if (m && m.pencere) { cevap(await pencereVeri()); return; }
     const yol = String(m && m.yol || '');
     if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet|api-kod|siparis-url|sira|trendyol)(\?|$)/.test(yol)) return cevap({ ok: false });
     // sipariş adresi açılınca: program (API açıksa IdeaSoft'tan) kaydı hemen verir; kayıt oluşturmaz, kuyruğa girmez

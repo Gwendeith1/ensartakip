@@ -1,3 +1,8 @@
 [
- { "tip": "duzeltme", "metin": "Logo paneli: fatura kesildikten sonra bakiyenin 0 olması artık hata sayılmıyor, '✓ Fatura kesildi, bakiye 0' yazıyor. Fatura kesilmeden bakiye 0 ise uyarı sürüyor." }
+ {"tip":"yeni","metin":"Sol menü 20 satırdan 12'ye indi ve üç bölüme ayrıldı: Satış, İşlerim, Araçlar."},
+ {"tip":"yeni","metin":"Liste, Durumlar, Haftalık plan ve Arşiv artık Görevler sayfasının üstünde. Gün sonu, haftalık özet ve rapor 'Raporlar' altında."},
+ {"tip":"iyilesti","metin":"Trendyol ve Stok takibi pencere yerine kendi sayfasında açılıyor. Hızlı kopyala üst çubukta."},
+ {"tip":"iyilesti","metin":"Sipariş satırları kısaldı, düğmeler hizalandı. Geniş ekranda sağ taraf boş kalmıyor."},
+ {"tip":"yeni","metin":"Uzantı penceresi yenilendi: yapılacaklar tek listede, basınca siparişler açılıyor. Sipariş arama eklendi."},
+ {"tip":"duzeltme","metin":"Uzantı penceresi haftalar önceki siparişleri 'dünden kargoya verilmedi' diye göstermiyor, durumları programdan tazeliyor."}
 ]

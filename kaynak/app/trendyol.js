@@ -161,6 +161,7 @@ function komut(S, ad, v, z) {
 }
 // uzantıdan gelen okuma → uzantının köşe panelinde göstereceği kısa bilgi
 function gelen(S, o, z) {
+  if (o.tur === 'ozet') return { ok: false, say: ozet(S, z).say }; // uzantı penceresi: yalnız sayılar, kayıt yazılmaz
   if (o.tur === 'siparis') sipIsle(S, o, z); else if (o.tur === 'urun') urunIsle(S, o.l, z); else if (o.tur === 'etiket') etiket(S, o.paket, z); else return { ok: false };
   const x = ozet(S, z), P = new Set((o.l || []).map(p => String(p.paket || p.barkod || '')));
   return { ok: true, say: x.say, sip: x.sip.filter(s => P.has(s.paket) || s.paket === String(o.paket || '')).map(s => ({ paket: s.paket, no: s.no, sure: s.sure, sonGec: s.sonGec, etiket: (s.etiket || []).slice(-1)[0] || 0, fatura: s.fatura })),
