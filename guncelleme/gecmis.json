@@ -1,5 +1,27 @@
 [
   {
+    "surum": "2.15.0",
+    "tarih": "2026-12-28",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Aras ve DHL raporunda hiçbir siparişle eşleşmeyen gönderiler artık 'Eşleşme yok · faturaya bak' diye işaretleniyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Etikete basınca alıcı adı kopyalanır. Logo'da faturasına bakıp 'bizim' ya da 'bizim değil' diye işaretlersin."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Bizim olmayan gönderiler ve bize yazılan kargo ücretinin toplamı Kargo eşle sayfasında. Listeyi kargoya göndermek için tek tıkla kopyalayabilirsin."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Eşleşmeyen kargo sayısı Ana sayfada ve uzantı penceresinde de görünüyor."
+      }
+    ]
+  },
+  {
     "surum": "2.14.0",
     "tarih": "2026-12-28",
     "notlar": [

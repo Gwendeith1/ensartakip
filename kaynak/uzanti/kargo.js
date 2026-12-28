@@ -150,7 +150,7 @@
     if (v.teListe) { m.innerHTML = `<b>🚨 Teslim edilmeyenler: ${v.okunan} gönderi okundu</b><small>${say(v.sorunlu) ? say(v.sorunlu) + ' sipariş için müşteri aranmalı' : 'Siparişlerinle eşleşen teslim sorunu yok'} · Ayrıntı: programda Siparişler → 🚚 Kargo eşle</small>`; return; }
     // sayılar: ekranda açık rapor satırlarından (seçilen tarih aralığı); program geneli değil
     const yl = v.yerel || {};
-    const G = [['sorun', yl.sorun || 0, 'kargoda sorun', 'k'], ['gir', yl.gir || 0, 'takip no girilecek', 'y'], ['teslim', yl.teslim || 0, 'Teslim Edildi yapılacak', 'm'], ['kontrol', yl.kontrol || 0, 'kontrol et', 't']].filter(x => x[1]);
+    const G = [['sorun', yl.sorun || 0, 'kargoda sorun', 'k'], ['gir', yl.gir || 0, 'takip no girilecek', 'y'], ['teslim', yl.teslim || 0, 'Teslim Edildi yapılacak', 'm'], ['kontrol', yl.kontrol || 0, 'kontrol et', 't'], ['yok', yl.yok || 0, 'eşleşmedi, faturaya bak', 't'], ['degil', yl.degil || 0, 'bizim değil', 'k']].filter(x => x[1]);
     // Aras'ta adı geçmeyenler Aras okuma aralığına göre hesaplanır: yalnızca Aras sayfasında
     const Y = FIRMA === 'aras' ? [[say(v.eksik), 'kargoya verilmemiş görünüyor'], [say(v.arasYok), 'Kargoya Verildi ama listede yok']].filter(x => x[0]) : [];
     m.innerHTML = `<b>${FIRMA_AD}: ${yl.web != null ? yl.web + ' web siparişi gönderisi' : (yl.satir != null ? yl.satir : v.okunan) + ' gönderi okundu'}${yl.eslesen != null ? ` <span class="es">· ${yl.eslesen} siparişle eşleşti${yl.tamam ? ', ' + yl.tamam + ' tamam' : ''}</span>` : ''}</b>
@@ -163,7 +163,7 @@
 
   // ---------- izleme ----------
   let sonAnahtar = '', sonZ = 0, degisti = true, sonTam = 0, calisiyor = false, hemenZ = null;
-  const bizim = n => n.nodeType === 1 && (n.id === 'ensar-asistan-kargo' || n.id === 'ensar-asistan-yazdir' || n.id === 'ensar-kt-stil' || n.id === 'ensar-gelistirici' || (n.classList && n.classList.contains('ensar-kt')));
+  const bizim = n => n.nodeType === 1 && (n.id === 'ensar-asistan-kargo' || n.id === 'ensar-asistan-yazdir' || n.id === 'ensar-kt-stil' || n.id === 'ensar-gelistirici' || n.id === 'ensar-kim' || n.id === 'ensar-kim-k' || (n.classList && n.classList.contains('ensar-kt')));
   try { new MutationObserver(kay => { if (degisti) return; if (kay.some(k => !(k.type === 'childList' && [...k.addedNodes, ...k.removedNodes].length && [...k.addedNodes, ...k.removedNodes].every(bizim)))) { degisti = true; clearTimeout(hemenZ); hemenZ = setTimeout(() => { tara().catch(() => {}); }, 400); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true }); } catch (e) {}
   async function tara() {
@@ -182,20 +182,42 @@
     st.textContent = `.ensar-kt{display:inline-flex!important;align-items:center;gap:3px;margin:0 0 0 6px;padding:0 7px;border-radius:999px;font:600 11px/1.7 'Segoe UI',system-ui,sans-serif!important;white-space:nowrap;vertical-align:middle;border:1px solid transparent;letter-spacing:0;text-transform:none;cursor:pointer}
       .ensar-kt:hover{filter:brightness(.94);text-decoration:underline} .ensar-kt.ac{opacity:.6}
       .ensar-kt.alt{display:flex!important;width:max-content;max-width:100%;margin:4px 0 1px;white-space:normal}
-      .ensar-kt.g-gir{background:#E3F2E9;color:#1B6B3F;border-color:#9FD4B2} .ensar-kt.g-teslim{background:#E5EDFB;color:#1F4E9C;border-color:#B5CBF2} .ensar-kt.g-kontrol{background:#FDEBDB;color:#9A4A0C;border-color:#F0C9A6} .ensar-kt.g-sorun{background:#FCE7E5;color:#A3241E;border-color:#F1B8B2} .ensar-kt.g-desi{background:#A3241E;color:#fff;cursor:help} .ensar-kt.g-tamam{background:#F1F2EE;color:#62645F}
+      .ensar-kt.g-gir{background:#E3F2E9;color:#1B6B3F;border-color:#9FD4B2} .ensar-kt.g-teslim{background:#E5EDFB;color:#1F4E9C;border-color:#B5CBF2} .ensar-kt.g-kontrol{background:#FDEBDB;color:#9A4A0C;border-color:#F0C9A6} .ensar-kt.g-sorun{background:#FCE7E5;color:#A3241E;border-color:#F1B8B2} .ensar-kt.g-desi{background:#A3241E;color:#fff;cursor:help} .ensar-kt.g-tamam{background:#F1F2EE;color:#62645F} .ensar-kt.g-yok{background:#FFF3C9;color:#6B5000;border-color:#E3C25A} .ensar-kt.g-degil{background:#A3241E;color:#fff}
+      #ensar-kim{position:fixed;z-index:2147483645;width:280px;background:#fff;color:#1A1A19;border:1px solid #CBCDC6;border-radius:13px;box-shadow:0 18px 44px -12px rgba(0,0,0,.45);padding:12px 14px;font:400 13px/1.45 'Segoe UI',system-ui,sans-serif;text-align:left} #ensar-kim b{font-weight:700;font-size:14px;display:block} #ensar-kim p{margin:4px 0 0;color:#55574F} #ensar-kim button{display:block;width:100%;margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid #CBCDC6;background:#fff;color:#1A1A19;font:600 13px/1.3 'Segoe UI',system-ui,sans-serif;cursor:pointer;text-align:left} #ensar-kim button:hover{border-color:#1A1A19} #ensar-kim .kr{color:#A3241E;border-color:#F1B8B2}
       .ensar-kt-vurgu,.ensar-kt-vurgu > td{background:rgba(255,194,14,.18)!important} .ensar-kt-simdi,.ensar-kt-simdi > td{background:rgba(255,194,14,.42)!important;outline:2px solid #FFC20E;outline-offset:-2px}
-      @media print{.ensar-kt{display:none!important}}`;
+      @media print{.ensar-kt,#ensar-kim{display:none!important}}`;
     (document.head || document.documentElement).appendChild(st);
+  }
+  // eşleşmeyen gönderi: ada göre Logo'da fatura aranır, sonuç buradan işaretlenir
+  function kopyala(t) { const a = document.createElement('textarea'); a.id = 'ensar-kim-k'; a.value = t; a.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }
+  const kimKapat = () => { const k = document.getElementById('ensar-kim'); if (k) k.remove(); };
+  document.addEventListener('mousedown', e => { if (!e.target.closest || !e.target.closest('#ensar-kim')) kimKapat(); }, true);
+  function kimAc(sp, g) {
+    kimKapat(); const kp = kopyala(g.alici || ''), k = document.createElement('div'); k.id = 'ensar-kim'; const d = g.kim && g.kim.d, ekle = (tag, yazi, sinif) => { const e = document.createElement(tag); e.textContent = yazi; if (sinif) e.className = sinif; k.appendChild(e); return e; };
+    ekle('b', g.alici || ''); ekle('p', kp ? "Ad kopyalandı. Logo'da Satış Faturaları'na yapıştırıp ara." : "Bu adı Logo'da Satış Faturaları'nda ara.");
+    if (g.kanal) ekle('p', g.kanal + ' siparişiyle aynı ad.'); if (g.aday) ekle('p', 'Aynı adla site siparişi var: #' + g.aday + '. İkinci koli ya da değişim olabilir.');
+    if (g.once) ekle('p', g.once === 'bizim' ? 'Bu ada daha önce "bizim" demiştin.' : 'Bu ada daha önce "bizim değil" demiştin.');
+    const dg = (yazi, deger, sinif) => { ekle('button', yazi, sinif).onclick = async e => { e.target.disabled = true; e.target.textContent = 'Kaydediliyor…'; const x = await yolla('/kargo', { tur: 'kim', takip: g.takip, d: deger, uz: SURUM });
+      if (!(x && x.ok && x.veri && x.veri.ok)) { e.target.disabled = false; e.target.textContent = 'Kaydedilemedi, program açık mı? Yeniden dene'; return; } kimKapat(); sonV = Object.assign({}, sonV, x.veri); satirEtiketle(sonV); rozet(sonV); }; };
+    if (d !== 'bizim') dg('Faturası var, bizim', 'bizim'); if (d !== 'degil') dg('Fatura yok, bizim değil', 'degil', 'kr'); if (d) dg('İşareti kaldır', '');
+    if (g.aday) ekle('button', '#' + g.aday + " siparişini aç").onclick = () => { kimKapat(); try { chrome.runtime.sendMessage({ sipAc: g.aday }, () => void chrome.runtime.lastError); } catch (e) {} };
+    document.body.appendChild(k); const r = sp.getBoundingClientRect(), h = k.offsetHeight; k.style.left = Math.max(8, Math.min(r.left, innerWidth - 292)) + 'px'; k.style.top = (r.bottom + h + 12 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
   }
   function satirEtiketle(v) {
     if (!v || !v.ok || v.teListe) return; satirStil();
-    const no = {}, disari = new Set(); (v.gonderiler || []).forEach(g => { if (g.no) no[g.takip] = g.no; else if (g.web === false) disari.add(g.takip); });
+    const no = {}, disari = new Set(), BG = {}; (v.gonderiler || []).forEach(g => { BG[g.takip] = g; if (g.no) no[g.takip] = g.no; else if (g.web === false) disari.add(g.takip); });
     const set = k => new Set(v[k] || []), S = { sorun: set('sorunlu'), gir: set('girilecek'), teslim: set('teslimYap'), kontrol: set('kontrol'), tamam: set('tamam') };
     const desiU = {}; (v.desi || []).forEach(x => { desiU[x.takip] = x; });
-    const yerel = { desi: 0, sorun: 0, gir: 0, teslim: 0, kontrol: 0, tamam: 0, eslesen: 0, satir: SATIR.size, web: [...SATIR.keys()].filter(t => !disari.has(t)).length };
+    const yerel = { desi: 0, sorun: 0, gir: 0, teslim: 0, kontrol: 0, tamam: 0, yok: 0, degil: 0, eslesen: 0, satir: SATIR.size, web: [...SATIR.keys()].filter(t => !disari.has(t)).length };
     for (const [t, { satir, e, ac }] of SATIR) {
       satir.querySelectorAll('.ensar-kt').forEach(x => x.remove()); delete satir.dataset.ensarG;
-      const n = no[t]; if (!n || !satir.isConnected) continue;
+      const n = no[t]; if (!satir.isConnected) continue;
+      if (!n) { const g = BG[t]; if (!g || !('kimBas' in v)) continue; // eski program: bilgi yok
+        const d = g.kim && g.kim.d, tur = d === 'degil' ? 'degil' : d === 'bizim' || g.kanal ? 'tamam' : 'yok', sp = document.createElement('span'); sp.className = 'ensar-kt g-' + tur;
+        sp.textContent = d === 'degil' ? 'Bizim değil' : d === 'bizim' ? 'Bizim ✓' : g.kanal ? g.kanal : 'Eşleşme yok · faturaya bak'; sp.title = 'Ensar Asistan: tıkla, ad kopyalanır; Logo\'da faturası var mı bakıp işaretle';
+        sp.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); kimAc(sp, g); }, true); sp.addEventListener('mousedown', e => e.stopPropagation());
+        if (ac && ac.isConnected) { sp.classList.add('alt'); ac.appendChild(sp); } else if (/^(TD|TH)$/.test(e.tagName)) e.appendChild(sp); else e.insertAdjacentElement('afterend', sp);
+        if (tur !== 'tamam') { satir.dataset.ensarG = tur; yerel[tur]++; } continue; }
       const g = ['sorun', 'gir', 'teslim', 'kontrol', 'tamam'].find(k => S[k].has(n)) || 'tamam';
       const sp = document.createElement('span'); sp.className = 'ensar-kt g-' + g; sp.title = 'Ensar Asistan: sipariş #' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' · tamam');
       sp.textContent = '#' + n + (GRUP_AD[g] ? ' · ' + GRUP_AD[g] : ' ✓');

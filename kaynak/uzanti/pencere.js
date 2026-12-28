@@ -33,6 +33,7 @@ function isler() {
   ].filter(x => x[3].length);
   const D = [];
   if (T.gecikti || T.bugun) D.push(['k', T.gecikti ? T.gecikti + (T.bugun || 0) : T.bugun, 'Trendyol: ' + [T.gecikti && T.gecikti + ' gecikmiş', T.bugun && T.bugun + ' bugün gitmeli'].filter(Boolean).join(', '), 'https://partner.trendyol.com/orders/shipment-packages/processing']);
+  if ((K.eslesmez || []).length) D.push(['t', K.eslesmez.length, 'Eşleşmeyen kargo, faturasına bak', 'ensarasistan://ac/siparis']);
   const n11 = V.n11.filter(x => x.degisti).length; if (n11) D.push(['t', n11, 'N11 fiyatı güncellenecek', chrome.runtime.getURL('n11-liste.html')]);
   return { L, D };
 }

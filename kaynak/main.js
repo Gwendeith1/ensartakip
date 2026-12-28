@@ -603,6 +603,17 @@ function kargoBilgi(g, extra) {
 // Programın kullanılmaya başlandığı günden (ilk kayıt) 2 gün öncesine kadar olan siparişler takip edilir; daha eskileri listelere girmez
 function takipBas(S) { let m = 0; for (const s of Object.values(S)) if (s && s.ilk && (!m || s.ilk < m)) m = s.ilk; return m ? KE.isoGun(m - 2 * 86400000) : ''; }
 function sipGunu(s) { const st = KE.siparisTarihi(s.tarih); return st ? st.gun : KE.isoGun(s.ilk || Date.now()); }
+// Eşleşmeyen gönderi (2.15): kargo bazen başka firmanın kolisini bizim hesaba yazıyor. Kullanıcı Logo'da faturaya bakıp işaretler:
+// g.kim = {d:'bizim'|'degil', z}. Önceki işaret yalnız ipucudur (once), kendiliğinden karar verilmez.
+const AD_ONBELLEK = new Map();
+function kimBas() { if (!/^\d{4}-\d{2}-\d{2}$/.test(ayar.kimBas || '')) { ayar.kimBas = KE.isoGun(Date.now() - 7 * 86400000); ayarKaydet(); } return ayar.kimBas; }
+function kargoKim(takip, d) {
+  const g = kargoYukle().G[String(takip || '')]; if (!g || !/^(bizim|degil|)$/.test(d || '')) return false;
+  if (d) g.kim = { d, z: Date.now() }; else delete g.kim;
+  kargoKaydet(); kargoUygula(true);
+  if (pencere && !pencere.isDestroyed()) pencere.webContents.send('kargo-guncel', kargoOzet());
+  return true;
+}
 function kargoOzet() {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now(), bas = takipBas(S);
   const L = Object.values(S).filter(s => s && s.no && !(bas && sipGunu(s) < bas));
@@ -621,8 +632,21 @@ function kargoOzet() {
     gonderiler: (() => { const es = {}; eslesen.forEach(s => { es[s.kargo.takip] = s.no; }); const a = (K.okuma.aras || {}).bas || '';
       // web: siparişle eşleşmiş ya da son 30 günün bir web siparişinde adı geçiyor (ad puanı ≥1); değilse başka kanal (pazaryeri/toptan) → listede gösterilmez
       const W = Object.values(S).filter(s => s && s.no && (s.son || s.ilk || 0) > simdi - 35 * 86400000);
-      const web = g => !!es[g.takip] || W.some(s => [s.alici, s.musteri, s.hesap, s.faturaAd].some(x => x && KE.adPuan(x, g.alici) >= 1));
-      return Object.values(K.G).filter(g => !a || g.tarih >= KE.isGunuEkle(a, -3)).sort((x, y) => (y.tarih + y.takip).localeCompare(x.tarih + x.takip)).slice(0, 400).map(g => Object.assign({}, g, { no: es[g.takip] || '', web: web(g) })); })(),
+      // ad karşılaştırması pahalı (gönderi × sipariş): aynı ad için 2 dakika hatırla
+      const adTara = g => { const k = g.alici || '', c = AD_ONBELLEK.get(k); if (c && c.n === W.length && simdi - c.z < 120000) return c;
+        const r = { n: W.length, z: simdi, web: false, aday: '' };
+        for (const s of W) { let p = 0; for (const x of [s.alici, s.musteri, s.hesap, s.faturaAd]) if (x) p = Math.max(p, KE.adPuan(x, k)); if (p >= 1) r.web = true; if (p >= 3 && !s.iptal) { r.aday = s.no; break; } }
+        if (AD_ONBELLEK.size > 1500) AD_ONBELLEK.clear(); AD_ONBELLEK.set(k, r); return r; };
+      const T = Object.values(tyYukle().sip || {}), isaretli = Object.values(K.G).filter(g => g.kim && g.alici);
+      const ek = g => { if (es[g.takip]) return null; const r = {};
+        const a = adTara(g).aday; if (a) r.aday = a;
+        const t = T.find(x => x.alici && x.tarih && KE.isoGun(x.tarih) <= g.tarih && KE.isGunuFark(KE.isoGun(x.tarih), g.tarih) <= 10 && KE.adPuan(x.alici, g.alici) >= 3); if (t) r.kanal = 'Trendyol #' + t.no;
+        if (!g.kim) { const o = isaretli.filter(x => x.takip !== g.takip && KE.adAnahtar(x.alici) === KE.adAnahtar(g.alici)).sort((x, y) => y.kim.z - x.kim.z)[0]; if (o) r.once = o.kim.d; }
+        return r; };
+      const web = g => !!es[g.takip] || adTara(g).web;
+      return Object.values(K.G).filter(g => !a || g.tarih >= KE.isGunuEkle(a, -3)).sort((x, y) => (y.tarih + y.takip).localeCompare(x.tarih + x.takip)).slice(0, 400).map(g => Object.assign({}, g, { no: es[g.takip] || '', web: web(g) }, ek(g))); })(),
+    kimBas: kimBas(),
+    bizimDegil: Object.values(K.G).filter(g => g.kim && g.kim.d === 'degil').sort((x, y) => y.tarih.localeCompare(x.tarih)),
     girilecek: eslesen.filter(s => ok(s) && !KARGO_GITTI.test(s.durum || '') && s.etiket !== 'iptal').map(s => s.no),
     teslimYap: eslesen.filter(s => ok(s) && s.kargo.teslim && !/teslim|tamamlan/i.test(s.durum || '')).map(s => s.no),
     kontrol: eslesen.filter(s => !ok(s)).map(s => s.no),
@@ -640,6 +664,7 @@ function kargoOzet() {
     virman: virmanListe().bekleyen.map(x => x.no),
     desi: desiUyarilari().uyarilar.map(x => ({ no: x.no, takip: x.takip, neden: x.neden, desi: x.desi, ucret: x.ucret }))
   };
+  o.eslesmez = o.gonderiler.filter(g => !g.no && !g.kim && !g.kanal && g.tarih >= o.kimBas).map(g => g.takip);
   o.yolda = o.yoldaHam.filter(y => y.guncel); o.yoldaBilinmez = o.yoldaHam.filter(y => !y.guncel).length; delete o.yoldaHam;
   return o;
 }
@@ -1652,7 +1677,7 @@ function uyariTemizle(s) {
 function kargoUygula(ic) {
   const K = kargoYukle(), S = sipYukle(), simdi = Date.now();
   K.ogren ||= {}; let ogrenDegisti = false, tekrar = false;
-  const sonuc = KE.esle(S, K.G, simdi, K.ogren), degisen = {}, aday = new Set(KE.adaylar(S, simdi).map(s => s.no));
+  const sonuc = KE.esle(S, Object.fromEntries(Object.entries(K.G).filter(([, g]) => !g.kim || g.kim.d !== 'degil')), simdi, K.ogren), degisen = {}, aday = new Set(KE.adaylar(S, simdi).map(s => s.no));
   for (const s of Object.values(S)) {
     if (!s || !s.no || !aday.has(s.no)) continue;
     const eski = JSON.stringify(s.kargo || null);
@@ -1704,6 +1729,7 @@ function kargoUygula(ic) {
   return oz;
 }
 function kargoIsle(o) {
+  if (o && o.tur === 'kim') return kargoKim(o.takip, o.d) ? Object.assign({ ok: true }, kargoOzet()) : { ok: false };
   const firma = /^(aras|dhl)$/.test(o && o.firma) ? o.firma : ''; if (!firma) return { ok: false };
   const K = kargoYukle(), z = Date.now();
   const kes = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -1736,8 +1762,8 @@ function kargoIsle(o) {
   const bas = KE.tarihIso(o.bas), bit = KE.tarihIso(o.bit);
   if (n || (bas && bit)) K.okuma[firma] = { z, bas: bas || '', bit: bit || '', n, baslik: kes(o.baslik, 400) };
   // 45 günden eski gönderileri unut
-  const sinir = KE.isoGun(z - 45 * 86400000);
-  for (const t in K.G) if ((K.G[t].tarih || '') < sinir) delete K.G[t];
+  const sinir = KE.isoGun(z - 45 * 86400000), sinirKim = KE.isoGun(z - 400 * 86400000); // 'bizim değil' denenler itiraz için bir yıl kalsın
+  for (const t in K.G) if ((K.G[t].tarih || '') < (K.G[t].kim && K.G[t].kim.d === 'degil' ? sinirKim : sinir)) delete K.G[t];
   apiOtoTara();
   kargoKaydet();
   const oz = kargoUygula();
@@ -2091,6 +2117,7 @@ function ipcKur() {
   ipcMain.handle('kurye-adaylar', () => kuryeAdaylar());
   lpKur();
   ipcMain.handle('desi-uyari', () => desiUyarilari());
+  ipcMain.handle('kargo-kim', (e, takip, d) => kargoKim(takip, d) ? kargoOzet() : null);
   ipcMain.handle('desi-ok', (e, takip, ok) => { const g = kargoYukle().G[String(takip || '')]; if (!g) return false; if (ok === false) delete g.desiOk; else g.desiOk = Date.now(); kargoKaydet(); return true; });
   ipcMain.handle('desi-esik', (e, o) => { const n = x => { x = parseFloat(String(x).replace(',', '.')); return x > 0 && x < 100000 ? x : 0; }; if (n(o && o.desi)) ayar.desiEsik = n(o.desi); if (n(o && o.ucret)) ayar.ucretEsik = n(o.ucret); ayarKaydet(); return desiEsik(); });
   ipcMain.handle('api-durum', () => apiDurum());
