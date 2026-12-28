@@ -1199,6 +1199,60 @@ async function stokEkle(metin) {
   return { yeni, tekrar, bozuk, S };
 }
 
+/* ---------------- Trendyol: sipariş takibi, fiyat hesabı, site farkı ---------------- */
+// Uzantı satıcı panelini okur (/trendyol), kurallar app/trendyol.js'te (arayüz paketiyle güncellenir). Trendyol'a hiçbir şey yazılmaz.
+const TY_YOL = () => path.join(klasor(), 'trendyol.json');
+let TYV = null, tySuruyor = null;
+function tyKural() { const y = arayuzDosya('trendyol.js'); try { if (y !== path.join(__dirname, 'app', 'trendyol.js')) { if (tyKural.y !== y) { delete require.cache[require.resolve(y)]; tyKural.y = y; } return require(y); } } catch (e) {} return require('./app/trendyol.js'); }
+function tyYukle() { if (!TYV) { let v = null; try { v = JSON.parse(fs.readFileSync(TY_YOL(), 'utf8')); } catch (e) { if (fs.existsSync(TY_YOL())) try { fs.copyFileSync(TY_YOL(), TY_YOL() + '.bozuk'); } catch (h) {} } TYV = tyKural().duzelt(v); } return TYV; }
+function tyKaydet() { try { atomikYaz(TY_YOL(), JSON.stringify(TYV)); } catch (e) {} if (pencere && !pencere.isDestroyed()) pencere.webContents.send('ty-guncel', tyOzet()); }
+function tyOzet() { return tyKural().ozet(tyYukle(), Date.now()); }
+function tyGelen(o) {
+  const S = tyYukle(), T = tyKural(), r = T.gelen(S, o, Date.now()); if (!r.ok) return r;
+  gelOlay('Trendyol', o.tur === 'siparis' ? 'sipariş sayfası okundu: ' + (o.l || []).length + ' paket' : o.tur === 'urun' ? 'ürün listesi okundu: ' + (o.l || []).length + ' ürün' : 'kargo etiketi yazdırıldı', '');
+  T.bildirimler(S).forEach(bildir); tyKaydet(); if (o.tur === 'urun') tySiteBak(true); return r;
+}
+// Ürünün EnsarShop sayfasını bul (barkod/kod aramasıyla, sayfadaki barkod ya da stok kodu tutarsa) ve fiyat + stoğunu oku.
+function tySiteBak(yalnizYeni, barkod) {
+  if (tySuruyor) return tySuruyor.then(() => tySiteBak(yalnizYeni, barkod));
+  const S = tyYukle(), T = tyKural(), L = barkod ? [S.urun[barkod]].filter(Boolean) : T.bakilacak(S, Date.now(), yalnizYeni); if (!L.length) return Promise.resolve(tyOzet());
+  const ara = () => new Promise(y => setTimeout(y, TEST ? 10 : 1000)), stokOku = h => stokKural().oku(h);
+  tySuruyor = (async () => {
+    let okunan = 0;
+    for (const u of L) {
+      try {
+        if (!u.url) {
+          const gorulen = new Set(), tutan = []; let hata = false;
+          for (const k of T.anahtarlar(u)) {
+            const a = await stokSayfa('https://www.ensarshop.com/arama/' + encodeURIComponent(k)); if (!a.html) { hata = true; continue; }
+            for (const l of T.linkler(a.html).slice(0, 5)) { if (gorulen.has(l)) continue; gorulen.add(l); await ara(); const s = await stokSayfa(l); if (!s.html) { hata = true; continue; } const r = T.siteOku(s.html, stokOku), e = T.ayniMi(u, r); if (e) tutan.push({ l, r, e }); }
+            if (tutan.length) break; await ara();
+          }
+          const b = tutan.filter(x => x.e === 'barkod'), sec = b.length === 1 ? b[0] : tutan.length === 1 ? tutan[0] : null;
+          if (sec) { u.url = sec.l; u.esleme = sec.e; T.siteIsle(u, sec.r, Date.now()); okunan++; } else if (!hata) u.aramaZ = Date.now();
+        } else { const s = await stokSayfa(u.url); if (s.html) okunan++; T.siteIsle(u, s.html ? T.siteOku(s.html, stokOku) : { hata: s.kod === 404 || s.kod === 410 ? 'site sayfası bulunamadı' : 'site ' + s.kod + ' verdi' }, Date.now()); }
+      } catch (e) { if (u.url) T.siteIsle(u, { hata: 'siteye ulaşılamadı' }, Date.now()); }
+      await ara();
+    }
+    if (!yalnizYeni && !barkod) { S.deneme = Date.now(); if (okunan) S.son = Date.now(); }
+    T.bildirimler(S).forEach(bildir); tyKaydet(); return tyOzet();
+  })().finally(() => { tySuruyor = null; });
+  return tySuruyor;
+}
+function tyZamanla(simdi) {
+  const S = tyYukle(), z = simdi || Date.now(), sa = new Date(z).getHours(), eski = S.hatirlat, b = tyKural().hatirlat(S, z); if (b) bildir(b); if (S.hatirlat !== eski) tyKaydet();
+  if (!Object.keys(S.urun).length || sa < 8 || sa >= 19 || z - (S.son || 0) < 3 * 3600000 - 30000 || z - (S.deneme || 0) < 15 * 60000) return null;
+  return tySiteBak(false);
+}
+async function tyKomut(ad, v) {
+  const S = tyYukle(), T = tyKural();
+  if (ad === 'ozet') return tyOzet();
+  if (ad === 'bak') return tySiteBak(false);
+  if (ad === 'link') { const u = S.urun[String((v || {}).barkod)], l = stokKural().adres((v || {}).url); if (!u || !l) return { hata: 'EnsarShop ürün linki değil' }; u.url = l; u.esleme = 'elle'; delete u.site; delete u.baz; delete u.degisti; delete u.bitti; return tySiteBak(false, u.barkod); }
+  if (ad === 'site') { const l = stokKural().adres((v || {}).url); if (!l) return { hata: 'EnsarShop ürün linki değil' }; try { const s = await stokSayfa(l); return s.html ? { site: T.siteOku(s.html, x => stokKural().oku(x)) } : { hata: 'sayfa açılamadı' }; } catch (e) { return { hata: 'siteye ulaşılamadı' }; } }
+  const r = T.komut(S, ad, v || {}, Date.now()); if (r) return r; tyKaydet(); return tyOzet();
+}
+
 /* ---------------- absürt desi / ücret uyarısı ---------------- */
 // Aras raporu desiyi "parça desi" diye iki sayı verir: "3 129" = 3 parça, 129 desi. Tek sayı varsa desidir.
 function desiAyir(t) {
@@ -1786,6 +1840,12 @@ function sunucuKur() {
       req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); json(200, kargoIsle(o)); } catch (e) { json(400, { ok: false }); } });
       return;
     }
+    if (req.method === 'POST' && u.pathname === '/trendyol') {
+      let govde = '';
+      req.on('data', c => { govde += c; if (govde.length > 1048576) req.destroy(); });
+      req.on('end', () => { try { const o = JSON.parse(govde || '{}'); if (o.uz) uzantiSurum = String(o.uz).slice(0, 20); json(200, tyGelen(o)); } catch (e) { json(400, { ok: false }); } });
+      return;
+    }
     // "İşimi kaydet" (uzantı is-kaydi.js): yalnız kullanıcı başlatınca; bilgisayarda kalır
     if (req.method === 'POST' && (u.pathname === '/is-kaydi' || u.pathname === '/is-ekran')) {
       const L = []; let n = 0;
@@ -1916,7 +1976,7 @@ function bildir({ baslik, metin, gid, kalici, eylemler }) {
     const eylemler = eylemli ? `<actions>${ey.map(x => `<action content="${xmlKac(EYLEM_AD[x])}" activationType="protocol" arguments="${PROTOKOL}://${x}/${id}"/>`).join('')}${kalici ? '<action content="Kapat" activationType="system" arguments="dismiss"/>' : ''}</actions>` : (kalici ? '<actions><action content="Kapat" activationType="system" arguments="dismiss"/></actions>' : '');
     // bildirim merkezinde konuya göre grupla
     const metinH = (baslik || '') + ' ' + (metin || '');
-    const kat = /^stok-/.test(gid || '') ? ['stok', 'Stok takibi'] : /güncelleme|sürüm hazır|yeni sürüm/i.test(metinH) ? ['program', 'Program'] : /havale|ödeme geldi/i.test(metinH) ? ['havale', 'Havaleler'] : /sipariş|fatura|kargo|takip|teslim|çıktı/i.test(metinH) ? ['siparis', 'Siparişler'] : ['gorev', 'Görevler'];
+    const kat = gid === 'trendyol' ? ['trendyol', 'Trendyol'] : /^stok-/.test(gid || '') ? ['stok', 'Stok takibi'] : /güncelleme|sürüm hazır|yeni sürüm/i.test(metinH) ? ['program', 'Program'] : /havale|ödeme geldi/i.test(metinH) ? ['havale', 'Havaleler'] : /sipariş|fatura|kargo|takip|teslim|çıktı/i.test(metinH) ? ['siparis', 'Siparişler'] : ['gorev', 'Görevler'];
     const grup = `<header id="${kat[0]}" title="${kat[1]}" arguments="${PROTOKOL}://ac/" activationType="protocol"/>`;
     secenek.toastXml = `<toast${bas}${kalici ? ' scenario="reminder"' : ''}>${grup}<visual><binding template="ToastGeneric">${TOAST_LOGO}<text hint-maxLines="2">${xmlKac(baslik || UYGULAMA_ADI)}</text>${govde ? `<text>${xmlKac(govde)}</text>` : ''}${fazla ? `<text>${xmlKac(fazla)}</text>` : ''}<text placement="attribution">Ensar Asistan</text></binding></visual>${eylemler}</toast>`;
   }
@@ -2088,6 +2148,7 @@ function ipcKur() {
     sipKaydet(); return s;
   });
   ipcMain.handle('kargo-ozet', () => kargoOzet());
+  ipcMain.handle('trendyol', (e, ad, v) => tyKomut(String(ad || ''), v));
   ipcMain.handle('stok-liste', () => stokYukle());
   ipcMain.handle('stok-ekle', (e, metin) => stokEkle(metin));
   ipcMain.handle('stok-sil', (e, id) => { const S = stokYukle(); S.l = S.l.filter(x => x.id !== id); stokKaydet(); return S; });
@@ -2127,13 +2188,13 @@ app.whenReady().then(() => {
   setTimeout(logoZamanla, 90000); setInterval(logoZamanla, 10 * 60000);
   setTimeout(logoIzleBaslat, 5000);
   if (!TEST) setInterval(() => { try { kuryeZamanla(); } catch (e) {} }, 60000);
-  if (!TEST) setInterval(() => { try { stokZamanla(); } catch (e) {} }, 60000);
+  if (!TEST) setInterval(() => { try { stokZamanla(); } catch (e) {} try { tyZamanla(); } catch (e) {} }, 60000);
   if (!TEST) setInterval(() => { const h = new Date().getHours(); if (h >= 8 && h < 19 && new Date().getDay() !== 0) apiOtoTara(1000); }, 60 * 60000);
   tusKaydet();
   if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
   powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { stokBak, stokEkle, stokZamanla, stokYukle, protokolIsle, EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { tyYukle, tyGelen, tySiteBak, tyZamanla, tyKomut, stokBak, stokEkle, stokZamanla, stokYukle, protokolIsle, EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); ekranBitir(); });

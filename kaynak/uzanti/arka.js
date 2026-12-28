@@ -112,9 +112,10 @@ chrome.runtime.onMessage.addListener((m, gonderen, cevap) => {
     if (m && m.isKayit) { cevap(await isKayit(m)); return; }
     if (m && m.sipAc) { cevap(await siparisAc(m.sipAc)); return; }
     const yol = String(m && m.yol || '');
-    if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet|api-kod|siparis-url|sira)(\?|$)/.test(yol)) return cevap({ ok: false });
+    if (!/^\/(durum|siparis|liste|arama|kargo|kargo-ozet|api-kod|siparis-url|sira|trendyol)(\?|$)/.test(yol)) return cevap({ ok: false });
     // sipariş adresi açılınca: program (API açıksa IdeaSoft'tan) kaydı hemen verir; kayıt oluşturmaz, kuyruğa girmez
     if (yol === '/siparis-url') { try { const v = await sunucu('/siparis-url', m.govde || {}); if (v && v.no) await sakla(v); cevap({ ok: !!(v && v.no), veri: v && v.no ? v : null }); if (v && v.apiDegisti) duyur('kargo', gonderen && gonderen.tab && gonderen.tab.id); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
+    if (yol === '/trendyol') { try { cevap({ ok: true, veri: await sunucu('/trendyol', m.govde || {}) }); } catch (e) { cevap({ ok: false, hata: String(e.message || 'baglanti') }); } return; }
     if (yol === '/api-kod') { try { const v = await sunucu('/api-kod', m.govde || {}); cevap({ ok: true, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
     if (yol === '/kargo') { try { const v = await sunucu('/kargo', m.govde || {}); cevap({ ok: true, veri: v }); duyur('ideasoft', gonderen && gonderen.tab && gonderen.tab.id); } catch (e) { cevap({ ok: false, hata: String(e.message || 'baglanti') }); } return; }
     if (yol === '/arama') { try { const v = await sunucu('/arama', m.govde || {}); await sakla(v); cevap({ ok: !!v, veri: v }); } catch (e) { cevap({ ok: false, hata: 'baglanti' }); } return; }
@@ -221,7 +222,7 @@ chrome.runtime.onStartup && chrome.runtime.onStartup.addListener(surumDenetle);
 surumDenetle();
 // Güncellemeden (yeniden yüklemeden) sonra açık sekmelerdeki eski betik kopar: yenisini kendimiz takalım, F5 gerekmesin
 const SEKMELER = [[['icerik.js', 'gelistirici.js'], ['https://*.myideasoft.com/*'], false], [['kargo.js', 'gelistirici.js'], ['*://*.araskargo.com.tr/*', '*://*.dhlecommerce.com.tr/*'], true],
-  [['n11-hesap.js', 'n11.js', 'gelistirici.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js', 'gelistirici.js'], ['https://so.n11.com/*'], false], [['n11-hesap.js', 'urun-ideasoft.js', 'is-kaydi.js', 'urun-doldur.js'], ['https://*.myideasoft.com/*'], false]];
+  [['n11-hesap.js', 'n11.js', 'gelistirici.js'], ['https://ensarshop.com/urun/*', 'https://www.ensarshop.com/urun/*'], false], [['n11-hesap.js', 'n11so.js', 'gelistirici.js'], ['https://so.n11.com/*'], false], [['trendyol.js', 'gelistirici.js'], ['https://partner.trendyol.com/*'], false], [['n11-hesap.js', 'urun-ideasoft.js', 'is-kaydi.js', 'urun-doldur.js'], ['https://*.myideasoft.com/*'], false]];
 async function yenidenTak() {
   for (const [dosya, url, hepsi] of SEKMELER) {
     let sekmeler = []; try { sekmeler = await chrome.tabs.query({ url }); } catch (e) {}

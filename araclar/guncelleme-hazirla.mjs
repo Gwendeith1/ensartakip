@@ -29,9 +29,11 @@ const kars = (a, b) => { const x = String(a).split('.').map(Number), y = String(
 const index = fs.readFileSync(path.join(kaynak, 'app', 'index.html'), 'utf8');
 const hizli = fs.readFileSync(path.join(kaynak, 'app', 'hizli.html'), 'utf8');
 const ekDosyalar = {};
-for (const f of ['not.html', 'gorev.html', 'logo-oku.ps1', 'logo-izle.ps1', 'logo-izle.js', 'logo-sekme.ps1', 'logo-panel.html', 'logo-hesap.html', 'logo-fis.ps1', 'gelistirici-logo.html', 'on-pencere.ps1', 'ekran-kaydi.html', 'stok-oku.js']) { const y = path.join(kaynak, 'app', f); if (fs.existsSync(y)) ekDosyalar[f] = fs.readFileSync(y, 'utf8'); }
+for (const f of ['not.html', 'gorev.html', 'logo-oku.ps1', 'logo-izle.ps1', 'logo-izle.js', 'logo-sekme.ps1', 'logo-panel.html', 'logo-hesap.html', 'logo-fis.ps1', 'gelistirici-logo.html', 'on-pencere.ps1', 'ekran-kaydi.html', 'stok-oku.js', 'trendyol.js']) { const y = path.join(kaynak, 'app', f); if (fs.existsSync(y)) ekDosyalar[f] = fs.readFileSync(y, 'utf8'); }
 // tarayıcı uzantısının metin dosyaları da arayüz paketine girer (program yeniden kurulmadan uzantı güncellenebilsin)
 for (const f of fs.readdirSync(path.join(kaynak, 'uzanti')).filter(x => /\.(js|json|html|css)$/.test(x))) { const y = path.join(kaynak, 'uzanti', f); if (fs.existsSync(y)) ekDosyalar['uzanti-' + f] = fs.readFileSync(y, 'utf8'); }
+// app/ altındaki her dosya hem kurulumda (build-ayar.json) hem arayüz paketinde olmalı: 2.12.0'da trendyol.js kurulum listesinde unutulmuştu
+{ const liste = JSON.parse(fs.readFileSync(path.join(kaynak, 'build-ayar.json'), 'utf8')).files; for (const f of fs.readdirSync(path.join(kaynak, 'app')).filter(x => /\.(js|html|ps1)$/.test(x))) { if (!liste.includes('app/' + f)) hata('app/' + f + ' build-ayar.json files listesinde yok'); if (!['index.html', 'hizli.html'].includes(f) && !ekDosyalar[f]) hata('app/' + f + ' arayüz paketi listesinde yok'); } }
 const m = /<meta\s+name="ensar-surum"\s+content="([\d.]+)"/.exec(index);
 if (!m) hata('index.html içinde ensar-surum etiketi yok');
 const surum = m[1];

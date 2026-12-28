@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="2.11.0">
+<meta name="ensar-surum" content="2.12.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1183,6 +1183,9 @@
   .v2-tab small{display:block;color:var(--gri)}
   .v2-no{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .v2-say{display:flex;gap:26px;flex-wrap:wrap;margin:2px 0 14px} .v2-say b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums} .v2-say span{color:var(--gri);font-size:13px} .v2-say b span{font-size:inherit}
+  .chip.sec .v2-ek{color:#FF9A90} .ty-kac{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:#EEEFEB;color:#3d3f3a;white-space:nowrap} .ty-kac.k{background:#FCE7E5;color:#A3241E} .ty-kac.s{background:#FFF1C4;color:#6E5200} .ty-kac.y{background:#DDF3E5;color:#22633b}
+  .ty-hes{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;align-items:end;margin-bottom:14px} .ty-hes label{display:block;font-size:13px;font-weight:600} .ty-hes input,.ty-ay select,.ty-ay input,.ty-desi{font:inherit;border:1.5px solid var(--cizgi);border-radius:9px;padding:8px 10px;background:#fff;color:inherit} .ty-hes input{display:block;width:100%;margin-top:4px} .ty-desi{width:58px;padding:3px 7px;text-align:right}
+  .ty-ay{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--cizgi)} .ty-ay input{width:90px}
   .v2-ek,.v2-say b .v2-ek{color:#B3261E} .v2-ar,.v2-say b .v2-ar{color:#1E7A46}
   .gel-dur{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px;margin-bottom:14px}
   .gel-dur div{display:grid;grid-template-columns:12px 1fr;gap:9px;padding:8px 0;border-bottom:1px solid var(--cizgi);font-size:13.5px} .gel-dur i{width:10px;height:10px;border-radius:50%;margin-top:5px;background:#9a9a94} .gel-dur i.iyi{background:#1E8A4C} .gel-dur i.orta{background:#E8A200} .gel-dur i.kotu{background:#C0392B} .gel-dur small{display:block;color:var(--gri)}
@@ -1459,6 +1462,7 @@
   <nav class="yan-araclar" aria-label="Araçlar">
     <button class="yan-btn" id="kisayolBtn" title="Kopyala-yapıştır kısayolları"><svg class="ik" aria-hidden="true"><use href="#i-pano"/></svg><span>Hızlı kopyala</span></button>
     <button class="yan-btn" id="ozetBtn" title="Haftalık özet"><svg class="ik" aria-hidden="true"><use href="#i-ozet"/></svg><span>Haftalık özet</span></button>
+    <button class="yan-btn" id="tyBtn" hidden title="Trendyol: siparişler, fiyat hesabı, site ile fiyat ve stok farkı"><svg class="ik" aria-hidden="true"><use href="#i-siparis"/></svg><span>Trendyol</span><i class="sekme-say" id="tySay" hidden></i></button>
     <button class="yan-btn" id="stokBtn" hidden title="Stok takibi: linkini bıraktığın ürün EnsarShop'ta stoğa girince haber verir"><svg class="ik" aria-hidden="true"><use href="#i-siparis"/></svg><span>Stok takibi</span><i class="sekme-say" id="stokSay" hidden></i></button>
     <button class="yan-btn" id="belgeBtn" title="Kurumsal belge / çıktı: sipariş formu, kargo etiketi, ödeme durumu, mail order, haftalık rapor"><svg class="ik" aria-hidden="true"><use href="#i-indir"/></svg><span>Belge / çıktı</span></button>
     <button class="yan-btn" id="raporBtn" title="Rapor"><svg class="ik" aria-hidden="true"><use href="#i-rapor"/></svg><span>Rapor</span></button>
@@ -1573,6 +1577,12 @@
   <div class="modal" style="max-width:940px">
     <div class="modal-bas"><h2>Geliştirici</h2><button class="kapat" data-kapat>×</button></div>
     <div id="gelIc" class="v2-ic"></div>
+  </div>
+</div>
+<div class="perde" id="tyPerde">
+  <div class="modal" style="max-width:1060px">
+    <div class="modal-bas"><h2>Trendyol</h2><button class="kapat" data-kapat>×</button></div>
+    <div id="tyIc" class="v2-ic"></div>
   </div>
 </div>
 <div class="perde" id="stokPerde">
@@ -6436,7 +6446,7 @@ hizliCiz();
 if(M){
   el('programSekmeBtn').hidden = false;
   M.on('pano-yeni', async r=>{ if(r && r.png) await panoyaEkle({blob:new Blob([r.png],{type:'image/png'})}); else if(r && r.metin) await panoyaEkle({metin:r.metin.trim()}); panoCiz(); });
-  M.on('bildirim-tik', gid=>{ if(/^stok-/.test(gid||'')){ if(window.ensarV2) ensarV2.stokAc(); return; } if(gid==='siparis'){ spYukle(); gorunum='siparis'; render(); return; } if(gid==='guncelleme') guncellemePenceresiAc(); else if(gid==='bugun') bugunuGoster(); else if(gid){ const g = bul(gid); if(g) modalAc(g); } });
+  M.on('bildirim-tik', gid=>{ if(gid==='trendyol'){ if(window.ensarV2) ensarV2.tyAc(); return; } if(/^stok-/.test(gid||'')){ if(window.ensarV2) ensarV2.stokAc(); return; } if(gid==='siparis'){ spYukle(); gorunum='siparis'; render(); return; } if(gid==='guncelleme') guncellemePenceresiAc(); else if(gid==='bugun') bugunuGoster(); else if(gid){ const g = bul(gid); if(g) modalAc(g); } });
   M.on('yeni-gorev', ()=>modalAc(null));
   M.on('sekme', sk=>{ gorunum = sk; veri.ayar.gorunum = sk; render(); });
   M.on('pano-izle-degisti', b=>{ veri.ayar.panoOto = b; kaydet(true); panoCiz(); });
@@ -6948,7 +6958,51 @@ if(M && M.stokListe){
   el('stokForm').onsubmit = e=>{ e.preventDefault(); ekle(); };
   el('stokLink').onkeydown = e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); ekle(); } };
 }
-window.ensarV2 = { stokAc, virmanAc, maliyetAc, gelAc, kargoMesaj, eskiHavaleTemizle };
+/* ---------- Trendyol: siparişler, ürün fiyat/stok farkı, fiyat hesabı ---------- */
+let TY = null, tySek = 'sip', tyAra = 'acik', tyH = {fiyat:'', kom:'16,5', desi:'1', not:''};
+const tyTl = n => n==null ? '?' : Number(n).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const TY_DUR = {yeni:'Yeni', isleme:'Hazırlanıyor', tasima:'Kargoda', teslim:'Teslim edildi'};
+function tyRozet(){ const s = el('tySay'), n = TY ? TY.say.gecikti+TY.say.bugun+TY.say.bitti+TY.say.fiyat : 0; s.hidden = !n; s.textContent = n; s.classList.toggle('kirmizi', !!(TY && (TY.say.gecikti||TY.say.bitti))); }
+async function tyAc(sek){ if(sek) tySek = sek; acPerde('tyPerde'); TY = await M.trendyol('ozet'); tyCiz(); }
+function tySipHtml(){
+  const S = TY.say, D = {acik:x=>x.acik, fatura:x=>x.fatura===false&&!x.kayip&&!x.elleGitti, hepsi:()=>true}, L = TY.sip.filter(D[tyAra]).sort((a,b)=>tyAra==='acik' ? (a.son||9e15)-(b.son||9e15) : (b.tarih||0)-(a.tarih||0)).slice(0,120);
+  const son = Math.max(0,...['yeni','isleme'].map(k=>(TY.okuma[k]||{}).z||0)), b = (k,t,n)=>`<button class="chip ${tyAra===k?'sec':''}" data-tyara="${k}">${t}${n!=null?' · '+n:''}</button>`;
+  const sure = x => x.sure==='gecikti' ? `<span class="ty-kac k">${x.sonGec} gün gecikti</span>` : x.sure==='bugun' ? '<span class="ty-kac s">bugün gitmeli</span>' : x.kayip&&!(['tasima','teslim'].includes(x.durum)) ? '<span class="ty-kac" title="Panelde bu sekmenin tamamı okundu, paket orada yoktu">listeden çıktı</span>' : x.elleGitti&&(x.durum==='yeni'||x.durum==='isleme') ? '<span class="ty-kac y">verildi (sen)</span>' : `<span class="ty-kac ${x.durum==='teslim'?'y':''}">${TY_DUR[x.durum]||''}</span>`;
+  return `<div class="v2-ust">${b('acik','Gönderilecek',S.acik)}${b('fatura','Fatura bekleyen',S.fatura)}${b('hepsi','Hepsi',TY.sip.length)}<span class="bosluk"></span><span style="font-size:13px;color:var(--gri)">Panele son bakış: <b>${son?stokZ(son):'yok'}</b></span></div>`
+    + (L.length ? `<table class="v2-tab"><thead><tr><th>Sipariş</th><th>Ürün</th><th>Durum</th><th>Etiket</th><th>Fatura</th><th>Kargo no</th><th class="sy">Tutar</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>#${esc(x.no)}</b><small>${esc(x.alici||'')}</small><small>${x.tarih?stokZ(x.tarih):''}</small></td><td>${(x.kalem||[]).map(k=>`${k.adet>1?`<b class="v2-ek">${k.adet} adet</b> `:''}${esc(k.ad.replace(/, one size$/i,''))}<small>${k.stok&&!/^merchantsku$/i.test(k.stok)?esc(k.stok)+', ':''}${esc(k.barkod)}</small>`).join('')}${x.mesaj?'<span class="ty-kac s">müşteri mesajı var</span>':''}</td><td>${sure(x)}</td><td>${(x.etiket||[]).length?`<span class="v2-ar">✓</span> <small style="display:inline">${stokZ(x.etiket[x.etiket.length-1])}${x.etiket.length>1?', '+x.etiket.length+' kez':''}</small>`:'<small>yazdırılmadı</small>'}</td><td>${x.fatura===true?'<span class="v2-ar">✓ yüklü</span>':x.fatura===false?'<span class="v2-ek">bekliyor</span>':'?'}${x.kurumsal?'<small>kurumsal</small>':''}</td><td>${x.kargoNo?`<button class="v2-no" data-tykop="${esc(x.kargoNo)}" title="Kopyala">${esc(x.kargoNo)}</button>`:''}<small>${esc(x.kargo||'')}</small></td><td class="sy">${tyTl(x.tutar)}</td><td class="sy">${x.acik?`<button class="btn btn-cizgi btn-kucuk" data-tygit="${x.paket}">Kargoya verdim</button>`:x.elleGitti&&(x.durum==='yeni'||x.durum==='isleme')?`<button class="btn btn-cizgi btn-kucuk" data-tygit="${x.paket}" data-g="0">Geri al</button>`:''}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="bos" style="padding:34px">${TY.sip.length?'Burada sipariş yok 🎉':"Henüz okunmadı. Chrome'da Trendyol panelinde Sipariş & Kargo → Kargo Aşamasındakiler'i aç, siparişler kendiliğinden buraya gelir."}</div>`);
+}
+function tyUrunHtml(){
+  const L = TY.urun.slice().sort((a,b)=>(!!b.bitti-!!a.bitti)||(!!b.degisti-!!a.degisti)||(a.url?1:0)-(b.url?1:0)||a.ad.localeCompare(b.ad,'tr'));
+  if(!L.length) return `<div class="bos" style="padding:34px">Henüz okunmadı. Trendyol panelinde Ürün → Ürün Listesi → <b>Aktif Ürünler</b>'i aç, ürünler EnsarShop'la eşleşip buraya gelir.</div>`;
+  return `<div class="v2-ust"><span style="font-size:13.5px">Siteye son bakış: <b>${stokZ(TY.son)}</b>, mesaide 3 saatte bir. Trendyol listesi: <b>${stokZ((TY.okuma.urun||{}).z)}</b></span><span class="bosluk"></span><button class="btn btn-cizgi btn-kucuk" id="tySimdi">Siteye şimdi bak</button></div>
+  <table class="v2-tab"><thead><tr><th>Ürün</th><th class="sy">Site</th><th class="sy">Trendyol</th><th class="sy">Eline kalan</th><th class="sy">Olması gereken</th><th>Stok (site / Trendyol)</th><th>Desi</th><th></th></tr></thead><tbody>${L.map(u=>{ const s = u.site||{}, f = u.simdi&&s.fiyat ? u.simdi.kalan-s.fiyat : null; return `<tr${u.bitti||u.degisti?' style="background:rgba(255,194,14,.12)"':''}><td>${u.url?`<button class="v2-no" data-tyurl="${esc(u.url)}" style="text-align:left">${esc(u.ad||u.barkod)}</button>`:`<b>${esc(u.ad||u.barkod)}</b>`}<small>%${tyTl(u.kom).replace(/,00$/,'')} komisyon${u.buybox?', buybox '+tyTl(u.buybox):''}${u.esleme==='kod'?', kodla eşleşti':''}</small>${u.bitti?`<span class="ty-kac k">sitede bitti, Trendyol'da ${u.stok} adet satışta</span> `:''}${u.degisti?`<span class="ty-kac s">site ${tyTl(u.degisti.eski)} → ${tyTl(u.degisti.yeni)}</span> <button class="btn btn-cizgi btn-kucuk" data-tyok="${esc(u.barkod)}">Baktım, tamam</button>`:''}${s.hata?`<small class="v2-ek">${esc(s.hata)}</small>`:''}</td>
+    <td class="sy">${s.fiyat?tyTl(s.fiyat):u.url?'?':`<button class="btn btn-cizgi btn-kucuk" data-tylink="${esc(u.barkod)}">${u.aramaZ?'Bulunamadı, linkini ver':'Linkini ver'}</button>`}</td><td class="sy">${tyTl(u.fiyat)}</td><td class="sy">${u.simdi?tyTl(u.simdi.kalan):'?'}${f!=null?`<small class="${f<0?'v2-ek':'v2-ar'}">siteden ${f<0?'':'+'}${tyTl(f)}</small>`:''}</td><td class="sy">${u.oneri?`<button class="v2-no" data-tykop="${u.oneri.fiyat}" title="Kopyala. Komisyon ${tyTl(u.oneri.komTl)} + kargo ${tyTl(u.oneri.kargo)} + hizmet bedeli ${tyTl(u.oneri.hizmet)}, elinde ${tyTl(u.oneri.kalan)} kalır">${tyTl(u.oneri.fiyat).replace(/,00$/,'')}</button>`:''}</td><td><span class="${u.stokFazla&&!u.bitti?'v2-ek':''}">${s.stok==null?'?':s.stok} / ${u.stok==null?'?':u.stok}</span></td><td><input class="ty-desi" data-tydesi="${esc(u.barkod)}" value="${String(u.desi||1).replace('.',',')}" aria-label="Desi"></td><td class="sy"><button class="btn btn-cizgi btn-kucuk" data-tygiz="${esc(u.barkod)}" title="Listeden çıkar, bir daha uyarma">×</button></td></tr>`; }).join('')}</tbody></table>`;
+}
+function tyHesHtml(){ return `<div class="ty-hes"><label>EnsarShop linki ya da site fiyatı<input id="tyHF" value="${esc(tyH.fiyat)}" placeholder="https://www.ensarshop.com/urun/… ya da 1.170"></label><label>Komisyon %<input id="tyHK" value="${esc(tyH.kom)}" inputmode="decimal"></label><label>Desi<input id="tyHD" value="${esc(tyH.desi)}" inputmode="decimal"></label></div><div id="tyHS"></div>`; }
+function tyCiz(){
+  const ic = el('tyIc'); tyRozet(); if(!TY) return; const S = TY.say, t = (k,a,n)=>`<button class="chip ${tySek===k?'sec':''}" data-tysek="${k}">${a}${n?` <b class="v2-ek">${n}</b>`:''}</button>`;
+  ic.innerHTML = `<div class="v2-ust">${t('sip','Siparişler',S.gecikti+S.bugun)}${t('urun','Fiyat ve stok farkı',S.bitti+S.fiyat)}${t('hes','Fiyat hesapla')}</div>` + (tySek==='sip'?tySipHtml():tySek==='urun'?tyUrunHtml():tyHesHtml())
+    + (tySek==='sip'?'':`<div class="ty-ay"><label>350 TL altı kargo: <select id="tyBar"><option value="2" ${TY.ayar.barem!==1?'selected':''}>termini kaçıran (80,83 / 86,24 + KDV)</option><option value="1" ${TY.ayar.barem===1?'selected':''}>1 günde veren (48,33 / 79,16 + KDV)</option></select></label><label>Hizmet bedeli (KDV dahil) <input id="tyHiz" value="${tyTl(TY.ayar.hizmet)}"></label><span style="color:var(--gri)">Aras tarifesi ${TY.tarife}, KDV eklenir. %1 stopaj hesapta yok.</span></div>`);
+  const kom = async (ad,v)=>{ const r = await M.trendyol(ad,v); if(r && r.hata){ toast(r.hata); return null; } if(r && r.say){ TY = r; tyCiz(); } return r; }, hep = (s,f)=>ic.querySelectorAll(s).forEach(f);
+  hep('[data-tysek]',b=>b.onclick=()=>{ tySek = b.dataset.tysek; tyCiz(); }); hep('[data-tyara]',b=>b.onclick=()=>{ tyAra = b.dataset.tyara; tyCiz(); });
+  hep('[data-tykop]',b=>b.onclick=()=>metinKopyala(b.dataset.tykop)); hep('[data-tyurl]',b=>b.onclick=()=>M.siparisAc(b.dataset.tyurl));
+  hep('[data-tygit]',b=>b.onclick=()=>kom('gitti',{paket:b.dataset.tygit, v:b.dataset.g!=='0'})); hep('[data-tyok]',b=>b.onclick=()=>kom('guncelledim',{barkod:b.dataset.tyok}));
+  hep('[data-tydesi]',b=>b.onchange=()=>kom('desi',{barkod:b.dataset.tydesi, desi:b.value})); hep('[data-tygiz]',b=>b.onclick=async ()=>{ if(await onayla('Bu ürün listeden çıksın mı? Fiyatı ya da stoğu değişince uyarmam.',{evet:'Çıkar'})) kom('gizle',{barkod:b.dataset.tygiz}); });
+  hep('[data-tylink]',b=>b.onclick=async ()=>{ const v = await soruSor('Bu ürünün EnsarShop linki',''); if(v) kom('link',{barkod:b.dataset.tylink, url:v}); });
+  if(el('tySimdi')) el('tySimdi').onclick = async e=>{ e.target.disabled = true; e.target.textContent = 'Bakılıyor…'; await kom('bak'); toast('Siteye bakıldı'); };
+  if(el('tyBar')) el('tyBar').onchange = e=>kom('ayar',{barem:+e.target.value}); if(el('tyHiz')) el('tyHiz').onchange = e=>kom('ayar',{hizmet:e.target.value});
+  if(tySek==='hes'){ let no = 0; const hes = async ()=>{ tyH = {fiyat:el('tyHF').value.trim(), kom:el('tyHK').value, desi:el('tyHD').value}; const c = el('tyHS'), n = ++no; if(!tyH.fiyat){ c.innerHTML = ''; return; } let f = tyH.fiyat, ad = '';
+      if(/ensarshop|\/urun\//i.test(f)){ if(tyH.fiyat!==hes.l){ c.innerHTML = '<p style="color:var(--gri)">Site fiyatı okunuyor…</p>'; hes.r = await M.trendyol('site',{url:f}); hes.l = f; } if(n!==no || !el('tyHS')) return; if(hes.r.hata || !hes.r.site.fiyat){ c.innerHTML = `<p class="v2-ek">${esc(hes.r.hata||'Sayfada fiyat bulunamadı')}</p>`; return; } f = String(hes.r.site.fiyat).replace('.',','); ad = hes.r.site.ad; }
+      const r = (await M.trendyol('hesap',{fiyat:f, kom:tyH.kom, desi:tyH.desi})||{}).hesap; if(n!==no || !el('tyHS')) return;
+      c.innerHTML = r ? `${ad?`<p style="margin:0 0 6px">${esc(ad)}, site fiyatı <b>${tyTl(+f.replace(',','.'))} TL</b></p>`:''}<p style="font-size:26px;font-weight:800;margin:4px 0"><button class="v2-no" id="tyHKop" title="Kopyala">${tyTl(r.fiyat).replace(/,00$/,'')} TL</button></p><p style="margin:0;color:var(--gri)">Komisyon ${tyTl(r.komTl)}, kargo ${tyTl(r.kargo)}, hizmet bedeli ${tyTl(r.hizmet)} çıkınca elinde <b>${tyTl(r.kalan)} TL</b> kalır.</p>` : '<p class="v2-ek">Fiyat, komisyon ya da desi geçersiz (en çok 50 desi).</p>'; if(el('tyHKop')) el('tyHKop').onclick = ()=>metinKopyala(String(r.fiyat)); };
+    ['tyHF','tyHK','tyHD'].forEach(i=>{ el(i).oninput = ()=>{ clearTimeout(hes.z); hes.z = setTimeout(hes, 350); }; }); hes(); }
+}
+if(M && M.trendyol){
+  el('tyBtn').hidden = false; el('tyBtn').onclick = ()=>tyAc(); M.trendyol('ozet').then(v=>{ TY = v; tyRozet(); });
+  M.on('ty-guncel', v=>{ TY = v; const a = document.activeElement; if(el('tyPerde').classList.contains('acik') && tySek!=='hes' && !(a && a.closest && a.closest('#tyIc') && /INPUT|SELECT/.test(a.tagName))) tyCiz(); else tyRozet(); });
+}
+window.ensarV2 = { tyAc, stokAc, virmanAc, maliyetAc, gelAc, kargoMesaj, eskiHavaleTemizle };
 })();
 </script>
 </body>

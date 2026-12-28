@@ -1,5 +1,5 @@
 [
- { "tip": "yeni", "metin": "Siparişe not bırak: IdeaSoft listesinde siparişin altındaki '＋ not'a bas, yaz, Enter. O siparişi IdeaSoft'ta ya da Logo'da açınca notun en üstte sarı olarak çıkar." },
- { "tip": "yeni", "metin": "Not, sen 'Yaptım' diyene kadar durur. Küçük Logo panelinde de görünür. Not kalan siparişleri Siparişler'de 'Notun var' ile topluca görürsün." },
- { "tip": "iyilesti", "metin": "Kargoları sırayla girerken, açık notu olan sipariş kendiliğinden seçilmez; notu yanında yazar." }
+ { "tip": "yeni", "metin": "Trendyol siparişleri artık programda: sol menüde Trendyol. Geciken ve bugün gitmesi gereken paketler, etiketi yazdırılan, faturası bekleyen bir arada. Panelde sipariş sayfasını açman yeter." },
+ { "tip": "yeni", "metin": "Fiyat hesabı: site fiyatı + komisyon + Trendyol'un Aras tarifesi + hizmet bedeli. Şu anki fiyattan eline ne kaldığını ve olması gereken fiyatı yan yana görürsün." },
+ { "tip": "yeni", "metin": "Sitede fiyat değişirse ya da ürün sitede biterken Trendyol'da satışta kalırsa bildirim gelir. Ürünler EnsarShop'la barkod ve kodla eşleşir." }
 ]
