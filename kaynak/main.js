@@ -713,12 +713,14 @@ async function logoKontrol(elle) {
   try {
     const v = await logoOkuCalistir(true);
     if (!v || v.hata) return { hata: (v && v.hata) || 'Okunamadı' };
-    const { fatura, cari } = logoTablolar(v);
+    const { fatura: hamFatura, cari } = logoTablolar(v);
+    // Satış Faturaları sunucu kipli: Logo yalnız ekrana gelen satırların değerini verir, ötekiler boş döner (28.12: 3186 satırın 23'ü)
+    const fatura = hamFatura.filter(f => Object.values(f).some(x => x)), okunmayan = hamFatura.length - fatura.length;
     if (!fatura.length) return { hata: "Logo Asistan'da Satış Faturaları listesi bulunamadı. Satış Faturaları sekmesi açık olmalı." };
     const bugun = KE.isoGun(Date.now()), dun = oncekiIsGunu(bugun);
     const gunler = elle ? [dun, bugun] : [dun];
     const S = sipYukle();
-    const webMi = f => /web|shop/i.test(f['ÖZELKOD 1'] || '') || /web|shop/i.test(f['ÖZELKOD'] || '') || /^\s*shop/i.test(f['AÇIKLAMA'] || '');
+    const webMi = f => !/trendyol|hepsiburada|n11|pazarama|amazon/i.test(f['AÇIKLAMA'] || '') && (/web|shop/i.test(f['ÖZELKOD 1'] || '') || /web|shop/i.test(f['ÖZELKOD'] || '') || /^\s*shop/i.test(f['AÇIKLAMA'] || ''));
     // entegrasyonun açtığı taslaklar (açıklaması henüz "SHOP - …" değil, fatura tipi boş) kesilmiş fatura değil: tutar/bakiye karşılaştırılmaz
     const kesildi = f => /^\s*shop\s*-/i.test(f['AÇIKLAMA'] || '') || !!String(f['FATURA TIPI'] || '').trim();
     const webGun = fatura.filter(f => gunler.includes(trTarihIso(f['TARİH'])) && webMi(f) && !/iade/i.test(f['FATURA TIPI'] || ''));
@@ -745,13 +747,14 @@ async function logoKontrol(elle) {
     // Liste süzülmüşse (ör. yalnızca gönderilmemiş faturalar) çoğu kesilmiş fatura görünmez: programda o gün faturalı sipariş sayısının yarısından azı listede varsa faturasız sayma
     const progFaturali = Object.values(S).filter(s => s && s.no && s.fatura && !s.iptal && gunler.includes(KE.isoGun(s.fatura.z))).length;
     const listedeGun = webGun.length;
-    const suzulmus = progFaturali >= 4 && listedeGun < progFaturali / 2;
+    const suzulmus = !okunmayan && progFaturali >= 4 && listedeGun < progFaturali / 2;
     const gunSatir = suzulmus ? 0 : web.length;
-    const faturasiz = !gunSatir ? [] : Object.values(S).filter(s => s && s.no && s.fatura && !s.fatura.ilkGorus && !s.fatura.el && !s.iptal && gunler.includes(KE.isoGun(s.fatura.z)) && (!ilkLogo || KE.isoGun(s.fatura.z) >= ilkLogo) && !tumNo.has(s.no)).map(s => ({ no: s.no, musteri: s.hesap || s.musteri || '', tutar: s.tutar || '' }));
+    const faturasiz = !gunSatir || okunmayan ? [] : Object.values(S).filter(s => s && s.no && s.fatura && !s.fatura.ilkGorus && !s.fatura.el && !s.iptal && gunler.includes(KE.isoGun(s.fatura.z)) && (!ilkLogo || KE.isoGun(s.fatura.z) >= ilkLogo) && !tumNo.has(s.no)).map(s => ({ no: s.no, musteri: s.hesap || s.musteri || '', tutar: s.tutar || '' }));
     const uyari = [];
     if (sonLogo && sonLogo < gunler[gunler.length - 1]) uyari.push("Logo'daki Satış Faturaları listesi " + sonLogo + " tarihine kadar; Bitiş Tarihi'ni güncelleyip yenile.");
     if (suzulmus) uyari.push("Logo'daki Satış Faturaları listesi süzülmüş görünüyor (" + gunler.join(', ') + ' için programda ' + progFaturali + ' faturalı sipariş var, listede ' + listedeGun + '): faturasız sipariş kontrolü yapılmadı. Listeyi filtresiz (tüm faturalar) açıp yenile.');
-    else if (!gunSatir) uyari.push("Logo'daki listede " + gunler.join(', ') + ' tarihli kesilmiş fatura görünmüyor: faturasız sipariş kontrolü yapılmadı. Satış Faturaları listesinin (tüm faturalar) tarih aralığını kontrol edip yenile.');
+    else if (!gunSatir && !okunmayan) uyari.push("Logo'daki listede " + gunler.join(', ') + ' tarihli kesilmiş fatura görünmüyor: faturasız sipariş kontrolü yapılmadı. Satış Faturaları listesinin (tüm faturalar) tarih aralığını kontrol edip yenile.');
+    if (okunmayan) uyari.unshift('Logo ' + hamFatura.length + ' satırın yalnızca ' + fatura.length + " tanesini verdi (ekranda görünenler). Hepsine bakabilmem için Satış Faturaları'nda AÇIKLAMA sütununu SHOP ile süz, sonra Şimdi kontrol et'e bas.");
     if (taslak) uyari.push(taslak + ' web siparişi Logo\'da henüz taslak (açıklama girilmemiş, fatura tipi boş): bunların tutarı ve bakiyesi kontrol edilmedi.');
     if (!cari.length) uyari.push("Cari Liste okunamadı: bakiyeler kontrol edilmedi (Cari Liste sekmesi açık ve dolu olmalı).");
     else if (satirlar.some(x => !x.bakiyeOkundu)) uyari.push("Bazı cariler Cari Liste'de görünmüyor: onların bakiyesi kontrol edilmedi.");
@@ -760,6 +763,7 @@ async function logoKontrol(elle) {
     if (pencere && !pencere.isDestroyed()) pencere.webContents.send('logo-kontrol', r);
     if (!elle) {
       if (r.sorunSay) bildir({ baslik: 'Logo kontrol: ' + r.sorunSay + ' sorun', metin: satirlar.filter(x => x.sorun.length).slice(0, 3).map(x => (x.unvan || x.cari) + ' (' + x.cari + '): ' + x.sorun[0]).concat(faturasiz.slice(0, 2).map(x => '#' + x.no + ' ' + x.musteri + ": Logo'da fatura yok")).join('\n'), gid: 'logo', kalici: true });
+      else if (!satirlar.length) bildir({ baslik: 'Logo kontrol yapılamadı', metin: okunmayan ? "Logo faturaların yalnız ekranda görünen " + fatura.length + " satırını verdi, içlerinde dünün site faturası yok. Satış Faturaları'nda AÇIKLAMA sütununu SHOP ile süzersen bakabilirim." : 'Listede önceki iş gününün site faturası yok. Satış Faturaları tarih aralığını kontrol et.', gid: 'logo' });
       else bildir({ baslik: 'Logo kontrol tamam', metin: satirlar.length + ' WEB faturası kontrol edildi, sorun yok.', gid: 'logo' });
     }
     return r;

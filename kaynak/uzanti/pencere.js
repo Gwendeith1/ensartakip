@@ -25,10 +25,10 @@ function isler() {
     ['fat', 't', 'Fatura bekliyor', S.filter(s => C(s) && !s.fatura && !s.iptal && ACIK(s.durum) && taze(s)), s => 'çıktı ' + zaman(s.cikti[0].z)],
     ['kar', 'k', 'Kargoya verilmedi', kargosuz.filter(taze), s => 'fatura ' + zaman(s.fatura.z)],
     ['gir', 'y', 'Takip no girilecek', gir.filter(s => !s.ilk || taze(s)), s => s.kargo ? s.kargo.takip : ''],
-    ['tes', 'y', 'Teslim Edildi yapılacak', al(K.teslimYap), s => s.kargo ? s.kargo.takip : ''],
+    ['tes', 'y', 'Teslim Edildi yapılacak', al(K.teslimYap).filter(s => !girS.has(s.no)), s => s.kargo ? s.kargo.takip : ''],
     ['sor', 'k', 'Kargoda sorun var', al(K.sorunlu), s => s.kargo && s.kargo.sorun || ''],
     ['yan', 'k', 'Takip no başkasının', al(K.takipUyari), () => ''],
-    ['vir', 't', 'Ziraat virmanı girilecek', al(K.virman), s => s.tutar || ''],
+    ['vir', 't', 'Ziraat virmanı girilecek', al(K.virman).filter(s => s.fatura), s => s.tutar || ''],
     ['esk', '', 'Eskiden kalan, durumu belirsiz', eski, s => s.kargo ? 'takip ' + s.kargo.takip : s.fatura ? 'fatura ' + zaman(s.fatura.z) : 'çıktı ' + zaman(s.cikti[0].z)]
   ].filter(x => x[3].length);
   const D = [];

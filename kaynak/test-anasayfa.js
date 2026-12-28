@@ -1,0 +1,15 @@
+// Ana sayfa sipariş işleri. ENSAR_ANA_KLASOR verilirse o klasördeki siparisler/kargolar kopyasıyla (yalnız yerel deneme)
+module.exports = (win, app) => { const fs = require('fs'), path = require('path'), b = ms => new Promise(r => setTimeout(r, ms)), R = {}, H = [];
+  win.webContents.on('console-message', (e, l, m) => { if (l >= 3 || /Uncaught|TypeError/.test(m)) H.push(m.slice(0, 200)); });
+  win.webContents.once('did-finish-load', async () => { const J = c => win.webContents.executeJavaScript(c), foto = async a => fs.writeFileSync('/tmp/ui/' + a + '.png', (await win.webContents.capturePage()).toPNG());
+    try { win.setContentSize(1536, 816); win.show(); const T = global.ensarTest, S = T.sipYukle(), n = Date.now(), g = 864e5, k = process.env.ENSAR_ANA_KLASOR;
+      for (const x in S) delete S[x];
+      if (k) { const o = JSON.parse(fs.readFileSync(path.join(k, 'siparisler.json'), 'utf8')); Object.assign(S, o.siparisler || o); }
+      else { const e = (no, o) => { S[no] = Object.assign({ no: String(no), ilk: n - g, son: n, cikti: [], durumlar: [], musteri: 'Deneme ' + no, durum: 'Onaylandı', tarih: new Date(n - g).toLocaleString('tr-TR'), tutar: '100,00 TL', url: 'https://deneme.myideasoft.com/panel/orders/edit/' + no }, o); };
+        e(24001, {}); e(24002, { cikti: [{ z: n }] }); e(24003, { durum: 'Hazırlanıyor', cikti: [{ z: n - 2 * g }], fatura: { z: n - 2 * g } }); e(24004, { durum: 'Hazırlanıyor', ilk: n - 21 * g, son: n - 20 * g, tarih: new Date(n - 21 * g).toLocaleString('tr-TR'), cikti: [{ z: n - 20 * g }], fatura: { z: n - 20 * g } }); e(24005, { durum: 'Teslim Edildi', not: 'Ara', cikti: [{ z: n }], fatura: { z: n } }); }
+      T.sipKaydetHemen(); await b(300); win.reload(); await b(3500); await J("document.querySelector('.sekme[data-g=ana]').click()"); await b(1200);
+      const isler = () => J("[...document.querySelectorAll('#anaIs .ai')].map(x=>x.querySelector('.ai-a').innerText.replace(/\\n/g,' | '))"); R.isler = await isler(); await foto('ana1');
+      await J("(document.querySelector('[data-ai=kar]')||document.querySelector('[data-ai]')).click()"); await b(200); R.acik = await J("document.querySelectorAll('.ai-l button').length"); await foto('ana2');
+      R.git = []; for (const id of await J("[...document.querySelectorAll('[data-aig]')].map(x=>x.dataset.aig)")) { await J(`document.querySelector('[data-aig=${id}]').click()`); await b(400); R.git.push(id + ' → ' + await J("document.querySelector('#sayfaBaslik').innerText+' '+(document.querySelector('.perde.acik')||{id:''}).id+' '+document.querySelectorAll('.sp-satir').length")); await J("document.querySelectorAll('.perde.acik').forEach(x=>x.classList.remove('acik'));document.querySelector('.sekme[data-g=ana]').click()"); await b(250); }
+      await J("document.querySelector('.sekme[data-g=siparis]').click()"); await b(500); R.cip = await J("[...document.querySelectorAll('.spb-yap .chip')].map(x=>x.innerText.replace(/\\n/g,' '))");
+    } catch (e) { R.hata = e.stack; } R.konsol = H; console.log('SONUC ' + JSON.stringify(R, null, 1)); app.cikiliyor = true; app.exit(0); }); };

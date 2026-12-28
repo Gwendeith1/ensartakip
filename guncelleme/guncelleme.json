@@ -1,42 +1,42 @@
 {
-  "surum": "2.13.0",
-  "programSurum": "2.12.0",
+  "surum": "2.14.0",
+  "programSurum": "2.14.0",
   "tarih": "2026-12-28",
   "notlar": [
     {
       "tip": "yeni",
-      "metin": "Sol menü 20 satırdan 12'ye indi ve üç bölüme ayrıldı: Satış, İşlerim, Araçlar."
+      "metin": "Ana sayfada 'Sipariş işleri' listesi: yazdırılmadı, fatura bekliyor, kargoya verilmedi, takip no girilecek, virman, havale, destek, Trendyol geciken. Satıra basınca siparişler açılır."
     },
     {
       "tip": "yeni",
-      "metin": "Liste, Durumlar, Haftalık plan ve Arşiv artık Görevler sayfasının üstünde. Gün sonu, haftalık özet ve rapor 'Raporlar' altında."
+      "metin": "Ana sayfada kuryenin gelmesine ne kadar kaldığı yazıyor."
     },
     {
       "tip": "iyilesti",
-      "metin": "Trendyol ve Stok takibi pencere yerine kendi sayfasında açılıyor. Hızlı kopyala üst çubukta."
+      "metin": "Günlerdir IdeaSoft'ta görülmeyen eski siparişler yapılacaklara karışmıyor, 'Durumu belirsiz' altında ayrı duruyor."
     },
     {
       "tip": "iyilesti",
-      "metin": "Sipariş satırları kısaldı, düğmeler hizalandı. Geniş ekranda sağ taraf boş kalmıyor."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Uzantı penceresi yenilendi: yapılacaklar tek listede, basınca siparişler açılıyor. Sipariş arama eklendi."
+      "metin": "Virman listesindeki sayı artık yalnızca faturası kesilmiş siparişleri sayıyor."
     },
     {
       "tip": "duzeltme",
-      "metin": "Uzantı penceresi haftalar önceki siparişleri 'dünden kargoya verilmedi' diye göstermiyor, durumları programdan tazeliyor."
+      "metin": "Logo kontrolü hiçbir site faturasını okuyamadığında 'sorun yok' demiyor, bakamadığını ve ne yapman gerektiğini yazıyor."
+    },
+    {
+      "tip": "duzeltme",
+      "metin": "Logo kontrolü Trendyol ve diğer pazaryeri faturalarını site siparişi sanmıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.13.0.ensar",
-    "sha256": "81f33745ebcc3d611ff101431ad8c43c1a3b4979f9d5448bc54f21b68fcda257",
-    "boyut": 1546255
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.14.0.ensar",
+    "sha256": "1ef71dfe3ae376d179829bbbfa01c2c02ae164bfa0be615dd0b1419251ecfdcc",
+    "boyut": 1554312
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.12.0.exe",
-    "sha256": "62a1fc7148bbfede8615ed205becb32848f0427d01be90205fd1b73ed0005000",
-    "boyut": 74880810,
-    "programSurum": "2.12.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.14.0.exe",
+    "sha256": "31f8eb621d25be7c4778401d6d80f15dcb7a68e6e5e81ce19d8f91c97167bb6e",
+    "boyut": 74880657,
+    "programSurum": "2.14.0"
   }
 }

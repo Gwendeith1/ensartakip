@@ -78,7 +78,7 @@ function sipIsle(S, o, z) {
     s.z = Math.max(s.z || 0, goz);
     Object.assign(s, { no: kes(p.no, 20).replace(/\D/g, ''), alici: kes(p.alici, 80), tarih: tarihZ(p.tarih) || s.tarih || 0, tutar: sayi(p.tutar) || s.tutar || 0, kargo: kes(p.kargo, 40), kargoNo: kes(p.kargoNo, 30), kurumsal: !!p.kurumsal, mesaj: !!p.mesaj });
     if (p.fatura === true || p.fatura === false) s.fatura = p.fatura;
-    if (Array.isArray(p.kalem) && p.kalem.length) s.kalem = p.kalem.slice(0, 20).map(k => ({ ad: kes(k.ad, 160), adet: +k.adet || 1, stok: kes(k.stok, 40), barkod: kes(k.barkod, 40), fiyat: sayi(k.fiyat) || 0 }));
+    if (Array.isArray(p.kalem) && p.kalem.length) s.kalem = p.kalem.slice(0, 20).map(k => ({ ad: kes(k.ad, 160), adet: +k.adet || 1, stok: /^merchantSku$/i.test(k.stok || '') ? '' : kes(k.stok, 40), barkod: kes(k.barkod, 40), fiyat: sayi(k.fiyat) || 0 }));
     if (+p.gec > 0) { s.gec = +p.gec; s.son = z - p.gec * GUN; } else if (+p.kalanDk >= 0 && p.kalanDk != null) { delete s.gec; s.son = z + p.kalanDk * 60000; }
     // gerçekleşen desi: tek ürünlü pakette o ürünün desisi öğrenilir
     if (+p.desi > 0) { s.desi = +p.desi; const k = s.kalem || []; if (k.length === 1 && k[0].adet === 1 && k[0].barkod) { const u = S.urun[k[0].barkod]; (S.desi ||= {})[k[0].barkod] = +p.desi; if (u && !u.desiEl) u.desi = +p.desi; } }

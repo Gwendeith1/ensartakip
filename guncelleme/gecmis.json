@@ -1,5 +1,35 @@
 [
   {
+    "surum": "2.14.0",
+    "tarih": "2026-12-28",
+    "notlar": [
+      {
+        "tip": "yeni",
+        "metin": "Ana sayfada 'Sipariş işleri' listesi: yazdırılmadı, fatura bekliyor, kargoya verilmedi, takip no girilecek, virman, havale, destek, Trendyol geciken. Satıra basınca siparişler açılır."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Ana sayfada kuryenin gelmesine ne kadar kaldığı yazıyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Günlerdir IdeaSoft'ta görülmeyen eski siparişler yapılacaklara karışmıyor, 'Durumu belirsiz' altında ayrı duruyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Virman listesindeki sayı artık yalnızca faturası kesilmiş siparişleri sayıyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo kontrolü hiçbir site faturasını okuyamadığında 'sorun yok' demiyor, bakamadığını ve ne yapman gerektiğini yazıyor."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo kontrolü Trendyol ve diğer pazaryeri faturalarını site siparişi sanmıyor."
+      }
+    ]
+  },
+  {
     "surum": "2.13.0",
     "tarih": "2026-12-28",
     "notlar": [
