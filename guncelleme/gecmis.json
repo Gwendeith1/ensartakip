@@ -1,5 +1,19 @@
 [
   {
+    "surum": "2.15.1",
+    "tarih": "2026-12-29",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Program kapanırken ya da kapandıktan sonra yeniden açılınca çıkan 'A JavaScript error occurred' hatası düzeltildi."
+      },
+      {
+        "tip": "duzeltme",
+        "metin": "Logo açıkken program tam kapanmayabiliyordu, artık birkaç saniyede kesin kapanıyor ve son kayıtlar yazılıyor."
+      }
+    ]
+  },
+  {
     "surum": "2.15.0",
     "tarih": "2026-12-28",
     "notlar": [

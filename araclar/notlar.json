@@ -1,6 +1,4 @@
 [
- {"tip":"yeni","metin":"Aras ve DHL raporunda hiçbir siparişle eşleşmeyen gönderiler artık 'Eşleşme yok · faturaya bak' diye işaretleniyor."},
- {"tip":"yeni","metin":"Etikete basınca alıcı adı kopyalanır. Logo'da faturasına bakıp 'bizim' ya da 'bizim değil' diye işaretlersin."},
- {"tip":"yeni","metin":"Bizim olmayan gönderiler ve bize yazılan kargo ücretinin toplamı Kargo eşle sayfasında. Listeyi kargoya göndermek için tek tıkla kopyalayabilirsin."},
- {"tip":"iyilesti","metin":"Eşleşmeyen kargo sayısı Ana sayfada ve uzantı penceresinde de görünüyor."}
+ {"tip":"duzeltme","metin":"Program kapanırken ya da kapandıktan sonra yeniden açılınca çıkan 'A JavaScript error occurred' hatası düzeltildi."},
+ {"tip":"duzeltme","metin":"Logo açıkken program tam kapanmayabiliyordu, artık birkaç saniyede kesin kapanıyor ve son kayıtlar yazılıyor."}
 ]

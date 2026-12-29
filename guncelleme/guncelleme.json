@@ -1,34 +1,26 @@
 {
-  "surum": "2.15.0",
-  "programSurum": "2.15.0",
-  "tarih": "2026-12-28",
+  "surum": "2.15.1",
+  "programSurum": "2.15.1",
+  "tarih": "2026-12-29",
   "notlar": [
     {
-      "tip": "yeni",
-      "metin": "Aras ve DHL raporunda hiçbir siparişle eşleşmeyen gönderiler artık 'Eşleşme yok · faturaya bak' diye işaretleniyor."
+      "tip": "duzeltme",
+      "metin": "Program kapanırken ya da kapandıktan sonra yeniden açılınca çıkan 'A JavaScript error occurred' hatası düzeltildi."
     },
     {
-      "tip": "yeni",
-      "metin": "Etikete basınca alıcı adı kopyalanır. Logo'da faturasına bakıp 'bizim' ya da 'bizim değil' diye işaretlersin."
-    },
-    {
-      "tip": "yeni",
-      "metin": "Bizim olmayan gönderiler ve bize yazılan kargo ücretinin toplamı Kargo eşle sayfasında. Listeyi kargoya göndermek için tek tıkla kopyalayabilirsin."
-    },
-    {
-      "tip": "iyilesti",
-      "metin": "Eşleşmeyen kargo sayısı Ana sayfada ve uzantı penceresinde de görünüyor."
+      "tip": "duzeltme",
+      "metin": "Logo açıkken program tam kapanmayabiliyordu, artık birkaç saniyede kesin kapanıyor ve son kayıtlar yazılıyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.15.0.ensar",
-    "sha256": "38d018444d2c1a1e91b3a534c0b309b963ee614eaf7b62a20605f8b25e20e268",
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.15.1.ensar",
+    "sha256": "c35f01a3386c7f3656f45ff159ce58af2b4ac0b89f0c954d07fe6a4b738ba340",
     "boyut": 1562194
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.15.0.exe",
-    "sha256": "f0e1dba67488f02a83d34e7b9f25b69979a2b068214b8bdf34a621d1e9b24ca3",
-    "boyut": 74896806,
-    "programSurum": "2.15.0"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.15.1.exe",
+    "sha256": "eebeaaa43366adf67d8b1c1a371e89f6b14ce60c01336f180d7b757abc742ae1",
+    "boyut": 74912422,
+    "programSurum": "2.15.1"
   }
 }

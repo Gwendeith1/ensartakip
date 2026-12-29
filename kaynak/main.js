@@ -197,7 +197,7 @@ async function guncellemeUygula() {
   }
   gYay({ durum: 'kuruluyor' });
   require('child_process').spawn(gDosya, ['/S'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-  app.cikiliyor = true; setTimeout(() => app.quit(), 400);
+  app.cikiliyor = app.kuruluyor = true; setTimeout(() => app.quit(), 400);
   return { ok: true };
 }
 
@@ -219,6 +219,7 @@ function pencereOlustur(gizli) {
   pencere.removeMenu();
   pencere.loadFile(arayuz().yol);
   pencere.once('ready-to-show', () => { if (!gizli) { pencere.maximize(); pencere.show(); } });
+  const buPencere = pencere; pencere.on('closed', () => { if (pencere === buPencere) pencere = null; }); // 'if (pencere)' kontrolleri yok olmuş pencereye mesaj yollamasın
   pencere.on('close', e => {
     if (app.cikiliyor) return;
     e.preventDefault(); pencere.hide();
@@ -232,7 +233,11 @@ function pencereOlustur(gizli) {
   });
 }
 function pencereGoster() {
-  if (!pencere) return;
+  if (!pencere || pencere.isDestroyed()) { // pencere yok olmuşsa yeniden kur; program kapanıyorsa kapanıp baştan açılsın
+    if (app.kuruluyor || !app.isReady()) return; // kurulum kendisi yeniden başlatır
+    if (app.cikiliyor) { if (!TEST) { app.relaunch(); app.exit(0); } return; }
+    pencereOlustur(false); return;
+  }
   if (pencere.isMinimized()) pencere.restore();
   if (!pencere.isVisible()) { pencere.show(); if (!pencere.isMaximized()) pencere.maximize(); }
   pencere.focus();
@@ -251,9 +256,9 @@ function tepsiMenu() {
   tepsi.setContextMenu(Menu.buildFromTemplate([
     ...(gDurum.durum === 'hazir' ? [{ label: '★ Güncellemeyi yükle (' + gDurum.surum + ')', click: () => { pencereGoster(); gYay({ goster: Date.now() }); } }, { type: 'separator' }] : []),
     { label: 'Ensar Asistan\'ı aç', click: pencereGoster },
-    { label: 'Yeni görev', click: () => { pencereGoster(); pencere.webContents.send('yeni-gorev'); } },
-    { label: 'Notlar', click: () => { pencereGoster(); pencere.webContents.send('sekme', 'notlar'); } },
-    { label: 'Havaleler', click: () => { pencereGoster(); pencere.webContents.send('sekme', 'havale'); } },
+    { label: 'Yeni görev', click: () => { pencereGoster(); if (pencere) pencere.webContents.send('yeni-gorev'); } },
+    { label: 'Notlar', click: () => { pencereGoster(); if (pencere) pencere.webContents.send('sekme', 'notlar'); } },
+    { label: 'Havaleler', click: () => { pencereGoster(); if (pencere) pencere.webContents.send('sekme', 'havale'); } },
     { type: 'separator' },
     { label: 'Kopyala', submenu: kisayolMenusu() },
     { label: 'Hızlı kopyala penceresi' + (ayar.kisayolTus ? '  (' + tusAd(ayar.kisayolTus) + ')' : ''), click: () => hizliGoster() },
@@ -948,6 +953,7 @@ function lpEkran(on) {
   lpGoster();
 }
 function lpGoster() {
+  if (app.cikiliyor) return; // kapanırken paneli yeniden açma: program yarım açık kalıyordu (29.12 'Object has been destroyed')
   if (!lpAcik() || !LP.on || LP.gizliBuTur || !LP.r) { if (LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible()) LP.pencere.hide(); if (LP.hesap && !LP.hesap.isDestroyed() && LP.hesap.isVisible()) LP.hesap.hide(); return; }
   if (LP.hesap && !LP.hesap.isDestroyed() && LP.hesapAcik && !LP.hesap.isVisible()) LP.hesap.showInactive();
   const w = lpPencere(); lpKonum(); lpGonder();
@@ -2024,6 +2030,7 @@ function panoIlkDurum() {
   try { sonMetin = clipboard.readText(); const img = clipboard.readImage(); sonGorsel = img.isEmpty() ? '' : gorselIzi(img); } catch (e) {}
 }
 function panoKontrol() {
+  if (!pencere) return;
   if (!ayar.panoIzle || !pencere) return;
   try {
     const bicimler = clipboard.availableFormats();
@@ -2228,5 +2235,11 @@ app.whenReady().then(() => {
   if (TEST) { global.ensarTest = { tyYukle, tyGelen, tySiteBak, tyZamanla, tyKomut, stokBak, stokEkle, stokZamanla, stokYukle, protokolIsle, EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
-app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); ekranBitir(); });
+app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); ekranBitir();
+  if (LP.fisSurec) { try { LP.fisSurec.kill(); } catch (e) {} }
+  try { if (siparisler) { clearTimeout(sipZaman); atomikYaz(SIP_YOL(), JSON.stringify(siparisler)); } } catch (e) {} try { if (kargolar) { clearTimeout(kargoZaman); atomikYaz(KARGO_YOL(), JSON.stringify(kargolar)); } } catch (e) {} // bekleyen kayıtlar yazılsın
+  setTimeout(() => app.exit(0), 3000); // bir pencere takılırsa bile yarım açık kalma
+});
+// beklenmeyen hata: korkutucu İngilizce kutu yerine kayda yaz, program çalışmaya devam etsin
+process.on('uncaughtException', e => { try { console.error('HATA', e && e.stack || e); fs.appendFileSync(path.join(klasor('Raporlar'), 'hata.log'), new Date().toLocaleString('tr-TR') + ' · ' + app.getVersion() + ' · ' + (e && e.stack || e) + '\n'); } catch (x) {} });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });
