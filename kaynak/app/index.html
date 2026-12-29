@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="ensar-surum" content="2.15.1">
+<meta name="ensar-surum" content="2.16.0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ensar Asistan</title>
 <style>
@@ -1484,6 +1484,7 @@
   .ak-ik{display:inline-flex;gap:0;margin-left:2px} .sp-satir .ak-ik button{border:0;background:none;min-height:32px;width:30px;padding:0;display:inline-grid;place-items:center;color:#7A7C75;border-radius:8px} .sp-satir .ak-ik button:hover{background:#ECEDE8;color:var(--siyah)} .sp-satir .ak-ik button[data-sil]:hover{background:#FCE7E5;color:#B3261E}
   @media (max-width:1380px){ .sp-satir{grid-template-columns:84px minmax(0,1fr) 158px 252px} .sp-satir .ck{grid-column:3;grid-row:1;align-self:end} .sp-satir .ck:empty{display:none} .sp-satir .ck:not(:empty)+div{grid-column:3;grid-row:2;align-self:start} .sp-satir .no,.sp-satir .ur,.sp-satir .ak{grid-row:1/span 2} .sp-satir .ak{grid-column:4;flex-wrap:wrap;max-width:250px} }
   @media (max-width:1100px){ .sp-satir .ak{grid-column:1/-1;grid-row:auto;max-width:none;justify-content:flex-start} }
+  #zorunluS{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:#1A1A19;color:#fff;border-radius:14px;padding:12px 14px 12px 20px;box-shadow:0 18px 44px -12px rgba(0,0,0,.55);font-size:14.5px;max-width:92vw} #zorunluS button{flex:none;height:36px;padding:0 14px;border-radius:9px;border:1px solid #55574F;background:none;color:#fff;font-weight:600;cursor:pointer} #zorunluS .sari{background:var(--sari);border-color:var(--sari);color:var(--siyah)}
   /* Ana sayfa 2.14: sipariş işleri + görevler */
   .ana-bas{padding:12px 20px;margin-bottom:12px} .ana-bas .sel{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px} .ana-bas .sel p{margin:0} .ana-bas .mesai-cubuk{width:150px;margin:0} .ana-dug{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .ana-bas .gunu-kapat{margin:0}
   .ana-kur{font-size:13.5px;font-weight:600;color:#D9D9D4;margin-right:8px} .ana-kur.az{color:var(--sari)}
@@ -5121,6 +5122,15 @@ async function guncellemeSimdi(){
     if(!r || !r.ok){ gUyguluyor = false; guncellemeCiz(); guncellemeRozet(); toast('Güncelleme uygulanamadı'); }
   };
 }
+// zorunlu güncelleme geri sayımı: alt ortada şerit
+function zorunluCiz(){
+  let s = el('zorunluS'); const d = gDurum, var_ = d.durum==='hazir' && d.zorunlu; if(!var_){ if(s) s.remove(); return; }
+  if(!s){ s = document.createElement('div'); s.id = 'zorunluS'; s.setAttribute('role','alert'); document.body.appendChild(s); }
+  const kal = Math.max(0, Math.round((d.zorunlu-Date.now())/1000));
+  s.innerHTML = `<span><b>Önemli güncelleme (${esc(d.surum||'')})</b> ${kal>90?Math.ceil(kal/60)+' dakika':kal+' saniye'} içinde yüklenecek. Kayıtların etkilenmez.</span>${d.ertelenebilir?'<button data-z="e">10 dk ertele</button>':''}<button class="sari" data-z="s">Şimdi yükle</button>`;
+  s.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>b.dataset.z==='e'?M.zorunluErtele():guncellemeSimdi());
+  clearTimeout(zorunluCiz.z); zorunluCiz.z = setTimeout(zorunluCiz, 1000);
+}
 function guncellemePenceresiAc(){ guncellemeCiz(); el('guncellemePerde').classList.add('acik'); }
 function yeniliklerGoster(y){
   const k = el('guncellemeIc'); k.dataset.tur = 'yenilik';
@@ -6577,7 +6587,8 @@ if(M){
     if(gDurum.durum==='hazir' && gDurum.goster && gDurum.goster!==gSonGoster && !el('guncellemePerde').classList.contains('acik')){ gSonGoster = gDurum.goster; guncellemePenceresiAc(); }
     else if(el('guncellemePerde').classList.contains('acik') && el('guncellemeIc').dataset.tur==='durum') guncellemeCiz();
   };
-  M.on('guncelleme-durum', gGuncelle);
+  M.on('guncelleme-durum', d=>{ gGuncelle(d); zorunluCiz(); });
+  M.on('guncelleme-zorla', ()=>guncellemeSimdi());
   M.guncellemeDurum().then(gGuncelle);
   M.yenilikAl().then(y=>{ if(y) yeniliklerGoster(y); });
   M.bilgi().then(b=>{ kisayolTusAd = tusAd(b.kisayolTus ?? 'Control+Shift+K'); });
@@ -7112,6 +7123,7 @@ if(M && M.trendyol){
   M.on('ty-guncel', v=>{ TY = v; const a = document.activeElement; if(gorunum==='trendyol' && tySek!=='hes' && !(a && a.closest && a.closest('#tyIc') && /INPUT|SELECT/.test(a.tagName))) tyCiz(); else tyRozet(); });
 }
 window.ensarV2 = { tyAc, stokAc, virmanAc, maliyetAc, gelAc, kargoMesaj, eskiHavaleTemizle };
+if(window.ensar && window.ensar.arayuzHazir) window.ensar.arayuzHazir(); // EN SONDA kalsın: buraya gelindiyse arayüz sağlam (kurtar.js bunu bekler)
 })();
 </script>
 </body>

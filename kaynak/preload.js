@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALLAR = ['ty-guncel', 'stok-guncel', 'ekran-durum', 'pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol', 'api-ilerleme', 'lp-durum', 'gel-olay', 'gel-durum', 'gel-kutu'];
+const KANALLAR = ['guncelleme-zorla', 'ty-guncel', 'stok-guncel', 'ekran-durum', 'pano-yeni', 'bildirim-tik', 'yeni-gorev', 'sekme', 'pano-izle-degisti', 'uyandi', 'hizli-yenile', 'kisayol-kullanildi', 'guncelleme-durum', 'hizli-sec', 'not-ekle', 'not-guncelle', 'not-sabit', 'not-sabah', 'not-yenile', 'not-ac', 'siparis-guncel', 'siparis-toplu', 'siparis-arama', 'bildirim-eylem', 'gorev-ekle', 'gorev-ac', 'kargo-guncel', 'siparis-havale', 'havale-ac', 'logo-kontrol', 'karne', 'api-durum', 'api-kontrol', 'api-ilerleme', 'lp-durum', 'gel-olay', 'gel-durum', 'gel-kutu'];
 contextBridge.exposeInMainWorld('ensar', {
   masaustu: true,
   veriOku: () => ipcRenderer.invoke('veri-oku'),
@@ -81,6 +81,8 @@ contextBridge.exposeInMainWorld('ensar', {
   guncellemeKontrol: () => ipcRenderer.invoke('guncelleme-kontrol'),
   guncellemeIndir: () => ipcRenderer.invoke('guncelleme-indir'),
   guncellemeUygula: () => ipcRenderer.invoke('guncelleme-uygula'),
+  arayuzHazir: () => ipcRenderer.send('arayuz-hazir'),
+  zorunluErtele: () => ipcRenderer.invoke('zorunlu-ertele'),
   guncellemeErtele: () => ipcRenderer.invoke('guncelleme-ertele'),
   yenilikAl: () => ipcRenderer.invoke('yenilik-al'),
   kisayolTus: acc => ipcRenderer.invoke('kisayol-tus', acc),

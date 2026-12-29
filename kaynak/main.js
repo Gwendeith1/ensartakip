@@ -140,8 +140,24 @@ function guncellemeBildir() {
 // Denetim yalnızca sürüm bilgisini okur (küçük JSON). Yeni sürüm varsa "var" durumuna geçer ve sol menüde "Güncelle" düğmesi çıkar;
 // indirme kullanıcı basınca (ya da Ayarlar'dan elle denetimde / bildirimdeki "Şimdi güncelle" ile) başlar.
 let gBilgi = null;
+// Zorunlu güncelleme: 60 sn geri sayım, bir kez 10 dk ertelenebilir. Arayüz kayıtları yazıp kurar; yanıt vermezse program kendisi kurar.
+const ZR = { zaman: null, ertelendi: '' };
+function zorunluBaslat(sn) {
+  if (gDurum.durum !== 'hazir') return; clearTimeout(ZR.zaman);
+  const kayitta = EK.acik; if (kayitta) sn = Math.max(sn, 600); // iş kaydı sürüyorsa yarıda kesme
+  gYay({ zorunlu: Date.now() + sn * 1000, ertelenebilir: ZR.ertelendi !== gDurum.surum });
+  if (sn <= 60) bildir({ baslik: 'Önemli güncelleme: ' + gDurum.surum, metin: sn + ' saniye içinde kendiliğinden yüklenecek. Kayıtların etkilenmez.', gid: 'guncelleme', eylemler: ['guncelle'] });
+  ZR.zaman = setTimeout(() => {
+    if (gDurum.durum !== 'hazir') return;
+    if (sn > 60) return zorunluBaslat(60);
+    if (pencere) pencere.webContents.send('guncelleme-zorla');
+    ZR.zaman = setTimeout(() => { if (gDurum.durum === 'hazir') guncellemeUygula(); }, 8000);
+  }, sn * 1000);
+}
+function zorunluErtele() { if (!gDurum.zorunlu || ZR.ertelendi === gDurum.surum) return false; ZR.ertelendi = gDurum.surum; zorunluBaslat(600); return true; }
 async function guncellemeKontrol(elle) {
   if (gKontrolde) return gDurum;
+  if (gDurum.durum === 'hazir' && gDurum.zorunlu) { if (Date.now() - gDurum.zorunlu > 60000) zorunluBaslat(60); return gDurum; }
   if (gDurum.durum === 'hazir') { if (elle || Date.now() - (gDurum.ertelendi || 0) > 4 * 3600e3) { gYay({ goster: Date.now() }); if (!elle) guncellemeBildir(); } return gDurum; }
   gKontrolde = true;
   const onceVar = gDurum.durum === 'var';
@@ -152,12 +168,15 @@ async function guncellemeKontrol(elle) {
     if (!bilgi.surum || surumKarsilastir(bilgi.surum, mevcut) <= 0) { gBilgi = null; gYay({ durum: 'guncel', surum: mevcut, kontrol: Date.now() }); return gDurum; }
     const tam = surumKarsilastir(bilgi.programSurum || '0', app.getVersion()) > 0;
     const paket = tam ? bilgi.kurulum : bilgi.arayuz;
+    if (global.ensarKurtar && global.ensarKurtar.bozuk(tam ? bilgi.programSurum : bilgi.surum)) { gBilgi = null; gYay({ durum: 'guncel', surum: mevcut, kontrol: Date.now() }); return gDurum; } // bu bilgisayarda açılamamıştı, düzeltilmişini bekle
     if (!paket || !paket.url) throw new Error('Güncelleme dosyası bulunamadı');
     gBilgi = bilgi;
     if (!elle) {
       const yeniSurum = !onceVar || gDurum.surum !== bilgi.surum;
       gYay({ durum: 'var', surum: bilgi.surum, tarih: bilgi.tarih || '', notlar: bilgi.notlar || [], tur: tam ? 'tam' : 'arayuz', boyut: paket.boyut || 0, yuzde: 0, kontrol: Date.now(), hata: '' });
-      if (yeniSurum) guncellemeBildir();
+      // zorunlu: guncelleme.json'daki 'zorunlu' sürümünden eskiyse düğme beklemeden indirir ve geri sayımla kurar
+      if (bilgi.zorunlu && surumKarsilastir(mevcut, bilgi.zorunlu) < 0) { await guncellemeIndirIc(bilgi); zorunluBaslat(60); }
+      else if (yeniSurum) guncellemeBildir();
       return gDurum;
     }
     await guncellemeIndirIc(bilgi);
@@ -188,11 +207,12 @@ async function guncellemeIndir() {
   return gDurum;
 }
 async function guncellemeUygula() {
+  clearTimeout(ZR.zaman);
   if (gDurum.durum !== 'hazir' || !gDosya || !fs.existsSync(gDosya)) return { ok: false };
   ayar.yenilik = { surum: gDurum.surum, notlar: gDurum.notlar || [] }; ayarKaydet();
   if (gDurum.tur === 'arayuz') {
     const r = await yamaUygula(gDosya, true, true);
-    if (r.ok) gYay({ durum: 'guncel', surum: gDurum.surum, goster: 0 });
+    if (r.ok) gYay({ durum: 'guncel', surum: gDurum.surum, goster: 0, zorunlu: 0 });
     return r;
   }
   gYay({ durum: 'kuruluyor' });
@@ -922,7 +942,7 @@ const LPH_W = 680, LPH_H = 560;
 function lpAcik() { return ayar.logoPanel !== false; }
 function lpPencere() {
   if (LP.pencere && !LP.pencere.isDestroyed()) return LP.pencere;
-  const w = new BrowserWindow({ width: LP.w, height: LP.h, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, show: false, focusable: false,
+  const w = new BrowserWindow({ width: LP.w, height: LP.h, frame: false, resizable: false, alwaysOnTop: true, skipTaskbar: true, show: false, focusable: false, minimizable: false,
     backgroundColor: '#1F1F22', icon: IKON, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false } });
   w.setAlwaysOnTop(true, 'pop-up-menu');
   w.loadFile(arayuzDosya('logo-panel.html'));
@@ -933,7 +953,7 @@ function lpKonum() {
   const w = LP.pencere; if (!w || w.isDestroyed() || !LP.r) return;
   let d = LP.r; try { if (process.platform === 'win32') d = screen.screenToDipRect(null, LP.r); } catch (e) {}
   const o = ayar.logoPanelOfs || { sag: 24, alt: 64 };
-  const x = Math.round(Math.max(d.x, d.x + d.width - LP.w - o.sag)), alt = d.y + d.height;
+  const sag = Number.isFinite(+o.sag) ? +o.sag : 24, x = Math.round(Math.max(d.x, Math.min(d.x + d.width - LP.w, d.x + d.width - LP.w - sag))), alt = d.y + d.height;
   // üst kenar sabit: büyütünce aşağı doğru açılır, küçültünce aynı yere döner. Sığmazsa yalnız büyükken geçici olarak yukarı kayar (kayıtlı yer değişmez)
   if (o.ust === undefined && ayar.logoPanelOfs) o.ust = Math.max(0, Math.round(d.height - LP.h - o.alt));
   const y = Math.round(Math.max(d.y, o.ust === undefined ? alt - LP.h - o.alt : Math.min(d.y + o.ust, alt - LP.h - 8)));
@@ -956,9 +976,28 @@ function lpGoster() {
   if (app.cikiliyor) return; // kapanırken paneli yeniden açma: program yarım açık kalıyordu (29.12 'Object has been destroyed')
   if (!lpAcik() || !LP.on || LP.gizliBuTur || !LP.r) { if (LP.pencere && !LP.pencere.isDestroyed() && LP.pencere.isVisible()) LP.pencere.hide(); if (LP.hesap && !LP.hesap.isDestroyed() && LP.hesap.isVisible()) LP.hesap.hide(); return; }
   if (LP.hesap && !LP.hesap.isDestroyed() && LP.hesapAcik && !LP.hesap.isVisible()) LP.hesap.showInactive();
-  const w = lpPencere(); lpKonum(); lpGonder();
-  if (!w.isVisible()) w.showInactive();
+  // her adım ayrı: biri hata verse de panel görünsün (2.16: panel hiç gelmiyordu)
+  const w = lpPencere();
+  try { lpKonum(); } catch (e) { lpHata('konum', e); }
+  try { if (w.isMinimized()) w.restore(); if (!w.isVisible()) { w.showInactive(); w.setAlwaysOnTop(true, 'pop-up-menu'); } } catch (e) { lpHata('göster', e); }
+  try { lpGonder(); } catch (e) { lpHata('bilgi', e); }
 }
+function lpHata(ne, e) { if ((LP.hataN = (LP.hataN || 0) + 1) <= 20) logoIzleLog('PANEL ' + ne + ': ' + (e && e.message || e)); }
+// Panel nöbeti: görünmesi gerekirken küçülmüş (Win+D), ekran dışında ya da çökmüşse geri getirir. Görev çubuğunda yeri olmadığı için kullanıcı kendisi getiremez.
+function lpDenetle() {
+  if (app.cikiliyor || !lpGorunur() || !LP.r) return '';
+  const w = LP.pencere; let s = '';
+  if (!w || w.isDestroyed()) s = 'yok';
+  else if (w.webContents.isCrashed()) { s = 'çökmüş'; w.destroy(); LP.pencere = null; }
+  else if (w.isMinimized()) s = 'küçülmüş';
+  else if (!w.isVisible()) s = 'gizli';
+  else { const b = w.getBounds(), a = screen.getDisplayMatching(b).bounds, en = Math.min(b.x + b.width, a.x + a.width) - Math.max(b.x, a.x), boy = Math.min(b.y + b.height, a.y + a.height) - Math.max(b.y, a.y);
+    if (en < 60 || boy < 20) { s = 'ekran dışında ' + JSON.stringify(b); delete ayar.logoPanelOfs; ayarKaydet(); } }
+  if (!s) { if (LP.denetN === undefined) { LP.denetN = 0; logoIzleLog('panel görünür: ' + JSON.stringify(w.getBounds()) + ' yer ' + JSON.stringify(ayar.logoPanelOfs || null)); } return ''; }
+  if ((LP.denetN = (LP.denetN || 0) + 1) <= 20) logoIzleLog('panel ' + s + ' → geri getirildi');
+  lpGoster(); return s;
+}
+setInterval(() => { try { lpDenetle(); } catch (e) { lpHata('denetim', e); } }, 1500);
 function lpSekmeOku() {
   if (LP.okuyor || process.platform !== 'win32' || TEST) return;
   LP.okuyor = true; lpGonder();
@@ -2093,6 +2132,7 @@ function ipcKur() {
   ipcMain.handle('guncelleme-kontrol', () => guncellemeKontrol(true));
   ipcMain.handle('guncelleme-indir', () => guncellemeIndir());
   ipcMain.handle('guncelleme-uygula', () => guncellemeUygula());
+  ipcMain.handle('zorunlu-ertele', () => zorunluErtele());
   ipcMain.handle('guncelleme-ertele', () => { gYay({ ertelendi: Date.now(), goster: 0 }); return true; });
   ipcMain.handle('yenilik-al', () => { const y = ayar.yenilik; if (y && y.surum === arayuz().surum) { delete ayar.yenilik; ayarKaydet(); return y; } return null; });
   ipcMain.handle('kisayollar', (e, l) => { kisayolListesi = Array.isArray(l) ? l : []; tepsiMenu(); if (hizliPencere && !hizliPencere.isDestroyed()) hizliPencere.webContents.send('hizli-yenile'); return true; });
@@ -2229,10 +2269,10 @@ app.whenReady().then(() => {
   if (!TEST) setInterval(() => { try { stokZamanla(); } catch (e) {} try { tyZamanla(); } catch (e) {} }, 60000);
   if (!TEST) setInterval(() => { const h = new Date().getHours(); if (h >= 8 && h < 19 && new Date().getDay() !== 0) apiOtoTara(1000); }, 60 * 60000);
   tusKaydet();
-  if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 15 * 60e3); } // yalnızca küçük sürüm dosyası okunur
-  powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); });
+  if (!TEST || process.env.ENSAR_GUNCELLEME_URL) { setTimeout(() => guncellemeKontrol(false), TEST ? 1500 : 20000); setInterval(() => guncellemeKontrol(false), 5 * 60e3); } // yalnızca küçük sürüm dosyası okunur
+  powerMonitor.on('resume', () => { if (pencere) pencere.webContents.send('uyandi'); setTimeout(() => guncellemeKontrol(false), 15000); });
   argumanYama(process.argv);
-  if (TEST) { global.ensarTest = { tyYukle, tyGelen, tySiteBak, tyZamanla, tyKomut, stokBak, stokEkle, stokZamanla, stokYukle, protokolIsle, EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
+  if (TEST) { global.ensarTest = { lpEkran, lpDenetle, LP, zorunluBaslat, gd: () => gDurum, arayuz, tyYukle, tyGelen, tySiteBak, tyZamanla, tyKomut, stokBak, stokEkle, stokZamanla, stokYukle, protokolIsle, EK, ekranEngel, ozelMi, LIZ, lpGoster, lpGonder, lpPencere, ayar, GEL, gelAyarla, gelLogo, gelCiz, kargoMaliyet, virmanListe, siraBilgi, takipDogru, sistemDurum, sipArsivle, sipListeIsle, kargoUygula, eskiTarih, kargoIsle, kargoOzet, sipUrlIsle, apiFirmaIsle, LIZ, lzKanca, LZ_API, lpFisSatir, lpHesapAc, LP, lpEkran, lpDurum, lpSonGorulen, sipIsle, logoIzleSatir, logoFaturaIsle, apiAdaylar, apiUygula, kuryeZamanla, kuryeAdaylar, karneOzet, desiUyarilari, desiAyir, ucretSay, kargoYukle, apiKod, apiAyar, apiBaglan, apiDurum, aramaKur, sipKaydetHemen: () => { const j = JSON.stringify(sipYukle()); atomikYaz(SIP_YOL(), j); atomikYaz(path.join(klasor('Yedekler'), 'siparisler-' + bugun() + '.json'), j); }, gorevGoster, gorevPen: () => gorevPencere, protokolIsle, sipYukle, notGoster, notPen: () => notPencere, notListe: () => notListesi, guncellemeKontrol, guncellemeUygula, durum: () => gDurum, hizliGoster, hizli: () => hizliPencere, liste: () => kisayolListesi }; require(process.env.ENSAR_TEST_DOSYA || './test-calistir.js')(pencere, app); }
 });
 app.on('window-all-closed', e => { /* tepside çalışmaya devam */ });
 app.on('before-quit', () => { app.cikiliyor = true; logoIzleDur(); ekranBitir();

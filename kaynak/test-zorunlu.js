@@ -1,0 +1,9 @@
+// 2.16: zorunlu güncelleme geri sayımı + Logo paneli nöbeti. ENSAR_GUNCELLEME_URL ile sahte yayın
+module.exports = (win, app) => { const fs = require('fs'), b = ms => new Promise(r => setTimeout(r, ms)), R = {}; let bir = 0;
+  win.webContents.on('did-finish-load', async () => { if (bir++) return; const J = c => win.webContents.executeJavaScript(c);
+    try { win.setContentSize(1536, 816); win.show(); const T = global.ensarTest;
+      T.lpEkran('1|0|0|0|1500|900'); await b(900); const p = T.LP.pencere; R.panel = p.isVisible(); p.hide(); await b(1800); R.gizlendi = p.isVisible(); p.setBounds({ x: 9000, y: 50, width: 360, height: 230 }); T.ayar.logoPanelOfs = { sag: -8000, ust: 20 }; await b(1800); R.disari = p.getBounds().x; p.destroy(); await b(1900); R.yokOldu = !!(T.LP.pencere && !T.LP.pencere.isDestroyed() && T.LP.pencere.isVisible()); T.lpEkran('0|0|0|0|1500|900'); await b(300); R.logoGitti = T.LP.pencere.isVisible();
+      for (let i = 0; i < 40 && !T.gd().zorunlu; i++) await b(250); R.durum = [T.gd().durum, Math.round((T.gd().zorunlu - Date.now()) / 1000)]; await b(400); R.serit = await J("(document.getElementById('zorunluS')||{innerText:'YOK'}).innerText.replace(/\\n+/g,' | ')"); fs.writeFileSync('/tmp/ui/zor.png', (await win.webContents.capturePage()).toPNG());
+      await J("document.querySelector('[data-z=e]').click()"); await b(500); R.ertele = [Math.round((T.gd().zorunlu - Date.now()) / 1000), T.gd().ertelenebilir, await J("document.querySelectorAll('[data-z=e]').length")];
+      R.once = T.arayuz().surum; T.zorunluBaslat(1); await b(5000); R.sonra = T.arayuz().surum; R.son = [T.gd().durum, await J("!!document.getElementById('zorunluS')"), await J("document.querySelector('#sayfaBaslik').innerText")];
+    } catch (e) { R.hata = e.stack; } console.log('SONUC ' + JSON.stringify(R)); app.cikiliyor = true; app.exit(0); }); };

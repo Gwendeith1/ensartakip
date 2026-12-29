@@ -1,4 +1,6 @@
 [
- {"tip":"duzeltme","metin":"Program kapanırken ya da kapandıktan sonra yeniden açılınca çıkan 'A JavaScript error occurred' hatası düzeltildi."},
- {"tip":"duzeltme","metin":"Logo açıkken program tam kapanmayabiliyordu, artık birkaç saniyede kesin kapanıyor ve son kayıtlar yazılıyor."}
+ {"tip":"duzeltme","metin":"Logo yanındaki panel görünmez olursa (küçülmüş, ekran dışında kalmış) birkaç saniyede kendini geri getiriyor."},
+ {"tip":"yeni","metin":"Zorunlu güncelleme: önemli düzeltmeler düğmeye basmayı beklemeden, 1 dakikalık geri sayımla kendiliğinden yükleniyor. Bir kez 10 dakika ertelenebilir."},
+ {"tip":"yeni","metin":"Program üst üste açılamazsa düzeltmeyi kendisi indirip kuruyor, henüz yoksa çalışan önceki sürüme dönüyor."},
+ {"tip":"iyilesti","metin":"Yeni sürüm 15 yerine 5 dakikada bir denetleniyor."}
 ]

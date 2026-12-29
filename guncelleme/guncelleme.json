@@ -1,26 +1,34 @@
 {
-  "surum": "2.15.1",
-  "programSurum": "2.15.1",
+  "surum": "2.16.0",
+  "programSurum": "2.16.0",
   "tarih": "2026-12-29",
   "notlar": [
     {
       "tip": "duzeltme",
-      "metin": "Program kapanırken ya da kapandıktan sonra yeniden açılınca çıkan 'A JavaScript error occurred' hatası düzeltildi."
+      "metin": "Logo yanındaki panel görünmez olursa (küçülmüş, ekran dışında kalmış) birkaç saniyede kendini geri getiriyor."
     },
     {
-      "tip": "duzeltme",
-      "metin": "Logo açıkken program tam kapanmayabiliyordu, artık birkaç saniyede kesin kapanıyor ve son kayıtlar yazılıyor."
+      "tip": "yeni",
+      "metin": "Zorunlu güncelleme: önemli düzeltmeler düğmeye basmayı beklemeden, 1 dakikalık geri sayımla kendiliğinden yükleniyor. Bir kez 10 dakika ertelenebilir."
+    },
+    {
+      "tip": "yeni",
+      "metin": "Program üst üste açılamazsa düzeltmeyi kendisi indirip kuruyor, henüz yoksa çalışan önceki sürüme dönüyor."
+    },
+    {
+      "tip": "iyilesti",
+      "metin": "Yeni sürüm 15 yerine 5 dakikada bir denetleniyor."
     }
   ],
   "arayuz": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.15.1.ensar",
-    "sha256": "c35f01a3386c7f3656f45ff159ce58af2b4ac0b89f0c954d07fe6a4b738ba340",
-    "boyut": 1562194
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/arayuz-2.16.0.ensar",
+    "sha256": "a77896ff057d86f7dee7fa3b4202f4ebdd6141d2c251d37eb533301b7f0f32da",
+    "boyut": 1563849
   },
   "kurulum": {
-    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.15.1.exe",
-    "sha256": "eebeaaa43366adf67d8b1c1a371e89f6b14ce60c01336f180d7b757abc742ae1",
-    "boyut": 74912422,
-    "programSurum": "2.15.1"
+    "url": "https://raw.githubusercontent.com/Gwendeith1/ensartakip/main/guncelleme/Ensar-Asistan-Kurulum-2.16.0.exe",
+    "sha256": "07d125c4769704d5d113d34102d3bb700c427038f165291e345dfea1399cc586",
+    "boyut": 74886710,
+    "programSurum": "2.16.0"
   }
 }

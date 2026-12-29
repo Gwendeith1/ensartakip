@@ -1,5 +1,27 @@
 [
   {
+    "surum": "2.16.0",
+    "tarih": "2026-12-29",
+    "notlar": [
+      {
+        "tip": "duzeltme",
+        "metin": "Logo yanındaki panel görünmez olursa (küçülmüş, ekran dışında kalmış) birkaç saniyede kendini geri getiriyor."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Zorunlu güncelleme: önemli düzeltmeler düğmeye basmayı beklemeden, 1 dakikalık geri sayımla kendiliğinden yükleniyor. Bir kez 10 dakika ertelenebilir."
+      },
+      {
+        "tip": "yeni",
+        "metin": "Program üst üste açılamazsa düzeltmeyi kendisi indirip kuruyor, henüz yoksa çalışan önceki sürüme dönüyor."
+      },
+      {
+        "tip": "iyilesti",
+        "metin": "Yeni sürüm 15 yerine 5 dakikada bir denetleniyor."
+      }
+    ]
+  },
+  {
     "surum": "2.15.1",
     "tarih": "2026-12-29",
     "notlar": [

@@ -60,7 +60,6 @@ if (arg.kurulum) {
   const k = fs.readFileSync(path.resolve(arg.kurulum));
   if (k.length > 95 * 1024 * 1024) hata('Kurulum dosyası 95 MB\'tan büyük; GitHub kabul etmez');
   const kAd = path.basename(arg.kurulum);
-  for (const f of fs.readdirSync(cikis)) if (/\.exe$/i.test(f) && f !== kAd) fs.unlinkSync(path.join(cikis, f));
   fs.copyFileSync(path.resolve(arg.kurulum), path.join(cikis, kAd));
   kurulum = { url: taban + encodeURIComponent(kAd), sha256: sha(k), boyut: k.length, programSurum };
 }
@@ -68,7 +67,12 @@ if (eski && kars(programSurum, eski.programSurum || '0') > 0 && !kurulum) {
   console.warn(`UYARI: Program sürümü ${eski.programSurum} → ${programSurum} yükseldi ama kurulum dosyası verilmedi. Eski programlar bu güncellemeyi alamaz.`);
 }
 
-const bilgi = { surum, programSurum, tarih: bugun(), notlar, arayuz: { url: taban + paketAd, sha256: sha(paket), boyut: paket.length }, kurulum };
+// --zorunlu: bu sürümden eski programlar düğme beklemeden, 60 sn geri sayımla günceller (sonraki yayınlarda da geçerli kalır)
+const zorunlu = arg.zorunlu ? surum : (eski && eski.zorunlu) || undefined;
+// önceki kurulum: yeni sürüm bir bilgisayarda hiç açılamazsa kurtar.js buna döner (yalnız kurtar.js'li sürümler)
+const onceki = eski && eski.kurulum && arg.kurulum && eski.kurulum.programSurum !== programSurum ? (kars(eski.kurulum.programSurum, '2.16.0') >= 0 ? eski.kurulum : undefined) : (eski && eski.onceki) || undefined;
+for (const f of fs.readdirSync(cikis)) if (/\.exe$/i.test(f) && ![kurulum, onceki].some(k => k && decodeURIComponent(k.url).endsWith('/' + f))) fs.unlinkSync(path.join(cikis, f));
+const bilgi = { surum, programSurum, zorunlu, onceki, tarih: bugun(), notlar, arayuz: { url: taban + paketAd, sha256: sha(paket), boyut: paket.length }, kurulum };
 fs.writeFileSync(jsonYol, JSON.stringify(bilgi, null, 2) + '\n');
 
 // sürüm geçmişi
